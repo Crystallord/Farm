@@ -917,7 +917,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '28.11.1038'; // set by bump.sh on every push
+const BOT_VER = '28.11.1723'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1061,7 +1061,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     const r = b[user.id] = b[user.id] || { n: 0, uah: 0 };
     if (harvest) { r.n += 1; r.k = r.k || {}; const what = kind === 'beds' ? 'b_' + (st._crop || (nightFirst(st, kind, now) ? 'tc' : st.cfg.bedCrop)) : kind; r.k[what] = (r.k[what] || 0) + 1; } // what was harvested: who likes what
     if (counts) r.g = money((r.g !== undefined ? r.g : r.uah) + gross);
-    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); // where the money came from
+    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); // where the money came from
     r.uah += uahAmount;
   });
   if (harvest && pn && before < pn && doneToday(st, String(user.id), now) >= pn) snowAdd(st, String(user.id), SNOW.norm);
@@ -3335,7 +3335,7 @@ function petAfterHarvest(st, uid, kinds, normDone, now) {
     pet.fed = Math.max(0, pet.fed - 10); delete pet.find;
   }
   st.petAsk = st.petAsk || {};
-  st.petAsk[uid] = { uah: KINDS.plots.reward(st.cfg), at: now };
+  st.petAsk[uid] = { uah: money(KINDS.plots.full(st.cfg) + investFull(st.cfg, 'plots')), at: now }; // the pet adds to the whole loot: bank share and investor plots too
   const first = petChar(st, uid), order = [first].concat(daru.filter(function (i) { return i !== first; })).filter(function (i) { return daru.indexOf(i) >= 0; });
   const p = st.people[uid];
   if (!pet.meals) return { text: petHungryText(st, uid), kb: petKeyboard(st, uid) }; // never fed: first things first
@@ -4392,7 +4392,7 @@ function appState(st, id) {
   return {
     me: { id: id, name: p.name, female: !!p.female, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
-      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0) }; })(), // the rest of "done" is the farm
+      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0) }; })(), // the rest of "done" is the farm
       invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
       wallet: money((st.invWallet || {})[id] || 0) },
     petStage: pet ? pet.stage || 'ok' : 'none',
