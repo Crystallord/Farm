@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844},deviceScaleFactor:2});
+const box=async s=>p.evaluate(s=>{const e=document.querySelector(s);const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}},s);
+const R={};
+await p.goto('file:///home/claude/farm/app.html?demo=1');await p.waitForTimeout(1800);
+await p.evaluate(()=>{S.winter.design=false;S.winter.tree=false;S.winter.styles=false;S.me.balance=60;document.body.classList.remove('winter');render();document.querySelectorAll('.snowfall,#musb,.dm,.demo').forEach(e=>e.remove());document.querySelector('[data-v="shop"]').click()});await p.waitForTimeout(500);
+R.s1={nav:await box('[data-v="shop"]'),seg:await box('[data-sh="treats"]')};await p.screenshot({path:'/tmp/pr/s1.png'});
+await p.evaluate(()=>{shSet('treats');scrollTo(0,0)});await p.waitForTimeout(400);
+await p.evaluate(()=>{document.querySelector('[data-p="kashtan"]').click()});await p.waitForTimeout(400);
+await p.evaluate(()=>{const e=document.querySelector('[data-z="kashtan"]').closest('.tcard');scrollTo(0,e.getBoundingClientRect().top+scrollY-230)});await p.waitForTimeout(900);
+R.s2={plus:await box('.tcard [data-p="kashtan"]'),photo:await box('[data-z="kashtan"]'),cart:await box('#tcart')};
+await p.screenshot({path:'/tmp/pr/s2.png'});
+await p.evaluate(()=>{const e=document.querySelector('.tcard.lock');scrollTo(0,e.getBoundingClientRect().top+scrollY-300)});await p.waitForTimeout(800);
+R.s2b={lock:await box('.tcard.lock')};await p.screenshot({path:'/tmp/pr/s2b.png'});
+await p.evaluate(()=>$('tcb').click());await p.waitForTimeout(800);
+R.s3={pay:await box('#tpay'),plus:await box('.tqlist [data-p]')};await p.screenshot({path:'/tmp/pr/s3.png'});
+require('fs').writeFileSync('/tmp/pr/boxes.json',JSON.stringify(R));console.log(JSON.stringify(R));await b.close()})();
