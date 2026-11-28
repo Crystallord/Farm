@@ -177,7 +177,6 @@ const NAG_BUTTON = { inline_keyboard: [[{ text: '🙋 Я ТУТ! ЗАРАЗ ЗР
 const DAILY = [
   '📅 Забрати нагороду в календарі',
   '🫘 Забрати боб (Vigor) з ринку (клавіша N)',
-  '🐃 Закласти автоматичну ферму (буйволами)',
   '🛍 Перевірити магазин Манашторму',
   '⚡ Витратити зелену енергію на переробку (якщо за ніч набралась)',
 ];
@@ -917,7 +916,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '28.11.1728'; // set by bump.sh on every push
+const BOT_VER = '28.11.1820'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -940,7 +939,7 @@ const QUESTS = [
   { id: 'halcy', label: 'Halcyona', honor: 3500, first: 12000, max: 3 },
   { id: 'ws', label: 'WS', honor: 4000 }, { id: 'aegis', label: 'Aegis', honor: 4000 }, { id: 'rd', label: 'RD', honor: 4000, gold: 400 },
 ];
-const INCOME_TASKS = { quest: 'q', daily: 'a' }; // tasks paid by the income they bring: UAH or crystals, per character
+const INCOME_TASKS = { quest: 'q', dog: 'a' }; // tasks paid by the income they bring: UAH or crystals, per character
 function questById(id) { return QUESTS.filter(function (q) { return q.id === id; })[0] || null; }
 function goldUah(c, g) { return money(g * c.uahPer1000 / 1000); }
 function questGold(c, q, first) { return (q.honor + (first && q.first ? q.first : 0)) * c.honorPrice + (q.gold || 0); }
@@ -1174,8 +1173,9 @@ function postNag(st) {
 }
 function postDaily(st) {
   sayK(st, 'daily', '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') +
-    '\n\n🐃 Автоферма на кожному персонажі — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн або +' + money(goldUah(st.cfg, st.cfg.autoGold) * st.cfg.gemPerUah) + ' ' + GEM + '. Відміть у додатку: Завдання → ☀️, обери персонажів.' + petMorningLine(st),
-    { inline_keyboard: [
+    '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' +
+    '\n🐃 Запустив(ла) автоферму — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн за персонажа: Завдання → 🐃 у додатку.' + petMorningLine(st),
+    { inline_keyboard: [[button('☀️ Зроблено на 1 персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
       [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день: нагадування про землю', 'menu:go')]] });
 }
 function postEvening(st, streaks, divs) {
@@ -1589,11 +1589,11 @@ function shopToday(st, id) { // the unlocked items on sale today: a window of cf
 // the streak level of an item as a keycap: 1️⃣ 3️⃣ 5️⃣ 7️⃣ 🔟 1️⃣2️⃣
 function lvl(n) { return n === 10 ? '🔟' : String(n).split('').map(function (d) { return d + '\uFE0F\u20E3'; }).join(''); }
 const TASKS = [ // extra ways to earn crystals: as many times as done (many characters, many dailies); the owner approves each in private
-  { id: 'daily', icon: '☀️', label: 'Щоденні справи й автоферма', per: 'за персонажа', list: true },
+  { id: 'daily', icon: '☀️', label: 'Щоденні справи', per: 'за персонажа', list: true },
   { id: 'restock', icon: '📦', label: 'Поповнити запаси ферми', per: 'за раз' },
   { id: 'flower', icon: '🌸', label: 'Купити буйволів за квіточки', per: 'за всіх персонажів', note: 'валюта «квітка»; одне натискання за всіх персонажів' },
   { id: 'alt', icon: '🧑‍🌾', label: 'Прокачати альта й поставити пугало', per: 'за альта' },
-  { id: 'dog', icon: '🐕', label: 'Закласти собачку', per: 'за раз', note: 'чікен або буйволи' },
+  { id: 'dog', icon: '🐃', label: 'Запустити автоферму', per: 'за персонажа' },
   { id: 'gift', icon: '🎁', label: 'Забрати подарунок', per: 'за персонажа' },
   { id: 'nui', icon: '🕯', label: 'Зробити квести Нуі', per: 'за персонажа' },
   { id: 'quest', icon: '⚔️', label: 'Щоденні квести', per: 'за квест на персонажі' },
@@ -3054,7 +3054,7 @@ const FAQ = [
     } },
     { q: '☀️ Що за щоденні справи вранці?', a: function (st) {
       return 'Маленькі справи на кожному персонажі:\n' + DAILY.join('\n') +
-        '\n\nЗа автоферму на кожному персонажі — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн або +' + money(goldUah(st.cfg, st.cfg.autoGold) * st.cfg.gemPerUah) + ' ' + GEM + ' (як сама обереш). У додатку: Завдання → ☀️, познач персонажів, ' + esc(ownerName(st)) + ' підтвердить 👍';
+        '\n\nЗробила все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. А за автоферму — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн за кожного персонажа (Завдання → 🐃). ' + esc(ownerName(st)) + ' підтвердить 👍';
     } },
     { q: '📣 Чому бот пише смішні повідомлення?', a: function (st) {
       return 'Якщо врожай готовий, а його ніхто не збирає ' + st.cfg.nagAfter + ' ' + plural(st.cfg.nagAfter, ['хвилину', 'хвилини', 'хвилин']) + ', бот починає кликати 📢😄\n\nНатисни «🙋 Я ТУТ! ЗАРАЗ ЗРОБЛЮ!», і він заспокоїться.';
