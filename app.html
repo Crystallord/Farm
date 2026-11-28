@@ -693,7 +693,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='28.11.1820';
+const APP_VER='28.11.1822';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -846,7 +846,7 @@ let IQ=null;
 function incSheet(t){const I=S.tasks.inc;if(!I)return;hap('light');IQ={t,quest:t.id==='quest'?null:'auto',chars:new Set()};incMine();incDraw()}
 function incMine(){const I=S.tasks.inc;IQ.chars=new Set();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine))IQ.chars.add(I.mine)}
 function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.find(x=>x.id===IQ.quest):null}
-function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:n>=1}
+function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:false} // the autofarm can run several times a day
 function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){if(!q)u+=I.auto;else u+=q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah}return +u.toFixed(2)}
 function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const a=$('ipu'),b=$('ipg');if(!a)return;if(first){a.textContent=fmt(v);b.textContent=fmt(+(v*I.rate).toFixed(2))}else{roll(a,v);roll(b,+(v*I.rate).toFixed(2))}
