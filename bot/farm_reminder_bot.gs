@@ -114,11 +114,11 @@ const PLOTS = {
   plots24: { label: '24×24 з будинком', beds: 3, bundles: 20, comps: 30, price: 70000 },
   plots28: { label: '28×28 гільдії', beds: 0, bundles: 0, comps: 65, price: 0 }, // not ours: no value in the farm price
 };
-// Market prices in gold per item, NA, average of the 3-day and 14-day price (scan 19.11.2026). Update now and then.
+// Market prices in gold per item, NA, average of the 3-day and 14-day price (scan 28.11.2026). Update now and then.
 const PRICES = {
-  date: '19.11.2026',
-  Narcissus: 0.1291, Rose: 0.1222, Clover: 0.1251, Corn: 0.1331, Mint: 0.3799, Rosemary: 0.261,
-  'Ground Spices': 0.0609, 'Dried Flowers': 0.0612, 'Bait Worm': 0.0787,
+  date: '28.11.2026',
+  Narcissus: 0.131, Rose: 0.1229, Clover: 0.1265, Corn: 0.1285, Mint: 0.2622, Rosemary: 0.2338,
+  'Ground Spices': 0.0589, 'Dried Flowers': 0.055, 'Bait Worm': 0.0848,
 };
 const COSTS = { basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; badge = Vocation Badge
 const AH_KEEP = 0.95; // the auction house keeps 5%
@@ -917,7 +917,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '28.11.1723'; // set by bump.sh on every push
+const BOT_VER = '28.11.1728'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2225,7 +2225,7 @@ function seasonSettingsText(st) {
 // cfg.iplots = [{ id, name, type: 'plots16', price (UAH), since: 'YYYY-MM-DD', shares: { uid: UAH }, got: { uid: UAH },
 //                 days: { 'YYYY-MM-DD': { uid: UAH } } }];  st.offers = open fundraisings for new plots (several at once)
 const TAX_CERTS = { plots8: 0, plots16: 90, plots24: 0 }; // tax certificates per week
-const CERT_GOLD = 1.14;                                   // NA price of a tax certificate (scan 19.11.2026)
+const CERT_GOLD = 1.17;                                   // NA price of a tax certificate (scan 28.11.2026)
 const INV_MIN = 20, SELL_AFTER = 14;                      // minimum stake (UAH), days before a stake can be sold back
 function iplotGold(c, p) { // gold one harvest of this plot gives: { beds, plots }
   const P = PLOTS[p.type], ratio = REF.bundleShare; // investor plots: bundles and composters as in the reference day
