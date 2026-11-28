@@ -693,7 +693,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='28.11.1822';
+const APP_VER='28.11.1900';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1304,36 +1304,38 @@ $('growb').onclick=()=>{GD=null;growSheet()};
 // ===================== 📐 reference day
 let RD=null,RI=null,rtm=null,rseq=0;
 async function refCall(args){const my=++rseq;
- if(DEMO){const n=JSON.parse(JSON.stringify(RI.now));const k=(args.runs||RI.ref.runs)/RI.ref.runs*(args.bedCrop==='mr'?1.1:1);n.max=Math.round(n.max*k);n.people.forEach(p=>p.norm=Math.round(p.norm*k/5)*5);n.plotsInv.forEach(p=>{p.all=Math.round(p.all*k);p.mine=Math.round(p.mine*k)});return {res:Object.assign({},RI,{next:n})}}
+ if(DEMO){const n=JSON.parse(JSON.stringify(RI.now));const k=((args.bedRuns||6)+(args.plotRuns||6))/12*(args.bedCrop==='mr'?1.1:1);n.max=Math.round(n.max*k);n.people.forEach(p=>p.norm=Math.round(p.norm*k/5)*5);n.plotsInv.forEach(p=>{p.all=Math.round(p.all*k);p.mine=Math.round(p.mine*k)});return {res:Object.assign({},RI,{next:n})}}
  const r=await call('refPreview',args);return my===rseq?r:null}
-async function refSheet(){if(!RI){const r=DEMO?{res:{ref:{bedCrop:'tc',bundleCrop:'clover',bundleShare:2/3,runs:6},def:{bedCrop:'tc',bundleCrop:'clover',bundleShare:2/3,runs:6},edit:true,
+async function refSheet(){if(!RI){const r=DEMO?{res:{ref:{bedCrop:'tc',bundleCrop:'clover',bundleShare:2/3,runs:6,bedRuns:6,plotRuns:6},def:{bedCrop:'tc',bundleCrop:'clover',bundleShare:2/3,runs:6,bedRuns:6,plotRuns:6},edit:true,
    now:{max:126,beds:12,plots:9,over:5,people:[{id:'1',share:50,norm:65},{id:'2',share:30,norm:40}],plotsInv:[{id:'p1',name:'Сонячна',all:110,mine:34}],offers:[{id:'o1',name:'Річкова',all:110}]},
    crops:[['narcissus','Narcissus',30],['clover','Clover',30],['corn','Corn',60],['mr','Mint / Rosemary',90],['tc','Cactus / Turmeric',120]].map(x=>({key:x[0],label:x[1],min:x[2]})),
    bcrops:[['clover','Clover',90],['narcissus','Narcissus',170],['rose','Rose',170],['corn','Corn',180]].map(x=>({key:x[0],label:x[1],min:x[2]}))}}:await call('refPreview',{});
   if(!r||!r.res){toast('Немає зв’язку з ботом 😕');return}RI=r.res;RD=Object.assign({},RI.ref)}
  refDraw()}
 function refDraw(){const I=RI,D=RD,ro=!I.edit,N=I.next||I.now,O=I.now,ic={narcissus:'🌼',clover:'🍀',corn:'🌽',mr:'🌿',tc:'🌵'};
- const dirty=['bedCrop','bundleCrop','runs'].some(k=>D[k]!==I.ref[k])||Math.abs(D.bundleShare-I.ref.bundleShare)>.001;
+ const dirty=['bedCrop','bundleCrop','bedRuns','plotRuns'].some(k=>D[k]!==I.ref[k])||Math.abs(D.bundleShare-I.ref.bundleShare)>.001;
  const row=(nm,a,b,u,goodUp)=>{const d=b-a,c=!dirty||Math.abs(d)<.01?'same':(d>0)===!!goodUp?'dn':'up';return `<div class="cr2"><span class="nm">${nm}</span>${dirty&&Math.abs(d)>=.01?`<span class="a">${fmt(a)}${u} →</span>`:''}<span class="b ${c}">${fmt(b)}${u}</span></div>`};
  const sc=$('sheet').scrollTop;
  sheet(`<h3>📐 Еталон ферми</h3><p>Еталонний день — від нього рахуються норми, кристали понад норму та дохід інвестицій. ${ro?'Змінює власник ферми.':'Тягни — і одразу бачиш, що зміниться. Нічого не збережеться, поки не натиснеш «Зберегти».'}</p>
  <div class="gsec"><h5>🏠 Грядки в еталоні</h5><div class="cpick">${I.crops.map(c=>`<button data-bed="${c.key}" class="${c.key===D.bedCrop?'on':''}" ${ro?'disabled':''}><span class="e">${ic[c.key]||'🌱'}</span>${c.label}</button>`).join('')}</div></div>
  <div class="gsec"><h5>📦 Бандли в еталоні</h5><div class="cpick" style="grid-template-columns:repeat(4,1fr)">${I.bcrops.map(c=>`<button data-bc="${c.key}" class="${c.key===D.bundleCrop?'on':''}" ${ro?'disabled':''}><span class="e">📦</span>${c.label}</button>`).join('')}</div>
   <div class="rg"><div class="rgh"><span class="nm">Частка місць під бандли</span><span class="rv" id="rsv">${Math.round(D.bundleShare*100)}% · 🪱 ${100-Math.round(D.bundleShare*100)}%</span></div><input type="range" id="rs" min="0" max="100" step="5" value="${Math.round(D.bundleShare*100)}" ${ro?'disabled':''}></div></div>
- <div class="gsec"><h5>🔁 Зборів за день</h5><div class="rg"><div class="rgh"><span class="nm">грядки і хробаки</span><span class="rv" id="rrv">${D.runs}</span></div><input type="range" id="rr" min="1" max="12" step="1" value="${D.runs}" ${ro?'disabled':''}></div></div>
+ <div class="gsec"><h5>🔁 Зборів за день</h5><div class="rg"><div class="rgh"><span class="nm">🌱 грядки</span><span class="rv" id="rbv">${D.bedRuns}</span></div><input type="range" id="rb" min="1" max="12" step="1" value="${D.bedRuns}" ${ro?'disabled':''}></div>
+  <div class="rg"><div class="rgh"><span class="nm">🪱 хробаки й бандли</span><span class="rv" id="rpv">${D.plotRuns}</span></div><input type="range" id="rp" min="1" max="12" step="1" value="${D.plotRuns}" ${ro?'disabled':''}></div></div>
  <div id="refres" class="">
  <div class="cmp"><h5>🌾 Еталонний день ферми</h5>${row('Уся ферма за день',O.max,N.max,' ₴',1)}${row('🌱 Грядки за збір',O.beds,N.beds,' ₴',1)}${row('🪱 Хробаки за збір',O.plots,N.plots,' ₴',1)}${N.quest!=null?row(`⚔️ Квести · ${N.questPct}% на ${N.chars} персонажах`,O.quest,N.quest,' ₴',1)+row(`🐃 Автоферми · ${N.chars} персонажі`,O.auto,N.auto,' ₴',1):''}${row('💎 +1 кристал понад норму за кожні',O.over,N.over,' ₴',0)}</div>
  <div class="cmp"><h5>🎯 Норми</h5>${N.people.map((p,i)=>row(`${who(p.id,24)} <small style="color:var(--mute)">${p.share}%</small>`,O.people[i].norm,p.norm,' ₴',0)).join('')}</div>
  ${N.plotsInv.length?`<div class="cmp"><h5>💼 Інвестиції, на місяць</h5>${N.plotsInv.map((p,i)=>row(`🏡 ${p.name} · тобі`,O.plotsInv[i].mine,p.mine,' ₴',1)+row(`<small style="color:var(--mute)">усім власникам</small>`,O.plotsInv[i].all,p.all,' ₴',1)).join('')}${N.offers.map((o,i)=>row(`🏗 ${o.name} (збір)`,O.offers[i].all,o.all,' ₴',1)).join('')}</div>`:''}
  </div>
- ${ro?'':`<div class="gsave"><button class="buy big" id="rsave" ${dirty?'':'disabled'}>💾 Зберегти еталон</button></div><button class="ghostb" id="rdef">↺ Як було спочатку (кактус · 2/3 Clover · 6 зборів)</button>`}
+ ${ro?'':`<div class="gsave"><button class="buy big" id="rsave" ${dirty?'':'disabled'}>💾 Зберегти еталон</button></div><button class="ghostb" id="rdef">↺ Як було спочатку (кактус · 2/3 Clover · по 6 зборів)</button>`}
  <button class="ghostb" onclick="RI=null;unsheet()">Закрити</button>`);
  $('sheet').scrollTop=sc;
  const go=()=>{clearTimeout(rtm);$('refres').classList.add('refload');rtm=setTimeout(async()=>{const r=await refCall(RD);if(r&&r.res){RI.next=r.res.next;refDraw()}},350)};
  $('sheet').querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{D.bedCrop=b.dataset.bed;hap('light');refDraw();go()});
  $('sheet').querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{D.bundleCrop=b.dataset.bc;hap('light');refDraw();go()});
  $('rs').oninput=e=>{D.bundleShare=+e.target.value/100;$('rsv').textContent=`${e.target.value}% · 🪱 ${100-e.target.value}%`;go()};
- $('rr').oninput=e=>{D.runs=+e.target.value;$('rrv').textContent=D.runs;go()};
+ $('rb').oninput=e=>{D.bedRuns=+e.target.value;$('rbv').textContent=D.bedRuns;go()};
+ $('rp').oninput=e=>{D.plotRuns=+e.target.value;$('rpv').textContent=D.plotRuns;go()};
  if($('rdef'))$('rdef').onclick=()=>{Object.assign(D,I.def);hap('light');refDraw();go()};
  if($('rsave'))$('rsave').onclick=async()=>{if(!(await confirmTG('Зберегти еталон? Норми й дохід інвестицій перерахуються.')))return;hap('heavy');const r=await act('refSave',D);if(r&&r.ok){RI=null;unsheet();confetti()}}}
 $('refb').onclick=()=>{RI=null;refSheet()};

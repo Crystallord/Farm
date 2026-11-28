@@ -916,12 +916,13 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '28.11.1822'; // set by bump.sh on every push
-const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
+const BOT_VER = '28.11.1900'; // set by bump.sh on every push
+const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
   get bedCrop() { return (REF_OVR || {}).bedCrop || REF_DEF.bedCrop; }, get bundleCrop() { return (REF_OVR || {}).bundleCrop || REF_DEF.bundleCrop; },
   get bundleShare() { const v = (REF_OVR || {}).bundleShare; return v === undefined ? REF_DEF.bundleShare : v; }, get runs() { return (REF_OVR || {}).runs || REF_DEF.runs; },
+  get bedRuns() { const o = REF_OVR || {}; return o.bedRuns || o.runs || REF_DEF.bedRuns; }, get plotRuns() { const o = REF_OVR || {}; return o.plotRuns || o.runs || REF_DEF.plotRuns; }, // harvests a day: seedbeds and composters/bundles apart
 };
 function refCfg(c) { // the farm's config as in the reference day
   const f = farmCalc(c), nTot = (c.neutral || 0) + (c.nbundles || 0), nb = Math.round(nTot * REF.bundleShare);
@@ -930,7 +931,7 @@ function refCfg(c) { // the farm's config as in the reference day
 }
 function farmMax(c) {
   const r = refCfg(c), e = extraMax(c); // what work earns in a reference day (the harvester's pay): reachable by anyone who does their share
-  return money(REF.runs * (KINDS.beds.reward(r) + KINDS.plots.reward(r)) + e.quest + e.auto);
+  return money(REF.bedRuns * KINDS.beds.reward(r) + REF.plotRuns * KINDS.plots.reward(r) + e.quest + e.auto);
 }
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
@@ -2558,7 +2559,7 @@ function onGoalText(st, msg, given) {
 // ---- fundraising for a new plot: the owner opens it with /newplot 16 575 Сонячна
 function offerSum(o) { return Object.keys(o.pledges).reduce(function (a, k) { return a + o.pledges[k]; }, 0); }
 function offerInfo(st, o) { // a day of the whole plot if everything is harvested: gold, UAH, who gets what
-  const c = st.cfg, r = refCfg(c), g = iplotGold(r, o), P = PLOTS[o.type], f = { nBeds: REF.runs, nPlots: REF.runs };
+  const c = st.cfg, r = refCfg(c), g = iplotGold(r, o), P = PLOTS[o.type], f = { nBeds: REF.bedRuns, nPlots: REF.plotRuns };
   const gold = f.nBeds * g.beds + f.nPlots * g.plots, uah = gold * c.uahPer1000 / 1000, tax = iplotTaxDay(c, o);
   return { gold: gold, uah: uah, wage: uah * c.invWage / 100, owners: Math.max(0, uah * (100 - c.invWage) / 100 - tax), tax: tax,
     runs: f.nPlots, perRun: g.plots, spots: P.comps, beds: P.beds, bedRuns: f.nBeds };
@@ -2757,7 +2758,7 @@ function myInvText(st, id) {
     t += '\n\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(' з будинком', '') +
       '\n   ' + sbar(shareOf(p, id)) + '  ' + pct(shareOf(p, id)) +
       '\n   +' + mon(d) + ' грн/міс (' + num(d) + ' на день)' +
-      '\n   Сьогодні ' + b('+' + td.amt + ' грн') + (td.paid ? ' (уже в 🏦)' : ' (грядки ' + x.beds + ' з ' + REF.runs + ', бандли ' + x.plots + ' з ' + REF.runs + ')');
+      '\n   Сьогодні ' + b('+' + td.amt + ' грн') + (td.paid ? ' (уже в 🏦)' : ' (грядки ' + x.beds + ' з ' + REF.bedRuns + ', бандли ' + x.plots + ' з ' + REF.plotRuns + ')');
   });
   st.offers.filter(function (o) { return o.pledges[id]; }).forEach(function (o) {
     const my = o.pledges[id] || 0;
@@ -2780,7 +2781,7 @@ function myInvKeyboard(st, id) {
 function plotDetailText(st, p) {
   const c = st.cfg, x = offerInfo(st, p), r = refCfg(c), g = iplotGold(r, p), d = x.owners;
   const ids = Object.keys(p.shares), w = Math.max(5, ids.reduce(function (a, id) { return Math.max(a, nameOf(st, id).length); }, 0) + 1);
-  const bedsG = g.beds * REF.runs, plotsG = g.plots * REF.runs;
+  const bedsG = g.beds * REF.bedRuns, plotsG = g.plots * REF.plotRuns;
   const gu = function (gold) { return gold * c.uahPer1000 / 1000; }, gt = (TAX_CERTS[p.type] || 0) * CERT_GOLD / 7;
   const L = function (l, v) { return padR(l, 24) + padL(v, 9); }, line = '─'.repeat(33);
   const day = dayKey(Date.now(), c), week = Object.keys(p.days || {}).sort().slice(-7).reduce(function (a, k) { return a + Object.keys(p.days[k]).reduce(function (s, id) { return s + p.days[k][id]; }, 0); }, 0);
@@ -2792,7 +2793,7 @@ function plotDetailText(st, p) {
     '\n' + mono(padR('', w) + padL('Частка', 7) + padL('Вартість', 9) + padL('День', 6) + padL('Міс', 5) + '\n' +
       ids.map(function (id) { const s = shareOf(p, id); return padR(nameOf(st, id), w) + padL(pct(s), 7) + padL(num(p.shares[id]), 9) + padL(num(d * s), 6) + padL(Math.round(d * s * 30), 5); }).join('\n')) +
     '\n\n📊 ' + b('Як рахується') + ' (еталонний день)\n' + mono(
-      'За день (' + REF.runs + ' зборів), у гривнях:\n' +
+      'За день (грядки ' + REF.bedRuns + ', хробаки ' + REF.plotRuns + ' ' + plural(REF.plotRuns, ['збір', 'збори', 'зборів']) + '), у гривнях:\n' +
       (x.beds ? L(x.beds + ' грядки Cact/Turm', money(gu(bedsG))) + '\n' : '') +
       L(x.spots + ' місць ⅔бандл ⅓комп', money(gu(plotsG))) + '\n' + line + '\n' +
       L('Ділянка за день', money(x.uah)) + '\n' +
@@ -3897,7 +3898,7 @@ function appApi(e) {
       else if (body.action === 'tr') appTrade(st, user, a, q);
       else if (body.action === 'refSave') {
         if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
-        else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, refPick(a)); REF_OVR = st.cfg.ref;
+        else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, { bedRuns: REF.bedRuns, plotRuns: REF.plotRuns }, refPick(a)); REF_OVR = st.cfg.ref;
           Object.keys(st.people).forEach(function (u) { const p = st.people[u]; p.norm = normFor(st.cfg, p.share || 0); });
           q.out.push('📐 Еталон збережено · норми перераховано'); q.res = appRef(st, id); }
       }
@@ -4324,6 +4325,7 @@ function refPick(a) {
   if (BUNDLES[a.bundleCrop]) o.bundleCrop = String(a.bundleCrop);
   if (a.bundleShare !== undefined) o.bundleShare = Math.max(0, Math.min(1, +a.bundleShare || 0));
   if (a.runs !== undefined) o.runs = Math.max(1, Math.min(20, Math.round(+a.runs || 1)));
+  ['bedRuns', 'plotRuns'].forEach(function (k) { if (a[k] !== undefined) o[k] = Math.max(1, Math.min(20, Math.round(+a[k] || 1))); });
   return o;
 }
 function refNumbers(st, id) {
@@ -4348,7 +4350,7 @@ function appBuyPreview(st, id, oid) {
   return { oid: o.id, name: o.name, before: before, after: after, full: offerSum(o) >= o.price - 0.005 };
 }
 function appRef(st, id, draft) {
-  const was = REF_OVR, cur = Object.assign({}, REF_DEF, was || {}), now = refNumbers(st, id);
+  const was = REF_OVR, cur = Object.assign({}, REF_DEF, was || {}, { bedRuns: REF.bedRuns, plotRuns: REF.plotRuns }), now = refNumbers(st, id);
   let next = null;
   if (draft) { REF_OVR = Object.assign({}, cur, refPick(draft)); try { next = refNumbers(st, id); } finally { REF_OVR = was; } }
   return { ref: cur, def: REF_DEF, now: now, next: next, edit: String(id) === String(st.owner),
