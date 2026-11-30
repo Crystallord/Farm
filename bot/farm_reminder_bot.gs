@@ -295,6 +295,7 @@ function loadState() {
   st.cfg.taskGems = Object.assign({}, DEFAULTS.taskGems, st.cfg.taskGems || {});
   st.cfg.pet = Object.assign({}, DEFAULTS.pet, st.cfg.pet || {});
   st.cfg.chars = (st.cfg.chars || DEFAULTS.chars).map(function (c) { return Object.assign({}, c); });
+  st.cfg.ctasks = st.cfg.ctasks || []; CT_ST = st;
   st.pets = st.pets || {};          // uid -> pet (see PETS)
   if (st.offer) { st.offerSeq = (st.offerSeq || 0) + 1; st.offers = (st.offers || []).concat([Object.assign({ id: 'o' + st.offerSeq }, st.offer)]); if (st.msgs && st.msgs.offer) { st.msgs['offer:o' + st.offerSeq] = st.msgs.offer; delete st.msgs.offer; } delete st.offer; }
   st.offers = st.offers || [];      // open fundraisings for new investor plots (several at once)
@@ -923,7 +924,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1545'; // set by bump.sh on every push
+const BOT_VER = '30.11.1617'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -955,7 +956,7 @@ function charQuestMax(c, ch) { return QUESTS.reduce(function (a, q) { return a +
 function charOf(c, name) { return (c.chars || []).filter(function (x) { return x.name === name; })[0] || null; }
 function canQuest(ch, q) { return !q.gs || (+ch.gs || 0) >= q.gs; }
 function canDo(c, name, task, q) { const ch = charOf(c, name); if (!ch) return false; return task === 'dog' ? ch.auto !== false : !q || canQuest(ch, q); }
-const SRV = { am: 'America', asia: 'Asia' };
+const SRV = { am: 'America', asia: 'Asia', wow: 'WoW' };
 function charNames(c) { return (c.chars || []).map(function (x) { return x.name; }); }
 // whose character it is by default in the app: the owner's is the first one, the others' by a name that sounds the same (Марія → Maria)
 function myChar(st, id) {
@@ -1065,7 +1066,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   if (harvest) snowAdd(st, String(user.id), SNOW.harvest);
   if (harvest) { st.grown = st.grown || {}; st.grown[kind] = now + KINDS[kind].cycle(st.cfg) * 60000; st.grownMin = st.grownMin || {}; st.grownMin[kind] = KINDS[kind].cycle(st.cfg); } // when it is really ripe (the reminder may wait for the morning)
   Object.keys(st.count).sort().slice(0, -3).forEach(function (k) { delete st.count[k]; });
-  const gross = uahAmount, counts = harvest || kind === 'pet' || kind === 'quest' || kind === 'auto' || kind === 'invest'; // counts for the norm
+  const gross = uahAmount, counts = harvest || kind === 'pet' || kind === 'quest' || kind === 'auto' || kind === 'invest' || kind === 'task'; // counts for the norm
   if (pay === false) uahAmount = 0; // a quest / autofarm taken in crystals: counts for the norm, pays no UAH
   if (harvest) { const cut = goalsTake(st, String(user.id), uahAmount); uahAmount = money(uahAmount - cut); st._cut = money((st._cut || 0) + cut); }
   st.balance[user.id] = money((st.balance[user.id] || 0) + uahAmount);
@@ -1074,7 +1075,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     const r = b[user.id] = b[user.id] || { n: 0, uah: 0 };
     if (harvest) { r.n += 1; r.k = r.k || {}; const what = kind === 'beds' ? 'b_' + (st._crop || (nightFirst(st, kind, now) ? 'tc' : st.cfg.bedCrop)) : kind; r.k[what] = (r.k[what] || 0) + 1; } // what was harvested: who likes what
     if (counts) r.g = money((r.g !== undefined ? r.g : r.uah) + gross);
-    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); // where the money came from
+    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); if (kind === 'task') r.t = money((r.t || 0) + gross); // where the money came from
     r.uah += uahAmount;
   });
   if (harvest && pn && before < pn && doneToday(st, String(user.id), now) >= pn) snowAdd(st, String(user.id), SNOW.norm);
@@ -1630,7 +1631,8 @@ const WOW_HORDE = ['rfc']; // we play Alliance: Ragefire Chasm is inside Orgrimm
 function wowList(st) { return WOW_DUNGEONS.filter(function (d) { return WOW_HORDE.indexOf(d[0]) < 0 && +d[2].split('-')[0] <= st.cfg.wowMaxLvl; }); }
 function wowDone(st, uid, d) { return ((st.wowDone || {})[uid] || {})[d] || 0; }
 function wowGems(st, uid, d) { return wowDone(st, uid, d) ? st.cfg.wowRepeat : st.cfg.wowFirst; }
-function taskDef(id) { // a crystal task, or a WoW dungeon ('wd_<id>')
+function taskDef(id) { // a crystal task, a WoW dungeon ('wd_<id>') or the owner's own task ('c_<id>')
+  if (String(id).indexOf('c_') === 0) { const ct = ctById(CT_ST, String(id).slice(2)); return ct ? { id: id, game: ct.game === 'wow' ? 'wow' : 'ar', icon: ct.icon, label: ct.name, per: ct.chars.length ? 'за персонажа' : 'за раз', custom: true } : null; }
   if (String(id).indexOf('wd_') === 0) { const d = WOW_DUNGEONS.filter(function (x) { return x[0] === id.slice(3); })[0]; return d ? { id: id, game: 'wow', icon: '🏰', label: 'WoW: ' + d[1], per: 'за данж' } : null; }
   return TASKS.filter(function (y) { return y.id === id; })[0] || null;
 }
@@ -1680,6 +1682,7 @@ function _earnKeyboard(st, id, game) {
 // Approved: crystals go to the person and count for the day the task was done.
 function grantTask(st, x) {
   const t = taskDef(x.task); if (!t) return null;
+  if (isCustom(x.task)) return grantCustom(st, x);
   if (INCOME_TASKS[x.task]) return x.chars && x.chars.length ? grantIncome(st, x) : null;
   if (t.game === 'wow') x.gems = wowGems(st, x.uid, x.task.slice(3)); // first time or again: decided when approved
   const g = gemLog(st, x.day, x.uid), gems = x.gems;
@@ -1695,6 +1698,7 @@ function doTask(st, user, taskId, owner, q, edit, a) {
   if (String(owner) !== String(user.id)) { toast(q, 'Це завдання іншої людини. Відкрий свої: 💎 у /menu'); return; }
   const t = taskDef(taskId), p = person(st, user);
   if (!t) { toast(q, 'Такого завдання немає'); return; }
+  if (isCustom(taskId)) { doCustomTask(st, user, t, a || {}, q); return; }
   if (INCOME_TASKS[taskId]) { doIncomeTask(st, user, t, a || {}, q); return; }
   const x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: taskId, gems: t.game === 'wow' ? wowGems(st, String(user.id), taskId.slice(3)) : st.cfg.taskGems[taskId], day: dayKey(Date.now(), st.cfg), at: Date.now() };
   if (String(user.id) === String(st.owner)) { // the owner approves himself
@@ -1799,7 +1803,56 @@ function appChars(st, id, a, q) {
   });
   q.out.push('👥 Персонажів збережено');
 }
-function incomeLabel(x) { const qq = questById(x.quest); return x.task === 'quest' ? (qq ? qq.label : 'Квест') : 'Автоферма'; }
+// ➕ The owner's own tasks for any game: what to do, how often, on which characters, what it brings (game currency × sale price = UAH).
+// A task that comes back less often than once a day (period > 24 h) pays, but does not count for the day's norm.
+let CT_ST = null; // the state taskDef reads custom tasks from (set by loadState)
+function isCustom(id) { return String(id).indexOf('c_') === 0; }
+function ctById(st, id) { return ((st && st.cfg.ctasks) || []).filter(function (t) { return t.id === id; })[0] || null; }
+function ctHours(ct) { return ct.per === 'day' ? 24 : +ct.per || 0; }
+function ctInNorm(ct) { return ct.per === 'day' || ctHours(ct) <= 24; }
+function ctNext(st, ct, ch, now) { // when this character (or '_': the task itself) can do it again; 0 = now
+  const last = (((st.clast || {})[ct.id]) || {})[ch] || 0;
+  if (!last || !ct.per) return 0;
+  if (ct.per === 'day') return dayKey(last, st.cfg) === dayKey(now, st.cfg) ? nextHour(0) : 0;
+  const t = last + ctHours(ct) * 3600000; return t > now ? t : 0;
+}
+function ctUnits(st, ct, chars, now) { // who can do it now: the task's characters with the gear score, not on cooldown
+  if (!ct.chars.length) return ctNext(st, ct, '_', now) ? [] : ['_'];
+  return chars.filter(function (ch, i, a) { const c = charOf(st.cfg, ch); return a.indexOf(ch) === i && ct.chars.indexOf(ch) >= 0 && c && (+c.gs || 0) >= (ct.gs || 0) && !ctNext(st, ct, ch, now); });
+}
+function doCustomTask(st, user, t, a, q) {
+  const ct = ctById(st, t.id.slice(2)), now = Date.now(); if (!ct) { toast(q, 'Такого завдання немає'); return; }
+  const units = ctUnits(st, ct, (Array.isArray(a.chars) ? a.chars : []).map(String), now);
+  if (!units.length) { toast(q, ct.chars.length ? 'Обери персонажа, якому це вже можна' : '⏳ Ще не можна — дивись таймер'); return; }
+  const p = person(st, user), uah = money(ct.uah * units.length), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, chars: units[0] === '_' ? [] : units,
+    cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(now, st.cfg), at: now, uah: uah, gems: a.cur === 'uah' ? 0 : money(uah * st.cfg.gemPerUah) };
+  ctMark(st, ct, units, now); // the timer starts at once (also while waiting for approval)
+  if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', '➕ ' + esc(p.name) + ': ' + ct.icon + ' ' + b(esc(ct.name)) + (x.chars.length ? ' · ' + esc(x.chars.join(', ')) : '') + ' · ' + rewardText(x)); }
+  else { st.pend = (st.pend || []).concat([x]); toast(q, '⏳ Надіслано на підтвердження: ' + ct.name + ' ' + rewardText(x)); postPending(st); }
+}
+function ctMark(st, ct, units, now) { const L = st.clast = st.clast || {}, m = L[ct.id] = L[ct.id] || {}; units.forEach(function (u) { m[u] = now; }); }
+function grantCustom(st, x) {
+  const ct = ctById(st, x.task.slice(2)), t = taskDef(x.task); if (!ct || !t) return null;
+  const at = x.day === dayKey(Date.now(), st.cfg) ? Date.now() : x.at, g = gemLog(st, x.day, x.uid); g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + Math.max(1, (x.chars || []).length);
+  if (x.cur === 'gem') { x.gems = money(x.uah * st.cfg.gemPerUah); g.tasks[x.task] = money((g.tasks[x.task] || 0) + x.gems); x.gems = money(x.gems + gemBoost(st, x.uid, x.gems)); inv(st, x.uid).gems = money(inv(st, x.uid).gems + x.gems); snowAdd(st, String(x.uid), Math.round(x.gems * SNOW.perGem)); }
+  if (ctInNorm(ct)) credit(st, { id: x.uid }, 'task', x.uah, at, x.cur === 'uah');
+  else if (x.cur === 'uah') st.balance[x.uid] = money((st.balance[x.uid] || 0) + x.uah); // > 24 h: paid, outside the norm
+  return t;
+}
+function appCtask(st, id, a, q) { // the owner adds or removes his own tasks
+  if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  const L = st.cfg.ctasks = st.cfg.ctasks || [];
+  if (a.del) { st.cfg.ctasks = L.filter(function (t) { return t.id !== String(a.del); }); q.out.push('🗑 Завдання прибрано'); return; }
+  const name = String(a.name || '').trim().slice(0, 40), game = ['am', 'asia', 'wow', 'other'].indexOf(a.game) >= 0 ? a.game : 'am';
+  if (!name) { q.out.push('Напиши, що робимо'); return; }
+  const per = a.per === 'day' ? 'day' : Math.max(0, Math.min(24 * 30, Math.round(+a.per || 0)));
+  const amt = Math.max(0, +a.amt || 0), price = Math.max(0, +a.price || 0), uah = money(amt * price / 1000);
+  if (!uah) { q.out.push('Вкажи, скільки приносить'); return; }
+  const chars = (Array.isArray(a.chars) ? a.chars : []).map(String).filter(function (n) { return charOf(st.cfg, n); });
+  L.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: String(a.icon || '⭐').slice(0, 4), name: name, game: game, per: per, chars: chars, gs: Math.max(0, Math.round(+a.gs || 0)), amt: amt, price: price, uah: uah });
+  q.out.push('➕ Нове завдання: ' + name);
+}
+function incomeLabel(x) { if (isCustom(x.task)) { const t = taskDef(x.task); return t ? t.label : 'Завдання'; } const qq = questById(x.quest); return x.task === 'quest' ? (qq ? qq.label : 'Квест') : 'Автоферма'; }
 // 🍬 Treats: real sweets for real hryvnias (store prices without discounts, 28.11.2026). The basket is paid from the UAH balance;
 // the owner gets a private message with what to hand out and a "handed out" button.
 const TREATS = [
@@ -1842,7 +1895,7 @@ function pendingText(st) {
   if (!list.length) return GEM + ' Усі завдання перевірено ✅';
   return GEM + ' ' + b('На підтвердження: ' + list.length) + '\n\n' + list.slice(0, 15).map(function (x, i) {
     const t = taskDef(x.task) || { icon: '?', label: x.task };
-    if (INCOME_TASKS[x.task]) return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(incomeLabel(x)) + ' · ' + esc((x.chars || []).join(', ')) + ' · ' + rewardText(x) + ' (' + hhmm(x.at) + ')';
+    if (INCOME_TASKS[x.task] || isCustom(x.task)) return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(incomeLabel(x)) + ' · ' + esc((x.chars || []).join(', ')) + ' · ' + rewardText(x) + ' (' + hhmm(x.at) + ')';
     return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(t.label) + ' · +' + x.gems + ' ' + GEM + ' (' + hhmm(x.at) + ')';
   }).join('\n') + (list.length > 15 ? '\n…і ще ' + (list.length - 15) : '');
 }
@@ -3982,6 +4035,7 @@ function appApi(e) {
       }
       else if (body.action === 'look') appLook(st, id, a, q);
       else if (body.action === 'chars') appChars(st, id, a, q);
+      else if (body.action === 'ctask') appCtask(st, id, a, q);
       else if (body.action === 'tr') appTrade(st, user, a, q);
       else if (body.action === 'refSave') {
         if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
@@ -4103,6 +4157,8 @@ function appTasks(st, id) {
         sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
         quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
+    ct: (st.cfg.ctasks || []).map(function (t) { const now = Date.now(); return { id: 'c_' + t.id, icon: t.icon, label: t.name, game: t.game, per: t.per, norm: ctInNorm(t), chars: t.chars, gs: t.gs, uah: t.uah, amt: t.amt, price: t.price,
+      next: t.chars.length ? t.chars.reduce(function (o, ch) { o[ch] = ctNext(st, t, ch, now); return o; }, {}) : { _: ctNext(st, t, '_', now) }, wait: waitOf('c_' + t.id) }; }),
     wow: wowList(st).map(function (d) { return { id: 'wd_' + d[0], icon: '🏰', label: d[1], lvl: d[2], gems: wowGems(st, id, d[0]), done: wowDone(st, id, d[0]), wait: waitOf('wd_' + d[0]) }; }),
     waitGems: pend.reduce(function (a, x) { return a + x.gems; }, 0), waitN: pend.length,
     approve: String(id) === String(st.owner) ? (st.pend || []).map(function (x) { const t = taskDef(x.task) || { icon: '?', label: x.task }; return { id: x.id, uid: String(x.uid), who: nameOf(st, x.uid), icon: t.icon, label: t.label, gems: x.gems, at: hhmm(x.at) }; }) : null,
@@ -4484,7 +4540,7 @@ function appState(st, id) {
   return {
     me: { id: id, name: p.name, female: !!p.female, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
-      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0) }; })(), // the rest of "done" is the farm
+      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0) }; })(), // the rest of "done" is the farm
       invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
       wallet: money((st.invWallet || {})[id] || 0) },
     petStage: pet ? pet.stage || 'ok' : 'none',
