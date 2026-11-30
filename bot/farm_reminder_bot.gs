@@ -328,6 +328,20 @@ function loadState() {
     });
     st.cfg.fixExtra1130 = true;
   }
+  if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
+    (st.cfg.ctasks || []).forEach(function (ct) {
+      const m = (st.clast || {})[ct.id] || {};
+      Object.keys(m).forEach(function (ch) {
+        const at = m[ch], day = dayKey(at, st.cfg), c = charOf(st.cfg, ch), uid = String((c && c.uid) || st.owner);
+        ['d:' + day, 'w:' + weekKey(day), 'm:' + monthKey(at)].forEach(function (key) {
+          const r = ((st.stats[key] || {})[uid]); if (!r) return;
+          const G = r.gm = r.gm || {}, g = G[ct.game || 'wow'] = G[ct.game || 'wow'] || {}, k = 'c_' + ct.id;
+          if (!g[k]) g[k] = money(ct.uah);
+        });
+      });
+    });
+    st.cfg.fixGm1130 = true;
+  }
   if (!st.cfg.daruAll) { st.cfg.chars.forEach(function (c) { c.daru = true; }); st.cfg.daruAll = true; } // 17.11: everyone has Daru
   if (!st.fixBeds1123 && st.timers) { // 23.11: the seedbeds were switched to another crop while a Cactus timer ran
     st.fixBeds1123 = true;
@@ -938,7 +952,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.2232'; // set by bump.sh on every push
+const BOT_VER = '30.11.2234'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
