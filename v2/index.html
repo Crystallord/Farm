@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1707';
+const APP_VER='30.11.1829';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -849,7 +849,7 @@ function cropBonus(){const B=S.farm.bonus||{},t=[];if(B.early&&new Date().getHou
 function cropRow(c,pre){return `<div class="xr" id="${pre}${c.id}"><div class="xi">${c.icon.split(/(?=[\uD800-\uDBFF])/)[0]}</div>
  <div><b>${c.name}</b><span class="tag">America</span><span class="xs">${c.crop||''}</span><span class="xs ok cm"></span>${pre==='c_'?cropBonus().replace('rw bon','xs bon'):''}</div><button class="hbtn"></button></div>`}
 function renderCrops(){const L=[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b));
- $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>грядки й хробаки</small></div>${L.map(c=>cropRow(c,'c_')).join('')}</div>`;
+ $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}</div>`;
  for(const c of S.farm.crops){const el=$('c_'+c.id),b=el.querySelector('button');b.onclick=e=>{e.stopPropagation();harvest(c,el.querySelector('.xi'))};
   b.onpointerenter=()=>preview(c.uah);b.onpointerleave=()=>preview();b.ontouchstart=()=>preview(c.uah)}
  tickCrops()}
@@ -940,7 +940,7 @@ function renderTasks(){const T=S.tasks,I=T.inc;
  let h='';
  const CT=(T.ct||[]).filter(ctVisible),ctNow=CT.filter(t=>ctFree(t).length),ctLater=CT.filter(t=>!ctFree(t).length);
  {const L=game==='wow'?[]:arOrder(T.ar).filter(srvOk),inc=L.filter(t=>t.inc),rest=L.filter(t=>!t.inc);
-  const items=[...inc.map(t=>({v:taskUah(t),h:row(t)})),...ctNow.map(t=>({v:t.uah*Math.max(1,ctFree(t).filter(x=>x!=='_').length),h:ctRow(t)}))].sort((a,b)=>b.v-a.v).map(x=>x.h).concat(rest.map(row));
+  const items=[...inc.map(t=>({v:taskUah(t),h:row(t)})),...ctNow.map(t=>({v:t.uah*Math.max(1,ctFree(t).filter(x=>x!=='_').length),h:ctRow(t)}))].sort((a,b)=>b.v-a.v).map(x=>x.h).concat([...rest].sort((a,b)=>b.gems-a.gems).map(row)); // ₴ first, then 💎 only
   if(items.length)h+=`<div class="gl">⭐ Можна зараз · найвигідніші зверху</div><div class="card xcard">${items.join('')}</div>`}
  {const cr=game==='all'||game==='am'?[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b)).map(c=>cropRow(c,'x_')):[];const cl=ctLater.sort((a,b)=>ctWhen(a)-ctWhen(b)).map(t=>ctRow(t,1));
   if(cr.length||cl.length)h+=`<div class="gl">⏳ За таймером</div><div class="card xcard">${[...cr,...cl].join('')}</div>`}
@@ -985,7 +985,7 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
    <div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div></div>`}).join('')}</div>`:'')+
   (later.length?`<div class="gl">🗓 Далі сьогодні</div><div class="card" style="padding:4px 14px">${later.slice(0,6).map(r=>`<div class="qtl"><span class="h">${hm(r.w.s)}<small>за ${left((r.w.s-now)/60000)}</small></span><span>${r.q.label}<small>${left((r.w.e-r.w.s)/60000)} · ${SN(r.w)} · ${r.chs.join(', ')}</small></span><span class="amt">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`).join('')}</div>`:'');
  box.querySelectorAll('[data-qw]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.qw)});
- renderFrec(liveU,later);
+ renderFrec(liveU,later);renderRdyQ(liveU);
 }
 // ⭐ on the farm tab: what pays now — a quest that is open now, then the best task you can do any time
 function srvTags(task,q){const I=S.tasks.inc;if(!I)return '<span class="tag">America</span>';const set=new Set(incMyChars(task,q).map(ch=>chInfo(ch).srv));return [...set].map(v=>`<span class="tag ${v==='asia'?'asia':''}">${v==='asia'?'Asia':'America'}</span>`).join('')||'<span class="tag">America</span>'}
@@ -993,7 +993,7 @@ function taskAmt(t){const I=S.tasks.inc,R=I?I.rate:2;if(!t.inc)return `+${t.gems
  const m=Math.max(...I.quests.filter(q=>!q.sch).map(q=>q.uah));return `${up(m)} ₴<small>${up(m*R)} 💎</small>`}
 function taskSub(t){if(t.id==='dog')return 'завжди · без обмежень';if(t.id==='quest')return 'WS, Aegis — будь-коли';if(t.id==='daily')return 'щодня · '+t.per;return t.per}
 function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks.inc,R=I.rate,now=Date.now(),rows=[];let k=0;
- for(const r of live)rows.push({go:()=>incSheet(S.tasks.ar.find(x=>x.id==='quest'),r.q.id),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><span class="xs">${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`});
+ if(0)for(const r of live)rows.push({go:()=>incSheet(S.tasks.ar.find(x=>x.id==='quest'),r.q.id),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><span class="xs">${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`});
  const cts=(S.tasks.ct||[]).filter(t=>ctMine(t).length&&ctFree(t).length).map(t=>({v:t.uah*Math.max(1,ctFree(t).filter(x=>x!=='_').length),go:()=>{CQ=null;ctSheet(t)},h:`<div class="xi ${(CTG[t.game]||CTG.am)[1]}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b><span class="tag ${(CTG[t.game]||CTG.am)[1]}">${(CTG[t.game]||CTG.am)[0]}</span>${t.norm?'':'<span class="out">поза нормою</span>'}<span class="xs">${ctPer(t)}</span></div><div class="xa">${up(t.uah)} ₴<small>${up(t.uah*R)} 💎</small></div>`}));
  const incs=arOrder(S.tasks.ar).filter(t=>t.inc).map(t=>({v:taskUah(t),t}));
  for(const x of [...incs,...cts].sort((a,b)=>b.v-a.v)){if(x.t){const t=x.t;rows.push({go:()=>taskGo(t),h:`<div class="xi">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`})}else rows.push(x)}
@@ -1004,6 +1004,11 @@ function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks
  el.style.display=top.length?'block':'none';
  el.querySelectorAll('[data-fr]').forEach(x=>x.onclick=()=>{hap('light');top[+x.dataset.fr].go()});
  $('frall').onclick=()=>{hap('light');document.querySelector('.tab[data-v="tasks"]').click()}}
+// ⚡ quests that are on or start within 10 min go to "Готово зараз" on the first screen
+function renderRdyQ(live){const box=$('rdyq');if(!box)return;const I=S.tasks.inc,R=I.rate,now=Date.now();
+ box.innerHTML=live.map(r=>{const on=r.w.s<=now,a=(r.w.srv||'am')==='asia';return `<div class="xr" data-rq="${r.q.id}"><div class="xi ${a?'asia':''}">${QI[r.q.id]||'⚔️'}</div><div><b>${r.q.label}</b><span class="tag ${a?'asia':''}">${a?'Asia':'America'}</span><span class="lvb ${on?'':'soon'}">${on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span>
+  <span class="xs">${on?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')} · ${up(r.v)} ₴</span></div><button class="hbtn">Відмітити</button></div>`}).join('');
+ box.querySelectorAll('[data-rq]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.rq)})}
 const QI={cr:'🩸',gr:'👻',halcy:'🏰',rd:'🐉',ws:'🐋',aegis:'🛡'};
 setInterval(()=>{try{if(S)renderSched()}catch(e){}},30000); // countdowns
 function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');IQ={t,quest:t.id==='quest'?(qid||null):'auto',chars:new Set()};incMine();incDraw()}
