@@ -647,6 +647,19 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .fr-garland{--frc:conic-gradient(#ff4d4d 0 12%,#2f6b3a 12% 13%,#ffd84a 13% 25%,#2f6b3a 25% 26%,#4dd2ff 26% 38%,#2f6b3a 38% 39%,#5ee07a 39% 51%,#2f6b3a 51% 52%,#ff4d4d 52% 64%,#2f6b3a 64% 65%,#ffd84a 65% 77%,#2f6b3a 77% 78%,#4dd2ff 78% 90%,#2f6b3a 90% 91%,#5ee07a 91%)}.fr-garland::after{animation:spin 6s steps(8) infinite}
 .sgrid .wint{position:absolute;top:4px;right:6px;font-size:11px}
 .tl{animation:blink 1.2s ease-in-out infinite}.star{animation:pulse3 2s ease-in-out infinite;transform-origin:center}
+/* 30.11: compact — no streak pill in the header, a one-line streak card, tighter cards */
+.hb .hs{display:none!important}body.winter .hb .hsn{grid-column:2}
+.wrap{gap:10px}.card{padding:12px 13px;border-radius:20px}
+.card.top{display:flex;align-items:center;gap:12px;padding:10px 13px}
+.card.top .streak{flex:none;gap:8px}.card.top .bigfl{font-size:26px}
+.card.top .sline{font-size:12.5px;white-space:nowrap}.card.top .sline b{font-size:16px}.card.top .sk small{font-size:10.5px;white-space:nowrap}
+.card.top .days{flex:1;margin:0;gap:3px;min-width:0}.card.top .d{min-width:0;overflow:hidden;letter-spacing:-.02em}.card.top .d{font-size:8.5px}.card.top .d i{height:7px;margin-bottom:2px}
+.dsh>b{font-size:15px}.dinc b{font-size:27px}.dinc span{font-size:12px}
+.dg{margin-top:8px;padding-top:8px}.dgh{font-size:13px;margin-bottom:4px}.dgh small{font-size:11px}
+.dgb{height:15px;border-radius:5px}.dgl{margin-top:4px;gap:2px 10px}.dgl span{font-size:11.5px}.dgl i{width:9px;height:9px}
+#dgames{margin-bottom:8px}
+.rdy{padding:10px 13px}.rh b{font-size:15px}.xr{padding:7px 0;gap:9px;grid-template-columns:38px 1fr auto}.xi{width:38px;height:38px;font-size:19px;border-radius:12px}
+.xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
   <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
@@ -759,7 +772,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.2234';
+const APP_VER='30.11.2239';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -833,11 +846,11 @@ function renderTop(){const me=S.me,w=S.farm.week,done=w[w.length-1].ok,mp=P(me.i
  $('flame2').classList.toggle('dim',!done);
  $('sd').textContent=me.streak;$('sdw').textContent=plural(me.streak,['день','дні','днів']);
  $('flame').classList.toggle('dim',!done);
- $('days').innerHTML=w.map((d,i)=>`<div class="d ${d.ok?'on':''} ${i===w.length-1?'today':''}"><i></i>${i===w.length-1?'Сьог.':WD[new Date(d.day+'T12:00:00').getDay()]}</div>`).join('');
+ $('days').innerHTML=w.map((d,i)=>`<div class="d ${d.ok?'on':''} ${i===w.length-1?'today':''}"><i></i>${i===w.length-1?'Сьог':WD[new Date(d.day+'T12:00:00').getDay()]}</div>`).join('');
  roll($('uah'),me.balance);roll($('gem'),me.gems);streakWarn()}
 function streakWarn(){if(!S)return;const w=S.farm.week,el=$('sw');
- if(w[w.length-1].ok){el.textContent='Вогник горить! Завтра буде '+(S.me.streak+1);el.className='';return}
- const n=new Date(),h=23-n.getHours(),m=59-n.getMinutes();el.textContent=`Ще ${h} год ${m} хв, щоб зберегти вогник`;el.className='warn'}
+ if(w[w.length-1].ok){el.textContent='Горить! Завтра '+(S.me.streak+1);el.className='';return}
+ const n=new Date(),h=23-n.getHours(),m=59-n.getMinutes();el.textContent=`згасне за ${h} год ${m} хв`;el.className='warn'}
 function ticks(){const g=$('ticks');g.innerHTML='';if(!S.me.norm)return;const step=Math.min(...S.farm.crops.map(c=>c.uah||99))/S.me.norm;if(!(step>0.04))return;
  for(let a=step;a<.999;a+=step)g.insertAdjacentHTML('beforeend',`<span class="tk" style="left:calc(${a*100}% - 1px)"></span>`)}
 // 📊 the day: total income (top right), the norm below it, then each game with its categories (largest first, captions in the same order)
