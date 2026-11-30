@@ -866,7 +866,7 @@ function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.
  const rows=Object.entries(G).map(([g,o])=>{const L=Object.entries(o).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]);return {g,L,t:L.reduce((a,[,v])=>a+v,0)}}).filter(r=>r.t>0.004).sort((a,b)=>b.t-a.t);
  const tot=rows.reduce((a,r)=>a+r.t,0),mx=Math.max(0.01,...rows.map(r=>r.t));
  $('dtot').textContent=fmt(Math.round(tot))+' ₴';
- const n=$('dnorm');if(!me.norm){n.textContent='';}else if(me.done>=me.norm){n.className='';n.textContent=`норма ${fmt(me.norm)} ✓ ×${(me.done/me.norm).toFixed(1).replace('.',',')}`}else{n.className='no';n.textContent=`норма ${fmt(me.norm)} · ще ${fmt(Math.round(me.norm-me.done))} ₴`}
+ const n=$('dnorm');if(!me.norm){n.textContent='';}else if(me.done>=me.norm){n.className='';n.textContent=`норма ${fmt(me.norm)} ✓ ×${(me.done/me.norm).toFixed(1).replace('.',',')}`}else{n.className='no';n.textContent=`норма ${fmt(me.norm)} · ще ${fmt(Math.max(1,Math.round(me.norm-me.done)))} ₴`}
  $('dgames').innerHTML=rows.length?rows.map(r=>`<div class="dg"><div class="dgh"><span>${DGAME[r.g]||r.g}</span><span>${fmt(Math.round(r.t))} ₴ <small>${Math.round(r.t/tot*100)}%</small></span></div>
   <div class="dgb" style="width:${Math.max(4,r.t/mx*100)}%">${r.L.map(([k,v])=>`<s class="${cat(k).c}" style="flex:${v}"></s>`).join('')}</div>
   <div class="dgl">${r.L.map(([k,v])=>{const c=cat(k);return `<span><i class="${c.c}"></i>${c.l} <b>${fmt(Math.round(v))}</b></span>`}).join('')}${r.L.some(([k])=>cat(k).out)?'<span class="out">поза нормою</span>':''}</div></div>`).join(''):'<div class="dg"><span class="m" style="font-weight:800;color:var(--mute)">Сьогодні ще нічого — перший збір чекає 🌱</span></div>'}
@@ -877,7 +877,7 @@ function renderRing(){const me=S.me,p=me.norm?Math.min(1,me.done/me.norm):0;tick
  renderDash();countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
  const rest=me.norm-me.done,L=$('left'),step=Math.max(...S.farm.crops.map(c=>c.uah));
  if(rest<=0){L.textContent='Норму виконано! 🎉';L.className='left done'}
- else{const n=Math.ceil(rest/step);L.textContent=n<=1?'Ще 1 збір — і норма!':`Ще ${fmt(Math.ceil(rest-0.005))} ₴ · ~${n} ${plural(n,['збір','збори','зборів'])}`;L.className='left'}
+ else{const n=Math.ceil(rest/step);L.textContent=n<=1?'Ще 1 збір — і норма!':`Ще ${fmt(Math.max(1,Math.round(rest)))} ₴ · ~${n} ${plural(n,['збір','збори','зборів'])}`;L.className='left'}
  $('ms').textContent=p>=1?'🔥 зараховано':'🏁 → 🔥 '+(me.streak+1)}
 function readyUah(){return S.farm.crops.filter(c=>!leftMs(c)).reduce((a,c)=>a+c.uah,0)}
 let previewing=0;
