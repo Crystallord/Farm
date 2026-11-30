@@ -1327,11 +1327,11 @@ function addDays(day, n) { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(
 function weekday(day) { return WD[new Date(day + 'T00:00:00Z').getUTCDay()]; }
 function rnd(lo, hi) { return lo + Math.floor(Math.random() * (hi - lo + 1)); }
 function pad(t, n, left) { t = String(t); while (t.length < n) t = left ? ' ' + t : t + ' '; return t; }
-function bucketSum(bucket) { return Object.keys(bucket || {}).reduce(function (a, id) { return a + bucket[id].uah; }, 0); }
+function bucketSum(bucket) { return Object.keys(bucket || {}).reduce(function (a, id) { return a + earnedOf(bucket[id]); }, 0); }
 // rows: [{ label, bucket, mark }] -> numbers per person and total, the best row, totals per person
 function statData(st, rows) {
   const ids = Object.keys(st.people);
-  const cells = rows.map(function (r) { return ids.map(function (id) { return r.bucket && r.bucket[id] ? Math.round(r.bucket[id].uah) : 0; }); });
+  const cells = rows.map(function (r) { return ids.map(function (id) { return r.bucket && r.bucket[id] ? Math.round(earnedOf(r.bucket[id])) : 0; }); });
   const vals = cells.map(function (c) { return c.reduce(function (a, v) { return a + v; }, 0); });
   const tot = ids.map(function (id, i) { return cells.reduce(function (a, c) { return a + c[i]; }, 0); });
   const sum = tot.reduce(function (a, v) { return a + v; }, 0), max = Math.max.apply(null, vals.concat([0]));
