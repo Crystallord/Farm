@@ -322,6 +322,7 @@ function loadState() {
         ['d:' + day, 'w:' + weekKey(day), 'm:' + monthKey(at)].forEach(function (key) {
           const b = st.stats[key] = st.stats[key] || {}, r = b[uid] = b[uid] || { n: 0, uah: 0 };
           if (r.g === undefined) r.g = r.uah; r.x = money((r.x || 0) + ct.uah); if (!gem) r.uah = money(r.uah + ct.uah);
+          const G = r.gm = r.gm || {}, gg = G[ct.game || 'wow'] = G[ct.game || 'wow'] || {}; gg['c_' + ct.id] = money((gg['c_' + ct.id] || 0) + ct.uah);
         });
       });
     });
@@ -937,7 +938,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.2203'; // set by bump.sh on every push
+const BOT_VER = '30.11.2228'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1017,6 +1018,11 @@ function grantIncome(st, x) {
     inv(st, x.uid).gems = money(inv(st, x.uid).gems + x.gems);
     snowAdd(st, String(x.uid), Math.round(x.gems * SNOW.perGem)); // ❄️ winter
   }
+  st._gm = (x.chars || []).map(function (ch) { const cc = charOf(c, ch); return [(cc && cc.srv) || 'am', q ? 'quest' : 'auto', 0]; });
+  { // each character's share, by its server
+    let i = 0; (x.chars || []).forEach(function (ch) { const g1 = q ? questGold(c, q, (D[ch].n[q.id] || 0) <= 1) : c.autoGold; st._gm[i++][2] = goldUah(c, g1); });
+    const sum = st._gm.reduce(function (a, e) { return a + e[2]; }, 0); if (sum && Math.abs(sum - x.uah) > 0.01) st._gm.forEach(function (e) { e[2] = money(e[2] * x.uah / sum); });
+  }
   credit(st, { id: x.uid }, q ? 'quest' : 'auto', x.uah, x.day === dayKey(Date.now(), c) ? Date.now() : x.at, x.cur === 'uah'); // counts for the day's norm either way
   return t;
 }
@@ -1063,6 +1069,13 @@ function harvestGemFor(st, kind, now) {
   const g = st.cfg.harvestGem || 0;
   return KINDS[kind].cycle(hcfg(st, kind, now)) <= 60 ? g / 2 : g;
 }
+function gameAdd(st, uid, at, game, cat, uah) {
+  const day = dayKey(at, st.cfg);
+  ['d:' + day, 'w:' + weekKey(day), 'm:' + monthKey(at)].forEach(function (key) {
+    const b = st.stats[key] = st.stats[key] || {}, r = b[uid] = b[uid] || { n: 0, uah: 0 }, G = r.gm = r.gm || {}, g = G[game] = G[game] || {};
+    g[cat] = money((g[cat] || 0) + (+uah || 0));
+  });
+}
 function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
   if (harvest) {
@@ -1092,6 +1105,11 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); if (kind === 'task') r.t = money((r.t || 0) + gross); if (kind === 'extra') { r.x = money((r.x || 0) + gross); if (r.g === undefined) r.g = r.uah; } // where the money came from ('extra': earned, but outside the norm — r.g, the norm, stays apart from r.uah)
     r.uah += uahAmount;
   });
+  { // 🎮 the day's income by game and category (for the dashboard): callers may set st._gm = [[game, category, uah], …]
+    const GK = { pet: 1, invest: 1, quest: 1, auto: 1, task: 1, extra: 1 };
+    if (harvest || GK[kind]) { const L = st._gm || [['am', harvest ? 'farm' : kind, gross]]; L.forEach(function (e) { gameAdd(st, String(user.id), now, e[0], e[1], e[2]); }); }
+    delete st._gm;
+  }
   if (harvest && pn && before < pn && doneToday(st, String(user.id), now) >= pn) snowAdd(st, String(user.id), SNOW.norm);
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
   const keys = Object.keys(st.stats).sort(); // keep ~70 days, 12 weeks and 13 months
@@ -1895,6 +1913,7 @@ function grantCustom(st, x) {
   const ct = ctById(st, x.task.slice(2)), t = taskDef(x.task); if (!ct || !t) return null;
   const at = x.day === dayKey(Date.now(), st.cfg) ? Date.now() : x.at, g = gemLog(st, x.day, x.uid); g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + Math.max(1, (x.chars || []).length);
   if (x.cur === 'gem') { x.gems = money(x.uah * st.cfg.gemPerUah); g.tasks[x.task] = money((g.tasks[x.task] || 0) + x.gems); x.gems = money(x.gems + gemBoost(st, x.uid, x.gems)); inv(st, x.uid).gems = money(inv(st, x.uid).gems + x.gems); snowAdd(st, String(x.uid), Math.round(x.gems * SNOW.perGem)); }
+  st._gm = [[ct.game || 'am', 'c_' + ct.id, x.uah]];
   if (ctInNorm(ct)) credit(st, { id: x.uid }, 'task', x.uah, at, x.cur === 'uah');
   else credit(st, { id: x.uid }, 'extra', x.uah, at, x.cur === 'uah'); // > 24 h: earned and in the stats, but it does not close the norm
   return t;
@@ -4606,6 +4625,7 @@ function appState(st, id) {
     me: { id: id, name: p.name, female: !!p.female, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
       src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
+      games: ((st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}).gm || null, // 🎮 { am: { farm, pet, auto, quest, invest, c_<id> }, asia: …, wow: … }
       invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
       wallet: money((st.invWallet || {})[id] || 0) },
     petStage: pet ? pet.stage || 'ok' : 'none',

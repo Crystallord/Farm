@@ -209,6 +209,15 @@ body{padding-bottom:96px}
 .top .days{margin-top:10px}
 /* norm bar */
 .normc{padding:12px 14px}
+#srcl{display:none!important}#dgames{margin-bottom:12px}
+.dsh{display:flex;justify-content:space-between;align-items:flex-start}.dsh>b{font-size:17px;margin-top:4px}
+.dinc{text-align:right}.dinc b{display:block;font-size:32px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}.dinc span{font-size:13px;font-weight:900;color:#1f8a47}.dinc span.no{color:#d9822b}
+.dg{margin-top:12px;padding-top:10px;border-top:1px solid #f3e6d4}.dg:first-child{border:0;padding-top:4px}
+.dgh{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:14px;margin-bottom:6px}.dgh small{color:var(--mute);font-size:12px;font-weight:800}
+.dgb{display:flex;height:20px;gap:2px;min-width:12px}.dgb s{display:block;height:100%;text-decoration:none}
+.dgl{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px}.dgl span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#6b5540}.dgl b{color:var(--ink)}.dgl i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.dgl .out{font-size:10px;font-weight:900;color:#b07a2a;background:#fff1d6;border-radius:6px;padding:1px 6px}
+.sto{background:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 4px,transparent 4px 9px),linear-gradient(90deg,#ffc58a,#ff8a1f)}
 .nh{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;color:var(--mute);font-size:13px}
 .nh b{color:var(--ink)}.nh span b{font-size:17px;font-variant-numeric:tabular-nums}
 .bar{position:relative;height:26px;border-radius:13px;background:#f3e9dc;margin:8px 0 8px;overflow:hidden}
@@ -648,8 +657,10 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
     <div class="days" id="days"></div>
   </div>
   <div class="card normc" id="rb">
-    <div class="nh"><b>Норма сьогодні</b><span><b id="earn">0</b> / <span id="norm">0</span> ₴</span></div>
-    <div class="bar"><i class="gh" id="ghost"></i><i class="fl" id="prog"></i><div id="ticks"></div><span class="pc"><span id="pv">0</span>%</span></div>
+    <div class="dsh"><b>Сьогодні</b><div class="dinc"><b id="dtot">0 ₴</b><span id="dnorm"></span></div></div>
+    <div id="dgames"></div>
+    <div class="nh" style="display:none"><b>Норма сьогодні</b><span><b id="earn">0</b> / <span id="norm">0</span> ₴</span></div>
+    <div class="bar" style="display:none"><i class="gh" id="ghost"></i><i class="fl" id="prog"></i><div id="ticks"></div><span class="pc"><span id="pv">0</span>%</span></div>
     <div class="srcl" id="srcl"></div>
     <div class="nf"><span class="left" id="left">…</span><span class="nx" id="ms"></span></div>
   </div>
@@ -748,7 +759,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.2203';
+const APP_VER='30.11.2228';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -829,11 +840,28 @@ function streakWarn(){if(!S)return;const w=S.farm.week,el=$('sw');
  const n=new Date(),h=23-n.getHours(),m=59-n.getMinutes();el.textContent=`Ще ${h} год ${m} хв, щоб зберегти вогник`;el.className='warn'}
 function ticks(){const g=$('ticks');g.innerHTML='';if(!S.me.norm)return;const step=Math.min(...S.farm.crops.map(c=>c.uah||99))/S.me.norm;if(!(step>0.04))return;
  for(let a=step;a<.999;a+=step)g.insertAdjacentHTML('beforeend',`<span class="tk" style="left:calc(${a*100}% - 1px)"></span>`)}
+// 📊 the day: total income (top right), the norm below it, then each game with its categories (largest first, captions in the same order)
+const DCAT={farm:['Збір','sf'],pet:['Улюбленець','sp'],auto:['Автоферма','sa'],quest:['Квести','sq'],invest:['Інвестиції','si'],extra:['Поза нормою','sx'],task:['Завдання','st']};
+const DGAME={am:'🌾 ArcheRage · America',asia:'🌏 ArcheRage · Asia',wow:'⚗️ World of Warcraft',other:'⭐ Інше'};
+function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.games||{})),sumCat=c=>Object.values(G).reduce((a,g)=>a+(g[c]||0),0);
+ // income from before the games were tracked: what the categories say, minus what the games already hold
+ const farm=Math.max(0,me.done-(s.auto||0)-(s.quest||0)-(s.invest||0)-(s.pet||0)-(s.task||0)),want={farm,pet:s.pet||0,auto:s.auto||0,quest:s.quest||0,invest:s.invest||0};
+ for(const [c,v] of Object.entries(want)){const r=+(v-sumCat(c)).toFixed(2);if(r>0.009){G.am=G.am||{};G.am[c]=(G.am[c]||0)+r}}
+ const tk=(s.task||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(tk>0.009){G.other=G.other||{};G.other.task=(G.other.task||0)+tk}
+ const xk=(s.extra||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&!((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(xk>0.009){G.other=G.other||{};G.other.extra=(G.other.extra||0)+xk}
+ const cat=k=>{if(DCAT[k])return {l:DCAT[k][0],c:DCAT[k][1],out:k==='extra'};const t=(S.tasks.ct||[]).find(x=>x.id===k);return t?{l:t.label,c:t.norm?'st':'sto',out:!t.norm}:{l:'Завдання',c:'st'}};
+ const rows=Object.entries(G).map(([g,o])=>{const L=Object.entries(o).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]);return {g,L,t:L.reduce((a,[,v])=>a+v,0)}}).filter(r=>r.t>0.004).sort((a,b)=>b.t-a.t);
+ const tot=rows.reduce((a,r)=>a+r.t,0),mx=Math.max(0.01,...rows.map(r=>r.t));
+ $('dtot').textContent=fmt(Math.round(tot*100)/100)+' ₴';
+ const n=$('dnorm');if(!me.norm){n.textContent='';}else if(me.done>=me.norm){n.className='';n.textContent=`норма ${fmt(me.norm)} ✓ ×${(me.done/me.norm).toFixed(1).replace('.',',')}`}else{n.className='no';n.textContent=`норма ${fmt(me.norm)} · ще ${fmt(+(me.norm-me.done).toFixed(2))} ₴`}
+ $('dgames').innerHTML=rows.length?rows.map(r=>`<div class="dg"><div class="dgh"><span>${DGAME[r.g]||r.g}</span><span>${fmt(+r.t.toFixed(2))} ₴ <small>${Math.round(r.t/tot*100)}%</small></span></div>
+  <div class="dgb" style="width:${Math.max(4,r.t/mx*100)}%">${r.L.map(([k,v])=>`<s class="${cat(k).c}" style="flex:${v}"></s>`).join('')}</div>
+  <div class="dgl">${r.L.map(([k,v])=>{const c=cat(k);return `<span><i class="${c.c}"></i>${c.l} <b>${fmt(+v.toFixed(2))}</b></span>`}).join('')}${r.L.some(([k])=>cat(k).out)?'<span class="out">поза нормою</span>':''}</div></div>`).join(''):'<div class="dg"><span class="m" style="font-weight:800;color:var(--mute)">Сьогодні ще нічого — перший збір чекає 🌱</span></div>'}
 function renderRing(){const me=S.me,p=me.norm?Math.min(1,me.done/me.norm):0;ticks();
  $('prog').style.width=(p*100)+'%';ghostSet(readyUah());
  {const s=me.src||{},a=s.auto||0,qv=s.quest||0,iv=s.invest||0,pt=s.pet||0,tk=s.task||0,f=Math.max(0,me.done-a-qv-iv-pt-tk);$('prog').innerHTML=`<s class="sf" style="flex:${f}"></s><s class="sp" style="flex:${pt}"></s><s class="sa" style="flex:${a}"></s><s class="sq" style="flex:${qv}"></s><s class="st" style="flex:${tk}"></s><s class="si" style="flex:${iv}"></s>`;
   $('srcl').style.display=a||qv||iv||pt||tk||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="st"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
- countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
+ renderDash();countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
  const rest=me.norm-me.done,L=$('left'),step=Math.max(...S.farm.crops.map(c=>c.uah));
  if(rest<=0){L.textContent='Норму виконано! 🎉';L.className='left done'}
  else{const n=Math.ceil(rest/step);L.textContent=n<=1?'Ще 1 збір — і норма!':`Ще ${fmt(+rest.toFixed(2))} ₴ · ~${n} ${plural(n,['збір','збори','зборів'])}`;L.className='left'}
@@ -1655,7 +1683,7 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');documen
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+b.dataset.v));scrollTo(0,0);if(b.dataset.v==='tree'&&S)safe(renderTree);if(S)safe(renderTreats);});
 // ===================== demo (outside Telegram)
 let D=null;
-function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',gems:67,balance:533,streak:9,done:37,norm:60,src:{auto:8,quest:10.42,invest:3.2,pet:1.4}},
+function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',gems:67,balance:533,streak:9,done:37,norm:60,src:{auto:8,quest:10.42,invest:3.2,pet:1.4,extra:15},games:{am:{farm:13.98,pet:1.4,auto:8,quest:7.42,invest:3.2},asia:{quest:3},wow:{c_t1:15}}},
  farm:{now,week:[...Array(7)].map((_,i)=>({day:new Date(now-(6-i)*864e5).toISOString().slice(0,10),ok:i<6&&i!==1})),
   crops:[{id:'beds',name:'Грядки',icon:'🌱',uah:14,gem:1,cycle:120,due:0},{id:'plots',name:'Хробаки',icon:'🪱',uah:13,gem:1,cycle:90,due:now+25*60000}],
   once:[{id:'narcissus',icon:'🌼',name:'Narcissus',uah:6,gem:.5},{id:'mr',icon:'🌿',name:'Mint',uah:16,gem:1},{id:'tc',icon:'🌵',name:'Cactus',uah:14,gem:1}]},
