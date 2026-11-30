@@ -952,7 +952,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.2253'; // set by bump.sh on every push
+const BOT_VER = '01.12.0001'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1060,13 +1060,14 @@ function normLine(st, now) {
     return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : ' ' + Math.floor(n) + '/' + norm + ' грн' + (n >= norm ? ' 🔥' : ''));
   }).join(', ');
 }
+function earnedOf(r) { return r ? money((r.g !== undefined ? r.g : r.uah) + (r.x || 0)) : 0; } // all of the income: what went to the norm (also taken in crystals) + outside the norm
 function earnedLines(st, bucket) {
   const ids = Object.keys(bucket || {});
   if (!ids.length) return '  поки ніхто не збирав';
-  return ids.sort(function (a, b) { return bucket[b].uah - bucket[a].uah; }).map(function (id) {
+  return ids.sort(function (a, b) { return earnedOf(bucket[b]) - earnedOf(bucket[a]); }).map(function (id) {
     const p = st.people[id];
     return '🤑 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'зібрав', 'зібрала') + ' ' + times(bucket[id].n) +
-      ', заробивши ' + uahWords(bucket[id].uah);
+      ', заробивши ' + uahWords(earnedOf(bucket[id]));
   }).join('\n');
 }
 function balanceLines(st) {
@@ -1241,7 +1242,7 @@ function postDaily(st) {
 }
 function postEvening(st, streaks, divs) {
   const now = Date.now(), day = dayKey(now, st.cfg), monday = weekKey(day), cnt = st.count[day] || {};
-  const week = st.stats['w:' + monday] || {}, weekTotal = Object.keys(week).reduce(function (a, id) { return a + week[id].uah; }, 0);
+  const week = st.stats['w:' + monday] || {}, weekTotal = Object.keys(week).reduce(function (a, id) { return a + earnedOf(week[id]); }, 0);
   const ids = Object.keys(st.people);
   const norms = ids.map(function (id) {
     const n = doneToday(st, id, now), norm = st.people[id].norm;
