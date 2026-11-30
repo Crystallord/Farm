@@ -142,6 +142,24 @@ body{padding-bottom:96px}
 .food .buy{width:auto;padding:10px 14px;font-size:14px}
 
 .task .cnt{font-size:11.5px;font-weight:900;color:#1d8a45}.task .wt{font-size:11.5px;font-weight:900;color:#5b3fd6}
+.frec{padding:10px 14px}.frec .fh{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;margin-bottom:2px}.frec .fh small{font-size:12px;color:var(--mute)}
+.frec .fr{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f3e6d4;font-weight:900;font-size:14px}.frec .fr .e{font-size:22px}.frec .fr small{display:block;font-size:11px;color:var(--mute);font-weight:800}.frec .fr .a{text-align:right;font-size:13.5px}
+.qw{border-radius:22px;background:linear-gradient(135deg,#fff,#fff6ec);box-shadow:0 0 0 3px #ff8a1f,0 3px 0 #f0dcc0;padding:2px 12px}
+.qw .task{padding:10px 0;border-bottom:1px solid #f3e6d4;background:none;box-shadow:none}.qw .task:last-child{border:0}
+.lvb{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:#ff3b30}.lvb.soon{background:#ff8a1f}
+.srvt{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:#2fb45c}.srvt.asia{background:#13a89e}
+.tbar{height:6px;border-radius:4px;background:#f3e9dc;margin-top:5px;overflow:hidden}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#ff3b30)}
+.qtl{display:grid;grid-template-columns:100px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f3e6d4;font-weight:900;font-size:14.5px}.qtl:last-child{border:0}
+.qtl .h{font-size:15px;color:#5b3fd6;line-height:1.15}.qtl .h small,.qtl span small{display:block;font-size:11px;color:var(--mute);font-weight:800}.qtl .h small{color:#ff7a00}
+.qtl .amt{text-align:right;font-size:14px}.qtl .amt small{font-size:10.5px;color:var(--mute);display:block}
+.chrow{background:#fff;border-radius:18px;padding:12px;box-shadow:0 2px 0 #f0dcc0;margin-bottom:10px}
+.chrow .top{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:16px}
+.chrow .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chrow .seg2{display:flex;gap:6px}.chrow .seg2 button,.chrow .tg{flex:1;border:0;border-radius:12px;padding:8px 4px;background:#f7efe3;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
+.chrow .seg2 button.on{background:#e7f8ea;color:#1f8a47;box-shadow:0 0 0 2px #2fb45c}.chrow .seg2 button.on.asia{background:#e0f6f3;color:#0f8a80;box-shadow:0 0 0 2px #13a89e}
+.chrow .tg.on{background:#e7f8ea;color:#1f8a47;box-shadow:0 0 0 2px #2fb45c}
+.gsin{display:flex;align-items:center;gap:6px;background:#f3eaff;border-radius:12px;padding:4px 6px}.gsin b{font-size:12px;color:#5b3fd6}.gsin input{width:100%;border:0;background:transparent;font:900 15px Nunito,sans-serif;color:#5b3fd6;outline:none}
+.chadd{display:flex;gap:8px;margin-top:4px}.chadd input{flex:1;border:0;border-radius:14px;padding:12px;background:#f7efe3;font:900 15px Nunito,sans-serif}
 .task .list{margin-top:4px;font-size:11.5px;color:var(--mute);font-weight:700;line-height:1.35}
 .err{background:#fff;border-radius:18px;padding:18px;text-align:center;font-weight:800;color:#b3402b}
 .loading{opacity:.55;pointer-events:none}
@@ -602,6 +620,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
     <div class="nf"><span class="left" id="left">…</span><span class="nx" id="ms"></span></div>
   </div>
   <div class="hv" id="hv"></div>
+  <div class="card frec" id="frec" style="display:none"></div>
   <div class="growrow"><button class="growb" id="growb">🌱 Що росте</button><button class="growb ref" id="refb">📐 Еталон ферми</button></div>
   <div class="card petc" id="petc"></div>
   <div class="card cont" id="cont"></div>
@@ -614,6 +633,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
     <div><b id="tt1">Сьогодні +0 💎</b><small id="tt2"></small><div class="pend" id="tpend" style="display:none"></div></div></div>
   <div class="card appr" id="appr" style="display:none"></div>
   <div class="seg" id="gseg"><button data-g="ar" class="on">⚔️ ArcheRage</button><button data-g="wow">🐉 WoW</button></div>
+  <div id="qsch" style="display:flex;flex-direction:column;gap:10px"></div>
   <div id="tlist" style="display:flex;flex-direction:column;gap:10px"></div>
 </div>
 <div class="wrap view" id="v_shop">
@@ -656,6 +676,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   <div class="card mehd"><div class="pro"><span id="mava"></span><div><b id="mname">Я</b><div id="mtitle"></div><small id="machs"></small></div></div>
     <button class="style" id="stylebtn">🎨 Мій стиль</button><div class="trio" id="trio"></div></div>
   <button class="newtr" id="histbtn" style="display:none">🛠 Історія дій · відкат</button>
+  <button class="newtr" id="charbtn" style="display:none">👥 Персонажі · сервер, гірскор, автоферма</button>
   <div class="sect"><b>🔁 Торгівля</b><small id="trn"></small></div>
   <div id="trades" style="display:flex;flex-direction:column;gap:10px"></div>
   <button class="newtr" id="trnew">➕ Нова угода</button>
@@ -679,7 +700,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 <div class="gov" id="gov"></div>
 <nav class="nav"><div class="in">
   <button class="tab on" data-v="farm"><span class="ti">🌾</span>Ферма</button>
-  <button class="tab" data-v="tasks"><span class="ti">📜</span>Завдання<span class="dot" id="tdot" style="display:none">0</span></button>
+  <button class="tab" data-v="tasks"><span class="ti">📋</span>Біржа<span class="dot" id="tdot" style="display:none">0</span></button>
   <button class="tab treetab" data-v="tree" id="treetab" style="display:none"><span class="ti">🎄</span>Ялинка<span class="dot" id="gdot" style="display:none">0</span></button>
   <button class="tab" data-v="inv"><span class="ti">💼</span>Інвест.</button>
   <button class="tab" data-v="shop"><span class="ti">🛍️</span>Крамниця<span class="dot" id="sdot" style="display:none">0</span></button>
@@ -693,7 +714,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='28.11.1900';
+const APP_VER='30.11.1545';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -831,10 +852,11 @@ function renderTasks(){const T=S.tasks,g=goal(),pr=$('tpr'),cc=2*Math.PI*37,k=g?
  $('tt2').textContent=!g?'':S.me.gems>=g.price?`Вистачає на ${g.icon} ${g.label}! 🛍️`:`До ${g.icon} ${g.label} ще ${Math.ceil(g.price-S.me.gems)} 💎`;
  const p=$('tpend');p.style.display=T.waitN?'inline-flex':'none';p.textContent=`⏳ +${fmt(T.waitGems)} 💎 чекають підтвердження`;
  document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x.dataset.g===game));
- const L=game==='wow'?T.wow:T.ar;
+ const L=game==='wow'?T.wow:arOrder(T.ar);renderSched();
  $('tlist').innerHTML=(game==='wow'?`<div class="gl">Альянс · до ${T.maxLvl} рівня · перше +${L[0]?Math.max(...L.map(x=>x.gems)):''} 💎</div>`:'')+L.map(t=>`<div class="card task" id="t_${t.id}"><div class="e">${t.icon}</div>
   <div class="tx"><b>${t.label}</b><small>${game==='wow'?t.lvl+' рів.'+(t.done?' · пройдено ×'+t.done:''):t.per}</small>
   ${t.list&&!t.inc?`<div class="list">${t.list.join('<br>')}</div>`:''}
+  ${t.inc&&t.id==='dog'?`<div class="cnt" style="color:var(--mute)">завжди · без обмежень</div>`:''}${t.inc&&t.id==='quest'?`<div class="cnt" style="color:var(--mute)">WS, Aegis — будь-коли</div>`:''}
   ${t.today?`<div class="cnt">✓ сьогодні ×${t.today}</div>`:''}${t.wait?`<div class="wt">⏳ на перевірці ×${t.wait}</div>`:''}</div>
   <span class="gemchip ${t.gems>=20&&!t.inc?'big':''} ${t.inc?'inc':''}">${t.inc?incChip(t):'+'+t.gems+' 💎'}</span><button class="do">${game==='wow'?(t.done?'🔁':'Пройдено'):t.inc?'Відмітити':'Зроблено'}</button></div>`).join('');
  for(const t of L){const el=$('t_'+t.id);el.querySelector('.do').onclick=()=>t.inc?incSheet(t):doTask(t,el)}
@@ -843,8 +865,42 @@ function renderTasks(){const T=S.tasks,g=goal(),pr=$('tpr'),cc=2*Math.PI*37,k=g?
 const up=v=>Math.ceil(v-1e-9); // hints round up to whole ₴ / 💎; what is paid is exact
 function incChip(t){const I=S.tasks.inc;if(!I)return '';if(t.id!=='quest')return `${up(I.auto)} ₴<br>${up(I.auto*I.rate)} 💎`;const m=Math.max(...I.quests.map(q=>q.first||q.uah));return `до ${up(m)} ₴<br>до ${up(m*I.rate)} 💎`}
 let IQ=null;
-function incSheet(t){const I=S.tasks.inc;if(!I)return;hap('light');IQ={t,quest:t.id==='quest'?null:'auto',chars:new Set()};incMine();incDraw()}
-function incMine(){const I=S.tasks.inc;IQ.chars=new Set();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine))IQ.chars.add(I.mine)}
+// 📋 the exchange: income tasks first (most ₴ first), then the daily chores, then the rest as before
+function taskUah(t){const I=S.tasks.inc;if(!t.inc||!I)return 0;if(t.id==='dog')return I.auto*Math.max(1,incMyChars('dog').length);const q=I.quests.filter(q=>!q.sch);return q.length?Math.max(...q.map(x=>x.uah)):0}
+function arOrder(L){const inc=L.filter(t=>t.inc).sort((a,b)=>taskUah(b)-taskUah(a)),d=L.filter(t=>t.id==='daily'),rest=L.filter(t=>!t.inc&&t.id!=='daily');return [...inc,...d,...rest]}
+const chInfo=ch=>(S.tasks.inc.info||[]).find(x=>x.name===ch)||{name:ch,srv:'am',gs:99999,auto:true,uid:''};
+const chOk=(ch,task,q)=>{const c=chInfo(ch);return task==='dog'?c.auto!==false:!q||!q.gs||c.gs>=q.gs};
+function incMyChars(task,q){const I=S.tasks.inc,me=String(S.me.id),mine=I.chars.filter(ch=>String(chInfo(ch).uid)===me);return (mine.length?mine:I.chars).filter(ch=>chOk(ch,task,q))}
+const hm=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const left=m=>{m=Math.max(1,Math.ceil(m));const h=Math.floor(m/60),mm=m%60;return h?`${h} год${mm?' '+mm+' хв':''}`:`${mm} хв`};
+// ⏰ quests by the timetable (America): live or starting within 15 min on top, then the rest of the day with the time left
+function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tasks.inc;if(!I||!I.sched){box.innerHTML='';return}
+ const now=Date.now(),R=I.rate,rows=[];
+ for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now)continue;
+  const chs=incMyChars('quest',q).filter(ch=>chInfo(ch).srv!=='asia'&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
+  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);rows.push({w,q,chs,v})}
+ const live=rows.filter(r=>r.w.s-now<=15*60000),later=rows.filter(r=>r.w.s-now>15*60000&&r.w.s-now<24*3600000);
+ const seen={};const liveU=live.filter(r=>seen[r.q.id]?0:(seen[r.q.id]=1));
+ box.innerHTML=game!=='ar'?'':(liveU.length?`<div class="gl">⏰ Тільки зараз</div><div class="qw">${liveU.map(r=>{const on=r.w.s<=now,dur=r.w.e-r.w.s;
+   return `<div class="task" data-qw="${r.q.id}"><div class="e">${QI[r.q.id]||'⚔️'}</div><div class="tx"><b>${r.q.label}<span class="srvt">America</span><span class="lvb ${on?'':'soon'}">${on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span></b>
+   <small>${on?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left(dur/60000)} · ${r.chs.join(', ')}</small>${on?`<div class="tbar"><i style="width:${Math.round((now-r.w.s)/dur*100)}%"></i></div>`:''}</div>
+   <span class="gemchip inc">${up(r.v)} ₴<br>${up(r.v*R)} 💎</span><button class="do">Відмітити</button></div>`}).join('')}</div>`:'')+
+  (later.length?`<div class="gl">🗓 Далі сьогодні</div><div class="card" style="padding:4px 14px">${later.slice(0,6).map(r=>`<div class="qtl"><span class="h">${hm(r.w.s)}<small>за ${left((r.w.s-now)/60000)}</small></span><span>${r.q.label}<small>${left((r.w.e-r.w.s)/60000)} · America · ${r.chs.join(', ')}</small></span><span class="amt">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`).join('')}</div>`:'')+
+  `<div class="gl">⭐ Можна будь-коли</div>`;
+ renderFrec(liveU,later);
+ box.querySelectorAll('[data-qw]').forEach(el=>el.querySelector('.do').onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.qw)})}
+// ⭐ on the farm tab: what pays now — a quest that is open now, then the best task you can do any time
+function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks.inc,R=I.rate,now=Date.now(),rows=[];
+ for(const r of live)rows.push(`<div class="fr"><span class="e">${QI[r.q.id]||'⚔️'}</span><span>${r.q.label} <span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><small>${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)}</small></span><span class="a">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`);
+ const best=arOrder(S.tasks.ar).filter(t=>t.inc||t.id==='daily').slice(0,Math.max(1,3-rows.length));
+ for(const t of best)rows.push(`<div class="fr"><span class="e">${t.icon}</span><span>${t.label}<small>${t.id==='dog'?'завжди · без обмежень':t.id==='quest'?'WS, Aegis — будь-коли':'щодня'}</small></span><span class="a">${t.inc?incChip(t):'+'+t.gems+' 💎'}</span></div>`);
+ if(rows.length<3&&later[0]){const r=later[0];rows.push(`<div class="fr"><span class="e">${QI[r.q.id]||'⚔️'}</span><span>${r.q.label}<small>о ${hm(r.w.s)} · за ${left((r.w.s-now)/60000)}</small></span><span class="a">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`)}
+ el.innerHTML=`<div class="fh"><span>⭐ Рекомендовані</span><small>усі на біржі ›</small></div>${rows.slice(0,3).join('')}`;el.style.display=rows.length?'block':'none';
+ el.onclick=()=>{hap('light');document.querySelector('.tab[data-v="tasks"]').click()}}
+const QI={cr:'🩸',gr:'👻',halcy:'🏰',rd:'🐉',ws:'🐋',aegis:'🛡'};
+setInterval(()=>{try{if(S)renderSched()}catch(e){}},30000); // countdowns
+function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');IQ={t,quest:t.id==='quest'?(qid||null):'auto',chars:new Set()};incMine();incDraw()}
+function incMine(){const I=S.tasks.inc;IQ.chars=new Set();const q=incQ();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine)&&chOk(I.mine,IQ.t.id,q))IQ.chars.add(I.mine)}
 function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.find(x=>x.id===IQ.quest):null}
 function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:false} // the autofarm can run several times a day
 function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){if(!q)u+=I.auto;else u+=q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah}return +u.toFixed(2)}
@@ -852,9 +908,9 @@ function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const a=$('ipu'),b=$('ipg');if(!a)return;if(first){a.textContent=fmt(v);b.textContent=fmt(+(v*I.rate).toFixed(2))}else{roll(a,v);roll(b,+(v*I.rate).toFixed(2))}
  $('ipn').textContent=fmt(v);document.querySelectorAll('#ipay button').forEach(x=>x.disabled=!on);$('ipay').classList.toggle('off',!on)}
 function incDraw(){const I=S.tasks.inc,t=IQ.t,isQ=t.id==='quest',q=incQ(),step=isQ?2:1,sc=$('sheet').scrollTop,R=I.rate;
- const qs=isQ?`<div class="gsec"><h5>1. Який квест?</h5><div class="qpick">${I.quests.map(x=>`<button data-q="${x.id}" class="${x.id===IQ.quest?'on':''}"><b>${x.label}</b><small>${x.first?`перша ${up(x.first)} ₴ · ${up(x.first*R)} 💎<br>далі ${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`:`${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`}</small></button>`).join('')}</div></div>`:'';
- const chs=!isQ||q?`<div class="gsec"><h5>${step}. На яких персонажах?</h5><small>Можна обрати кілька${q&&q.first?' · 🎁 перша Halcyona за день дає ще скриню':''}</small><div class="chpick">${I.chars.map(ch=>{const n=((I.done[ch]||{})[q?q.id:'auto'])||0,full=incFull(ch);
-   return `<button data-ch="${ch}" class="${IQ.chars.has(ch)?'on':''}" ${full?'disabled':''}><b>${ch}</b><small>${full?'✓ уже сьогодні':q&&q.first&&!n?'🎁 + скриня':n?'✓ ×'+n+' сьогодні':'&nbsp;'}</small></button>`}).join('')}</div></div>`:'';
+ const qs=isQ?`<div class="gsec"><h5>1. Який квест?</h5><div class="qpick">${I.quests.map(x=>`<button data-q="${x.id}" class="${x.id===IQ.quest?'on':''}"><b>${x.label}${x.gs?' <small style="display:inline;color:#5b3fd6">'+(x.gs/1000)+'к+</small>':''}</b><small>${x.first?`перша ${up(x.first)} ₴ · ${up(x.first*R)} 💎<br>далі ${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`:`${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`}</small></button>`).join('')}</div></div>`:'';
+ const chs=!isQ||q?`<div class="gsec"><h5>${step}. На яких персонажах?</h5><small>Можна обрати кілька${q&&q.first?' · 🎁 перша Halcyona за день дає ще скриню':''}</small><div class="chpick">${I.chars.map(ch=>{const n=((I.done[ch]||{})[q?q.id:'auto'])||0,full=incFull(ch),ok=chOk(ch,t.id,q),ci=chInfo(ch);
+   return `<button data-ch="${ch}" class="${IQ.chars.has(ch)?'on':''}" ${full||!ok?'disabled':''}><b>${ch}${ci.srv==='asia'?' 🌏':''}</b><small>${!ok?(t.id==='dog'?'🔒 вимкнено':'🔒 ГС '+q.gs+'+'):full?'✓ уже сьогодні':q&&q.first&&!n?'🎁 + скриня':n?'✓ ×'+n+' сьогодні':'&nbsp;'}</small></button>`}).join('')}</div></div>`:'';
  const pay=!isQ||q?`<div class="gsec" id="ipay"><h5>${step+1}. У чому нагорода?</h5><div class="paypick"><button data-cur="uah"><span><span id="ipu">0</span> ₴</span><small>гривні на баланс</small></button><button data-cur="gem"><span><span id="ipg">0</span> 💎</span><small>кристали</small></button></div><p class="hint">У норму дня зараховується <span id="ipn">0</span> ₴ — що б ти не обрав(ла).</p></div>`:'';
  sheet(`<h3>${t.icon} ${t.label}</h3><p>${isQ?'Квести приносять фермі золото, тому за них можна обрати гривні. Обери квест, персонажів і нагороду.':'Автоферма приносить фермі золото, тому за неї можна обрати гривні. Познач персонажів, де запустив(ла) автоферму.'}</p>${!isQ&&t.list?`<div class="gsec"><h5>На кожному персонажі</h5><div class="dlist">${t.list.join('<br>')}</div></div>`:''}${qs}${chs}${pay}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  $('sheet').scrollTop=sc;incPay(true);
@@ -925,7 +981,7 @@ function tickInvest(){if(!S||!S.invest||!$('v_inv').classList.contains('on'))ret
  const v=S.invest.daily*sec/86400,s=v.toFixed(5).split('.');$('ti').textContent=(+s[0]).toLocaleString('uk-UA');$('td').textContent=','+s[1];requestAnimationFrame(tickInvest)}
 // ===================== me: stats + inventory
 let achAll=false;
-function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('histbtn').style.display=S.me.owner||DEMO?'block':'none';
+function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
  $('mava').innerHTML=ava(mp.look,72);$('mtitle').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('stylebtn').onclick=styleSheet;$('mava').onclick=styleSheet;
  $('mname').innerHTML=nm(P(S.me.id));renderTrades();$('machs').textContent=`🏅 ${M.ach.got} з ${M.ach.total} досягнень · 🔥 ${S.me.streak} ${plural(S.me.streak,['день','дні','днів'])}`;
  $('trio').innerHTML=[['Сьогодні',M.today],['Тиждень',M.week],['Місяць',M.month]].map(([l,x])=>`<div><b>${fmt(Math.round(x.uah))} ₴</b><small>${l} · ${x.n} ${plural(x.n,['збір','збори','зборів'])}</small></div>`).join('');
@@ -1108,6 +1164,26 @@ function winterBuy(o){const cur=P(S.me.id).look,sn=(S.winter&&S.winter.snow)||0,
  $('wbg').onclick=()=>go('gem');$('wbs').onclick=()=>go('snow')}
 // ===================== 🛠 action history (owner only): every press with what it changed; roll back by mistake
 let HI=null;
+// 👥 characters (owner): server, gear score (opens RD 7000+, Halcyona 8000+), autofarm, who plays; new ones can be added
+let CH=null;
+function charSheet(){const I=S.tasks&&S.tasks.inc;if(!I)return;hap('light');CH=(I.info||[]).map(x=>Object.assign({},x));charDraw()}
+function charDraw(){const ppl=S.people||[],nm1=uid=>{const p=ppl.find(x=>x.id===String(uid));return p?p.name:'—'};
+ sheet(`<h3>👥 Персонажі</h3><p>Гірскор відкриває квести: RD — з 7000, Halcyona — з 8000, решта без обмежень. Грядки, хробаки й бандли — для всіх.</p>
+ ${CH.map((c,i)=>`<div class="chrow"><div class="top"><span>${c.name}</span><button class="tg" data-who="${i}" style="flex:0 0 auto;padding:6px 10px">👤 ${nm1(c.uid)}</button></div>
+  <div class="opts"><div class="seg2"><button data-srv="${i}:am" class="${c.srv!=='asia'?'on':''}">America</button><button data-srv="${i}:asia" class="asia ${c.srv==='asia'?'on':''}">Asia</button></div>
+  <label class="gsin"><b>ГС</b><input inputmode="numeric" data-gs="${i}" value="${c.gs||''}" placeholder="0"></label>
+  <button class="tg ${c.auto!==false?'on':''}" data-auto="${i}">🐃 Автоферма ${c.auto!==false?'✓':'✕'}</button>
+  <span style="align-self:center;font-size:12px;font-weight:800;color:var(--mute)">${c.gs>=8000?'✓ RD · ✓ Halcyona':c.gs>=7000?'✓ RD · 🔒 Halcyona':'🔒 RD · 🔒 Halcyona'}</span></div></div>`).join('')}
+ <div class="chadd"><input id="chnew" placeholder="Новий персонаж" maxlength="24"><button class="do" id="chaddb">＋</button></div>
+ <button class="do" id="chsave" style="width:100%;margin-top:14px;padding:14px;font-size:16px">Зберегти</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ const sh=$('sheet');
+ sh.querySelectorAll('[data-gs]').forEach(x=>x.oninput=()=>{CH[+x.dataset.gs].gs=+x.value.replace(/\D/g,'')||0});
+ sh.querySelectorAll('[data-gs]').forEach(x=>x.onchange=()=>{const sc=sh.scrollTop;charDraw();$('sheet').scrollTop=sc});
+ sh.querySelectorAll('[data-srv]').forEach(b=>b.onclick=()=>{const[i,v]=b.dataset.srv.split(':');CH[+i].srv=v;hap('light');const sc=sh.scrollTop;charDraw();$('sheet').scrollTop=sc});
+ sh.querySelectorAll('[data-auto]').forEach(b=>b.onclick=()=>{const c=CH[+b.dataset.auto];c.auto=c.auto===false;hap('light');const sc=sh.scrollTop;charDraw();$('sheet').scrollTop=sc});
+ sh.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{const c=CH[+b.dataset.who],ids=ppl.map(p=>p.id),k=ids.indexOf(String(c.uid));c.uid=ids[(k+1)%ids.length]||'';hap('light');const sc=sh.scrollTop;charDraw();$('sheet').scrollTop=sc});
+ $('chaddb').onclick=()=>{const v=$('chnew').value.trim();if(!v||CH.some(c=>c.name===v))return;CH.push({name:v,srv:'asia',gs:0,auto:true,uid:String(S.me.id)});hap('light');charDraw()};
+ $('chsave').onclick=async()=>{hap('heavy');unsheet();await act('chars',{list:CH})}}
 async function histSheet(){const r=DEMO?{res:[{id:3,at:Date.now()-6e5,uid:'2',who:'Марія',label:'🌾 Збір: Грядки',undone:false,sum:{'2':{uah:14,gems:1,n:1,norm:14}}},{id:2,at:Date.now()-36e5,uid:'2',who:'Марія',label:'📋 Halcyona · Maria',undone:false,sum:{'2':{gems:20.84,norm:10.42}}},{id:1,at:Date.now()-72e5,uid:'1',who:'Тато',label:'🛍 Покупка',undone:true,sum:{'1':{gems:-40}}}]}:await call('history',{});
  if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}HI=r.res;histDraw()}
 function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDateString()===n.toDateString()?'':d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')+' ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1117,7 +1193,7 @@ function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDat
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const e=HI.find(x=>x.id===+b.dataset.u);if(!(await confirmTG(`Відкотити «${e.label.replace(/<[^>]+>/g,'')}» (${e.who})?`)))return;hap('heavy');
   if(DEMO){e.undone=true;histDraw();return}const r=await act('undo',{id:e.id});if(r&&r.res){HI=r.res;histDraw()}})}
-$('histbtn').onclick=histSheet;
+$('histbtn').onclick=histSheet;$('charbtn').onclick=charSheet;
 // ===================== 🍬 treats: real sweets for real hryvnias; a basket, paid from the UAH balance; the owner hands them out
 const IMGB=location.pathname.includes('/v2/')?'../':'';let shView='main',CART={};
 const tItem=id=>((S.treats||{}).items||[]).find(x=>x.id===id);
@@ -1450,7 +1526,9 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
   once:[{id:'narcissus',icon:'🌼',name:'Narcissus',uah:6,gem:.5},{id:'mr',icon:'🌿',name:'Mint',uah:16,gem:1},{id:'tc',icon:'🌵',name:'Cactus',uah:14,gem:1}]},
  tasks:{ar:[{id:'alt',icon:'🧑‍🌾',label:'Прокачати альта й поставити пугало',per:'за альта',gems:50,today:0,wait:0},{id:'restock',icon:'📦',label:'Поповнити запаси ферми',per:'за раз',gems:10,today:0,wait:0},{id:'daily',icon:'☀️',label:'Щоденні справи',per:'за персонажа',gems:5,today:1,wait:1,list:['📅 Нагорода в календарі','🫘 Боб з ринку']},{id:'dog',icon:'🐃',label:'Запустити автоферму',per:'за персонажа',gems:5,today:0,wait:0,inc:true},{id:'quest',icon:'⚔️',label:'Щоденні квести',per:'за квест на персонажі',gems:5,today:0,wait:0,inc:true},{id:'gift',icon:'🎁',label:'Забрати подарунок',per:'за персонажа',gems:1,today:0,wait:0}],
   wow:[{id:'wd_dm',icon:'🏰',label:'The Deadmines',lvl:'18-23',gems:30,done:0,wait:0},{id:'wd_wc',icon:'🏰',label:'Wailing Caverns',lvl:'17-25',gems:20,done:1,wait:0}],waitGems:5,waitN:1,maxLvl:35,inc:{rate:2,chars:['Oleksa','Tetan','Maria'],mine:'Maria',done:{Oleksa:{auto:1,halcy:1},Tetan:{},Maria:{}},auto:8,
-  quests:[['cr','CR',2.69],['gr','GR',2.69],['halcy','Halcyona',2.35,10.42,3,0,12000],['ws','WS',2.69],['aegis','Aegis',2.69],['rd','RD',9.09,null,1,400]].map(x=>({id:x[0],label:x[1],uah:x[2],first:x[3]||null,max:x[4]||1,gold:x[5]||0,chest:x[6]||0}))}},
+  info:[{name:'Oleksa',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Tetan',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Maria',srv:'am',gs:8000,auto:true,uid:'2'}],
+  sched:(()=>{const n=Date.now(),m=60000;return [['halcy',-10,60],['gr',10,20],['cr',130,10],['rd',350,60],['halcy',470,60]].map(x=>({q:x[0],s:n+x[1]*m,e:n+(x[1]+x[2])*m}))})(),
+  quests:[['cr','CR',2.69,0,1,0,0,0,1],['gr','GR',2.69,0,1,0,0,0,1],['halcy','Halcyona',2.35,10.42,3,0,12000,8000,1],['ws','WS',2.69],['aegis','Aegis',2.69],['rd','RD',9.09,null,1,400,0,7000,1]].map(x=>({id:x[0],label:x[1],uah:x[2],first:x[3]||null,max:x[4]||1,gold:x[5]||0,chest:x[6]||0,gs:x[7]||0,sch:!!x[8]}))}},
  treats:{orders:[],items:[['chips','Чіпси «Розумний вибір» зі смаком шашлику','60 г',18.9],['yogurt','Йогурт «Ростишка» банан','115 г',18.9],['papita','Печиво Papita з кокосом і драже','33 г',15.3],['2crack','Крекер Roshen 2 Crack з шоколадом','190 г',64.7],['kashtan','Морозиво «Каштан»','75 г',21.9],['milkaoreo','Шоколад Milka & Oreo','37 г',32.3],['jelly','Желе «Злагода» вишня','120 г',24.4],['juice','Сік Seniorik мультифруктовий','200 мл',16.7]].map(x=>({id:x[0],name:x[1],w:x[2],price:x[3],img:'img/treats/'+x[0]+'.jpg'}))},
  shop:{season:null,rise:30,resting:4,items:[{id:'ice',icon:'🍦',label:'Морозиво',open:true,price:40,times:0},{id:'cart',icon:'🎬',label:'Мультик +30 хв',open:true,price:33,times:1},{id:'toy',icon:'🧸',label:'Нова іграшка',open:true,price:90,times:0},{id:null,open:false,need:12,price:60},{id:null,open:false,need:14,price:80}],food:{price:1,pack:10,packN:12}},
  people:[{id:'2',name:'Марія',look:{av:'🦄',bg:'rose',fr:'rainbow',ti:'Королева грядок'}},{id:'1',name:'Тато',look:{av:'🐻',bg:'sky',fr:'gold',ti:''},owner:true}],
@@ -1463,6 +1541,7 @@ let DEMO_SLOW=1;
 function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
  if(a==='harvest'){const c=x.crop?D.farm.once.find(o=>o.id===x.crop):D.farm.crops.find(c=>c.id===x.kind);const k=D.farm.crops.find(c=>c.id===x.kind);
   D.me.done+=c.uah;D.me.balance+=c.uah;D.me.gems+=c.gem;k.due=now+k.cycle*60000;D.farm.now=now;if(D.me.done>=D.me.norm&&!D.farm.week[6].ok){D.farm.week[6].ok=true;D.me.streak++}t='+'+c.uah+' грн · +'+c.gem+' 💎'}
+ if(a==='chars'){D.tasks.inc.info=x.list;D.tasks.inc.chars=x.list.map(c=>c.name);t='👥 Персонажів збережено'}
  if(a==='task'){const T=[...D.tasks.ar,...D.tasks.wow].find(t=>t.id===x.id);T.wait++;D.tasks.waitN++;D.tasks.waitGems+=T.gems;t='⏳ Надіслано на підтвердження: +'+T.gems+' 💎'}
  if(a==='buy'){const i=D.shop.items.find(i=>i.id===x.item);if(D.me.gems<i.price)return Promise.resolve({ok:true,toast:'Не вистачає 💎',state:D});D.me.gems-=i.price;i.times++;i.price=Math.round(i.price*1.3);t=i.icon+' куплено!'}
  if(a==='tree'){const W=D.winter;if(x.op==='up'&&W.snow>=W.up){W.snow-=W.up;W.lvl++;W.up=[0,400,650,900,1150,1400,1700,2000,2300,2600][W.lvl]||0;t='🎄 Рівень '+W.lvl}if(x.op==='snowBuy'){D.me.gems-=x.gems;W.snow+=x.gems*10;t='❄️ +'+x.gems*10}if(x.op==='gift'){W.gifts--;res={gift:Math.random()<.3?{icon:'☃️',text:'Зимовий стиль: аватар ☃️',rare:true}:{icon:'❄️',text:'+120 сніжинок',rare:false}}}if(x.op==='buy'){W.lvl=1;t='🎄'}}

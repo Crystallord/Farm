@@ -89,7 +89,8 @@ const DEFAULTS = {
   raceMin: 2, raceMax: 4,  // a race lasts this many days (random in the range)
   restMin: 1, restMax: 2,  // days of break between races (random in the range)
   pet: { cap: 10, food: 1, feed: 25, pack: 10, packN: 12, cloth: 25, decay: 5, tickH: 6, min: 50, run: 5, anyChar: true }, // 🐾 pets: max Helper %, 💎 per meal / clothing item, satiety −% every 3 h, Helper works from this satiety %, −% satiety after a harvest in Daru; anyChar: don't ask which character, any harvest in Daru gets the find (the per-character costume check is kept, just off)
-  chars: [{ name: 'Oleksa', pct: 14, daru: true }, { name: 'Tetan', pct: 0, daru: true }, { name: 'Maria', pct: 0, daru: true }], // game characters: Daru costume Farming Gain %, has the Daru Transformation skill
+  chars: [{ name: 'Oleksa', pct: 14, daru: true }, { name: 'Tetan', pct: 0, daru: true }, { name: 'Maria', pct: 0, daru: true }], // game characters: Daru costume Farming Gain %, has the Daru Transformation skill; srv 'am' | 'asia', gs gear score, auto runs the autofarm, uid who plays it
+  srvTz: 0,            // ⏰ ArcheRage server time = UTC + srvTz hours (quest schedule from timeuntil)
 };
 const CROPS = {
   narcissus: { label: 'Narcissus', min: 30, plan: ['Narcissus'] },
@@ -305,6 +306,12 @@ function loadState() {
       st.people[id].norm = med ? Math.max(20, Math.round(med * 0.9 / 5) * 5) : 40;
     });
     st.cfg.norm = 40; st.cfg.normUah = true;
+  }
+  if (!st.cfg.chars1130) { // 30.11: characters know their server, gear score, autofarm and who plays them
+    st.cfg.chars.forEach(function (c) { c.srv = c.srv || 'am'; if (c.gs === undefined) c.gs = 8000; if (c.auto === undefined) c.auto = true; });
+    Object.keys(st.people).forEach(function (id) { const n = myChar(st, id), c = st.cfg.chars.filter(function (x) { return x.name === n; })[0]; if (c && !c.uid && String(id) !== String(st.owner)) c.uid = String(id); });
+    st.cfg.chars.forEach(function (c) { if (!c.uid && st.owner) c.uid = String(st.owner); });
+    st.cfg.chars1130 = true;
   }
   if (!st.cfg.daruAll) { st.cfg.chars.forEach(function (c) { c.daru = true; }); st.cfg.daruAll = true; } // 17.11: everyone has Daru
   if (!st.fixBeds1123 && st.timers) { // 23.11: the seedbeds were switched to another crop while a Cactus timer ran
@@ -882,7 +889,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); seasonMorning(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -916,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '28.11.1900'; // set by bump.sh on every push
+const BOT_VER = '30.11.1545'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -936,28 +943,34 @@ function farmMax(c) {
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
-  { id: 'cr', label: 'CR', honor: 4000 }, { id: 'gr', label: 'GR', honor: 4000 },
-  { id: 'halcy', label: 'Halcyona', honor: 3500, first: 12000, max: 3 },
-  { id: 'ws', label: 'WS', honor: 4000 }, { id: 'aegis', label: 'Aegis', honor: 4000 }, { id: 'rd', label: 'RD', honor: 4000, gold: 400 },
-];
+  { id: 'cr', label: 'CR', honor: 4000, sch: 'CR' }, { id: 'gr', label: 'GR', honor: 4000, sch: 'GR' },
+  { id: 'halcy', label: 'Halcyona', honor: 3500, first: 12000, max: 3, gs: 8000, sch: 'Halcy' },
+  { id: 'ws', label: 'WS', honor: 4000 }, { id: 'aegis', label: 'Aegis', honor: 4000 }, { id: 'rd', label: 'RD', honor: 4000, gold: 400, gs: 7000, sch: 'RD' },
+]; // gs: the gear score a character needs; sch: the event in timeuntil's schedule (WS and Aegis start when a zone goes to war: no schedule)
 const INCOME_TASKS = { quest: 'q', dog: 'a' }; // tasks paid by the income they bring: UAH or crystals, per character
 function questById(id) { return QUESTS.filter(function (q) { return q.id === id; })[0] || null; }
 function goldUah(c, g) { return money(g * c.uahPer1000 / 1000); }
 function questGold(c, q, first) { return (q.honor + (first && q.first ? q.first : 0)) * c.honorPrice + (q.gold || 0); }
-function charQuestMax(c) { return QUESTS.reduce(function (a, q) { return a + (q.honor * (q.max || 1) + (q.first || 0)) * c.honorPrice + (q.gold || 0); }, 0); }
+function charQuestMax(c, ch) { return QUESTS.reduce(function (a, q) { return a + (!ch || canQuest(ch, q) ? (q.honor * (q.max || 1) + (q.first || 0)) * c.honorPrice + (q.gold || 0) : 0); }, 0); }
+function charOf(c, name) { return (c.chars || []).filter(function (x) { return x.name === name; })[0] || null; }
+function canQuest(ch, q) { return !q.gs || (+ch.gs || 0) >= q.gs; }
+function canDo(c, name, task, q) { const ch = charOf(c, name); if (!ch) return false; return task === 'dog' ? ch.auto !== false : !q || canQuest(ch, q); }
+const SRV = { am: 'America', asia: 'Asia' };
 function charNames(c) { return (c.chars || []).map(function (x) { return x.name; }); }
 // whose character it is by default in the app: the owner's is the first one, the others' by a name that sounds the same (Марія → Maria)
 function myChar(st, id) {
-  const names = charNames(st.cfg), p = st.people[id] || {};
-  if (p.char && names.indexOf(p.char) >= 0) return p.char;
+  const names = charNames(st.cfg), p = st.people[id] || {}, own = (st.cfg.chars || []).filter(function (c) { return c.uid && String(c.uid) === String(id); })[0];
+  if (own) return own.name;
+  if (typeof p.char === 'string' && names.indexOf(p.char) >= 0) return p.char;
   if (String(id) === String(st.owner)) return names[0] || null;
   const T = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'e', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sh', ю: 'u', я: 'a' };
   const lat = String(p.name || '').toLowerCase().split('').map(function (ch) { return T[ch] !== undefined ? T[ch] : ch; }).join('').slice(0, 3);
   return names.filter(function (n) { return lat && n.toLowerCase().slice(0, 3) === lat; })[0] || null;
 }
 function extraMax(c) {
-  const n = (c.chars || []).length || CHARACTERS;
-  return { quest: goldUah(c, charQuestMax(c) * n * c.questPct / 100), auto: goldUah(c, c.autoGold * n) };
+  const L = (c.chars || []).length ? c.chars : null, n = L ? L.length : CHARACTERS;
+  if (!L) return { quest: goldUah(c, charQuestMax(c) * n * c.questPct / 100), auto: goldUah(c, c.autoGold * n) };
+  return { quest: goldUah(c, L.reduce(function (a, ch) { return a + charQuestMax(c, ch); }, 0) * c.questPct / 100), auto: goldUah(c, c.autoGold * L.filter(function (ch) { return ch.auto !== false; }).length) };
 }
 // what one press is worth: the quest (or the autofarm) on these characters; Halcyona's chest only on a character's first one today
 function incomeValue(st, x) {
@@ -1699,6 +1712,9 @@ function doIncomeTask(st, user, t, a, q) {
   const names = charNames(st.cfg), chars = (Array.isArray(a.chars) ? a.chars : []).map(String).filter(function (ch, i, arr) { return names.indexOf(ch) >= 0 && arr.indexOf(ch) === i; });
   if (!chars.length) { toast(q, '📱 Відміть у додатку: Завдання → ' + t.label); return; }
   if (t.id === 'quest' && !questById(String(a.quest))) { toast(q, 'Обери квест'); return; }
+  const qq = t.id === 'quest' ? questById(String(a.quest)) : null, ok = chars.filter(function (ch) { return canDo(st.cfg, ch, t.id, qq); });
+  if (!ok.length) { toast(q, qq && qq.gs ? '🔒 ' + qq.label + ' — з гірскору ' + qq.gs : '🔒 На цих персонажах автоферма вимкнена'); return; }
+  chars.length = 0; ok.forEach(function (ch) { chars.push(ch); });
   const p = person(st, user), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, quest: t.id === 'quest' ? String(a.quest) : null, chars: chars,
     cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(Date.now(), st.cfg), at: Date.now() };
   Object.assign(x, incomeValue(st, x));
@@ -1712,6 +1728,76 @@ function doIncomeTask(st, user, t, a, q) {
     toast(q, '⏳ Надіслано на підтвердження: ' + incomeLabel(x) + ' ' + rewardText(x));
     postPending(st);
   }
+}
+// ⏰ Quest schedule: the ArcheRage addon timeuntil keeps the America (NA) timetable as a weekly table in server time
+// (github.com/Strawberry-devs/ArcheRage-addons, timeuntil/NATimers.lua; days 1 = Sunday … 7 = Saturday). Every morning the bot
+// takes the newest file; if GitHub fails, the last good copy (or this one, 30.11.2026) is used.
+const SCHED_URL = 'https://raw.githubusercontent.com/Strawberry-devs/ArcheRage-addons/master/timeuntil/NATimers.lua';
+const SCHED_DEF = {
+  CR: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[0, 20, 10], [4, 20, 10], [8, 20, 10], [12, 20, 10], [16, 20, 10], [20, 20, 10]] }],
+  GR: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[2, 20, 20], [6, 20, 20], [10, 20, 20], [14, 20, 20], [18, 20, 20], [22, 20, 20]] }],
+  Halcy: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[8, 0, 30]] }, { d: [1, 7], t: [[12, 30, 60], [22, 30, 60]] }, { d: [2, 3, 4, 5, 6], t: [[14, 0, 60], [22, 0, 60]] }],
+  RD: [{ d: [1, 2, 4, 6], t: [[7, 30, 60], [11, 0, 60], [20, 0, 60]] }],
+};
+function parseTimers(src) { // the Lua table → { CR: [{ d: [days], t: [[hour, minute, duration]] }], … } for the events our quests use
+  const out = {}, want = {}, keys = [], re = /\[(?:eventsName\[locale\]\.(\w+)|"([^"]+)")\]\s*=\s*\{/g;
+  QUESTS.forEach(function (q) { if (q.sch) want[q.sch] = 1; });
+  let m; while ((m = re.exec(src))) keys.push({ k: m[1] || m[2], at: re.lastIndex });
+  keys.forEach(function (x, i) {
+    if (!want[x.k]) return;
+    const body = src.slice(x.at, i + 1 < keys.length ? keys[i + 1].at : src.length), er = /times\s*=\s*\{([\s\S]*?)\}\s*,\s*days\s*=\s*\{([^}]*)\}/g;
+    let e; const list = [];
+    while ((e = er.exec(body))) {
+      const t = [], tr = /hour\s*=\s*(\d+)\s*,\s*minute\s*=\s*(\d+)\s*,\s*duration\s*=\s*(\d+)/g; let h;
+      while ((h = tr.exec(e[1]))) t.push([+h[1], +h[2], +h[3]]);
+      const d = e[2].split(',').map(function (v) { return +v; }).filter(function (v) { return v >= 1 && v <= 7; });
+      if (t.length && d.length) list.push({ d: d, t: t });
+    }
+    if (list.length) out[x.k] = list;
+  });
+  return out;
+}
+function schedLoad(st, force) { // once a day: the newest timetable from GitHub
+  const now = Date.now(), day = dayKey(now, st.cfg), S = st.sched || {};
+  if (!force && S.day === day) return false;
+  S.day = day; st.sched = S;
+  try {
+    const r = UrlFetchApp.fetch(SCHED_URL, { muteHttpExceptions: true });
+    const ev = r.getResponseCode() === 200 ? parseTimers(r.getContentText()) : null;
+    if (ev && ev.CR && ev.Halcy) { S.ev = ev; S.at = now; S.err = ''; } else S.err = 'GitHub ' + r.getResponseCode();
+  } catch (err) { S.err = String(err.message || err).slice(0, 80); }
+  return true;
+}
+function schedOf(st) { return (st.sched && st.sched.ev) || SCHED_DEF; }
+// windows of scheduled quests from 1 hour ago to 26 hours ahead: [{ q: quest id, s: start ms, e: end ms }]
+function questWindows(st, now) {
+  const ev = schedOf(st), tz = (+st.cfg.srvTz || 0) * 3600000, out = [];
+  for (let k = -1; k <= 1; k++) {
+    const sd = new Date(now + tz + k * 86400000), wd = sd.getUTCDay() + 1, base = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), sd.getUTCDate()) - tz;
+    QUESTS.forEach(function (q) {
+      (ev[q.sch] || []).forEach(function (blk) {
+        if (blk.d.indexOf(wd) < 0) return;
+        blk.t.forEach(function (t) { const s = base + (t[0] * 60 + t[1]) * 60000, e = s + t[2] * 60000;
+          if (e > now && s < now + 26 * 3600000) out.push({ q: q.id, s: s, e: e }); });
+      });
+    });
+  }
+  return out.sort(function (a, b) { return a.s - b.s; });
+}
+// 👥 the owner sets the characters: server, gear score, autofarm, who plays; new ones can be added (none removed: the pet keeps indices)
+function appChars(st, id, a, q) {
+  if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  const list = Array.isArray(a.list) ? a.list.slice(0, 20) : [], cs = st.cfg.chars;
+  list.forEach(function (x, i) {
+    const name = String(x.name || '').trim().slice(0, 24);
+    let c = cs[i];
+    if (!c) { if (!name || charOf(st.cfg, name)) return; c = { name: name, pct: 0, daru: true }; cs.push(c); }
+    c.srv = SRV[x.srv] ? x.srv : 'am';
+    c.gs = Math.max(0, Math.min(30000, Math.round(+x.gs || 0)));
+    c.auto = x.auto !== false;
+    c.uid = x.uid && st.people[String(x.uid)] ? String(x.uid) : c.uid;
+  });
+  q.out.push('👥 Персонажів збережено');
 }
 function incomeLabel(x) { const qq = questById(x.quest); return x.task === 'quest' ? (qq ? qq.label : 'Квест') : 'Автоферма'; }
 // 🍬 Treats: real sweets for real hryvnias (store prices without discounts, 28.11.2026). The basket is paid from the UAH balance;
@@ -3895,6 +3981,7 @@ function appApi(e) {
         else q.out.push('Такого предмета немає');
       }
       else if (body.action === 'look') appLook(st, id, a, q);
+      else if (body.action === 'chars') appChars(st, id, a, q);
       else if (body.action === 'tr') appTrade(st, user, a, q);
       else if (body.action === 'refSave') {
         if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
@@ -3929,6 +4016,7 @@ function appApi(e) {
       else if (body.action === 'wear') { const pet = petOf(st, id); const why = petOk(pet) ? petCloth(st, id, String(a.slot), String(a.item)) : 'Улюбленця ще немає'; q.out.push(why ? why.replace(/<[^>]+>/g, '') : '👕 Обновка!'); }
       else changed = false; // 'state': just look
       const pet = petOf(st, id); if (petOk(pet)) petTick(st, pet, now);
+      if (hourOf(now) >= 8) schedLoad(st); // ⏰ the day's quest timetable, once, from 08:00
       saveState(st);
       return { ok: true, toast: q.out.join(' · '), changed: changed, res: q.res || null, state: appState(st, id) };
     }));
@@ -4011,7 +4099,9 @@ function appTasks(st, id) {
       charNames(c).forEach(function (ch) { done[ch] = Object.assign({}, (D[ch] || {}).n || {}); });
       (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { if (done[ch]) { const k = x.quest || 'auto'; done[ch][k] = (done[ch][k] || 0) + 1; } }); });
       return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: goldUah(c, c.autoGold),
-        quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0 }; }) };
+        info: (c.chars || []).map(function (ch) { return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '' }; }),
+        sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
+        quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
     wow: wowList(st).map(function (d) { return { id: 'wd_' + d[0], icon: '🏰', label: d[1], lvl: d[2], gems: wowGems(st, id, d[0]), done: wowDone(st, id, d[0]), wait: waitOf('wd_' + d[0]) }; }),
     waitGems: pend.reduce(function (a, x) { return a + x.gems; }, 0), waitN: pend.length,
