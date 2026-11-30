@@ -90,7 +90,7 @@ const DEFAULTS = {
   restMin: 1, restMax: 2,  // days of break between races (random in the range)
   pet: { cap: 10, food: 1, feed: 25, pack: 10, packN: 12, cloth: 25, decay: 5, tickH: 6, min: 50, run: 5, anyChar: true }, // 🐾 pets: max Helper %, 💎 per meal / clothing item, satiety −% every 3 h, Helper works from this satiety %, −% satiety after a harvest in Daru; anyChar: don't ask which character, any harvest in Daru gets the find (the per-character costume check is kept, just off)
   chars: [{ name: 'Oleksa', pct: 14, daru: true }, { name: 'Tetan', pct: 0, daru: true }, { name: 'Maria', pct: 0, daru: true }], // game characters: Daru costume Farming Gain %, has the Daru Transformation skill; srv 'am' | 'asia', gs gear score, auto runs the autofarm, uid who plays it
-  srvTz: 0,            // ⏰ ArcheRage server time = UTC + srvTz hours (quest schedule from timeuntil)
+  srvZone: 'America/New_York', // ⏰ ArcheRage NA server time (EST/EDT): the quest schedule from timeuntil is in it (checked in game 30.11.2026)
 };
 const CROPS = {
   narcissus: { label: 'Narcissus', min: 30, plan: ['Narcissus'] },
@@ -924,7 +924,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1617'; // set by bump.sh on every push
+const BOT_VER = '30.11.1623'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1772,12 +1772,16 @@ function schedLoad(st, force) { // once a day: the newest timetable from GitHub
   } catch (err) { S.err = String(err.message || err).slice(0, 80); }
   return true;
 }
+function srvOffset(st, ms) { // the server's UTC offset in ms at this moment (follows US daylight saving time)
+  const z = String(Utilities.formatDate(new Date(ms), st.cfg.srvZone || DEFAULTS.srvZone, 'Z')), m = /^([+-])(\d\d)(\d\d)$/.exec(z);
+  return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : -5 * 3600000;
+}
 function schedOf(st) { return (st.sched && st.sched.ev) || SCHED_DEF; }
 // windows of scheduled quests from 1 hour ago to 26 hours ahead: [{ q: quest id, s: start ms, e: end ms }]
 function questWindows(st, now) {
-  const ev = schedOf(st), tz = (+st.cfg.srvTz || 0) * 3600000, out = [];
+  const ev = schedOf(st), out = [];
   for (let k = -1; k <= 1; k++) {
-    const sd = new Date(now + tz + k * 86400000), wd = sd.getUTCDay() + 1, base = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), sd.getUTCDate()) - tz;
+    const tz = srvOffset(st, now + k * 86400000), sd = new Date(now + tz + k * 86400000), wd = sd.getUTCDay() + 1, base = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), sd.getUTCDate()) - tz;
     QUESTS.forEach(function (q) {
       (ev[q.sch] || []).forEach(function (blk) {
         if (blk.d.indexOf(wd) < 0) return;
