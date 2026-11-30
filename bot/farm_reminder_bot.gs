@@ -923,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1847'; // set by bump.sh on every push
+const BOT_VER = '30.11.1848'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1810,13 +1810,14 @@ function questWindows(st, now) {
   return out.sort(function (a, b) { return a.s - b.s; });
 }
 // 👥 the owner sets the characters: server, gear score, autofarm, who plays; new ones can be added (none removed: the pet keeps indices)
-function appChars(st, id, a, q) {
+function appChars(st, id, a, q) { // the list comes back whole: changed, added (no "orig") and removed (missing) characters
   if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
-  const list = Array.isArray(a.list) ? a.list.slice(0, 20) : [], cs = st.cfg.chars;
-  list.forEach(function (x, i) {
-    const name = String(x.name || '').trim().slice(0, 24);
-    let c = cs[i];
-    if (!c) { if (!name || charOf(st.cfg, name)) return; c = { name: name, pct: 0, daru: true }; cs.push(c); }
+  const list = Array.isArray(a.list) ? a.list.slice(0, 20) : [], old = st.cfg.chars, out = [];
+  list.forEach(function (x) {
+    const name = String(x.name || '').trim().slice(0, 24), orig = x.orig ? String(x.orig) : '';
+    let c = orig ? old.filter(function (y) { return y.name === orig; })[0] : null;
+    if (!c) { if (!name || out.some(function (y) { return y.name === name; }) || old.some(function (y) { return y.name === name; })) return; c = { name: name, pct: 0, daru: true }; }
+    if (out.indexOf(c) >= 0) return;
     c.srv = SRV[x.srv] ? x.srv : (c.srv || 'am');
     c.gs = Math.max(0, Math.min(30000, Math.round(+x.gs || 0)));
     c.auto = x.auto !== false;
@@ -1826,8 +1827,17 @@ function appChars(st, id, a, q) {
       const on = x.tasks.indexOf('c_' + t.id) >= 0, k = t.chars.indexOf(c.name);
       if (on && k < 0) t.chars.push(c.name); if (!on && k >= 0) t.chars.splice(k, 1);
     });
+    out.push(c);
   });
-  q.out.push('👥 Персонажів збережено');
+  if (!out.length) { q.out.push('Має лишитися хоча б один персонаж'); return; }
+  const gone = old.filter(function (c) { return out.indexOf(c) < 0; });
+  // the pet remembers characters by their place in the list: move those numbers to the new places
+  const moved = function (k) { const c = old[k], n = out.indexOf(c); return n >= 0 ? n : 0; };
+  Object.keys(st.people).forEach(function (u) { const p = st.people[u]; if (typeof p.char === 'number') p.char = moved(p.char); });
+  Object.keys(st.pets || {}).forEach(function (u) { const m = (st.pets[u] || {}).miss; if (m && typeof m.ci === 'number') m.ci = moved(m.ci); });
+  gone.forEach(function (c) { (st.cfg.ctasks || []).forEach(function (t) { const k = t.chars.indexOf(c.name); if (k >= 0) t.chars.splice(k, 1); }); });
+  st.cfg.chars = out;
+  q.out.push('👥 Персонажів збережено' + (gone.length ? ' · видалено: ' + gone.map(function (c) { return c.name; }).join(', ') : ''));
 }
 // ➕ The owner's own tasks for any game: what to do, how often, on which characters, what it brings (game currency × sale price = UAH).
 // A task that comes back less often than once a day (period > 24 h) pays, but does not count for the day's norm.

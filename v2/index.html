@@ -182,7 +182,7 @@ body{padding-bottom:96px}
 .ched{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px;background:#fffaf2;border-bottom:1px solid #f3e6d4}.ched .tg{grid-column:1/-1}
 .ched .seg2{display:flex;gap:6px;grid-column:1/-1}.ched .seg2 button,.ched .tg{flex:1;border:0;border-radius:12px;padding:8px 4px;background:#f7efe3;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
 .ched .seg2 button.on{background:#e7f8ea;color:#1f8a47;box-shadow:0 0 0 2px #2fb45c}.ched .seg2 button.on.asia{background:#e0f6f3;color:#0f8a80;box-shadow:0 0 0 2px #13a89e}
-.ched .gsin{grid-column:1/-1}
+.ched .gsin{grid-column:1/-1}.ched .tg.chdel{color:#d33;background:#fdecec}
 .cht{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;border-bottom:1px solid #f3e6d4}.cht small{font-size:11.5px;color:var(--mute);font-weight:800}
 .sgn{font-size:12px;font-weight:800;color:var(--mute);padding:9px 14px;background:#fffaf2;border-bottom:1px solid #f3e6d4}
 .sga{padding:10px 14px;font-weight:900;font-size:13.5px;color:#a07a50;cursor:pointer}.srvg .chadd{padding:8px 10px}
@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1847';
+const APP_VER='30.11.1848';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1280,7 +1280,7 @@ function winterBuy(o){const cur=P(S.me.id).look,sn=(S.winter&&S.winter.snow)||0,
 let HI=null;
 // 👥 characters (owner): server, gear score (opens RD 7000+, Halcyona 8000+), autofarm, who plays; new ones can be added
 let CH=null,CHO=-1,CHADD='';
-function charSheet(){const I=S.tasks&&S.tasks.inc;if(!I)return;hap('light');CH=(I.info||[]).map(x=>Object.assign({},x,{tasks:(S.tasks.ct||[]).filter(t=>t.chars.includes(x.name)).map(t=>t.id)}));CHO=-1;CHADD='';charDraw()}
+function charSheet(){const I=S.tasks&&S.tasks.inc;if(!I)return;hap('light');CH=(I.info||[]).map(x=>Object.assign({},x,{orig:x.name,tasks:(S.tasks.ct||[]).filter(t=>t.chars.includes(x.name)).map(t=>t.id)}));CHO=-1;CHADD='';charDraw()}
 function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===String(uid));return p?(p.look&&p.look.av?p.look.av+' ':'')+p.name:'—'},sc=$('sheet').scrollTop;
  const acc=c=>c.srv==='wow'?'⚗️ свої завдання':[['квести',1],['RD',c.gs>=7000],['Halcyona',c.gs>=8000]].map(([t,ok])=>ok?'✓ '+t:`<s>🔒 ${t}${t==='RD'?' 7000+':t==='Halcyona'?' 8000+':''}</s>`).join(' · ');
  const own=c=>(S.tasks.ct||[]).filter(t=>t.game===(c.srv||'am'));
@@ -1288,7 +1288,7 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
   return `<div class="chr" data-op="${i}"><div><b>${c.name}</b>${wow?'':`<span class="gsb">ГС ${(c.gs||0).toLocaleString('uk-UA')}</span>`}<span class="who">${who(c.uid)}</span>${wow?'':`<span class="ql">${acc(c)}</span>`}</div>
   ${wow?'':`<button class="apill ${c.auto!==false?'on':''}" data-auto="${i}">🐃 автоферма</button>`}</div>
   ${ts.length?`<div class="cht">${ts.map(t=>`<button class="apill ${c.tasks.includes(t.id)?'on':''}" data-ct="${i}:${t.id}">${t.icon} ${t.label} ${c.tasks.includes(t.id)?'✓':''}</button>`).join('')}</div>`:wow?`<div class="cht"><small>Свої завдання для WoW додаються на біржі: ➕ Нове завдання</small></div>`:''}
-  ${CHO===i?`<div class="ched">${wow?'':`<label class="gsin"><b>ГС</b><input inputmode="numeric" data-gs="${i}" value="${c.gs||''}" placeholder="0"></label>`}<button class="tg" data-who="${i}">👤 ${who(c.uid)} ⟳</button></div>`:''}`};
+  ${CHO===i?`<div class="ched">${wow?'':`<label class="gsin"><b>ГС</b><input inputmode="numeric" data-gs="${i}" value="${c.gs||''}" placeholder="0"></label>`}<button class="tg" data-who="${i}">👤 ${who(c.uid)} ⟳</button><button class="tg chdel" data-del="${i}">🗑 Видалити ${c.name}</button></div>`:''}`};
  const grp=(srv,title,cls)=>{const L=CH.map((c,i)=>[c,i]).filter(([c])=>(c.srv||'am')===srv);
   return `<div class="srvg"><div class="sgh ${cls}"><span>${title}</span><small>${L.length} ${plural(L.length,['персонаж','персонажі','персонажів'])}</small></div>${L.map(([c,i])=>row(c,i)).join('')}
   ${srv==='am'?'<div class="sgn">🌿 Грядки, хробаки й бандли — для всіх, без обмежень</div>':''}
@@ -1300,6 +1300,7 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
  sh.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{const i=+x.dataset.op;CHO=CHO===i?-1:i;hap('light');charDraw()});
  sh.querySelectorAll('[data-auto]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=CH[+b.dataset.auto];c.auto=c.auto===false;hap('light');charDraw()});
  sh.querySelectorAll('[data-gs]').forEach(x=>{x.oninput=()=>{CH[+x.dataset.gs].gs=+x.value.replace(/\D/g,'')||0};x.onchange=()=>charDraw()});
+ sh.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=CH[+b.dataset.del];if(CH.length<2){toast('Має лишитися хоча б один персонаж');return}if(!(await confirmTG('Видалити '+c.name+'? Після «Зберегти» його не буде на біржі й у завданнях. Історія лишиться.')))return;CH.splice(+b.dataset.del,1);CHO=-1;hap('light');charDraw()});
  sh.querySelectorAll('[data-ct]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[i,id]=b.dataset.ct.split(':'),L=CH[+i].tasks,k=L.indexOf(id);k<0?L.push(id):L.splice(k,1);hap('light');charDraw()});
  sh.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{const c=CH[+b.dataset.who],ids=ppl.map(p=>p.id),k=ids.indexOf(String(c.uid));c.uid=ids[(k+1)%ids.length]||'';hap('light');charDraw()});
  sh.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{CHADD=b.dataset.add;charDraw();setTimeout(()=>{const x=$('chnew');if(x)x.focus()},50)});
