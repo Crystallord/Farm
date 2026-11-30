@@ -923,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1932'; // set by bump.sh on every push
+const BOT_VER = '30.11.2159'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1075,7 +1075,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     const r = b[user.id] = b[user.id] || { n: 0, uah: 0 };
     if (harvest) { r.n += 1; r.k = r.k || {}; const what = kind === 'beds' ? 'b_' + (st._crop || (nightFirst(st, kind, now) ? 'tc' : st.cfg.bedCrop)) : kind; r.k[what] = (r.k[what] || 0) + 1; } // what was harvested: who likes what
     if (counts) r.g = money((r.g !== undefined ? r.g : r.uah) + gross);
-    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); if (kind === 'task') r.t = money((r.t || 0) + gross); // where the money came from
+    if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); if (kind === 'task') r.t = money((r.t || 0) + gross); if (kind === 'extra') { r.x = money((r.x || 0) + gross); if (r.g === undefined) r.g = r.uah; } // where the money came from ('extra': earned, but outside the norm — r.g, the norm, stays apart from r.uah)
     r.uah += uahAmount;
   });
   if (harvest && pn && before < pn && doneToday(st, String(user.id), now) >= pn) snowAdd(st, String(user.id), SNOW.norm);
@@ -1882,7 +1882,7 @@ function grantCustom(st, x) {
   const at = x.day === dayKey(Date.now(), st.cfg) ? Date.now() : x.at, g = gemLog(st, x.day, x.uid); g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + Math.max(1, (x.chars || []).length);
   if (x.cur === 'gem') { x.gems = money(x.uah * st.cfg.gemPerUah); g.tasks[x.task] = money((g.tasks[x.task] || 0) + x.gems); x.gems = money(x.gems + gemBoost(st, x.uid, x.gems)); inv(st, x.uid).gems = money(inv(st, x.uid).gems + x.gems); snowAdd(st, String(x.uid), Math.round(x.gems * SNOW.perGem)); }
   if (ctInNorm(ct)) credit(st, { id: x.uid }, 'task', x.uah, at, x.cur === 'uah');
-  else if (x.cur === 'uah') st.balance[x.uid] = money((st.balance[x.uid] || 0) + x.uah); // > 24 h: paid, outside the norm
+  else credit(st, { id: x.uid }, 'extra', x.uah, at, x.cur === 'uah'); // > 24 h: earned and in the stats, but it does not close the norm
   return t;
 }
 function appCtask(st, id, a, q) { // the owner adds or removes his own tasks
@@ -4481,9 +4481,9 @@ function appFarmStats(st, now) {
   const tot = function (k) { return people.reduce(function (a, p) { return { n: a.n + p[k].n, uah: money(a.uah + p[k].uah) }; }, { n: 0, uah: 0 }); };
   // 🏡 the whole farm: all income summed, split by source; what each character brings with quests and the autofarm
   const SK = { today: ['d:' + day], yday: ['d:' + yd], week: [wk], lweek: ['w:' + lw], month: [mo], all: Object.keys(st.stats).filter(function (x) { return x[0] === 'm'; }) };
-  const src = Object.keys(SK).reduce(function (o, k) { const a = { farm: 0, auto: 0, quest: 0 };
-    SK[k].forEach(function (key) { const b = st.stats[key] || {}; Object.keys(b).forEach(function (u) { const r = b[u] || {}, g = r.g !== undefined ? r.g : r.uah || 0; a.auto += r.a || 0; a.quest += r.q || 0; a.farm += g - (r.a || 0) - (r.q || 0) - (r.i || 0); }); }); // land income counted for owners is the same harvest: not twice
-    o[k] = { farm: money(a.farm), auto: money(a.auto), quest: money(a.quest), total: money(a.farm + a.auto + a.quest) }; return o; }, {});
+  const src = Object.keys(SK).reduce(function (o, k) { const a = { farm: 0, auto: 0, quest: 0, task: 0, extra: 0 };
+    SK[k].forEach(function (key) { const b = st.stats[key] || {}; Object.keys(b).forEach(function (u) { const r = b[u] || {}, g = r.g !== undefined ? r.g : r.uah || 0; a.auto += r.a || 0; a.quest += r.q || 0; a.task += r.t || 0; a.extra += r.x || 0; a.farm += g - (r.a || 0) - (r.q || 0) - (r.i || 0) - (r.t || 0); }); }); // land income counted for owners is the same harvest: not twice
+    o[k] = { farm: money(a.farm), auto: money(a.auto), quest: money(a.quest), task: money(a.task), extra: money(a.extra), total: money(a.farm + a.auto + a.quest + a.task + a.extra) }; return o; }, {});
   const QR = { today: [day, day], yday: [yd, yd], week: [weekKey(day), day], lweek: [lw, addDays(lw, 6)], month: [monthKey(now) + '-01', day] };
   const span = function (a, z) { return Math.round((new Date(z + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000) + 1; };
   const cmax = goldUah(st.cfg, charQuestMax(st.cfg));
@@ -4591,7 +4591,7 @@ function appState(st, id) {
   return {
     me: { id: id, name: p.name, female: !!p.female, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
-      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0) }; })(), // the rest of "done" is the farm
+      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
       invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
       wallet: money((st.invWallet || {})[id] || 0) },
     petStage: pet ? pet.stage || 'ok' : 'none',
