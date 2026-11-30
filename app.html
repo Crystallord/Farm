@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1658';
+const APP_VER='30.11.1704';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -904,11 +904,11 @@ function ctSheet(t){const I=S.tasks.inc,R=I?I.rate:2,now=Date.now();hap('light')
   const el=$('t_'+t.id),chip=el&&el.querySelector('.xa');if(chip)plus(chip,cur==='uah'?'+'+fmt(v)+' ₴':'+'+fmt(+(v*R).toFixed(2))+' 💎',cur==='uah'?'#2fb45c':'#6a48f0');await act('task',a)});
  if($('ctdel'))$('ctdel').onclick=async()=>{if(!(await confirmTG('Прибрати «'+t.label+'»?')))return;unsheet();CQ=null;await act('ctask',{del:t.id.slice(2)})}}
 // ➕ the wizard: game → what & how often → who → what it brings
-let NW=null;
+let NW=null;const nnum=v=>+String(v??'').replace(/[\s\u00a0\u202f']/g,'').replace(',','.')||0; // "4 905" or "12,5" from the keyboard
 function newTask(){hap('light');NW={game:'am',name:'',icon:'⭐',per:0,hours:3,days:2,chars:new Set(),gs:0,amt:'',price:'16'};nwDraw()}
 function nwDraw(){const I=S.tasks.inc,R=I?I.rate:2,sc=$('sheet').scrollTop,srv=NW.game==='other'?null:NW.game;
  const chars=(I.info||[]).filter(c=>srv&&(c.srv||'am')===srv);
- const per=NW.per==='timer'?+NW.hours||0:NW.per==='days'?(+NW.days||2)*24:NW.per,uah=+((+NW.amt||0)*(+String(NW.price).replace(',','.')||0)/1000).toFixed(2),out=per!=='day'&&per>24;
+ const per=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per,uah=+(nnum(NW.amt)*nnum(NW.price)/1000).toFixed(2),out=per!=='day'&&per>24;
  const chip=(k,v,l)=>`<button data-k="${k}" data-v="${v}" class="${String(NW[k])===String(v)?'on':''}">${l}</button>`;
  sheet(`<h3>➕ Нове завдання</h3>
  <div class="gsec"><h5>1. Гра і сервер</h5><div class="nwc">${chip('game','am','AR · America')}${chip('game','asia','AR · Asia')}${chip('game','wow','WoW')}${chip('game','other','＋ інша')}</div></div>
@@ -923,13 +923,13 @@ function nwDraw(){const I=S.tasks.inc,R=I?I.rate:2,sc=$('sheet').scrollTop,srv=N
  <div class="nwres"><small>${out?'на баланс · поза нормою (рідше, ніж раз на добу)':'у норму і на баланс'}</small><b id="nwuah">+${fmt(uah)} ₴</b><small>або ${fmt(+(uah*R).toFixed(2))} 💎 на вибір</small></div>
  <button class="do" id="nwsave" style="width:100%;margin-top:14px;padding:14px;font-size:16px">Додати на біржу</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  const sh=$('sheet');sh.scrollTop=sc;
- const keep=()=>{const v=id=>$(id)?$(id).value:null;NW.name=v('nwname')??NW.name;NW.amt=v('nwamt')??NW.amt;NW.price=v('nwpr')??NW.price;if($('nwh'))NW.hours=v('nwh');if($('nwd'))NW.days=v('nwd');if($('nwgs'))NW.gs=+v('nwgs')||0};
+ const keep=()=>{const v=id=>$(id)?$(id).value:null;NW.name=v('nwname')??NW.name;NW.amt=v('nwamt')??NW.amt;NW.price=v('nwpr')??NW.price;if($('nwh'))NW.hours=v('nwh');if($('nwd'))NW.days=v('nwd');if($('nwgs'))NW.gs=nnum(v('nwgs'))};
  sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,v=b.dataset.v;NW[k]=k==='per'&&v==='0'?0:v;if(k==='game')NW.chars=new Set();hap('light');nwDraw()});
  sh.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{keep();const c=b.dataset.ch;NW.chars.has(c)?NW.chars.delete(c):NW.chars.add(c);hap('light');nwDraw()});
- ['nwamt','nwpr','nwh','nwd'].forEach(id=>{if($(id))$(id).oninput=()=>{keep();const per2=NW.per==='timer'?+NW.hours||0:NW.per==='days'?(+NW.days||2)*24:NW.per,u=+((+NW.amt||0)*(+String(NW.price).replace(',','.')||0)/1000).toFixed(2);$('nwuah').textContent='+'+fmt(u)+' ₴';
+ ['nwamt','nwpr','nwh','nwd'].forEach(id=>{if($(id))$(id).oninput=()=>{keep();const per2=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per,u=+(nnum(NW.amt)*nnum(NW.price)/1000).toFixed(2);$('nwuah').textContent='+'+fmt(u)+' ₴';
    sh.querySelector('.nwres').innerHTML=`<small>${per2!=='day'&&per2>24?'на баланс · поза нормою (рідше, ніж раз на добу)':'у норму і на баланс'}</small><b id="nwuah">+${fmt(u)} ₴</b><small>або ${fmt(+(u*R).toFixed(2))} 💎 на вибір</small>`}});
- $('nwsave').onclick=async()=>{keep();const p2=NW.per==='timer'?+NW.hours||0:NW.per==='days'?(+NW.days||2)*24:NW.per;if(!NW.name.trim()){toast('Напиши, що робимо');return}
-  hap('heavy');unsheet();await act('ctask',{name:NW.name,icon:NW.icon,game:NW.game,per:p2,chars:[...NW.chars],gs:NW.gs,amt:+NW.amt||0,price:+String(NW.price).replace(',','.')||0})}}
+ $('nwsave').onclick=async()=>{keep();const p2=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per;if(!NW.name.trim()){toast('Напиши, що робимо');return}
+  hap('heavy');unsheet();await act('ctask',{name:NW.name,icon:NW.icon,game:NW.game,per:p2,chars:[...NW.chars],gs:NW.gs,amt:nnum(NW.amt),price:nnum(NW.price)})}}
 function renderTasks(){const T=S.tasks,I=T.inc;
  const p=$('tpend');p.style.display=T.waitN?'inline-flex':'none';p.textContent=`⏳ +${fmt(T.waitGems)} 💎 чекають підтвердження`;
  document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x.dataset.g===game));
