@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1706';
+const APP_VER='30.11.1707';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -976,7 +976,7 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
  for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now)continue;
   const sv=w.srv||'am';if((game==='am'||game==='asia')&&sv!==game)continue;const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
   const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);rows.push({w,q,chs,v})}
- const live=rows.filter(r=>r.w.s-now<=15*60000),later=rows.filter(r=>r.w.s-now>15*60000&&r.w.s-now<24*3600000);
+ const live=rows.filter(r=>r.w.s-now<=10*60000),later=rows.filter(r=>r.w.s-now>10*60000&&r.w.s-now<24*3600000);
  const seen={};const liveU=live.filter(r=>{const k=r.q.id+(r.w.srv||'am');return seen[k]?0:(seen[k]=1)});
  const showS=game!=='wow';const ST=w=>(w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>',SN=w=>(w.srv||'am')==='asia'?'Asia':'America';
  box.innerHTML=!showS?'':(liveU.length?`<div class="gl">⏰ Тільки зараз</div><div class="qw">${liveU.map(r=>{const on=r.w.s<=now,dur=r.w.e-r.w.s;
