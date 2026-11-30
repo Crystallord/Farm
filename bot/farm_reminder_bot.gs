@@ -90,7 +90,6 @@ const DEFAULTS = {
   restMin: 1, restMax: 2,  // days of break between races (random in the range)
   pet: { cap: 10, food: 1, feed: 25, pack: 10, packN: 12, cloth: 25, decay: 5, tickH: 6, min: 50, run: 5, anyChar: true }, // 🐾 pets: max Helper %, 💎 per meal / clothing item, satiety −% every 3 h, Helper works from this satiety %, −% satiety after a harvest in Daru; anyChar: don't ask which character, any harvest in Daru gets the find (the per-character costume check is kept, just off)
   chars: [{ name: 'Oleksa', pct: 14, daru: true }, { name: 'Tetan', pct: 0, daru: true }, { name: 'Maria', pct: 0, daru: true }], // game characters: Daru costume Farming Gain %, has the Daru Transformation skill; srv 'am' | 'asia', gs gear score, auto runs the autofarm, uid who plays it
-  srvZone: 'America/New_York', // ⏰ ArcheRage NA server time (EST/EDT): the quest schedule from timeuntil is in it (checked in game 30.11.2026)
 };
 const CROPS = {
   narcissus: { label: 'Narcissus', min: 30, plan: ['Narcissus'] },
@@ -924,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1704'; // set by bump.sh on every push
+const BOT_VER = '30.11.1706'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1737,12 +1736,21 @@ function doIncomeTask(st, user, t, a, q) {
 // ⏰ Quest schedule: the ArcheRage addon timeuntil keeps the America (NA) timetable as a weekly table in server time
 // (github.com/Strawberry-devs/ArcheRage-addons, timeuntil/NATimers.lua; days 1 = Sunday … 7 = Saturday). Every morning the bot
 // takes the newest file; if GitHub fails, the last good copy (or this one, 30.11.2026) is used.
-const SCHED_URL = 'https://raw.githubusercontent.com/Strawberry-devs/ArcheRage-addons/master/timeuntil/NATimers.lua';
+// Asia: the addon's second table (RuTimers.lua) — that server runs on UTC+3 (Moscow); checked in game 30.11.2026.
+const SCHED_SRC = {
+  am: { url: 'https://raw.githubusercontent.com/Strawberry-devs/ArcheRage-addons/master/timeuntil/NATimers.lua', zone: 'America/New_York', off: -5 },
+  asia: { url: 'https://raw.githubusercontent.com/Strawberry-devs/ArcheRage-addons/master/timeuntil/RuTimers.lua', zone: 'Europe/Moscow', off: 3 },
+};
 const SCHED_DEF = {
   CR: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[0, 20, 10], [4, 20, 10], [8, 20, 10], [12, 20, 10], [16, 20, 10], [20, 20, 10]] }],
   GR: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[2, 20, 20], [6, 20, 20], [10, 20, 20], [14, 20, 20], [18, 20, 20], [22, 20, 20]] }],
   Halcy: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[8, 0, 30]] }, { d: [1, 7], t: [[12, 30, 60], [22, 30, 60]] }, { d: [2, 3, 4, 5, 6], t: [[14, 0, 60], [22, 0, 60]] }],
   RD: [{ d: [1, 2, 4, 6], t: [[7, 30, 60], [11, 0, 60], [20, 0, 60]] }],
+};
+const SCHED_DEF_ASIA = {
+  CR: SCHED_DEF.CR, GR: SCHED_DEF.GR,
+  Halcy: [{ d: [1, 2, 3, 4, 5, 6, 7], t: [[1, 30, 30], [11, 0, 90], [20, 30, 60]] }],
+  RD: [{ d: [1, 2, 4, 6], t: [[2, 0, 30], [10, 30, 30], [20, 0, 30]] }],
 };
 function parseTimers(src) { // the Lua table → { CR: [{ d: [days], t: [[hour, minute, duration]] }], … } for the events our quests use
   const out = {}, want = {}, keys = [], re = /\[(?:eventsName\[locale\]\.(\w+)|"([^"]+)")\]\s*=\s*\{/g;
@@ -1766,31 +1774,37 @@ function schedLoad(st, force) { // once a day: the newest timetable from GitHub
   const now = Date.now(), day = dayKey(now, st.cfg), S = st.sched || {};
   if (!force && S.day === day) return false;
   S.day = day; st.sched = S;
-  try {
-    const r = UrlFetchApp.fetch(SCHED_URL, { muteHttpExceptions: true });
-    const ev = r.getResponseCode() === 200 ? parseTimers(r.getContentText()) : null;
-    if (ev && ev.CR && ev.Halcy) { S.ev = ev; S.at = now; S.err = ''; } else S.err = 'GitHub ' + r.getResponseCode();
-  } catch (err) { S.err = String(err.message || err).slice(0, 80); }
+  if (S.ev && S.ev.CR) S.ev = { am: S.ev }; // the old format: America only
+  S.ev = S.ev || {}; S.err = '';
+  Object.keys(SCHED_SRC).forEach(function (srv) {
+    try {
+      const r = UrlFetchApp.fetch(SCHED_SRC[srv].url, { muteHttpExceptions: true });
+      const ev = r.getResponseCode() === 200 ? parseTimers(r.getContentText()) : null;
+      if (ev && ev.CR && ev.Halcy) { S.ev[srv] = ev; S.at = now; } else S.err += srv + ': GitHub ' + r.getResponseCode() + ' ';
+    } catch (err) { S.err += srv + ': ' + String(err.message || err).slice(0, 60) + ' '; }
+  });
   return true;
 }
-function srvOffset(st, ms) { // the server's UTC offset in ms at this moment (follows US daylight saving time)
-  const z = String(Utilities.formatDate(new Date(ms), st.cfg.srvZone || DEFAULTS.srvZone, 'Z')), m = /^([+-])(\d\d)(\d\d)$/.exec(z);
-  return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : -5 * 3600000;
+function srvOffset(st, ms, srv) { // the server's UTC offset in ms at this moment (America follows US daylight saving time)
+  const src = SCHED_SRC[srv || 'am'], z = String(Utilities.formatDate(new Date(ms), src.zone, 'Z')), m = /^([+-])(\d\d)(\d\d)$/.exec(z);
+  return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : src.off * 3600000;
 }
-function schedOf(st) { return (st.sched && st.sched.ev) || SCHED_DEF; }
-// windows of scheduled quests from 1 hour ago to 26 hours ahead: [{ q: quest id, s: start ms, e: end ms }]
+function schedOf(st, srv) { const ev = (st.sched && st.sched.ev) || {}; if (ev.CR) return srv === 'am' ? ev : SCHED_DEF_ASIA; return ev[srv] || (srv === 'asia' ? SCHED_DEF_ASIA : SCHED_DEF); }
+// windows of scheduled quests from 1 hour ago to 26 hours ahead, on both servers: [{ q: quest id, srv, s: start ms, e: end ms }]
 function questWindows(st, now) {
-  const ev = schedOf(st), out = [];
+  const out = [];
+  Object.keys(SCHED_SRC).forEach(function (srv) { const ev = schedOf(st, srv);
   for (let k = -1; k <= 1; k++) {
-    const tz = srvOffset(st, now + k * 86400000), sd = new Date(now + tz + k * 86400000), wd = sd.getUTCDay() + 1, base = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), sd.getUTCDate()) - tz;
+    const tz = srvOffset(st, now + k * 86400000, srv), sd = new Date(now + tz + k * 86400000), wd = sd.getUTCDay() + 1, base = Date.UTC(sd.getUTCFullYear(), sd.getUTCMonth(), sd.getUTCDate()) - tz;
     QUESTS.forEach(function (q) {
       (ev[q.sch] || []).forEach(function (blk) {
         if (blk.d.indexOf(wd) < 0) return;
         blk.t.forEach(function (t) { const s = base + (t[0] * 60 + t[1]) * 60000, e = s + t[2] * 60000;
-          if (e > now && s < now + 26 * 3600000) out.push({ q: q.id, s: s, e: e }); });
+          if (e > now && s < now + 26 * 3600000) out.push({ q: q.id, srv: srv, s: s, e: e }); });
       });
     });
   }
+  });
   return out.sort(function (a, b) { return a.s - b.s; });
 }
 // 👥 the owner sets the characters: server, gear score, autofarm, who plays; new ones can be added (none removed: the pet keeps indices)

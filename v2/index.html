@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1704';
+const APP_VER='30.11.1706';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -974,16 +974,16 @@ const left=m=>{m=Math.max(1,Math.ceil(m));const h=Math.floor(m/60),mm=m%60;retur
 function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tasks.inc;if(!I||!I.sched){box.innerHTML='';return}
  const now=Date.now(),R=I.rate,rows=[];
  for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now)continue;
-  const chs=incMyChars('quest',q).filter(ch=>chInfo(ch).srv!=='asia'&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
+  const sv=w.srv||'am';if((game==='am'||game==='asia')&&sv!==game)continue;const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
   const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);rows.push({w,q,chs,v})}
  const live=rows.filter(r=>r.w.s-now<=15*60000),later=rows.filter(r=>r.w.s-now>15*60000&&r.w.s-now<24*3600000);
- const seen={};const liveU=live.filter(r=>seen[r.q.id]?0:(seen[r.q.id]=1));
- const showS=game==='all'||game==='am';
+ const seen={};const liveU=live.filter(r=>{const k=r.q.id+(r.w.srv||'am');return seen[k]?0:(seen[k]=1)});
+ const showS=game!=='wow';const ST=w=>(w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>',SN=w=>(w.srv||'am')==='asia'?'Asia':'America';
  box.innerHTML=!showS?'':(liveU.length?`<div class="gl">⏰ Тільки зараз</div><div class="qw">${liveU.map(r=>{const on=r.w.s<=now,dur=r.w.e-r.w.s;
-   return `<div class="xr" data-qw="${r.q.id}"><div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b>${r.q.label}</b><span class="tag">America</span><span class="lvb ${on?'':'soon'}">${on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span>
+   return `<div class="xr" data-qw="${r.q.id}"><div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b>${r.q.label}</b>${ST(r.w)}<span class="lvb ${on?'':'soon'}">${on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span>
    <span class="xs">${on?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left(dur/60000)} · ${r.chs.join(', ')}</span>${on?`<div class="tbar"><i style="width:${Math.round((now-r.w.s)/dur*100)}%"></i></div>`:''}</div>
    <div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div></div>`}).join('')}</div>`:'')+
-  (later.length?`<div class="gl">🗓 Далі сьогодні</div><div class="card" style="padding:4px 14px">${later.slice(0,6).map(r=>`<div class="qtl"><span class="h">${hm(r.w.s)}<small>за ${left((r.w.s-now)/60000)}</small></span><span>${r.q.label}<small>${left((r.w.e-r.w.s)/60000)} · America · ${r.chs.join(', ')}</small></span><span class="amt">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`).join('')}</div>`:'');
+  (later.length?`<div class="gl">🗓 Далі сьогодні</div><div class="card" style="padding:4px 14px">${later.slice(0,6).map(r=>`<div class="qtl"><span class="h">${hm(r.w.s)}<small>за ${left((r.w.s-now)/60000)}</small></span><span>${r.q.label}<small>${left((r.w.e-r.w.s)/60000)} · ${SN(r.w)} · ${r.chs.join(', ')}</small></span><span class="amt">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`).join('')}</div>`:'');
  box.querySelectorAll('[data-qw]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.qw)});
  renderFrec(liveU,later);
 }
@@ -993,12 +993,12 @@ function taskAmt(t){const I=S.tasks.inc,R=I?I.rate:2;if(!t.inc)return `+${t.gems
  const m=Math.max(...I.quests.filter(q=>!q.sch).map(q=>q.uah));return `${up(m)} ₴<small>${up(m*R)} 💎</small>`}
 function taskSub(t){if(t.id==='dog')return 'завжди · без обмежень';if(t.id==='quest')return 'WS, Aegis — будь-коли';if(t.id==='daily')return 'щодня · '+t.per;return t.per}
 function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks.inc,R=I.rate,now=Date.now(),rows=[];let k=0;
- for(const r of live)rows.push({go:()=>incSheet(S.tasks.ar.find(x=>x.id==='quest'),r.q.id),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b><span class="tag">America</span><span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><span class="xs">${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`});
+ for(const r of live)rows.push({go:()=>incSheet(S.tasks.ar.find(x=>x.id==='quest'),r.q.id),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><span class="xs">${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`});
  const cts=(S.tasks.ct||[]).filter(t=>ctMine(t).length&&ctFree(t).length).map(t=>({v:t.uah*Math.max(1,ctFree(t).filter(x=>x!=='_').length),go:()=>{CQ=null;ctSheet(t)},h:`<div class="xi ${(CTG[t.game]||CTG.am)[1]}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b><span class="tag ${(CTG[t.game]||CTG.am)[1]}">${(CTG[t.game]||CTG.am)[0]}</span>${t.norm?'':'<span class="out">поза нормою</span>'}<span class="xs">${ctPer(t)}</span></div><div class="xa">${up(t.uah)} ₴<small>${up(t.uah*R)} 💎</small></div>`}));
  const incs=arOrder(S.tasks.ar).filter(t=>t.inc).map(t=>({v:taskUah(t),t}));
  for(const x of [...incs,...cts].sort((a,b)=>b.v-a.v)){if(x.t){const t=x.t;rows.push({go:()=>taskGo(t),h:`<div class="xi">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`})}else rows.push(x)}
  for(const t of arOrder(S.tasks.ar).filter(t=>t.id==='daily'))rows.push({go:()=>taskGo(t),h:`<div class="xi ${t.id==='daily'?'y':''}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`});
- if(later[0]){const r=later[0];rows.push({go:()=>document.querySelector('.tab[data-v="tasks"]').click(),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b><span class="tag">America</span><span class="xs">о ${hm(r.w.s)} · за ${left((r.w.s-now)/60000)}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`})}
+ if(later[0]){const r=later[0];rows.push({go:()=>document.querySelector('.tab[data-v="tasks"]').click(),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="xs">о ${hm(r.w.s)} · за ${left((r.w.s-now)/60000)}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`})}
  const top=rows.slice(0,3);
  el.innerHTML=`<div class="rh"><b>⭐ Рекомендовані</b><small id="frall">усі →</small></div>${top.map((r,i)=>`<div class="xr" data-fr="${i}">${r.h.replace('<i class="rk">#</i>',`<i class="rk">${i+1}</i>`)}</div>`).join('')}`;
  el.style.display=top.length?'block':'none';
