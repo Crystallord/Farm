@@ -473,7 +473,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 
 .growb{border:0;border-radius:16px;padding:12px;font:900 14.5px Nunito,sans-serif;color:#1d8a45;background:#e9ffef;box-shadow:0 3px 0 #c8efd4;cursor:pointer}
 .bar .fl{display:flex;overflow:hidden;background:none!important}.bar .fl s{display:block;height:100%;text-decoration:none}
-.sf{background:linear-gradient(90deg,#8fe39a,#2fb45c)}.sa{background:linear-gradient(90deg,#ffe07a,#f5b400)}.sq{background:linear-gradient(90deg,#9fd6ff,#2b9bff)}.si{background:linear-gradient(90deg,#d9c6ff,#a07cf5)}.st{background:linear-gradient(90deg,#ffc58a,#ff8a1f)}.sx{background:repeating-linear-gradient(135deg,#9db8ff 0 4px,#6f8ff0 4px 8px)}.sp{background:linear-gradient(90deg,#3f9a52,#1f6b34)}.srcl .lnorm{flex-basis:100%;color:#8a63f0}.bars i.lnb{background:linear-gradient(180deg,#d9c6ff,#a07cf5)!important}
+.sf{background:linear-gradient(90deg,#8fe39a,#2fb45c)}.sa{background:linear-gradient(90deg,#ffe07a,#f5b400)}.sq{background:linear-gradient(90deg,#9fd6ff,#2b9bff)}.si{background:linear-gradient(90deg,#d9c6ff,#a07cf5)}.ctk{background:linear-gradient(90deg,#ffc58a,#ff8a1f)}.sx{background:repeating-linear-gradient(135deg,#9db8ff 0 4px,#6f8ff0 4px 8px)}.sp{background:linear-gradient(90deg,#3f9a52,#1f6b34)}.srcl .lnorm{flex-basis:100%;color:#8a63f0}.bars i.lnb{background:linear-gradient(180deg,#d9c6ff,#a07cf5)!important}
 .srcl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 6px;font-size:11.5px;font-weight:800;color:var(--mute)}.srcl span{display:inline-flex;align-items:center;gap:5px}.srcl i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .qpick,.chpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.paypick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qpick button,.chpick button,.paypick button{border:0;border-radius:14px;padding:10px 4px;background:#f7efe3;font:900 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -500,7 +500,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .tord{background:#fff5e0;border-radius:16px;padding:10px 12px;font-weight:900;font-size:13px;margin-bottom:10px}.tord small{display:block;color:var(--mute);font-weight:800}
 .tqlist .tqr{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #f1e6d6}.tqlist img{width:44px;height:44px;object-fit:contain;border-radius:10px;background:#fff}.tqlist b{font-size:13px}.tqlist small{display:block;color:var(--mute);font-weight:800}
 .hint{margin:8px 2px 0;font-size:12px;color:var(--mute);font-weight:800}
-.fsrc{display:flex;height:26px;border-radius:13px;overflow:hidden;margin:8px 0;background:#f3e9dc}.fsrc s{display:block;height:100%}
+.fsrc{display:flex;height:16px;border-radius:6px;overflow:hidden;margin:8px 0;gap:2px}.fsrc s{display:block;height:100%;text-decoration:none}
 .fleg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:6px}.fleg div{background:#fff;border-radius:14px;padding:8px;text-align:center}.fleg b{display:block;font-size:16px}.fleg small{font-size:11px;color:var(--mute);font-weight:800}.fleg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
 .ftotal{text-align:center;margin:6px 0 2px}.ftotal b{font-size:34px;font-weight:900}.ftotal small{display:block;color:var(--mute);font-weight:800}
 .ctab{background:#fff;border-radius:16px;padding:4px 10px}.ctab .cr9{display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #f1e6d6;font-weight:900;font-size:13px}.ctab .cr9:last-child{border:0}.ctab .cr9 span{text-align:right}.ctab .cr9.h{font-size:11px;color:var(--mute)}.ctab .cr9 small{grid-column:1/-1;color:var(--mute);font-size:11px;font-weight:800;margin-top:-4px}
@@ -772,7 +772,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.2249';
+const APP_VER='30.11.2253';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -854,7 +854,7 @@ function streakWarn(){if(!S)return;const w=S.farm.week,el=$('sw');
 function ticks(){const g=$('ticks');g.innerHTML='';if(!S.me.norm)return;const step=Math.min(...S.farm.crops.map(c=>c.uah||99))/S.me.norm;if(!(step>0.04))return;
  for(let a=step;a<.999;a+=step)g.insertAdjacentHTML('beforeend',`<span class="tk" style="left:calc(${a*100}% - 1px)"></span>`)}
 // 📊 the day: total income (top right), the norm below it, then each game with its categories (largest first, captions in the same order)
-const DCAT={farm:['Збір','sf'],pet:['Улюбленець','sp'],auto:['Автоферма','sa'],quest:['Квести','sq'],invest:['Інвестиції','si'],extra:['Поза нормою','sx'],task:['Завдання','st']};
+const DCAT={farm:['Збір','sf'],pet:['Улюбленець','sp'],auto:['Автоферма','sa'],quest:['Квести','sq'],invest:['Інвестиції','si'],extra:['Поза нормою','sx'],task:['Завдання','ctk']};
 const DGAME={am:'🌾 ArcheRage · America',asia:'🌏 ArcheRage · Asia',wow:'⚗️ World of Warcraft',other:'⭐ Інше'};
 function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.games||{})),sumCat=c=>Object.values(G).reduce((a,g)=>a+(g[c]||0),0);
  // income from before the games were tracked: what the categories say, minus what the games already hold
@@ -862,7 +862,7 @@ function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.
  for(const [c,v] of Object.entries(want)){const r=+(v-sumCat(c)).toFixed(2);if(r>0.009){G.am=G.am||{};G.am[c]=(G.am[c]||0)+r}}
  const tk=(s.task||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(tk>0.009){G.other=G.other||{};G.other.task=(G.other.task||0)+tk}
  const xk=(s.extra||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&!((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(xk>0.009){G.other=G.other||{};G.other.extra=(G.other.extra||0)+xk}
- const cat=k=>{if(DCAT[k])return {l:DCAT[k][0],c:DCAT[k][1],out:k==='extra'};const t=(S.tasks.ct||[]).find(x=>x.id===k);return t?{l:t.label,c:t.norm?'st':'sto',out:!t.norm}:{l:'Завдання',c:'st'}};
+ const cat=k=>{if(DCAT[k])return {l:DCAT[k][0],c:DCAT[k][1],out:k==='extra'};const t=(S.tasks.ct||[]).find(x=>x.id===k);return t?{l:t.label,c:t.norm?'ctk':'sto',out:!t.norm}:{l:'Завдання',c:'ctk'}};
  const rows=Object.entries(G).map(([g,o])=>{const L=Object.entries(o).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]);return {g,L,t:L.reduce((a,[,v])=>a+v,0)}}).filter(r=>r.t>0.004).sort((a,b)=>b.t-a.t);
  const tot=rows.reduce((a,r)=>a+r.t,0),mx=Math.max(0.01,...rows.map(r=>r.t));
  $('dtot').textContent=fmt(Math.round(tot))+' ₴';
@@ -872,8 +872,8 @@ function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.
   <div class="dgl">${r.L.map(([k,v])=>{const c=cat(k);return `<span><i class="${c.c}"></i>${c.l} <b>${fmt(Math.round(v))}</b></span>`}).join('')}${r.L.some(([k])=>cat(k).out)?'<span class="out">поза нормою</span>':''}</div></div>`).join(''):'<div class="dg"><span class="m" style="font-weight:800;color:var(--mute)">Сьогодні ще нічого — перший збір чекає 🌱</span></div>'}
 function renderRing(){const me=S.me,p=me.norm?Math.min(1,me.done/me.norm):0;ticks();
  $('prog').style.width=(p*100)+'%';ghostSet(readyUah());
- {const s=me.src||{},a=s.auto||0,qv=s.quest||0,iv=s.invest||0,pt=s.pet||0,tk=s.task||0,f=Math.max(0,me.done-a-qv-iv-pt-tk);$('prog').innerHTML=`<s class="sf" style="flex:${f}"></s><s class="sp" style="flex:${pt}"></s><s class="sa" style="flex:${a}"></s><s class="sq" style="flex:${qv}"></s><s class="st" style="flex:${tk}"></s><s class="si" style="flex:${iv}"></s>`;
-  $('srcl').style.display=a||qv||iv||pt||tk||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="st"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
+ {const s=me.src||{},a=s.auto||0,qv=s.quest||0,iv=s.invest||0,pt=s.pet||0,tk=s.task||0,f=Math.max(0,me.done-a-qv-iv-pt-tk);$('prog').innerHTML=`<s class="sf" style="flex:${f}"></s><s class="sp" style="flex:${pt}"></s><s class="sa" style="flex:${a}"></s><s class="sq" style="flex:${qv}"></s><s class="ctk" style="flex:${tk}"></s><s class="si" style="flex:${iv}"></s>`;
+  $('srcl').style.display=a||qv||iv||pt||tk||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="ctk"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
  renderDash();countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
  const rest=me.norm-me.done,L=$('left'),step=Math.max(...S.farm.crops.map(c=>c.uah));
  if(rest<=0){L.textContent='Норму виконано! 🎉';L.className='left done'}
@@ -1412,8 +1412,8 @@ function farmStats(){const F=S.fstats,per=fsPer,x=Object.assign({farm:0,auto:0,q
  const qn=F.quests||[],CH=F.chars||[],lab={today:'сьогодні',yday:'вчора',week:'цього тижня',lweek:'минулого тижня',month:'цього місяця',all:'за весь час'}[per];
  sheet(`<h3>📊 Статистика ферми</h3>${FSV()}${FSP()}
  <div class="ftotal"><b>${fmt(Math.round(t))} ₴</b><small>заробила вся ферма ${lab}</small></div>
- <div class="fsrc">${t?`<s class="sf" style="flex:${x.farm}"></s><s class="sa" style="flex:${x.auto}"></s><s class="sq" style="flex:${x.quest}"></s><s class="st" style="flex:${x.task}"></s><s class="sx" style="flex:${x.extra}"></s>`:''}</div>
- <div class="fleg"><div><b>${fmt(Math.round(x.farm))} ₴</b><small><i class="sf"></i>Збір · ${pc(x.farm)}%</small></div><div><b>${fmt(Math.round(x.auto))} ₴</b><small><i class="sa"></i>Автоферми · ${pc(x.auto)}%</small></div><div><b>${fmt(Math.round(x.quest))} ₴</b><small><i class="sq"></i>Квести · ${pc(x.quest)}%</small></div>${x.task?`<div><b>${fmt(Math.round(x.task))} ₴</b><small><i class="st"></i>Завдання · ${pc(x.task)}%</small></div>`:''}${x.extra?`<div><b>${fmt(Math.round(x.extra))} ₴</b><small><i class="sx"></i>Поза нормою · ${pc(x.extra)}%</small></div>`:''}</div>
+ ${(()=>{const L=[['farm','sf','Збір'],['auto','sa','Автоферми'],['quest','sq','Квести'],['task','ctk','Завдання'],['extra','sx','Поза нормою']].filter(([k])=>x[k]>0.004).sort((a,b)=>x[b[0]]-x[a[0]]);
+  return `<div class="fsrc">${L.map(([k,c])=>`<s class="${c}" style="flex:${x[k]}"></s>`).join('')}</div><div class="fleg">${L.map(([k,c,l])=>`<div><b>${fmt(Math.round(x[k]))} ₴</b><small style="display:block;white-space:nowrap"><i class="${c}"></i>${l}</small><small>${pc(x[k])}%</small></div>`).join('')}</div>`})()}
  <div class="sect" style="margin:14px 2px 6px"><b>🧙 Персонажі</b><small>квести й автоферма ${lab}</small></div>
  <div class="ctab"><div class="cr9 h"><span style="text-align:left">Персонаж</span><span>⚔️ Квести</span><span>🐃 Авто</span><span>Квестів</span></div>
  ${CH.map(c=>{const r=c[per]||{quest:0,auto:0,n:{}},ns=qn.filter(q=>r.n&&r.n[q.id]).map(q=>q.label+' ×'+r.n[q.id]).join(' · ');
