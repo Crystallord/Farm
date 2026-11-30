@@ -923,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1909'; // set by bump.sh on every push
+const BOT_VER = '30.11.1932'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1802,7 +1802,7 @@ function srvOffset(st, ms, srv) { // the server's UTC offset in ms at this momen
   return m ? (m[1] === '-' ? -1 : 1) * (+m[2] * 60 + +m[3]) * 60000 : src.off * 3600000;
 }
 function schedOf(st, srv) { const ev = (st.sched && st.sched.ev) || {}; if (ev.CR) return srv === 'am' ? ev : SCHED_DEF_ASIA; return ev[srv] || (srv === 'asia' ? SCHED_DEF_ASIA : SCHED_DEF); }
-// windows of scheduled quests from 1 hour ago to 26 hours ahead, on both servers: [{ q: quest id, srv, s: start ms, e: end ms }]
+// windows of scheduled quests: ended up to 2 hours ago (to mark them done) … starting up to 26 hours ahead, on both servers: [{ q: quest id, srv, s: start ms, e: end ms }]
 function questWindows(st, now) {
   const out = [];
   Object.keys(SCHED_SRC).forEach(function (srv) { const ev = schedOf(st, srv);
@@ -1812,7 +1812,7 @@ function questWindows(st, now) {
       (ev[q.sch] || []).forEach(function (blk) {
         if (blk.d.indexOf(wd) < 0) return;
         blk.t.forEach(function (t) { const s = base + (t[0] * 60 + t[1]) * 60000, e = s + t[2] * 60000;
-          if (e > now && s < now + 26 * 3600000) out.push({ q: q.id, srv: srv, s: s, e: e }); });
+          if (e > now - 2 * 3600000 && s < now + 26 * 3600000) out.push({ q: q.id, srv: srv, s: s, e: e }); });
       });
     });
   }

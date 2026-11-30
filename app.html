@@ -167,7 +167,7 @@ body{padding-bottom:96px}
 .frec .fr{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #f3e6d4;font-weight:900;font-size:14px}.frec .fr .e{font-size:22px}.frec .fr small{display:block;font-size:11px;color:var(--mute);font-weight:800}.frec .fr .a{text-align:right;font-size:13.5px}
 .qw{border-radius:22px;background:linear-gradient(135deg,#fff,#fff6ec);box-shadow:0 0 0 3px #ff8a1f,0 3px 0 #f0dcc0;padding:2px 14px}
 .qw .task{padding:10px 0;border-bottom:1px solid #f3e6d4;background:none;box-shadow:none}.qw .task:last-child{border:0}
-.lvb{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:#ff3b30}.lvb.soon{background:#ff8a1f}
+.lvb{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:#ff3b30}.lvb.soon{background:#ff8a1f}.lvb.past{background:#a99a8a}
 .srvt{display:inline-block;font-size:10px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:2px;background:#2fb45c}.srvt.asia{background:#13a89e}
 .tbar{height:6px;border-radius:4px;background:#f3e9dc;margin-top:5px;overflow:hidden}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#ff3b30)}
 .qtl{display:grid;grid-template-columns:100px 1fr auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid #f3e6d4;font-weight:900;font-size:14.5px}.qtl:last-child{border:0}
@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1909';
+const APP_VER='30.11.1932';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -983,9 +983,12 @@ const left=m=>{m=Math.max(1,Math.ceil(m));const h=Math.floor(m/60),mm=m%60;retur
 // ⏰ quests by the timetable (America): live or starting within 15 min on top, then the rest of the day with the time left
 function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tasks.inc;if(!I||!I.sched){box.innerHTML='';return}
  const now=Date.now(),R=I.rate,rows=[];
- for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now)continue;
-  const sv=w.srv||'am';if((game==='am'||game==='asia')&&sv!==game)continue;const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
-  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);rows.push({w,q,chs,v})}
+ const all=[];
+ for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now-60*60000)continue; // ended up to an hour ago: still in "Готово зараз" to mark it done
+  const sv=w.srv||'am';const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
+  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);all.push({w,q,chs,v})}
+ for(const r of all){const sv=r.w.srv||'am';if(r.w.e>now&&!((game==='am'||game==='asia')&&sv!==game))rows.push(r)}
+ const rdy=[],seenR={};for(const r of [...all].filter(r=>r.w.s-now<=10*60000).sort((a,b)=>(a.w.e<=now)-(b.w.e<=now)||a.w.s-b.w.s)){const k=r.q.id+(r.w.srv||'am');if(!seenR[k]){seenR[k]=1;rdy.push(r)}}
  const live=rows.filter(r=>r.w.s-now<=10*60000),later=rows.filter(r=>r.w.s-now>10*60000&&r.w.s-now<24*3600000);
  const seen={};const liveU=live.filter(r=>{const k=r.q.id+(r.w.srv||'am');return seen[k]?0:(seen[k]=1)});
  const showS=game!=='wow';const ST=w=>(w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>',SN=w=>(w.srv||'am')==='asia'?'Asia':'America';
@@ -995,7 +998,7 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
    <div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div></div>`}).join('')}</div>`:'')+
   (later.length?`<div class="gl">🗓 Далі сьогодні</div><div class="card" style="padding:4px 14px">${later.slice(0,6).map(r=>`<div class="qtl"><span class="h">${hm(r.w.s)}<small>за ${left((r.w.s-now)/60000)}</small></span><span>${r.q.label}<small>${left((r.w.e-r.w.s)/60000)} · ${SN(r.w)} · ${r.chs.join(', ')}</small></span><span class="amt">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></span></div>`).join('')}</div>`:'');
  box.querySelectorAll('[data-qw]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.qw)});
- renderFrec(liveU,later);renderRdyQ(liveU);
+ renderFrec(liveU,later);renderRdyQ(rdy);
 }
 // ⭐ on the farm tab: what pays now — a quest that is open now, then the best task you can do any time
 function srvTags(task,q){const I=S.tasks.inc;if(!I)return '<span class="tag">America</span>';const set=new Set(incMyChars(task,q).map(ch=>chInfo(ch).srv));return [...set].map(v=>`<span class="tag ${v==='asia'?'asia':''}">${v==='asia'?'Asia':'America'}</span>`).join('')||'<span class="tag">America</span>'}
@@ -1016,8 +1019,8 @@ function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks
  $('frall').onclick=()=>{hap('light');document.querySelector('.tab[data-v="tasks"]').click()}}
 // ⚡ quests that are on or start within 10 min go to "Готово зараз" on the first screen
 function renderRdyQ(live){const box=$('rdyq');if(!box)return;const I=S.tasks.inc,R=I.rate,now=Date.now();
- box.innerHTML=live.map(r=>{const on=r.w.s<=now,a=(r.w.srv||'am')==='asia';return `<div class="xr" data-rq="${r.q.id}"><div class="xi ${a?'asia':''}">${QI[r.q.id]||'⚔️'}</div><div><b>${r.q.label}</b><span class="tag ${a?'asia':''}">${a?'Asia':'America'}</span><span class="lvb ${on?'':'soon'}">${on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span>
-  <span class="xs">${on?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')} · ${up(r.v)} ₴</span></div><button class="hbtn">Відмітити</button></div>`}).join('');
+ box.innerHTML=live.map(r=>{const end=r.w.e<=now,on=!end&&r.w.s<=now,a=(r.w.srv||'am')==='asia';return `<div class="xr" data-rq="${r.q.id}"><div class="xi ${a?'asia':''}">${QI[r.q.id]||'⚔️'}</div><div><b>${r.q.label}</b><span class="tag ${a?'asia':''}">${a?'Asia':'America'}</span><span class="lvb ${end?'past':on?'':'soon'}">${end?'ПРОЙШОВ':on?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span>
+  <span class="xs">${end?'закінчився '+left((now-r.w.e)/60000)+' тому':on?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')} · ${up(r.v)} ₴</span></div><button class="hbtn">Відмітити</button></div>`}).join('');
  box.querySelectorAll('[data-rq]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.rq)})}
 const QI={cr:'🩸',gr:'👻',halcy:'🏰',rd:'🐉',ws:'🐋',aegis:'🛡'};
 setInterval(()=>{try{if(S)renderSched()}catch(e){}},30000); // countdowns
@@ -1661,7 +1664,7 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
   wow:[{id:'wd_dm',icon:'🏰',label:'The Deadmines',lvl:'18-23',gems:30,done:0,wait:0},{id:'wd_wc',icon:'🏰',label:'Wailing Caverns',lvl:'17-25',gems:20,done:1,wait:0}],waitGems:5,waitN:1,maxLvl:35,inc:{rate:2,chars:['Oleksa','Tetan','Maria'],mine:'Maria',done:{Oleksa:{auto:1,halcy:1},Tetan:{},Maria:{}},auto:8,
   dailyDone:{Oleksa:'1'},
   info:[{name:'Oleksa',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Tetan',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Maria',srv:'am',gs:8000,auto:true,uid:'2'},{name:'Алхімік',srv:'wow',gs:0,auto:false,uid:'1'}],
-  sched:(()=>{const n=Date.now(),m=60000;return [['halcy',-10,60],['gr',10,20],['cr',130,10],['rd',350,60],['halcy',470,60]].map(x=>({q:x[0],s:n+x[1]*m,e:n+(x[1]+x[2])*m}))})(),
+  sched:(()=>{const n=Date.now(),m=60000;return [['cr',-25,10],['halcy',-10,60],['gr',10,20],['cr',130,10],['rd',350,60],['halcy',470,60]].map(x=>({q:x[0],s:n+x[1]*m,e:n+(x[1]+x[2])*m}))})(),
   quests:[['cr','CR',2.69,0,1,0,0,0,1],['gr','GR',2.69,0,1,0,0,0,1],['halcy','Halcyona',2.35,10.42,3,0,12000,8000,1],['ws','WS',2.69],['aegis','Aegis',2.69],['rd','RD',9.09,null,1,400,0,7000,1]].map(x=>({id:x[0],label:x[1],uah:x[2],first:x[3]||null,max:x[4]||1,gold:x[5]||0,chest:x[6]||0,gs:x[7]||0,sch:!!x[8]}))}},
  treats:{orders:[],items:[['chips','Чіпси «Розумний вибір» зі смаком шашлику','60 г',18.9],['yogurt','Йогурт «Ростишка» банан','115 г',18.9],['papita','Печиво Papita з кокосом і драже','33 г',15.3],['2crack','Крекер Roshen 2 Crack з шоколадом','190 г',64.7],['kashtan','Морозиво «Каштан»','75 г',21.9],['milkaoreo','Шоколад Milka & Oreo','37 г',32.3],['jelly','Желе «Злагода» вишня','120 г',24.4],['juice','Сік Seniorik мультифруктовий','200 мл',16.7]].map(x=>({id:x[0],name:x[1],w:x[2],price:x[3],img:'img/treats/'+x[0]+'.jpg'}))},
  shop:{season:null,rise:30,resting:4,items:[{id:'ice',icon:'🍦',label:'Морозиво',open:true,price:40,times:0},{id:'cart',icon:'🎬',label:'Мультик +30 хв',open:true,price:33,times:1},{id:'toy',icon:'🧸',label:'Нова іграшка',open:true,price:90,times:0},{id:null,open:false,need:12,price:60},{id:null,open:false,need:14,price:80}],food:{price:1,pack:10,packN:12}},
