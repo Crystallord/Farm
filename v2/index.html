@@ -469,7 +469,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .qpick,.chpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.paypick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qpick button,.chpick button,.paypick button{border:0;border-radius:14px;padding:10px 4px;background:#f7efe3;font:900 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
 .qpick button small,.chpick button small,.paypick button small{font-size:10.5px;color:var(--mute);font-weight:800}
-.qpick button.on,.chpick button.on{background:#e8f4ff;box-shadow:0 0 0 3px #2b9bff}.chpick button:disabled{opacity:.45}
+.qpick button.on,.chpick button.on{background:#e8f4ff;box-shadow:0 0 0 3px #2b9bff}.chpick button:disabled,.qpick button:disabled{opacity:.45}
 .paypick button{padding:14px 6px;font-size:19px;color:#fff;background:linear-gradient(180deg,#3fc46a,#2a9d52);box-shadow:0 4px 0 #1f7a3f}.paypick button+button{background:linear-gradient(180deg,#8a6bff,#6a48f0);box-shadow:0 4px 0 #4a2fc0}.paypick button small{color:rgba(255,255,255,.85)}
 #ipay.off .paypick{opacity:.45}.paypick button>span{display:inline-flex;align-items:center;gap:4px}
 .dlist{font-size:13.5px;font-weight:800;line-height:1.6;color:var(--ink)}
@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1829';
+const APP_VER='30.11.1839';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1011,7 +1011,7 @@ function renderRdyQ(live){const box=$('rdyq');if(!box)return;const I=S.tasks.inc
  box.querySelectorAll('[data-rq]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.rq)})}
 const QI={cr:'🩸',gr:'👻',halcy:'🏰',rd:'🐉',ws:'🐋',aegis:'🛡'};
 setInterval(()=>{try{if(S)renderSched()}catch(e){}},30000); // countdowns
-function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');IQ={t,quest:t.id==='quest'?(qid||null):'auto',chars:new Set()};incMine();incDraw()}
+function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');if(qid){const x=I.quests.find(q=>q.id===qid);if(!x||!I.chars.some(ch=>chInfo(ch).srv!=='wow'&&chOk(ch,'quest',x)&&(((I.done[ch]||{})[x.id])||0)<x.max))qid=null}IQ={t,quest:t.id==='quest'?(qid||null):'auto',chars:new Set()};incMine();incDraw()}
 function incMine(){const I=S.tasks.inc;IQ.chars=new Set();const q=incQ();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine)&&chOk(I.mine,IQ.t.id,q))IQ.chars.add(I.mine)}
 function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.find(x=>x.id===IQ.quest):null}
 function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:false} // the autofarm can run several times a day
@@ -1020,7 +1020,9 @@ function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const a=$('ipu'),b=$('ipg');if(!a)return;if(first){a.textContent=fmt(v);b.textContent=fmt(+(v*I.rate).toFixed(2))}else{roll(a,v);roll(b,+(v*I.rate).toFixed(2))}
  $('ipn').textContent=fmt(v);document.querySelectorAll('#ipay button').forEach(x=>x.disabled=!on);$('ipay').classList.toggle('off',!on)}
 function incDraw(){const I=S.tasks.inc,t=IQ.t,isQ=t.id==='quest',q=incQ(),step=isQ?2:1,sc=$('sheet').scrollTop,R=I.rate;
- const qs=isQ?`<div class="gsec"><h5>1. Який квест?</h5><div class="qpick">${I.quests.map(x=>`<button data-q="${x.id}" class="${x.id===IQ.quest?'on':''}"><b>${x.label}${x.gs?' <small style="display:inline;color:#5b3fd6">'+(x.gs/1000)+'к+</small>':''}</b><small>${x.first?`перша ${up(x.first)} ₴ · ${up(x.first*R)} 💎<br>далі ${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`:`${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`}</small></button>`).join('')}</div></div>`:'';
+ const arC=I.chars.filter(ch=>chInfo(ch).srv!=='wow'),qOpen=x=>arC.filter(ch=>chOk(ch,'quest',x)&&(((I.done[ch]||{})[x.id])||0)<x.max),qFirst=x=>x.first&&qOpen(x).some(ch=>!((I.done[ch]||{})[x.id]));
+ const qs=isQ?`<div class="gsec"><h5>1. Який квест?</h5><div class="qpick">${I.quests.map(x=>{const open=qOpen(x),lock=!open.length,allDone=lock&&arC.some(ch=>chOk(ch,'quest',x));
+  return `<button data-q="${x.id}" class="${x.id===IQ.quest?'on':''}" ${lock?'disabled':''}><b>${x.label}${x.gs?' <small style="display:inline;color:#5b3fd6">'+(x.gs/1000)+'к+</small>':''}</b><small>${lock?(allDone?'✓ усі зробили':'🔒 ГС '+x.gs+'+'):qFirst(x)?`перша ${up(x.first)} ₴ · ${up(x.first*R)} 💎<br>далі ${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`:`${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`}</small></button>`}).join('')}</div></div>`:'';
  const chs=!isQ||q?`<div class="gsec"><h5>${step}. На яких персонажах?</h5><small>Можна обрати кілька${q&&q.first?' · 🎁 перша Halcyona за день дає ще скриню':''}</small><div class="chpick">${I.chars.filter(ch=>chInfo(ch).srv!=='wow').map(ch=>{const n=((I.done[ch]||{})[q?q.id:'auto'])||0,full=incFull(ch),ok=chOk(ch,t.id,q),ci=chInfo(ch);
    return `<button data-ch="${ch}" class="${IQ.chars.has(ch)?'on':''}" ${full||!ok?'disabled':''}><b>${ch}${ci.srv==='asia'?' 🌏':''}</b><small>${!ok?(t.id==='dog'?'🔒 вимкнено':'🔒 ГС '+q.gs+'+'):full?'✓ уже сьогодні':q&&q.first&&!n?'🎁 + скриня':n?'✓ ×'+n+' сьогодні':'&nbsp;'}</small></button>`}).join('')}</div></div>`:'';
  const pay=!isQ||q?`<div class="gsec" id="ipay"><h5>${step+1}. У чому нагорода?</h5><div class="paypick"><button data-cur="uah"><span><span id="ipu">0</span> ₴</span><small>гривні на баланс</small></button><button data-cur="gem"><span><span id="ipg">0</span> 💎</span><small>кристали</small></button></div><p class="hint">У норму дня зараховується <span id="ipn">0</span> ₴ — що б ти не обрав(ла).</p></div>`:'';
