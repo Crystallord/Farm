@@ -772,7 +772,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.2239';
+const APP_VER='30.11.2246';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1164,7 +1164,7 @@ function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('histbtn').s
  const D=M.days,max=Math.max(S.me.norm*1.25,...D.map(d=>d.uah),1),nl=S.me.norm/max;
  $('wtot').textContent=fmt(Math.round(D.reduce((a,d)=>a+d.uah,0)))+' ₴ за 7 днів';
  $('chart').innerHTML=(S.me.norm?`<div class="nl" style="bottom:calc(10px + 17px + (100% - 44px) * ${nl})"><span>норма ${fmt(S.me.norm)}</span></div>`:'')+D.map((d,i)=>`<div class="col ${i===6?'today':''}"><div class="v">${d.uah?fmt(Math.round(d.uah)):''}</div>
-  <div class="b ${S.me.norm&&d.uah>=S.me.norm?'ok':''}" style="height:calc((100% - 44px) * ${d.uah/max})"></div><div class="l">${i===6?'Сьог.':WD[new Date(d.day+'T12:00:00').getDay()]}</div></div>`).join('');
+  <div class="b ${S.me.norm&&(d.g!=null?d.g:d.uah)>=S.me.norm?'ok':''}" style="height:calc((100% - 44px) * ${d.uah/max})"></div><div class="l">${i===6?'Сьог.':WD[new Date(d.day+'T12:00:00').getDay()]}</div></div>`).join('');
  // family
  const F=M.family,fm=Math.max(...F.map(f=>f.uah),1);
  $('fam').innerHTML=F.map((f,i)=>`<div class="fr ${f.me?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span><span class="nm">${who(f.id,30)}</span><span class="fb"><i style="width:${f.uah/fm*100}%"></i></span><span class="fv">${fmt(Math.round(f.uah))} ₴</span></div>`).join('');

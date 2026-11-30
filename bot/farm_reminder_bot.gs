@@ -952,7 +952,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.2239'; // set by bump.sh on every push
+const BOT_VER = '30.11.2246'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4487,7 +4487,7 @@ function appTrade(st, user, a, q) {
 // 📊 the whole farm: everyone side by side (a bit of competition)
 function appFarmStats(st, now) {
   const day = dayKey(now, st.cfg), wk = 'w:' + weekKey(day), mo = 'm:' + monthKey(now), yd = addDays(day, -1), lw = addDays(weekKey(day), -7);
-  const pick = function (key, u) { const r = (st.stats[key] || {})[u]; return { n: r ? r.n : 0, uah: r ? money(r.g !== undefined ? r.g : r.uah) : 0 }; };
+  const pick = function (key, u) { const r = (st.stats[key] || {})[u]; const g = r ? (r.g !== undefined ? r.g : r.uah) : 0; return { n: r ? r.n : 0, uah: r ? money(g + (r.x || 0)) : 0, g: money(g) }; }; // uah: all income (with the tasks outside the norm), g: what counted for the norm
   const days = []; for (let i = 13; i >= 0; i--) days.push(dayKey(now - i * 86400000, st.cfg));
   const people = Object.keys(st.people).map(function (u) {
     const p = st.people[u], tasks = Object.keys(st.gemLog || {}).reduce(function (a, d) { const n = ((st.gemLog[d] || {})[u] || {}).n || {}; return a + Object.keys(n).reduce(function (b, k) { return b + n[k]; }, 0); }, 0);
@@ -4603,7 +4603,7 @@ function appRef(st, id, draft) {
 }
 function appMe(st, id, now) { // 👤 stats, records, the family this week, the next achievements, the inventory
   const day = dayKey(now, st.cfg), wk = 'w:' + weekKey(day), mo = 'm:' + monthKey(now);
-  const pick = function (key, u) { const r = (st.stats[key] || {})[u || id]; return { n: r ? r.n : 0, uah: r ? money(r.g !== undefined ? r.g : r.uah) : 0 }; };
+  const pick = function (key, u) { const r = (st.stats[key] || {})[u || id]; const g = r ? (r.g !== undefined ? r.g : r.uah) : 0; return { n: r ? r.n : 0, uah: r ? money(g + (r.x || 0)) : 0, g: money(g) }; };
   const days = []; for (let i = 6; i >= 0; i--) { const d = dayKey(now - i * 86400000, st.cfg); days.push(Object.assign({ day: d }, pick('d:' + d))); }
   const mine = st.ach[id] || {}, x = inv(st, id);
   return {
