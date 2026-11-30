@@ -923,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1839'; // set by bump.sh on every push
+const BOT_VER = '30.11.1847'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1716,8 +1716,10 @@ function doIncomeTask(st, user, t, a, q) {
   const names = charNames(st.cfg), chars = (Array.isArray(a.chars) ? a.chars : []).map(String).filter(function (ch, i, arr) { return names.indexOf(ch) >= 0 && arr.indexOf(ch) === i; });
   if (!chars.length) { toast(q, '📱 Відміть у додатку: Завдання → ' + t.label); return; }
   if (t.id === 'quest' && !questById(String(a.quest))) { toast(q, 'Обери квест'); return; }
-  const qq = t.id === 'quest' ? questById(String(a.quest)) : null, ok = chars.filter(function (ch) { return canDo(st.cfg, ch, t.id, qq); });
-  if (!ok.length) { toast(q, qq && qq.gs ? '🔒 ' + qq.label + ' — з гірскору ' + qq.gs : '🔒 На цих персонажах автоферма вимкнена'); return; }
+  const qq = t.id === 'quest' ? questById(String(a.quest)) : null, day0 = dayKey(Date.now(), st.cfg), D0 = (st.qlog || {})[day0] || {};
+  const times = function (ch) { return (((D0[ch] || {}).n || {})[qq.id] || 0) + (st.pend || []).filter(function (y) { return y.task === 'quest' && y.quest === qq.id && y.day === day0 && (y.chars || []).indexOf(ch) >= 0; }).length; };
+  const ok = chars.filter(function (ch) { return canDo(st.cfg, ch, t.id, qq) && (!qq || times(ch) < (qq.max || 1)); }); // a quest at most max times a day per character (Halcyona 3, the rest 1)
+  if (!ok.length) { toast(q, qq ? '✓ ' + qq.label + ' на цих персонажах сьогодні вже зараховано' + (qq.gs ? ' (або ГС нижче ' + qq.gs + ')' : '') : '🔒 На цих персонажах автоферма вимкнена'); return; }
   chars.length = 0; ok.forEach(function (ch) { chars.push(ch); });
   const p = person(st, user), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, quest: t.id === 'quest' ? String(a.quest) : null, chars: chars,
     cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(Date.now(), st.cfg), at: Date.now() };
