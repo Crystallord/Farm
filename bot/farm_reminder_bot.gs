@@ -924,7 +924,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1623'; // set by bump.sh on every push
+const BOT_VER = '30.11.1658'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -955,7 +955,7 @@ function questGold(c, q, first) { return (q.honor + (first && q.first ? q.first 
 function charQuestMax(c, ch) { return QUESTS.reduce(function (a, q) { return a + (!ch || canQuest(ch, q) ? (q.honor * (q.max || 1) + (q.first || 0)) * c.honorPrice + (q.gold || 0) : 0); }, 0); }
 function charOf(c, name) { return (c.chars || []).filter(function (x) { return x.name === name; })[0] || null; }
 function canQuest(ch, q) { return !q.gs || (+ch.gs || 0) >= q.gs; }
-function canDo(c, name, task, q) { const ch = charOf(c, name); if (!ch) return false; return task === 'dog' ? ch.auto !== false : !q || canQuest(ch, q); }
+function canDo(c, name, task, q) { const ch = charOf(c, name); if (!ch || ch.srv === 'wow') return false; return task === 'dog' ? ch.auto !== false : !q || canQuest(ch, q); }
 const SRV = { am: 'America', asia: 'Asia', wow: 'WoW' };
 function charNames(c) { return (c.chars || []).map(function (x) { return x.name; }); }
 // whose character it is by default in the app: the owner's is the first one, the others' by a name that sounds the same (Марія → Maria)
@@ -971,7 +971,8 @@ function myChar(st, id) {
 function extraMax(c) {
   const L = (c.chars || []).length ? c.chars : null, n = L ? L.length : CHARACTERS;
   if (!L) return { quest: goldUah(c, charQuestMax(c) * n * c.questPct / 100), auto: goldUah(c, c.autoGold * n) };
-  return { quest: goldUah(c, L.reduce(function (a, ch) { return a + charQuestMax(c, ch); }, 0) * c.questPct / 100), auto: goldUah(c, c.autoGold * L.filter(function (ch) { return ch.auto !== false; }).length) };
+  const ar = L.filter(function (ch) { return ch.srv !== 'wow'; }); // WoW characters have their own tasks, not ArcheRage quests
+  return { quest: goldUah(c, ar.reduce(function (a, ch) { return a + charQuestMax(c, ch); }, 0) * c.questPct / 100), auto: goldUah(c, c.autoGold * ar.filter(function (ch) { return ch.auto !== false; }).length) };
 }
 // what one press is worth: the quest (or the autofarm) on these characters; Halcyona's chest only on a character's first one today
 function incomeValue(st, x) {
@@ -1800,10 +1801,15 @@ function appChars(st, id, a, q) {
     const name = String(x.name || '').trim().slice(0, 24);
     let c = cs[i];
     if (!c) { if (!name || charOf(st.cfg, name)) return; c = { name: name, pct: 0, daru: true }; cs.push(c); }
-    c.srv = SRV[x.srv] ? x.srv : 'am';
+    c.srv = SRV[x.srv] ? x.srv : (c.srv || 'am');
     c.gs = Math.max(0, Math.min(30000, Math.round(+x.gs || 0)));
     c.auto = x.auto !== false;
     c.uid = x.uid && st.people[String(x.uid)] ? String(x.uid) : c.uid;
+    if (Array.isArray(x.tasks)) (st.cfg.ctasks || []).forEach(function (t) { // ✓ which of the owner's own tasks this character does
+      if (t.game !== c.srv) return;
+      const on = x.tasks.indexOf('c_' + t.id) >= 0, k = t.chars.indexOf(c.name);
+      if (on && k < 0) t.chars.push(c.name); if (!on && k >= 0) t.chars.splice(k, 1);
+    });
   });
   q.out.push('👥 Персонажів збережено');
 }
