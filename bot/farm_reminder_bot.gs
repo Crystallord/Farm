@@ -923,7 +923,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '30.11.1848'; // set by bump.sh on every push
+const BOT_VER = '30.11.1909'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1190,7 +1190,7 @@ function postDaily(st) {
   sayK(st, 'daily', '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') +
     '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' +
     '\n🐃 Запустив(ла) автоферму — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн за персонажа: Завдання → 🐃 у додатку.' + petMorningLine(st),
-    { inline_keyboard: [[button('☀️ Зроблено на 1 персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
+    { inline_keyboard: [[button('☀️ Зроблено на моєму персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
       [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день: нагадування про землю', 'menu:go')]] });
 }
 function postEvening(st, streaks, divs) {
@@ -1686,7 +1686,8 @@ function grantTask(st, x) {
   if (INCOME_TASKS[x.task]) return x.chars && x.chars.length ? grantIncome(st, x) : null;
   if (t.game === 'wow') x.gems = wowGems(st, x.uid, x.task.slice(3)); // first time or again: decided when approved
   const g = gemLog(st, x.day, x.uid), gems = x.gems;
-  g.tasks[x.task] = (g.tasks[x.task] || 0) + gems; g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + 1;
+  g.tasks[x.task] = (g.tasks[x.task] || 0) + gems; g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + (x.chars ? x.chars.length : 1);
+  if (x.task === 'daily' && x.chars) { const L = st.dly = st.dly || {}, D = L[x.day] = L[x.day] || {}; x.chars.forEach(function (n) { D[n] = x.uid; }); Object.keys(L).sort().slice(0, -3).forEach(function (k) { delete L[k]; }); }
   x.gems = gems + gemBoost(st, x.uid, gems); // 💎 season: +20%
   inv(st, x.uid).gems += x.gems;
   snowAdd(st, String(x.uid), gems * SNOW.perGem); // ❄️ winter
@@ -1700,7 +1701,16 @@ function doTask(st, user, taskId, owner, q, edit, a) {
   if (!t) { toast(q, 'Такого завдання немає'); return; }
   if (isCustom(taskId)) { doCustomTask(st, user, t, a || {}, q); return; }
   if (INCOME_TASKS[taskId]) { doIncomeTask(st, user, t, a || {}, q); return; }
-  const x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: taskId, gems: t.game === 'wow' ? wowGems(st, String(user.id), taskId.slice(3)) : st.cfg.taskGems[taskId], day: dayKey(Date.now(), st.cfg), at: Date.now() };
+  let dchars = null;
+  if (taskId === 'daily') { // ☀️ once a day on each ArcheRage character: which ones (the group button takes your next one)
+    const done = dailyDone(st, dayKey(Date.now(), st.cfg)), ar = (st.cfg.chars || []).filter(function (c) { return c.srv !== 'wow'; }).map(function (c) { return c.name; });
+    const free = function (n) { return ar.indexOf(n) >= 0 && !done[n]; };
+    dchars = (Array.isArray((a || {}).chars) ? a.chars : []).map(String).filter(function (n, i, arr) { return arr.indexOf(n) === i && free(n); });
+    if (!(a || {}).chars) { const mine = (st.cfg.chars || []).filter(function (c) { return String(c.uid) === String(user.id) && free(c.name); })[0]; if (mine) dchars = [mine.name]; else if (free(myChar(st, String(user.id)))) dchars = [myChar(st, String(user.id))]; }
+    if (!dchars.length) { toast(q, '✓ Щоденні справи на цих персонажах сьогодні вже відмічені'); return; }
+  }
+  const x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: taskId, gems: t.game === 'wow' ? wowGems(st, String(user.id), taskId.slice(3)) : st.cfg.taskGems[taskId] * (dchars ? dchars.length : 1), day: dayKey(Date.now(), st.cfg), at: Date.now() };
+  if (dchars) x.chars = dchars;
   if (String(user.id) === String(st.owner)) { // the owner approves himself
     grantTask(st, x); toast(q, '+' + x.gems + ' ' + GEM);
     sayK(st, 'task', GEM + ' ' + esc(p.name) + ' ' + verb(p, 'виконав', 'виконала') + ': ' + t.icon + ' ' + b(t.label) + ' · +' + x.gems + ' ' + GEM);
@@ -1888,6 +1898,11 @@ function appCtask(st, id, a, q) { // the owner adds or removes his own tasks
   L.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: String(a.icon || '⭐').slice(0, 4), name: name, game: game, per: per, chars: chars, gs: Math.max(0, Math.round(+a.gs || 0)), amt: amt, price: price, uah: uah });
   q.out.push('➕ Нове завдання: ' + name);
 }
+function dailyDone(st, day) { // ☀️ characters with today's chores done (or waiting for approval)
+  const o = Object.assign({}, (st.dly || {})[day] || {});
+  (st.pend || []).forEach(function (y) { if (y.task === 'daily' && y.day === day) (y.chars || []).forEach(function (n) { o[n] = y.uid; }); });
+  return o;
+}
 function incomeLabel(x) { if (isCustom(x.task)) { const t = taskDef(x.task); return t ? t.label : 'Завдання'; } const qq = questById(x.quest); return x.task === 'quest' ? (qq ? qq.label : 'Квест') : 'Автоферма'; }
 // 🍬 Treats: real sweets for real hryvnias (store prices without discounts, 28.11.2026). The basket is paid from the UAH balance;
 // the owner gets a private message with what to hand out and a "handed out" button.
@@ -1932,7 +1947,7 @@ function pendingText(st) {
   return GEM + ' ' + b('На підтвердження: ' + list.length) + '\n\n' + list.slice(0, 15).map(function (x, i) {
     const t = taskDef(x.task) || { icon: '?', label: x.task };
     if (INCOME_TASKS[x.task] || isCustom(x.task)) return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(incomeLabel(x)) + ' · ' + esc((x.chars || []).join(', ')) + ' · ' + rewardText(x) + ' (' + hhmm(x.at) + ')';
-    return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(t.label) + ' · +' + x.gems + ' ' + GEM + ' (' + hhmm(x.at) + ')';
+    return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(t.label) + (x.chars ? ' · ' + esc(x.chars.join(', ')) : '') + ' · +' + x.gems + ' ' + GEM + ' (' + hhmm(x.at) + ')';
   }).join('\n') + (list.length > 15 ? '\n…і ще ' + (list.length - 15) : '');
 }
 function pendingKeyboard(st) {
@@ -4190,7 +4205,7 @@ function appTasks(st, id) {
       (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { if (done[ch]) { const k = x.quest || 'auto'; done[ch][k] = (done[ch][k] || 0) + 1; } }); });
       return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: goldUah(c, c.autoGold),
         info: (c.chars || []).map(function (ch) { return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '' }; }),
-        sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
+        dailyDone: dailyDone(st, day), sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
         quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
     ct: (st.cfg.ctasks || []).map(function (t) { const now = Date.now(); return { id: 'c_' + t.id, icon: t.icon, label: t.name, game: t.game, per: t.per, norm: ctInNorm(t), chars: t.chars, gs: t.gs, uah: t.uah, amt: t.amt, price: t.price,

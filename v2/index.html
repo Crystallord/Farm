@@ -748,7 +748,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='30.11.1848';
+const APP_VER='30.11.1909';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -954,7 +954,17 @@ function renderTasks(){const T=S.tasks,I=T.inc;
  tickCrops();
  const n=T.ar.filter(t=>!t.today&&!t.wait).length;$('tdot').textContent=n;$('tdot').style.display='none'}
 // a tap on a task: income tasks ask which quest / characters / reward; the others confirm first (no accidental taps)
-function taskGo(t){if(t.inc)return incSheet(t);hap('light');const wow=String(t.id).startsWith('wd_');
+// ☀️ daily chores: once a day on each ArcheRage character — which ones
+let DQ=null;
+function dailySheet(t){const I=S.tasks.inc,done=(I&&I.dailyDone)||{},ar=I?I.chars.filter(ch=>chInfo(ch).srv!=='wow'):[];hap('light');
+ if(!DQ||DQ.t!==t){DQ={t,chars:new Set()};const m=ar.find(ch=>String(chInfo(ch).uid)===String(S.me.id)&&!done[ch]);if(m)DQ.chars.add(m)}
+ const n=DQ.chars.size,g=t.gems*n;
+ sheet(`<h3>${t.icon} ${t.label}</h3><p>Раз на день на кожному персонажі · +${t.gems} 💎 за персонажа</p>${t.list?`<div class="gsec"><div class="dlist">${t.list.join('<br>')}</div></div>`:''}
+ <div class="gsec"><h5>На яких персонажах?</h5><div class="chpick">${ar.map(ch=>`<button data-ch="${ch}" class="${DQ.chars.has(ch)?'on':''}" ${done[ch]?'disabled':''}><b>${ch}${chInfo(ch).srv==='asia'?' 🌏':''}</b><small>${done[ch]?'✓ уже сьогодні':'&nbsp;'}</small></button>`).join('')}</div></div>
+ <button class="do" id="tgo" style="width:100%;margin-top:14px;padding:14px;font-size:16px" ${n?'':'disabled'}>${n?`✅ Зроблено · +${g} 💎`:ar.every(ch=>done[ch])?'✓ На всіх уже зроблено':'Обери персонажа'}</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=b.dataset.ch;DQ.chars.has(ch)?DQ.chars.delete(ch):DQ.chars.add(ch);hap('light');const sc=$('sheet').scrollTop;dailySheet(t);$('sheet').scrollTop=sc});
+ $('tgo').onclick=async()=>{if(!DQ.chars.size||busy)return;const chars=[...DQ.chars];unsheet();DQ=null;hap('heavy');const el=$('t_'+t.id),chip=el&&el.querySelector('.xa');if(chip)plus(chip,'+'+g+' 💎','#6a48f0');await act('task',{id:t.id,chars})}}
+function taskGo(t){if(t.inc)return incSheet(t);if(t.id==='daily'){DQ=null;return dailySheet(t)}hap('light');const wow=String(t.id).startsWith('wd_');
  sheet(`<h3>${t.icon} ${t.label}</h3><p>${wow?t.lvl+' рів. · '+(t.done?'вже пройдено ×'+t.done:'перше проходження'):t.per}${t.note?' · '+t.note:''}</p>${t.list?`<div class="gsec"><div class="dlist">${t.list.join('<br>')}</div></div>`:''}
  <button class="do" id="tgo" style="width:100%;margin-top:14px;padding:14px;font-size:16px">✅ ${wow?'Пройдено':'Зроблено'} · +${t.gems} 💎</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  $('tgo').onclick=()=>{unsheet();const el=$('t_'+t.id);if(el)doTask(t,el)}}
@@ -991,13 +1001,13 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
 function srvTags(task,q){const I=S.tasks.inc;if(!I)return '<span class="tag">America</span>';const set=new Set(incMyChars(task,q).map(ch=>chInfo(ch).srv));return [...set].map(v=>`<span class="tag ${v==='asia'?'asia':''}">${v==='asia'?'Asia':'America'}</span>`).join('')||'<span class="tag">America</span>'}
 function taskAmt(t){const I=S.tasks.inc,R=I?I.rate:2;if(!t.inc)return `+${t.gems} 💎<small>&nbsp;</small>`;if(t.id==='dog')return `${up(I.auto)} ₴<small>${up(I.auto*R)} 💎 · за перс.</small>`;
  const m=Math.max(...I.quests.filter(q=>!q.sch).map(q=>q.uah));return `${up(m)} ₴<small>${up(m*R)} 💎</small>`}
-function taskSub(t){if(t.id==='dog')return 'завжди · без обмежень';if(t.id==='quest')return 'WS, Aegis — будь-коли';if(t.id==='daily')return 'щодня · '+t.per;return t.per}
+function taskSub(t){if(t.id==='dog')return 'завжди · без обмежень';if(t.id==='quest')return 'WS, Aegis — будь-коли';if(t.id==='daily'){const I=S.tasks.inc,d=(I&&I.dailyDone)||{},ar=I?I.chars.filter(ch=>chInfo(ch).srv!=='wow'):[];return `раз на день · ✓ ${ar.filter(ch=>d[ch]).length} з ${ar.length} персонажів`}return t.per}
 function renderFrec(live,later){const el=$('frec');if(!el)return;const I=S.tasks.inc,R=I.rate,now=Date.now(),rows=[];let k=0;
  if(0)for(const r of live)rows.push({go:()=>incSheet(S.tasks.ar.find(x=>x.id==='quest'),r.q.id),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="lvb ${r.w.s<=now?'':'soon'}">${r.w.s<=now?'ЗАРАЗ':'ЗА '+left((r.w.s-now)/60000).toUpperCase()}</span><span class="xs">${r.w.s<=now?'лишилось '+left((r.w.e-now)/60000):'відкрито '+left((r.w.e-r.w.s)/60000)} · ${r.chs.join(', ')}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`});
  const cts=(S.tasks.ct||[]).filter(t=>ctMine(t).length&&ctFree(t).length).map(t=>({v:t.uah*Math.max(1,ctFree(t).filter(x=>x!=='_').length),go:()=>{CQ=null;ctSheet(t)},h:`<div class="xi ${(CTG[t.game]||CTG.am)[1]}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b><span class="tag ${(CTG[t.game]||CTG.am)[1]}">${(CTG[t.game]||CTG.am)[0]}</span>${t.norm?'':'<span class="out">поза нормою</span>'}<span class="xs">${ctPer(t)}</span></div><div class="xa">${up(t.uah)} ₴<small>${up(t.uah*R)} 💎</small></div>`}));
  const incs=arOrder(S.tasks.ar).filter(t=>t.inc).map(t=>({v:taskUah(t),t}));
  for(const x of [...incs,...cts].sort((a,b)=>b.v-a.v)){if(x.t){const t=x.t;rows.push({go:()=>taskGo(t),h:`<div class="xi">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`})}else rows.push(x)}
- for(const t of arOrder(S.tasks.ar).filter(t=>t.id==='daily'))rows.push({go:()=>taskGo(t),h:`<div class="xi ${t.id==='daily'?'y':''}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`});
+ for(const t of arOrder(S.tasks.ar).filter(t=>{if(t.id!=='daily')return false;const I=S.tasks.inc,d=(I&&I.dailyDone)||{};return !I||I.chars.some(ch=>chInfo(ch).srv!=='wow'&&String(chInfo(ch).uid)===String(S.me.id)&&!d[ch])}))rows.push({go:()=>taskGo(t),h:`<div class="xi ${t.id==='daily'?'y':''}">${t.icon}</div><div><b><i class="rk">#</i>${t.label}</b>${srvTags(t.id==='dog'?'dog':'quest')}<span class="xs">${taskSub(t)}</span></div><div class="xa">${taskAmt(t)}</div>`});
  if(later[0]){const r=later[0];rows.push({go:()=>document.querySelector('.tab[data-v="tasks"]').click(),h:`<div class="xi">${QI[r.q.id]||'⚔️'}</div><div><b><i class="rk">#</i>${r.q.label}</b>${(r.w.srv||'am')==='asia'?'<span class="tag asia">Asia</span>':'<span class="tag">America</span>'}<span class="xs">о ${hm(r.w.s)} · за ${left((r.w.s-now)/60000)}</span></div><div class="xa">${up(r.v)} ₴<small>${up(r.v*R)} 💎</small></div>`})}
  const top=rows.slice(0,3);
  el.innerHTML=`<div class="rh"><b>⭐ Рекомендовані</b><small id="frall">усі →</small></div>${top.map((r,i)=>`<div class="xr" data-fr="${i}">${r.h.replace('<i class="rk">#</i>',`<i class="rk">${i+1}</i>`)}</div>`).join('')}`;
@@ -1649,6 +1659,7 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
  tasks:{ar:[{id:'alt',icon:'🧑‍🌾',label:'Прокачати альта й поставити пугало',per:'за альта',gems:50,today:0,wait:0},{id:'restock',icon:'📦',label:'Поповнити запаси ферми',per:'за раз',gems:10,today:0,wait:0},{id:'daily',icon:'☀️',label:'Щоденні справи',per:'за персонажа',gems:5,today:1,wait:1,list:['📅 Нагорода в календарі','🫘 Боб з ринку']},{id:'dog',icon:'🐃',label:'Запустити автоферму',per:'за персонажа',gems:5,today:0,wait:0,inc:true},{id:'quest',icon:'⚔️',label:'Щоденні квести',per:'за квест на персонажі',gems:5,today:0,wait:0,inc:true},{id:'gift',icon:'🎁',label:'Забрати подарунок',per:'за персонажа',gems:1,today:0,wait:0}],
   ct:[{id:'c_t1',icon:'⚗️',label:'Трансмутація',game:'wow',per:48,norm:false,chars:['Алхімік'],gs:0,uah:15,amt:1200,price:12.5,next:{'Алхімік':Date.now()+13*36e5},wait:0}],
   wow:[{id:'wd_dm',icon:'🏰',label:'The Deadmines',lvl:'18-23',gems:30,done:0,wait:0},{id:'wd_wc',icon:'🏰',label:'Wailing Caverns',lvl:'17-25',gems:20,done:1,wait:0}],waitGems:5,waitN:1,maxLvl:35,inc:{rate:2,chars:['Oleksa','Tetan','Maria'],mine:'Maria',done:{Oleksa:{auto:1,halcy:1},Tetan:{},Maria:{}},auto:8,
+  dailyDone:{Oleksa:'1'},
   info:[{name:'Oleksa',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Tetan',srv:'am',gs:8000,auto:true,uid:'1'},{name:'Maria',srv:'am',gs:8000,auto:true,uid:'2'},{name:'Алхімік',srv:'wow',gs:0,auto:false,uid:'1'}],
   sched:(()=>{const n=Date.now(),m=60000;return [['halcy',-10,60],['gr',10,20],['cr',130,10],['rd',350,60],['halcy',470,60]].map(x=>({q:x[0],s:n+x[1]*m,e:n+(x[1]+x[2])*m}))})(),
   quests:[['cr','CR',2.69,0,1,0,0,0,1],['gr','GR',2.69,0,1,0,0,0,1],['halcy','Halcyona',2.35,10.42,3,0,12000,8000,1],['ws','WS',2.69],['aegis','Aegis',2.69],['rd','RD',9.09,null,1,400,0,7000,1]].map(x=>({id:x[0],label:x[1],uah:x[2],first:x[3]||null,max:x[4]||1,gold:x[5]||0,chest:x[6]||0,gs:x[7]||0,sch:!!x[8]}))}},
@@ -1667,6 +1678,7 @@ function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
  if(a==='ctask'){const T=D.tasks;if(x.del)T.ct=T.ct.filter(t=>t.id!=='c_'+x.del);else T.ct.push({id:'c_d'+Date.now(),icon:x.icon,label:x.name,game:x.game,per:x.per,norm:x.per==='day'||x.per<=24,chars:x.chars,gs:x.gs,uah:+(x.amt*x.price/1000).toFixed(2),amt:x.amt,price:x.price,next:{},wait:0});t=x.del?'🗑 Завдання прибрано':'➕ Нове завдання: '+x.name}
  if(a==='task'&&String(x.id).startsWith('c_')){const T=D.tasks.ct.find(t=>t.id===x.id);if(T){T.wait++;t='⏳ Надіслано на підтвердження: '+T.label}}
  else if(a==='chars'){D.tasks.inc.info=x.list;D.tasks.inc.chars=x.list.map(c=>c.name);t='👥 Персонажів збережено'}
+ if(a==='task'&&x.id==='daily'&&x.chars){x.chars.forEach(c=>D.tasks.inc.dailyDone[c]='2')}
  if(a==='task'&&!String(x.id).startsWith('c_')){const T=[...D.tasks.ar,...D.tasks.wow].find(t=>t.id===x.id);T.wait++;D.tasks.waitN++;D.tasks.waitGems+=T.gems;t='⏳ Надіслано на підтвердження: +'+T.gems+' 💎'}
  if(a==='buy'){const i=D.shop.items.find(i=>i.id===x.item);if(D.me.gems<i.price)return Promise.resolve({ok:true,toast:'Не вистачає 💎',state:D});D.me.gems-=i.price;i.times++;i.price=Math.round(i.price*1.3);t=i.icon+' куплено!'}
  if(a==='tree'){const W=D.winter;if(x.op==='up'&&W.snow>=W.up){W.snow-=W.up;W.lvl++;W.up=[0,400,650,900,1150,1400,1700,2000,2300,2600][W.lvl]||0;t='🎄 Рівень '+W.lvl}if(x.op==='snowBuy'){D.me.gems-=x.gems;W.snow+=x.gems*10;t='❄️ +'+x.gems*10}if(x.op==='gift'){W.gifts--;res={gift:Math.random()<.3?{icon:'☃️',text:'Зимовий стиль: аватар ☃️',rare:true}:{icon:'❄️',text:'+120 сніжинок',rare:false}}}if(x.op==='buy'){W.lvl=1;t='🎄'}}
