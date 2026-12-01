@@ -634,6 +634,8 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .bfr{border:0;border-radius:18px;background:#fff7ee;box-shadow:0 3px 0 #f0dcc0;padding:10px 8px 12px;cursor:pointer;font-family:Nunito,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
 .bfr img{height:72px;width:auto}.bfr b{font-size:16px}.bfr small{color:var(--mute);font-weight:800;font-size:12px}.bfr span{margin-top:6px;background:#ff8a3d;color:#fff;border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px}
 .bfr.dn{opacity:.6;box-shadow:none}.bfr.dn span{background:#2fb45c}.bfr:disabled{cursor:default}
+.bsub{margin:2px 0 6px;font-weight:800;font-size:14px;color:var(--ink)}.bleft{margin:0 0 8px;font-weight:900;font-size:13px;color:#e0567f}
+.bsep{display:flex;align-items:center;gap:10px;margin:10px 0 8px;color:#e8cfae}.bsep:before,.bsep:after{content:'';flex:1;height:2px;background:repeating-linear-gradient(90deg,#ecd6b8 0 8px,transparent 8px 14px)}
 .bnote{text-align:center;color:var(--mute);font-weight:800;font-size:13px;margin:4px 0 12px}
 .bmail{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px #f3e6d4}.bmi{font-size:38px}.bmt{flex:1}.bmt b{display:block;font-size:15px}.bmt small{color:var(--mute);font-weight:800;font-size:12px}
 .bprog{display:flex;gap:4px;margin-top:4px}.bprog i{font-style:normal;font-size:18px;filter:grayscale(1);opacity:.35}.bprog i.on{filter:none;opacity:1}.bmail .do{padding:9px 14px;white-space:nowrap}
@@ -864,7 +866,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1542';
+const APP_VER='01.12.1545';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1857,11 +1859,13 @@ async function mailTap(){if(!mailReady()){const h=Math.ceil(mailLeft()/36e5);pet
  setTimeout(()=>{petPose('sit');petHeart();petSay('Яка класна посилка! 🎉',2600)},500)}
 function boneSheet(){const H=S.house,C=H.care,left=C.giveMax-C.gave;hap('light');const ml=H.rooms[0].slots.find(x=>x.id==='mail'),own=!!H.open['pet:mail'],need=ml?ml.bones:2;
  const fr=H.friends.map(f=>{const g=(C.gaveTo||{})[f.id];return `<button class="bfr${g?' dn':''}" data-bu="${f.id}" ${left&&!g?'':'disabled'}><img src="img/house/dog_sit_${f.coat||'v1'}.png?w6" alt=""><b>${esc(f.dog||f.name)}</b><small>${f.dog?esc(f.name):'ще без цуценяти'}</small><span>${g?'✓ дав':'🦴 Дати'}</span></button>`}).join('');
- sheet(`<h3>🦴 Кісточки</h3>
+ sheet(`<h3>🦴 Кісточки</h3><p class="bsub">Пригощай кісточками улюбленців своїх друзів!</p>
   <div class="bfrs">${fr}</div>
   <p class="bnote">${left?`Сьогодні ще ${left} · кожна +${C.givePts} 💛`:'На сьогодні все. Завтра — ще 🦴🦴'}</p>
-  <div class="bmail"><div class="bmi">📮</div><div class="bmt"><b>Поштова скринька</b><small>Подарунки раз на 3 дні</small><div class="bprog">${[...Array(need)].map((_,i)=>`<i class="${i<C.bones||own?'on':''}">🦴</i>`).join('')}</div></div>
-   <button class="do" id="bmail" ${own||C.bones<need?'disabled':''}>${own?'✓ Є':C.bones>=need?'Взяти':`${C.bones}/${need}`}</button></div>
+  <div class="bsep"><span>🦴</span></div><p class="bsub">Збирай і покращуй унікальні предмети за кісточки!</p>
+  ${own||C.bones>=need?'':`<p class="bleft">До першого предмета залишилось ${need-C.bones} ${need-C.bones===1?'кісточка':'кісточки'}</p>`}
+  <div class="bmail"><div class="bmi">📮</div><div class="bmt"><b>Поштова скринька</b><small>Сюди приходять безкоштовні подарунки</small><div class="bprog">${[...Array(need)].map((_,i)=>`<i class="${i<C.bones||own?'on':''}">🦴</i>`).join('')}</div></div>
+   <button class="do" id="bmail" ${own||C.bones<need?'disabled':''}>${own?'✓ Є':C.bones>=need?'Отримати':`${C.bones}/${need}`}</button></div>
   <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-bu]').forEach(b=>b.onclick=async()=>{const r=await act('house',{op:'give',uid:b.dataset.bu});if(r&&r.ok){SFX.pop();boneSheet();setTimeout(()=>{petPose('sit');petSay('Ура, ми подарували кісточку! 🦴',2400)},400)}});
  if($('bmail'))$('bmail').onclick=async()=>{unsheet();const r=await act('house',{op:'buyMail'});if(r&&r.ok){confetti&&confetti();SFX.done()}}}
