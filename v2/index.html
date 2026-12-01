@@ -91,7 +91,7 @@ canvas#cf{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:no
 .ob .x{font-weight:800;font-size:10.5px;color:var(--mute)}
 /* nav */
 body{padding-bottom:96px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#fff7ec;border-top:1px solid #f0dcc0}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:6px 12px max(6px,calc(env(safe-area-inset-bottom) - 18px));background:#fff7ec;border-top:1px solid #f0dcc0}
 .nav .in{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .tab{border:0;background:none;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:900;font-size:12px;color:var(--mute);cursor:pointer;position:relative;padding:4px 0}
 .tab .ti{font-size:25px;transition:transform .25s;filter:grayscale(.7) opacity(.7)}
@@ -792,6 +792,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   <div class="sect"><b>🏆 Рекорди</b></div>
   <div class="recs" id="recs"></div>
   <div class="demo dm"></div>
+<div class="ver" id="ver" style="margin:16px 0 4px"></div>
 </div>
 <div class="wrap view" id="v_tree"><div id="treeview"></div></div>
 <div class="wrap view" id="v_house"><div id="houseview" style="display:flex;flex-direction:column;gap:10px"></div></div>
@@ -805,7 +806,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   <button class="tab" data-v="inv"><span class="ti">💼</span>Інвест.</button>
   <button class="tab" data-v="shop"><span class="ti">🛍️</span>Крамниця<span class="dot" id="sdot" style="display:none">0</span></button>
   <button class="tab" data-v="me"><span class="ti">👤</span>Я<span class="dot" id="mdot" style="display:none">0</span></button>
-</div><div class="ver" id="ver"></div></nav>
+</div></nav>
 <div class="shade" id="shade"><div class="sheet" id="sheet"></div></div><canvas id="cf"></canvas><div class="toasts" id="toasts"></div>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
@@ -814,7 +815,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1128';
+const APP_VER='01.12.1130';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
