@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1226'; // set by bump.sh on every push
+const BOT_VER = '01.12.1244'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4376,7 +4376,7 @@ function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, p
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { return { id: u, name: nameOf(st, u) }; }), guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { return { id: u, name: nameOf(st, u) }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -4389,7 +4389,13 @@ function appHouse(st, user, a, q) {
     let e = g.filter(function (x) { return x.id === id && x.day === day; })[0];
     if (!e) { e = { id: id, name: nameOf(st, id), day: day, at: 0, like: 0 }; g.push(e); if (g.length > 20) g.splice(0, g.length - 20); }
     e.at = Date.now(); if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
-    q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u) } }; return;
+    q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null } }; return;
+  }
+  if (op === 'adopt') { // first visit: boy/girl, a name and one of the free coats
+    if (h.dog) { q.out.push('Цуценя вже живе в будці'); return; }
+    const dogSlot = HOUSE[0].slots.filter(function (x) { return x.id === 'dog'; })[0], c = dogSlot.looks.filter(function (x) { return x.id === String(a.coat) && x.free; })[0];
+    const nm = String(a.name || '').replace(/[<>]/g, '').trim().slice(0, 20); if (!c || !nm) { q.out.push('Обери ім\'я і колір'); return; }
+    h.dog = { name: nm, female: !!a.female }; h.dogAt = Date.now(); h.open['pet:dog'] = c.id; q.out.push('🐶 ' + nm + ' переїжджає!'); return;
   }
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
