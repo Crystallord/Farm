@@ -622,9 +622,6 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 #petc{display:none!important}
 .bshop{display:flex;gap:10px;align-items:center;background:#fff7ee;border-radius:14px;padding:10px;margin:6px 0}.bshop div{flex:1}.bshop small{display:block;color:var(--mute);font-weight:800}.bshop .do{padding:9px 12px;white-space:nowrap}
 .slot.ready{animation:mready 1.2s infinite}.slot.ready:after{content:'✉️';position:absolute;right:-12%;top:-22%;font-size:20px;animation:mfl 1.2s infinite}@keyframes mready{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(0)}}@keyframes mfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-.hwrap{position:relative;width:100vw;margin:-12px 0 0 calc(50% - 50vw);max-width:none}
-.hwrap .hroom{width:100%;border-radius:0;box-shadow:none;margin:0}
-.hwrap .hcare{position:fixed;left:10px;right:10px;bottom:calc(var(--navh,78px) + 8px);max-width:520px;margin:0 auto!important;margin:0;z-index:60;background:rgba(255,251,245,.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(80,50,20,.15)}
 .hcare{padding:9px 10px;margin-top:8px}.hct{display:flex;align-items:center;gap:7px;font-size:13px}.hct small{color:var(--mute);font-weight:800;white-space:nowrap}
 .hcb{flex:1;height:9px;border-radius:5px;background:#f3e6d4;overflow:hidden}.hcb i{display:block;height:100%;background:linear-gradient(90deg,#ffb3c7,#ff7aa2);border-radius:5px;transition:width .6s}
 .hbone{font-weight:900;font-size:13px;white-space:nowrap}
@@ -637,7 +634,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pzimg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pzimg polygon{fill:none;stroke:#c9b6e8;stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}.pzimg polygon.ok{stroke:transparent}
 .pzq{position:absolute;transform:translate(-50%,-50%);font:900 26px Nunito,sans-serif;color:#9b86c9;transition:opacity 2s,transform 2s}.pzq.clear{opacity:0;transform:translate(-50%,-90%) scale(1.6)}
 .pzn{display:block;text-align:center;color:var(--mute);font-weight:800;margin:6px 0}
-.hmus{position:absolute;left:10px;top:64px;z-index:50;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;font-size:17px;display:grid;place-items:center;cursor:pointer}
+.hmus{position:absolute;right:8px;bottom:8px;z-index:50;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;font-size:17px;display:grid;place-items:center;cursor:pointer}
 .slot.drag{touch-action:none;cursor:grab}.slot.drag.sel:after,.slot.held:after{content:'';position:absolute;inset:-4px;border:2px dashed rgba(255,138,61,.55);border-radius:12px;pointer-events:none}.slot.held{cursor:grabbing;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2))}.slot.held:after{border-color:#ff8a3d}
 .rmp{position:fixed;inset:0;z-index:95;background:#fff7ec;display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
 .rmh{display:flex;align-items:center;gap:8px;font:900 15px Nunito,sans-serif;padding:2px 4px 6px}.rmh small{color:var(--mute);font-weight:800;font-size:11.5px}.rmh button{margin-left:auto;border:0;background:none;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
@@ -852,7 +849,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1528';
+const APP_VER='01.12.1514';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1913,7 +1910,6 @@ setInterval(async()=>{try{if(!S||!S.house||!S.house.dog||VIS||RM||!document.body
  else if(!g&&LIVE&&++LMISS>=2){const gg=++GG;await gWalk(1,13,gg);const e=gEl();e&&e.remove();LIVE=null;GPET=null;petSay('Бувай! Приходь ще 👋',2400)}}catch(e){}},20000);
 let hPre=false;function hPreload(H){if(hPre)return;hPre=true;['stand','walk','sleep','sit'].forEach(p=>['v1','v2','v3','v4','v5','v6','v7'].forEach(c=>{const i=new Image();i.src=`img/house/dog_${p}_${c}.png?w6`}));H.rooms.forEach(r=>r.slots.forEach(sl=>sl.looks.forEach(l=>{const i=new Image();if(sl.id==='dog'||(!sl.pieces&&sl.id!=='walls'&&l.id==='v1'))return;i.src=sl.pieces||sl.id!=='walls'?`img/house/${r.id}_${sl.id}_${l.id}.png?w6`:`img/house/${r.id}_bg_${l.id}.jpg?w6`})))}
 function hFit(){const s=document.querySelector('#houseview .hroom');if(!s)return;const w=s.parentNode.clientWidth;if(!w){s.style.width=s.style.height='';return}
- if(s.parentNode.classList.contains('hwrap')){s.style.width=w+'px';s.style.height=Math.round(w*1024/765)+'px';return}
  const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-10-(($('hcare')&&!VIS)?$('hcare').offsetHeight+8:0),k=Math.min(w/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}
 addEventListener('resize',()=>{try{hFit()}catch(e){}});
 function hPos(H,k){const L=HLAY[k]||{l:40,b:10},p=(RM&&!VIS&&RM.pos[k])||(H.pos||{})[k];return p||{x:L.l,y:(L.hang||L.wall)?L.t:L.b}}
@@ -1934,7 +1930,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}${k==='pet:mail'&&!VIS&&!RM&&mailReady()?' ready':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
  if(RM){rmPanel(room,scene);{const sc=document.querySelector('#rmp .hroom');if(sc){const s=PSPR.stand;sc.insertAdjacentHTML('beforeend',`<div class="hpet" style="left:${PET.x}%;bottom:${Math.min(PET.y,20)}%;width:${PW}%;z-index:45;pointer-events:none"><img src="${petSrc('stand')}" style="transform:scaleX(${PET.dir})"></div>`)}}{const w=document.querySelector('#rmp .rmw'),s=w.querySelector('.hroom'),k=Math.min(w.clientWidth/765,w.clientHeight/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}document.querySelectorAll('#rmp [data-hk]').forEach(hDrag);return}rmClose(true);
  if(!VIS&&!H.dog){adoptView(H,room);return}
- $('houseview').innerHTML=`<div class="hwrap">${scene}${!VIS&&H.care?careHTML(H):''}</div>
+ $('houseview').innerHTML=`${scene}${!VIS&&H.care?careHTML(H):''}
   ${H.beta&&!VIS?`<div class="hbeta2"><button id="hnorm">🧩 Норма виконана</button><button id="htest">🎁 Декор</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: «Норма виконана» — +1 шматочок, ніби новий день; «Декор» — одразу наступний предмет</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
