@@ -604,10 +604,10 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hpzc{display:none!important}body.vhouse .hb .hm{display:none!important}body.vhouse .hpzc{display:inline-flex!important}
 .hpzc.full{background:#ff8a3d!important;color:#fff;animation:wig 1.4s infinite;cursor:pointer}.hpzc.full b{color:#fff}
 .hrname{position:absolute;left:4.5%;top:3.5%;z-index:5;max-width:30%;font:900 15px/1.15 Nunito,sans-serif;color:#7a4a22;pointer-events:none}
-.hpet{position:absolute;cursor:pointer;transition:opacity .6s,transform .6s}.hpet img{width:100%;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
+.hpet{position:absolute;cursor:pointer;transition:transform .4s;transform-origin:50% 100%}.hpet img{width:100%;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
 .hpet.walking img{animation:pbob .34s infinite}@keyframes pbob{0%,100%{translate:0 0}50%{translate:0 -6%}}
 .hpet.chomp img{animation:pchomp .3s infinite}@keyframes pchomp{0%,100%{translate:0 0}50%{translate:0 4%}}
-.hpet.out{opacity:0;transform:scale(.7)}
+.hpet.out{transform:scale(.5)}.hpet.gone{visibility:hidden}
 .pmood{position:absolute;right:-4%;top:-14%;font-size:15px;font-style:normal;pointer-events:none}.hpet.zz .pmood{top:-30%}
 .pbub{position:absolute;left:50%;bottom:104%;transform:translateX(-50%) scale(.6);opacity:0;transition:.2s;background:#fff;border-radius:14px;padding:6px 10px;font:900 12px/1.25 Nunito,sans-serif;color:var(--ink);box-shadow:0 3px 10px #0002;width:max-content;max-width:180px;text-align:center;pointer-events:none;z-index:60}
 .pbub:after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}.pbub.on{opacity:1;transform:translateX(-50%) scale(1)}
@@ -828,7 +828,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1200';
+const APP_VER='01.12.1206';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1693,10 +1693,10 @@ const PNEW={bed:()=>['Ого, це мені?!','Яке м\'якеньке…',`�
 const PASK={bed:'Мені б щось м\'якеньке, щоб не спати на підлозі…',rug:'Лапкам холодно на підлозі… от би щось кругленьке й тепле',bowl:'Я їсти хочу, а їсти нема з чого…',lamp:'Вночі тут так темно… мені трошки страшно',toys:'Мені нудно! От би з чимось погратися…'};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function petEl(){return document.querySelector('#houseview .hpet')}
-function petPlace(el){const s=PSPR[PET.pose],w=PW*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=PET.z||Math.round(30-PET.y)+3;
+function petPlace(el){const s=PSPR[PET.pose],w=PW*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=45;
  const im=el.querySelector('img');im.src=`img/house/dog_${PET.pose}.png`;im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('out',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
-function petMount(){PG++;clearTimeout(PT);PBUSY=false;const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
- sc.insertAdjacentHTML('beforeend',`<div class="hpet"><i class="pmood"></i><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);el.querySelector('.pmood').textContent=MOODI[petMood()];
+function petMount(){PG++;clearTimeout(PT);PBUSY=false;PET.out=false;const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
+ sc.insertAdjacentHTML('beforeend',`<div class="hpet"><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);
  el.onclick=e=>{e.stopPropagation();hap('light');petHeart();const m=petMood();if(m==='sleepy'&&PET.pose==='sleep'){petSay('Хр-р-р… 💤');return}petSay(pick(PSAY[m]()));if(PET.pose!=='sleep'){const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)}};
  const g=PG;PT=setTimeout(()=>{if(g===PG)petStart()},700)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1716,15 +1716,16 @@ function petSpot(k){const H=S.house,L=HLAY[k]||{},P=hPos(H,k),w=L.w||20;
  if(k==='pet:lamp')return {x:P.x+w*.5-PW/2,y:18};
  return {x:P.x+(P.x>45?-PW+2:w-3),y:Math.max(2,P.y-1)}}
 async function petDo(act,g){const H=S.house,has=k=>H.open[k];
- if(act==='bed'&&has('pet:bed')){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await petWalk(f.x,f.y,g))return;PET.z=s.z;const e=petEl();if(e)e.style.zIndex=s.z;if(!await petWalk(s.x,s.y+1,g,1))return;petPose('sleep');petSay('Хр-р-р… 💤',3000);return wait(8000,g)}
+ if(act==='bed'&&has('pet:bed')){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await petWalk(f.x,f.y,g))return;if(!await petWalk(s.x,s.y+1,g,1))return;petPose('sleep');petSay('Хр-р-р… 💤',3000);return wait(8000,g)}
  if(act==='bowl'&&has('pet:bowl')){const s=petSpot('pet:bowl');if(!await petWalk(s.x,s.y,g))return;PET.dir=s.x<hPos(H,'pet:bowl').x?1:-1;petPose('stand');const el=petEl();el&&el.classList.add('chomp');petSay(petMood()==='hungry'?'Порожньо… 🥺':'Ням-ням 🍖');await wait(3000,g);el&&el.classList.remove('chomp');return}
  if(act==='toys'&&has('pet:toys')){const s=petSpot('pet:toys');if(!await petWalk(s.x,s.y,g))return;const sc=document.querySelector('#houseview .hroom');const b=document.createElement('span');b.className='pball';b.style.left=(s.x+(PET.dir>0?PW:-4))+'%';b.style.bottom=(s.y+2)+'%';sc.appendChild(b);petSay('Ловлю! ⚽');
   for(let i=0;i<3;i++){if(!await wait(700,g))break;PET.y=Math.min(24,PET.y+(i%2?-1.5:1.5));const el=petEl();el&&petPlace(el)}setTimeout(()=>b.remove(),2500);return wait(800,g)}
  if(act==='rug'&&has('pet:rug')){const s=petSpot('pet:rug');if(!await petWalk(s.x,s.y,g))return;petPose(Math.random()<.5?'sit':'sleep');return wait(4000,g)}
  if(act==='lamp'&&has('pet:lamp')){const s=petSpot('pet:lamp');if(!await petWalk(s.x,s.y,g))return;petPose('sit');const l=document.querySelector('#houseview [data-hk="pet:lamp"]');l&&l.classList.add('swing');petSay('Як гарно світить ✨');await wait(3000,g);l&&l.classList.remove('swing');return}
- if(act==='door'){if(!await petWalk(70,22,g))return;PET.out=true;petPose('stand');if(!await wait(5000,g))return;PET.out=false;petPose('stand');return wait(600,g)}
+ if(act==='door'){if(!await petWalk(70,22,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
  if(act==='sit'){petPose('sit');petSay(pick(PSAY[petMood()]()));return wait(3000,g)}
  return petWalk(5+Math.random()*70,2+Math.random()*16,g)}
+function petGo(a){hap('light');PG++;clearTimeout(PT);PBUSY=true;PET.out=false;const e=petEl();if(e){e.classList.remove('gone');e.style.transition=''}const g=PG;if(PET.pose==='sleep')petPose('stand');petDo(a,g).then(()=>{if(g!==PG)return;PBUSY=false;if(PET.pose==='sleep')petPose('stand');PT=setTimeout(()=>{if(g===PG)petLoop()},1500)})}
 async function petStart(){const g=PG,H=S.house;
  // a new item: run to it and say 4–5 lines (once)
  if(H.newKey&&H.open[H.newKey]&&ls('hnew')!==String(H.newAt)&&Date.now()-H.newAt<3*864e5){const id=H.newKey.split(':')[1],s=petFront(H.newKey);PBUSY=true;
@@ -1766,7 +1767,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
  hFit();petMount();
- document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>hPick(el.dataset.hk));
+ document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>{const k=el.dataset.hk;if(!S.house.open[k])return hPick(k);petGo(k.split(':')[1])});
  if($('htest'))$('htest').onclick=async()=>{hap('heavy');const k=H.next&&H.next.key;await act('house',{op:'next'});if(k&&S.house.open[k]==='')setTimeout(()=>hPick(k),600)};
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будиночок і пазли в беті?'))await act('house',{op:'reset'})}}
 // drag an item in repair mode: the move is kept in RM.pos until saved; a tap without moving selects the item
