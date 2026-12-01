@@ -610,6 +610,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hpet.out{transform:scale(.5)}.hpet.gone{visibility:hidden}
 .pmood{position:absolute;right:-4%;top:-14%;font-size:15px;font-style:normal;pointer-events:none}.hpet.zz .pmood{top:-30%}
 .pbub{position:absolute;left:50%;bottom:104%;transform:translateX(-50%) scale(.6);opacity:0;transition:.2s;background:#fff;border-radius:14px;padding:6px 10px;font:900 12px/1.25 Nunito,sans-serif;color:var(--ink);box-shadow:0 3px 10px #0002;width:max-content;max-width:180px;text-align:center;pointer-events:none;z-index:60}
+.pbub.bl{left:0;transform:scale(.6)}.pbub.bl.on{transform:scale(1)}.pbub.bl:after{left:25%}.pbub.br{left:auto;right:0;transform:scale(.6)}.pbub.br.on{transform:scale(1)}.pbub.br:after{left:75%}
 .pbub:after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}.pbub.on{opacity:1;transform:translateX(-50%) scale(1)}
 .pheart{position:absolute;left:40%;top:-10%;font-size:16px;animation:pheart 1.2s forwards;pointer-events:none}@keyframes pheart{to{transform:translateY(-40px);opacity:0}}
 .pball{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#e23b3b);border:1.5px solid #a33;z-index:40;animation:pball .7s 3 ease-in-out}@keyframes pball{0%,100%{translate:0 0}50%{translate:0 -120%}}
@@ -829,7 +830,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1220';
+const APP_VER='01.12.1226';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1667,18 +1668,47 @@ let snowMade=false;
 const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
-let VIS=null,GPET=null;const HH=()=>VIS?VIS.h:S.house;
+let VIS=null,GPET=null,GG=0;const HH=()=>VIS?VIS.h:S.house;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // my pet as a guest in someone's doghouse: walks around on its own, says hi
 const GSAY=()=>{const hp=(HH().pet||{}).name||'друже';return [`Привіт, ${hp}! 👋`,'Як у тебе гарно!','Пограймося? 🐾','Мені тут подобається!','Ого, яке ліжко!','А в мене теж є будка 🏠']};
-function gMount(g){const sc=document.querySelector('#houseview .hroom');if(!sc||!VIS)return;GPET=GPET||{x:68,y:20,dir:-1,pose:'stand'};
- sc.insertAdjacentHTML('beforeend','<div class="hpet gst"><b class="pbub"></b><img alt=""></div>');gPlace();
- const loop=async()=>{if(g!==PG||!VIS)return;const el=document.querySelector('#houseview .hpet.gst');if(!el)return;
-  if(Math.random()<.35){GPET.pose='sit';gPlace();const b=el.querySelector('.pbub');b.textContent=pick(GSAY());b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2300);await wait(2800,g)}
-  else{const x=Math.max(2,Math.min(80,(Math.random()<.5?PET.x+(Math.random()<.5?-PW:PW):5+Math.random()*70))),y=2+Math.random()*16,d=Math.hypot(x-GPET.x,(y-GPET.y)*1.6),dur=Math.max(.35,d/11);
-   if(Math.abs(x-GPET.x)>.5)GPET.dir=x>GPET.x?1:-1;GPET.x=x;GPET.y=y;GPET.pose='walk';el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{f^=1;el.querySelector('img').src=gSrc(f?'stand':'walk')},170);gPlace();
-   await wait(dur*1000,g);clearInterval(iv);el.classList.remove('walking');el.style.transition='';GPET.pose='stand';gPlace();await wait(600+Math.random()*1500,g)}
-  loop()};setTimeout(loop,900)}
+function gMount(){const sc=document.querySelector('#houseview .hroom');if(!sc||!VIS)return;GPET=GPET||{x:68,y:20,dir:-1,pose:'stand'};if(OCC.bed==='guest')OCC.bed=null;GPET.pose='stand';
+ sc.insertAdjacentHTML('beforeend','<div class="hpet gst"><b class="pbub"></b><img alt=""></div>');gPlace();const gg=++GG;setTimeout(()=>gLoop(gg),900)}
+const gEl=()=>document.querySelector('#houseview .hpet.gst');
+function gSay(t,ms=2300){const el=gEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,GPET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
+function gHeart(){const el=gEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
+function gWalk(x,y,gg){return new Promise(res=>{const el=gEl();if(!el||gg!==GG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
+ const d=Math.hypot(x-GPET.x,(y-GPET.y)*1.6),dur=Math.max(.35,d/11);if(Math.abs(x-GPET.x)>.5)GPET.dir=x>GPET.x?1:-1;GPET.x=x;GPET.y=y;GPET.pose='walk';
+ el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=gEl();if(!e||gg!==GG)return clearInterval(iv);f^=1;e.querySelector('img').src=gSrc(f?'stand':'walk')},170);gPlace();
+ setTimeout(()=>{clearInterval(iv);if(gg!==GG)return res(false);el.classList.remove('walking');el.style.transition='';GPET.pose='stand';gPlace();res(true)},dur*1000)})}
+const gwait=(ms,gg)=>new Promise(r=>setTimeout(()=>r(gg===GG),ms));
+// what the host has and we don't: a whole item, or a 💎 colour we haven't bought
+const ACC={walls:'стіни',bed:'ліжко',rug:'килимок',bowl:'миску',lamp:'лампу',toys:'кошик з іграшками'};
+const accAdj=(slot,name)=>{const n=name.toLowerCase();return slot==='bowl'||slot==='lamp'?n.replace(/а$/,'у'):n};
+function envyNow(){if(!VIS)return [];const me=S.house,out=[];for(const sl of me.rooms[0].slots){if(sl.id==='dog')continue;const k='pet:'+sl.id,hv=VIS.h.open[k];if(!hv)continue;
+  if(sl.pieces&&!me.open[k]){out.push({k,item:1});continue}const L=sl.looks.find(x=>x.id===hv);if(L&&!L.free&&!me.own[k+':'+hv]&&me.open[k]!==hv)out.push({k,look:hv})}return out}
+function envyLine(e){const sl=S.house.rooms[0].slots.find(x=>'pet:'+x.id===e.k);if(!sl)return '';const n=ACC[sl.id]||sl.name.toLowerCase();
+ if(e.item)return pick([`Ого, тут є ${n}! А в мене нема… 🥺`,`Я теж хочу ${n}! Ну будь ласочка!`,`Подивись, ${n}! А мені таке можна?`]);
+ const L=sl.looks.find(x=>x.id===e.look);const a=accAdj(sl.id,L.name);return pick([`Хочу ${sl.id==='walls'?'такі '+a:a} ${n}, як тут! 🥺`,'Який гарний колір… Я теж такий хочу!'])}
+function envySave(){const cur=envyNow();let old=[];try{old=JSON.parse(ls('henvy')||'[]')}catch(e){}const m={};[...old,...cur].forEach(e=>m[e.k+(e.look||'')]=e);ls('henvy',JSON.stringify(Object.values(m).slice(-6)))}
+function envyHome(){let l=[];try{l=JSON.parse(ls('henvy')||'[]')}catch(e){}const me=S.house;l=l.filter(e=>e.item?!me.open[e.k]:!(me.own[e.k+':'+e.look]||me.open[e.k]===e.look));ls('henvy',JSON.stringify(l));return l}
+// the bed takes one dog: the other one waits next to it and asks
+let OCC={bed:null};
+async function gBed(gg){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await gWalk(f.x+4,f.y,gg))return;
+ while(OCC.bed==='host'){GPET.pose='sit';gPlace();gSay(pick(['Я теж хочу на ліжко… 🥺','Посунься, будь ласка!','А можна мені? 🥺']),2400);if(!await gwait(3000,gg))return}
+ OCC.bed='guest';if(!await gWalk(s.x+3,s.y+1,gg)){OCC.bed=null;return}GPET.pose='sleep';gPlace();gSay('Хр-р-р… 💤',2500);await gwait(6000,gg);if(OCC.bed==='guest')OCC.bed=null;if(gg===GG){GPET.pose='stand';gPlace()}}
+// the two dogs sniff each other, like real ones do
+async function gSniff(gg){if(PET.pose==='sleep'||PET.out)return;PG++;clearTimeout(PT);PBUSY=true;const g=PG;if(OCC.bed==='host')OCC.bed=null;const he=petEl();if(he){he.style.transition='';he.classList.remove('walking','chomp')}petPose('stand');
+ const tx=PET.x-PET.dir*PW*.7;if(!await gWalk(tx,PET.y+.5,gg)){PBUSY=false;return}GPET.dir=PET.dir;gPlace();gSay('Нюх-нюх 👃',1800);if(!await gwait(2000,gg))return;
+ if(g!==PG)return;petSay('Ой! 😳',1200);await wait(900,g);const hx=GPET.x-GPET.dir*PW*.7;if(!await petWalk(hx,GPET.y+.5,g))return;PET.dir=GPET.dir;petPose('stand');petSay('Нюх-нюх 👃',1800);await wait(2000,g);if(g!==PG)return;
+ petHeart();gHeart();gSay('Друзі! 💛',1800);await wait(2000,g);if(g!==PG)return;PBUSY=false;PT=setTimeout(()=>{if(g===PG)petLoop()},800)}
+async function gLoop(gg){if(gg!==GG||!VIS)return;const el=gEl();if(!el)return;const r=Math.random(),env=envyNow();
+ if(env.length&&r<.3){envySave();GPET.pose='sit';gPlace();gSay(envyLine(pick(env)),3200);await gwait(3600,gg)}
+ else if(r<.45&&VIS.h.open['pet:bed'])await gBed(gg);
+ else if(r<.6)await gSniff(gg);
+ else if(r<.75){GPET.pose='sit';gPlace();gSay(pick(GSAY()));await gwait(2800,gg)}
+ else{await gWalk(Math.random()<.5?PET.x+(Math.random()<.5?-PW:PW):5+Math.random()*70,2+Math.random()*16,gg);await gwait(600+Math.random()*1500,gg)}
+ if(gg===GG)gLoop(gg)}
 const gSrc=p=>`img/house/dog_${p}_${(S.house.open||{})['pet:dog']||'v1'}.png`;
 function gPlace(){const el=document.querySelector('#houseview .hpet.gst');if(!el||!GPET)return;const s=PSPR[GPET.pose];el.style.left=GPET.x+'%';el.style.bottom=GPET.y+'%';el.style.width=(PW*s[0]/300)+'%';el.style.zIndex=46;const im=el.querySelector('img');im.src=gSrc(GPET.pose);im.style.transform=GPET.pose==='sit'?'':`scaleX(${GPET.dir})`}
 // 🐶 the pet in the doghouse: walks, uses the items, has a mood, talks
@@ -1712,13 +1742,14 @@ const petSrc=p=>`img/house/dog_${p}_${petCoat()}.png`;
 function petEl(){return document.querySelector('#houseview .hpet')}
 function petPlace(el){const s=PSPR[PET.pose],w=PW*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=45;
  const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('out',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
-function petMount(){PG++;clearTimeout(PT);PBUSY=false;PET.out=false;const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
+function petMount(){PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:null};const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
  sc.insertAdjacentHTML('beforeend',`<div class="hpet"><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);
  el.onclick=e=>{e.stopPropagation();hap('light');petHeart();const m=petMood();if(m==='sleepy'&&PET.pose==='sleep'){petSay('Хр-р-р… 💤');return}petSay(pick(PSAY[m]()));if(PET.pose!=='sleep'){const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)}};
- const g=PG;if(VIS)gMount(g);PT=setTimeout(()=>{if(g===PG)petStart()},700)}
+ const g=PG;GG++;if(VIS)gMount();PT=setTimeout(()=>{if(g===PG)petStart()},700)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function petPose(p){PET.pose=p;const el=petEl();if(el)petPlace(el)}
-function petSay(t,ms=2300){const el=petEl();if(!el)return;const b=el.querySelector('.pbub');b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
+function bubSide(b,x){b.classList.toggle('bl',x<18);b.classList.toggle('br',x>58)}
+function petSay(t,ms=2300){const el=petEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,PET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
 function petHeart(){const el=petEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
 function petWalk(x,y,g,keepZ){if(!keepZ&&PET.pose!=='sleep')PET.z=0;return new Promise(res=>{const el=petEl();if(!el||g!==PG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
  const d=Math.hypot(x-PET.x,(y-PET.y)*1.6),dur=Math.max(.35,d/11);if(Math.abs(x-PET.x)>.5)PET.dir=x>PET.x?1:-1;PET.x=x;PET.y=y;PET.pose='walk';
@@ -1733,7 +1764,8 @@ function petSpot(k){const H=HH(),L=HLAY[k]||{},P=hPos(H,k),w=L.w||20;
  if(k==='pet:lamp')return {x:P.x+w*.5-PW/2,y:18};
  return {x:P.x+(P.x>45?-PW+2:w-3),y:Math.max(2,P.y-1)}}
 async function petDo(act,g){const H=HH(),has=k=>H.open[k];
- if(act==='bed'&&has('pet:bed')){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await petWalk(f.x,f.y,g))return;if(!await petWalk(s.x,s.y+1,g,1))return;petPose('sleep');petSay('Хр-р-р… 💤',3000);return wait(8000,g)}
+ if(act==='bed'&&has('pet:bed')){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await petWalk(f.x,f.y,g))return;
+  while(VIS&&OCC.bed==='guest'){petPose('sit');petSay(pick(['Це моє ліжко! 🥺','Я теж хочу спати…','Ну пусти мене!']),2400);if(!await wait(3000,g))return}if(VIS)OCC.bed='host';if(!await petWalk(s.x,s.y+1,g,1))return;petPose('sleep');petSay('Хр-р-р… 💤',3000);await wait(8000,g);if(OCC.bed==='host')OCC.bed=null;return}
  if(act==='bowl'&&has('pet:bowl')){const s=petSpot('pet:bowl');if(!await petWalk(s.x,s.y,g))return;PET.dir=s.x<hPos(H,'pet:bowl').x?1:-1;petPose('stand');const el=petEl();el&&el.classList.add('chomp');petSay(petMood()==='hungry'?'Порожньо… 🥺':'Ням-ням 🍖');await wait(3000,g);el&&el.classList.remove('chomp');return}
  if(act==='toys'&&has('pet:toys')){const s=petSpot('pet:toys');if(!await petWalk(s.x,s.y,g))return;const sc=document.querySelector('#houseview .hroom');const b=document.createElement('span');b.className='pball';b.style.left=(s.x+(PET.dir>0?PW:-4))+'%';b.style.bottom=(s.y+2)+'%';sc.appendChild(b);petSay('Ловлю! ⚽');
   for(let i=0;i<3;i++){if(!await wait(700,g))break;PET.y=Math.min(24,PET.y+(i%2?-1.5:1.5));const el=petEl();el&&petPlace(el)}setTimeout(()=>b.remove(),2500);return wait(800,g)}
@@ -1742,7 +1774,7 @@ async function petDo(act,g){const H=HH(),has=k=>H.open[k];
  if(act==='door'){if(!await petWalk(70,22,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
  if(act==='sit'){petPose('sit');petSay(pick(PSAY[petMood()]()));return wait(3000,g)}
  return petWalk(5+Math.random()*70,2+Math.random()*16,g)}
-function petGo(a){hap('light');PG++;clearTimeout(PT);PBUSY=true;PET.out=false;const e=petEl();if(e){e.classList.remove('gone');e.style.transition=''}const g=PG;if(PET.pose==='sleep')petPose('stand');petDo(a,g).then(()=>{if(g!==PG)return;PBUSY=false;if(PET.pose==='sleep')petPose('stand');PT=setTimeout(()=>{if(g===PG)petLoop()},1500)})}
+function petGo(a){hap('light');PG++;clearTimeout(PT);PBUSY=true;PET.out=false;if(OCC.bed==='host')OCC.bed=null;const e=petEl();if(e){e.classList.remove('gone');e.style.transition=''}const g=PG;if(PET.pose==='sleep')petPose('stand');petDo(a,g).then(()=>{if(g!==PG)return;PBUSY=false;if(PET.pose==='sleep')petPose('stand');PT=setTimeout(()=>{if(g===PG)petLoop()},1500)})}
 async function petStart(){const g=PG,H=HH();
  if(VIS){if(!await wait(800,g))return;petPose('sit');petSay(`Привіт, ${esc((S.house.pet||{}).name||'гостю')}! Заходь! 🐾`,3000);if(!await wait(3200,g))return;return petLoop()}
  const nG=(H.guests||[]).filter(x=>x.at>(H.guestSeen||0));if(nG.length&&!PBUSY){if(!await wait(1000,g))return;petPose('sit');const ns=[...new Set(nG.map(x=>x.name))].join(', '),lk=nG.some(x=>x.like);
@@ -1750,6 +1782,10 @@ async function petStart(){const g=PG,H=HH();
  // a new item: run to it and say 4–5 lines (once)
  if(H.newKey&&H.open[H.newKey]&&ls('hnew')!==String(H.newAt)&&Date.now()-H.newAt<3*864e5){const id=H.newKey.split(':')[1],s=petFront(H.newKey);PBUSY=true;
   if(id!=='walls'&&!(await petWalk(s.x,s.y,g)))return;petPose('sit');let n=0;for(const t of (PNEW[id]||(()=>['Ого! Новеньке!']))()){petSay(t,2400);petHeart();if(!await wait(2600,g))return;if(++n===2)ls('hnew',String(H.newAt))}PBUSY=false}
+ // after a visit: wants the same thing it saw there
+ {const l=envyHome();if(l.length&&ls('henvyd')!==new Date().toDateString()&&!PBUSY){if(!await wait(1200,g))return;petPose('sit');const e=pick(l),sl=H.rooms[0].slots.find(x=>'pet:'+x.id===e.k),n=ACC[sl.id];
+  const PR={walls:['ті','такі самі'],bowl:['ту','таку саму'],lamp:['ту','таку саму'],bed:['те','таке саме'],rug:['той','такий самий'],toys:['той','такий самий']}[sl.id];const tx=e.item?`Пам'ятаєш ${n} у гостях? Мені там було так добре… Я теж хочу ${PR[1]}! 🥺`:`Пам'ятаєш ${PR[0]} ${accAdj(sl.id,sl.looks.find(x=>x.id===e.look).name)} ${n} у гостях? Хочу ${PR[1]}! 🥺`;
+  petSay(tx,4500);if(!await wait(2000,g))return;ls('henvyd',new Date().toDateString());if(!await wait(3000,g))return}}
  // a request once a day
  const day=new Date().toDateString();if(ls('hask')!==day&&!PBUSY){if(!await wait(1500,g))return;petPose('sit');
   const nk=H.next&&H.next.key.split(':')[1],m=petMood();const t=m==='hungry'?'Нагодуєш мене? 🥺':(S.me&&S.me.norm&&S.me.done<S.me.norm&&Math.random()<.5)?'Закриєш сьогодні норму? Може, щось з\'явиться 🎁':(nk&&PASK[nk])||'Мені б щось новеньке… 🎁';
@@ -1788,7 +1824,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
  if($('hvis'))$('hvis').onclick=()=>{hap('light');sheet(`<h3>🚪 У гості</h3><p>До кого підемо з цуценям?</p>${H.friends.map(f=>`<button class="ghostb" style="display:block;width:100%;margin:6px 0;background:#fff7ee;color:var(--ink)" data-vu="${f.id}">🏠 ${esc(f.name)}</button>`).join('')}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
   $('sheet').querySelectorAll('[data-vu]').forEach(b=>b.onclick=async()=>{unsheet();const r=await act('house',{op:'visit',uid:b.dataset.vu});if(r&&r.res&&r.res.h){VIS={uid:r.res.uid,name:r.res.name,h:Object.assign({rooms:H.rooms},r.res.h)};renderHouse();scrollTo(0,0)}})};
- if($('hhome'))$('hhome').onclick=()=>{hap('light');VIS=null;GPET=null;renderHouse()};
+ if($('hhome'))$('hhome').onclick=()=>{hap('light');envySave();ls('henvyd','');VIS=null;GPET=null;renderHouse()};
  if($('hlike'))$('hlike').onclick=async()=>{if(VIS.liked)return;hap('heavy');const v=VIS;await act('house',{op:'like',uid:v.uid});VIS=v;v.liked=true;renderHouse();petHeart();petSay('Дякую! 💛')};
  hFit();petMount();
  document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>{const k=el.dataset.hk;if(!VIS&&!S.house.open[k])return hPick(k);petGo(k.split(':')[1])});
