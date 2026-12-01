@@ -842,7 +842,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1404';
+const APP_VER='01.12.1411';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1678,7 +1678,7 @@ async function buySheet(o){sheet(`<h3>🏡 «${o.name}»</h3><p>Рахую, що
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
 const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
-const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w4" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
+const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w5" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
 let VIS=null,GPET=null,GG=0,LIVE=null,GSNIFF=false;
 // the other puppy on screen: mine when I visit, the visitor's when someone is at my place right now
@@ -1730,7 +1730,7 @@ async function gLoop(gg){if(gg!==GG||!(VIS||LIVE))return;const el=gEl();if(!el)r
  else if(a==='talk'){GPET.pose='sit';gPlace();gSay(pick(GSAY()));await gwait(2800,gg)}
  else{await gWalk(Math.random()<.5?PET.x+(Math.random()<.5?-PW:PW):5+Math.random()*70,2+Math.random()*16,gg);await gwait(600+Math.random()*1500,gg)}
  if(gg===GG)setTimeout(()=>gLoop(gg),1500+Math.random()*2500)}
-const gSrc=p=>`img/house/dog_${p}_${GID().coat}.png?w4`;
+const gSrc=p=>`img/house/dog_${p}_${GID().coat}.png?w5`;
 function gPlace(){const el=document.querySelector('#houseview .hpet.gst');if(!el||!GPET)return;const s=PSPR[GPET.pose];el.style.left=GPET.x+'%';el.style.bottom=GPET.y+'%';el.style.width=(PW*s[0]/300)+'%';el.style.zIndex=46;const im=el.querySelector('img');im.src=gSrc(GPET.pose);im.style.transform=GPET.pose==='sit'?'':`scaleX(${GPET.dir})`}
 // 🐶 the pet in the doghouse: walks, uses the items, has a mood, talks
 const PW=19; // width of the standing pet, % of the scene (the 300px sprite)
@@ -1762,7 +1762,7 @@ const PXMAS=['Хочу ялинку! 🎄','А в нас буде ялинка �
 const PASK={bed:'Мені б щось м\'якеньке, щоб не спати на підлозі…',rug:'Лапкам холодно на підлозі… от би щось кругленьке й тепле',bowl:'Я їсти хочу, а їсти нема з чого…',lamp:'Вночі тут так темно… мені трошки страшно',toys:'Мені нудно! От би з чимось погратися…'};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function petCoat(){const H=HH();return (RM&&RM.prev['pet:dog'])||(H&&H.open['pet:dog'])||'v1'}
-const petSrc=p=>`img/house/dog_${p}_${petCoat()}.png?w4`;
+const petSrc=p=>`img/house/dog_${p}_${petCoat()}.png?w5`;
 function petEl(){return document.querySelector('#houseview .hpet')}
 function petPlace(el){const s=PSPR[PET.pose],w=PW*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=45;
  const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('out',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
@@ -1834,7 +1834,7 @@ async function petLoop(){const g=PG;if(g!==PG||PBUSY)return;{const e=petEl();if(
 // 🐶 first visit: meet the puppy — boy or girl, a name, a colour (free coats only)
 let ADOPT=null;
 function adoptView(H,room){PG++;clearTimeout(PT);const dog=room.slots.find(x=>x.id==='dog'),free=dog.looks.filter(l=>l.free);ADOPT=ADOPT||{female:false,coat:free[0].id,name:(H.pet&&H.pet.name)||''};const A=ADOPT;
- $('houseview').innerHTML=`<div class="hroom hasbg"><img class="bgimg" src="img/house/pet_bg_v1.jpg?w4" alt=""><div class="hpet" style="left:38%;bottom:8%;width:${PW*257/300}%;z-index:45"><img src="img/house/dog_sit_${A.coat}.png?w4"></div></div>
+ $('houseview').innerHTML=`<div class="hroom hasbg"><img class="bgimg" src="img/house/pet_bg_v1.jpg?w5" alt=""><div class="hpet" style="left:38%;bottom:8%;width:${PW*257/300}%;z-index:45"><img src="img/house/dog_sit_${A.coat}.png?w5"></div></div>
   <div class="card adopt"><h3>🐶 Знайомся: твоє цуценя!</h3><small>Воно переїде в будку і житиме там. Колір потім можна змінити в Ремонті.</small>
   <div class="aseg"><button data-f="0" class="${A.female?'':'on'}">👦 Хлопчик</button><button data-f="1" class="${A.female?'on':''}">👧 Дівчинка</button></div>
   <div class="acol">${free.map(l=>`<button data-c="${l.id}" class="${A.coat===l.id?'on':''}"><i style="background:${l.c}"></i>${A.female?l.name.replace(/е$/,'а'):l.name.replace(/е$/,'ий').replace(/ий$/,'ий')}</button>`).join('')}</div>
@@ -1854,7 +1854,7 @@ const PZP={1:[[[0,0],[100,0],[100,100],[0,100]]],
 function pzPolys(n){if(PZP[n])return PZP[n];const c=Math.ceil(Math.sqrt(n)),r=Math.ceil(n/c),o=[];for(let i=0;i<n;i++){const x=i%c,y=Math.floor(i/c),w=100/c,h=100/r;o.push([[x*w,y*h],[(x+1)*w,y*h],[(x+1)*w,(y+1)*h],[x*w,(y+1)*h]])}return o}
 const pzC=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
 function pzOpen(anim){const H=S.house;if(!H||!H.next){toast('Будку зібрано 🎉');return}const {slot}=hSlot(H,H.next.key),need=H.next.need,got=Math.min(H.pc,need),full=got>=need,P=pzPolys(need);
- const src=`img/house/pet_${slot.id}_v1.png?w4`,fresh=anim||0;
+ const src=`img/house/pet_${slot.id}_v1.png?w5`,fresh=anim||0;
  const fog=P.map((p,i)=>{const cp=`clip-path:polygon(${p.map(q=>q[0]+'% '+q[1]+'%').join(',')})`,open=i<got,isNew=open&&i>=got-fresh;
   return open&&!isNew?'':`<div class="pzf${isNew?' go':''}" style="${cp}"><img src="${src}"><i></i></div>`}).join('');
  const lines=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${P.map((p,i)=>`<polygon points="${p.map(q=>q.join(',')).join(' ')}" class="${i<got?'ok':''}"/>`).join('')}</svg>`;
@@ -1879,7 +1879,7 @@ setInterval(async()=>{try{if(!S||!S.house||!S.house.dog||VIS||RM||!document.body
  if(g&&!LIVE){LIVE=g;LMISS=0;GPET=null;GSNIFF=true;toast(`🐾 ${g.name} ${g.female?'прийшла':'прийшов'} у гості!`);SFX.woof();renderHouse();await new Promise(r=>setTimeout(r,600));petSay(`Ой, до нас ${g.female?'прийшла':'прийшов'} ${g.dname}! 🐾`,2400)}
  else if(g&&LIVE){LMISS=0}
  else if(!g&&LIVE&&++LMISS>=2){const gg=++GG;await gWalk(1,13,gg);const e=gEl();e&&e.remove();LIVE=null;GPET=null;petSay('Бувай! Приходь ще 👋',2400)}}catch(e){}},20000);
-let hPre=false;function hPreload(H){if(hPre)return;hPre=true;['stand','walk','sleep','sit'].forEach(p=>['v1','v2','v3','v4','v5','v6','v7'].forEach(c=>{const i=new Image();i.src=`img/house/dog_${p}_${c}.png?w4`}));H.rooms.forEach(r=>r.slots.forEach(sl=>sl.looks.forEach(l=>{const i=new Image();if(sl.id==='dog'||(!sl.pieces&&sl.id!=='walls'&&l.id==='v1'))return;i.src=sl.pieces||sl.id!=='walls'?`img/house/${r.id}_${sl.id}_${l.id}.png?w4`:`img/house/${r.id}_bg_${l.id}.jpg?w4`})))}
+let hPre=false;function hPreload(H){if(hPre)return;hPre=true;['stand','walk','sleep','sit'].forEach(p=>['v1','v2','v3','v4','v5','v6','v7'].forEach(c=>{const i=new Image();i.src=`img/house/dog_${p}_${c}.png?w5`}));H.rooms.forEach(r=>r.slots.forEach(sl=>sl.looks.forEach(l=>{const i=new Image();if(sl.id==='dog'||(!sl.pieces&&sl.id!=='walls'&&l.id==='v1'))return;i.src=sl.pieces||sl.id!=='walls'?`img/house/${r.id}_${sl.id}_${l.id}.png?w5`:`img/house/${r.id}_bg_${l.id}.jpg?w5`})))}
 function hFit(){const s=document.querySelector('#houseview .hroom');if(!s)return;const w=s.parentNode.clientWidth;if(!w){s.style.width=s.style.height='';return}
  const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-10,k=Math.min(w/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}
 addEventListener('resize',()=>{try{hFit()}catch(e){}});
@@ -1895,7 +1895,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  {const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${Math.min(H.pc,need)}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
  hPreload(H);
  const room=H.rooms[0],HV=VIS?VIS.h:H,V=k=>RM&&k in RM.prev?RM.prev[k]:HV.open[k];
- const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w4" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['roof','floor','frames'].map(z=>{const v=V(room.id+':'+z);return v&&v!=='v1'?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w4" alt="">`:''}).join('')}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div><button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
+ const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w5" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['roof','floor','frames'].map(z=>{const v=V(room.id+':'+z);return v&&v!=='v1'?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w5" alt="">`:''}).join('')}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div><button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.filter(sl=>sl.pieces&&(room.id+':'+sl.id) in HV.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(HV,k),st=`left:${P.x}%;${L.hang?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
    if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
@@ -1933,7 +1933,7 @@ function rmPanel(room,scene){const H=S.house,key=RM.key,{slot}=hSlot(H,key),item
  const sel=RM.prev[key]||H.open[key],ch=Object.entries(RM.prev).filter(([k,v])=>v!==H.open[k]).map(([k,v])=>{const l=hSlot(H,k).slot.looks.find(x=>x.id===v);return {k,l,own:l.free||H.own[k+':'+v]}}),gem=ch.reduce((a,c)=>a+(c.own?0:c.l.price||0),0),mv=Object.keys(RM.pos).length,same=!ch.length&&!mv;
  let p=$('rmp');if(!p){p=document.createElement('div');p.id='rmp';p.className='rmp';document.body.appendChild(p)}
  p.innerHTML=`<div class="rmh">🖌️ Ремонт <small>тягни предмети · колір справа</small><button id="rmx">✕</button></div>
-  <div class="rmw">${scene}<div class="rmc">${slot.looks.map(l=>{const o=l.free||H.own[key+':'+l.id],bg=l.c?`background:${l.c}`:`background-image:url(img/house/${room.id}_${slot.id}_${l.id}.png?w4);background-color:#fff7ee`;
+  <div class="rmw">${scene}<div class="rmc">${slot.looks.map(l=>{const o=l.free||H.own[key+':'+l.id],bg=l.c?`background:${l.c}`:`background-image:url(img/house/${room.id}_${slot.id}_${l.id}.png?w5);background-color:#fff7ee`;
    return `<button data-l="${l.id}" class="${l.id===sel?'on':''} ${l.id===H.open[key]?'cur':''}" title="${l.name}"><i style="${bg}"></i>${o?'':`<em>${l.price}💎</em>`}</button>`}).join('')}</div>
    <div class="rmn">${slot.icon} ${(slot.looks.find(x=>x.id===sel)||{}).name||''}</div></div>
   <div class="rmi">${items.map(x=>`<button data-it="${room.id}:${x.id}" class="${room.id+':'+x.id===key?'on':''}"><b>${x.icon}</b>${x.name}</button>`).join('')}</div>
