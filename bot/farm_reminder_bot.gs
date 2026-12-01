@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1412'; // set by bump.sh on every push
+const BOT_VER = '01.12.1502'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4361,7 +4361,7 @@ function appLook(st, id, a, q) {
 // Each slot of a room needs a puzzle (the first one 3 pieces, the rest 7). A full puzzle opens the slot: pick one of its free looks;
 // premium looks cost 💎. For now only in the beta (HOUSE_ON); the art comes from Gemini (img/house/<room>_<slot>_<look>.png).
 // free looks: the calm, natural colours (up to 3); 💎15: the fairy-tale ones (pink, lilac, bright coats); 💎30: rare
-const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "🏠", "slots": [{"id": "walls", "name": "Стіни", "icon": "🎨", "pieces": 0, "looks": [{"id": "v1", "c": "#f3e6cf", "name": "Вершкові", "free": true}, {"id": "v2", "c": "#c4e8d6", "name": "М'ятні", "free": true}, {"id": "v4", "c": "#cce2fa", "name": "Небесні", "free": true}, {"id": "v3", "c": "#ffd6de", "name": "Рожеві", "price": 15}, {"id": "v5", "c": "#e3d6f5", "name": "Бузкові", "price": 15}, {"id": "v6", "c": "#fbf1c4", "name": "Лимонні", "price": 15}, {"id": "v7", "c": "#fde0cc", "name": "Персикові", "price": 15}]}, {"id": "roof", "name": "Дах", "icon": "🏠", "pieces": 0, "looks": [{"id": "v1", "c": "#d9935a", "name": "Дерев'яний", "free": true}, {"id": "v2", "c": "#c8504a", "name": "Червоний", "free": true}, {"id": "v3", "c": "#6f9bd6", "name": "Синій", "price": 15}, {"id": "v4", "c": "#72c07a", "name": "Зелений", "price": 15}, {"id": "v5", "c": "#e98ab8", "name": "Рожевий", "price": 15}, {"id": "v6", "c": "#b18ee0", "name": "Бузковий", "price": 15}]}, {"id": "floor", "name": "Підлога", "icon": "🪵", "pieces": 0, "looks": [{"id": "v1", "c": "#f2b97c", "name": "Світле дерево", "free": true}, {"id": "v2", "c": "#8a5a36", "name": "Темне дерево", "free": true}, {"id": "v3", "c": "#f3ece2", "name": "Біла", "price": 15}, {"id": "v4", "c": "#f2a8c6", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#a6e8c4", "name": "М'ятна", "price": 15}, {"id": "v6", "c": "#a9cdf0", "name": "Блакитна", "price": 15}]}, {"id": "frames", "name": "Рамки й плінтуси", "icon": "🪟", "pieces": 0, "looks": [{"id": "v1", "c": "#d58c50", "name": "Дерев'яні", "free": true}, {"id": "v2", "c": "#f4efe8", "name": "Білі", "free": true}, {"id": "v3", "c": "#e58db6", "name": "Рожеві", "price": 15}, {"id": "v4", "c": "#86d3a3", "name": "М'ятні", "price": 15}, {"id": "v5", "c": "#86aedb", "name": "Блакитні", "price": 15}, {"id": "v6", "c": "#b493de", "name": "Бузкові", "price": 15}]}, {"id": "dog", "name": "Цуценя", "icon": "🐶", "pieces": 0, "looks": [{"id": "v1", "c": "linear-gradient(135deg,#fbe9d6 50%,#d9a87e 50%)", "name": "Бежеве", "free": true}, {"id": "v2", "c": "linear-gradient(135deg,#fcf0e0 50%,#784b30 50%)", "name": "Шоколадне", "free": true}, {"id": "v3", "c": "linear-gradient(135deg,#fcfbf8 50%,#403a3e 50%)", "name": "Чорно-біле", "free": true}, {"id": "v4", "c": "linear-gradient(135deg,#e8e8ee 50%,#8c8e98 50%)", "name": "Сіре", "price": 15}, {"id": "v5", "c": "linear-gradient(135deg,#ffeed7 50%,#e2803a 50%)", "name": "Руде", "price": 15}, {"id": "v6", "c": "linear-gradient(135deg,#f3d096 50%,#e2aa5c 50%)", "name": "Золоте", "price": 15}, {"id": "v7", "c": "linear-gradient(135deg,#ffeaf0 50%,#ee96b4 50%)", "name": "Рожеве", "price": 30}]}, {"id": "bowl", "name": "Миска", "icon": "🥣", "pieces": 1, "looks": [{"id": "v1", "c": "#f2c56b", "name": "Золота", "free": true}, {"id": "v2", "c": "#eeeeea", "name": "Срібна", "free": true}, {"id": "v4", "c": "#9fe8c2", "name": "М'ятна", "free": true}, {"id": "v3", "c": "#f0a3c0", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#cdb2f2", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#a6cdf5", "name": "Блакитна", "price": 15}]}, {"id": "bed", "name": "Ліжко", "icon": "🛏️", "pieces": 2, "looks": [{"id": "v1", "c": "#8c2a3a", "name": "Бордове", "free": true}, {"id": "v2", "c": "#2e4382", "name": "Синє", "free": true}, {"id": "v3", "c": "#7fcfae", "name": "М'ятне", "free": true}, {"id": "v4", "c": "#f2a2bd", "name": "Рожеве", "price": 15}, {"id": "v5", "c": "#a98fd6", "name": "Бузкове", "price": 15}, {"id": "v6", "c": "#f7d26a", "name": "Сонячне", "price": 15}, {"id": "v7", "c": "#4fb3b0", "name": "Бірюзове", "price": 15}]}, {"id": "lamp", "name": "Лампа", "icon": "💡", "pieces": 2, "looks": [{"id": "v1", "c": "#fbe6a0", "name": "Вершкова", "free": true}, {"id": "v3", "c": "#9ff0c8", "name": "М'ятна", "free": true}, {"id": "v4", "c": "#a8cdf8", "name": "Блакитна", "free": true}, {"id": "v2", "c": "#f9a8c8", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#d4a8f8", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#fbc3a2", "name": "Персикова", "price": 15}]}, {"id": "toys", "name": "Кошик з іграшками", "icon": "🧸", "pieces": 3, "looks": [{"id": "v1", "c": "#e8b878", "name": "Плетений", "free": true}, {"id": "v3", "c": "#8a5a30", "name": "Горіховий", "free": true}, {"id": "v2", "c": "#f3ece0", "name": "Білий", "free": true}, {"id": "v4", "c": "#f2a8c8", "name": "Рожевий", "price": 15}, {"id": "v5", "c": "#d6c0f2", "name": "Бузковий", "price": 15}, {"id": "v6", "c": "#b9f0d2", "name": "М'ятний", "price": 15}]}, {"id": "rug", "name": "Килимок", "icon": "🟢", "pieces": 3, "looks": [{"id": "v1", "c": "#a8dcc4", "name": "М'ятний", "free": true}, {"id": "v3", "c": "#a9c3e6", "name": "Блакитний", "free": true}, {"id": "v2", "c": "#e8a7b5", "name": "Рожевий", "price": 15}, {"id": "v4", "c": "#c7b3e6", "name": "Бузковий", "price": 15}, {"id": "v5", "c": "#f4f0a8", "name": "Лимонний", "price": 15}, {"id": "v6", "c": "#f6c6b6", "name": "Персиковий", "price": 15}]}]}]; // pieces 0: open from the start (walls: a free choice of colours)
+const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "🏠", "slots": [{"id": "walls", "name": "Стіни", "icon": "🎨", "pieces": 0, "looks": [{"id": "v1", "c": "#f3e6cf", "name": "Вершкові", "free": true}, {"id": "v2", "c": "#c4e8d6", "name": "М'ятні", "free": true}, {"id": "v4", "c": "#cce2fa", "name": "Небесні", "free": true}, {"id": "v3", "c": "#ffd6de", "name": "Рожеві", "price": 15}, {"id": "v5", "c": "#e3d6f5", "name": "Бузкові", "price": 15}, {"id": "v6", "c": "#fbf1c4", "name": "Лимонні", "price": 15}, {"id": "v7", "c": "#fde0cc", "name": "Персикові", "price": 15}]}, {"id": "roof", "name": "Дах", "icon": "🏠", "pieces": 0, "looks": [{"id": "v1", "c": "#d9935a", "name": "Дерев'яний", "free": true}, {"id": "v2", "c": "#c8504a", "name": "Червоний", "free": true}, {"id": "v3", "c": "#6f9bd6", "name": "Синій", "price": 15}, {"id": "v4", "c": "#72c07a", "name": "Зелений", "price": 15}, {"id": "v5", "c": "#e98ab8", "name": "Рожевий", "price": 15}, {"id": "v6", "c": "#b18ee0", "name": "Бузковий", "price": 15}]}, {"id": "floor", "name": "Підлога", "icon": "🪵", "pieces": 0, "looks": [{"id": "v1", "c": "#f2b97c", "name": "Світле дерево", "free": true}, {"id": "v2", "c": "#8a5a36", "name": "Темне дерево", "free": true}, {"id": "v3", "c": "#f3ece2", "name": "Біла", "price": 15}, {"id": "v4", "c": "#f2a8c6", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#a6e8c4", "name": "М'ятна", "price": 15}, {"id": "v6", "c": "#a9cdf0", "name": "Блакитна", "price": 15}]}, {"id": "frames", "name": "Рамки й плінтуси", "icon": "🪟", "pieces": 0, "looks": [{"id": "v1", "c": "#d58c50", "name": "Дерев'яні", "free": true}, {"id": "v2", "c": "#f4efe8", "name": "Білі", "free": true}, {"id": "v3", "c": "#e58db6", "name": "Рожеві", "price": 15}, {"id": "v4", "c": "#86d3a3", "name": "М'ятні", "price": 15}, {"id": "v5", "c": "#86aedb", "name": "Блакитні", "price": 15}, {"id": "v6", "c": "#b493de", "name": "Бузкові", "price": 15}]}, {"id": "dog", "name": "Цуценя", "icon": "🐶", "pieces": 0, "looks": [{"id": "v1", "c": "linear-gradient(135deg,#fbe9d6 50%,#d9a87e 50%)", "name": "Бежеве", "free": true}, {"id": "v2", "c": "linear-gradient(135deg,#fcf0e0 50%,#784b30 50%)", "name": "Шоколадне", "free": true}, {"id": "v3", "c": "linear-gradient(135deg,#fcfbf8 50%,#403a3e 50%)", "name": "Чорно-біле", "free": true}, {"id": "v4", "c": "linear-gradient(135deg,#e8e8ee 50%,#8c8e98 50%)", "name": "Сіре", "price": 15}, {"id": "v5", "c": "linear-gradient(135deg,#ffeed7 50%,#e2803a 50%)", "name": "Руде", "price": 15}, {"id": "v6", "c": "linear-gradient(135deg,#f3d096 50%,#e2aa5c 50%)", "name": "Золоте", "price": 15}, {"id": "v7", "c": "linear-gradient(135deg,#ffeaf0 50%,#ee96b4 50%)", "name": "Рожеве", "price": 30}]}, {"id": "bowl", "name": "Миска", "icon": "🥣", "pieces": 1, "looks": [{"id": "v1", "c": "#f2c56b", "name": "Золота", "free": true}, {"id": "v2", "c": "#eeeeea", "name": "Срібна", "free": true}, {"id": "v4", "c": "#9fe8c2", "name": "М'ятна", "free": true}, {"id": "v3", "c": "#f0a3c0", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#cdb2f2", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#a6cdf5", "name": "Блакитна", "price": 15}]}, {"id": "bed", "name": "Ліжко", "icon": "🛏️", "pieces": 2, "looks": [{"id": "v1", "c": "#8c2a3a", "name": "Бордове", "free": true}, {"id": "v2", "c": "#2e4382", "name": "Синє", "free": true}, {"id": "v3", "c": "#7fcfae", "name": "М'ятне", "free": true}, {"id": "v4", "c": "#f2a2bd", "name": "Рожеве", "price": 15}, {"id": "v5", "c": "#a98fd6", "name": "Бузкове", "price": 15}, {"id": "v6", "c": "#f7d26a", "name": "Сонячне", "price": 15}, {"id": "v7", "c": "#4fb3b0", "name": "Бірюзове", "price": 15}]}, {"id": "rug", "name": "Килимок", "icon": "🟢", "pieces": 2, "looks": [{"id": "v1", "c": "#a8dcc4", "name": "М'ятний", "free": true}, {"id": "v3", "c": "#a9c3e6", "name": "Блакитний", "free": true}, {"id": "v2", "c": "#e8a7b5", "name": "Рожевий", "price": 15}, {"id": "v4", "c": "#c7b3e6", "name": "Бузковий", "price": 15}, {"id": "v5", "c": "#f4f0a8", "name": "Лимонний", "price": 15}, {"id": "v6", "c": "#f6c6b6", "name": "Персиковий", "price": 15}]}, {"id": "lamp", "name": "Лампа", "icon": "💡", "pieces": 3, "looks": [{"id": "v1", "c": "#fbe6a0", "name": "Вершкова", "free": true}, {"id": "v3", "c": "#9ff0c8", "name": "М'ятна", "free": true}, {"id": "v4", "c": "#a8cdf8", "name": "Блакитна", "free": true}, {"id": "v2", "c": "#f9a8c8", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#d4a8f8", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#fbc3a2", "name": "Персикова", "price": 15}]}, {"id": "toys", "name": "Кошик з іграшками", "icon": "🧸", "pieces": 3, "looks": [{"id": "v1", "c": "#e8b878", "name": "Плетений", "free": true}, {"id": "v3", "c": "#8a5a30", "name": "Горіховий", "free": true}, {"id": "v2", "c": "#f3ece0", "name": "Білий", "free": true}, {"id": "v4", "c": "#f2a8c8", "name": "Рожевий", "price": 15}, {"id": "v5", "c": "#d6c0f2", "name": "Бузковий", "price": 15}, {"id": "v6", "c": "#b9f0d2", "name": "М'ятний", "price": 15}]}]}]; // pieces 0: open from the start (walls: a free choice of colours)
 const HOUSE_LIVE = true; // kill-switch: false = the doghouse only in the beta
 function houseOn() { return HOUSE_LIVE || SANDBOX; }
 function houseOf(st, u) {
@@ -4373,6 +4373,30 @@ function houseNext(h) { // the slot the puzzle is for: the first one not opened 
   for (let i = 0; i < HOUSE.length; i++) for (let j = 0; j < HOUSE[i].slots.length; j++) { const k = HOUSE[i].id + ':' + HOUSE[i].slots[j].id; if (!(k in h.open)) return { room: HOUSE[i], slot: HOUSE[i].slots[j], key: k }; }
   return null;
 }
+// 💛 CARE: daily rituals and family help fill a 100-point bar; a full bar = care level +1 and a puzzle piece
+const CARE_NEED = 100, CARE_PET = 5, CARE_GIVE = 10, CARE_VISIT = 10, CARE_HOSTED = 5, BONES_DAY = 2;
+const CARE_ACTS = { // an activity is unlocked by its key item; boosters (+5 each) and a closed set (+5) make it worth more
+  feed: { key: 'pet:bowl', base: 20, boost: ['pet:treats', 'pet:stand'] },
+  rest: { key: 'pet:bed', base: 20, boost: ['pet:rug', 'pet:lamp'] },
+  play: { key: 'pet:toys', base: 20, boost: [] },
+};
+function careOf(h, day) { const c = h.care = h.care || { xp: 0, lvl: 0, day: '', done: {}, gave: 0, visited: 0, hosted: 0 }; if (c.day !== day) { c.day = day; c.done = {}; c.gave = 0; c.visited = 0; c.hosted = 0; c.got = 0; } return c; }
+function careVal(h, a) {
+  const A = CARE_ACTS[a]; if (!A || !h.open[A.key]) return 0;
+  const has = A.boost.filter(function (k) { return h.open[k]; }).length;
+  return A.base + 5 * has + (A.boost.length && has === A.boost.length ? 5 : 0);
+}
+function careAdd(h, pts, q) { // returns levels gained
+  const c = h.care; c.xp += pts; let up = 0;
+  while (c.xp >= CARE_NEED) { c.xp -= CARE_NEED; c.lvl++; h.pc++; h.n++; up++; }
+  if (q) q.out.push('+' + pts + ' 💛' + (up ? ' · 🎉 Рівень турботи ' + c.lvl + '! +1 🧩' : ''));
+  return up;
+}
+function careView(h, day) {
+  const c = careOf(h, day), acts = {};
+  Object.keys(CARE_ACTS).forEach(function (a) { const v = careVal(h, a); if (v) acts[a] = { pts: v, done: !!c.done[a] }; });
+  return { xp: c.xp, lvl: c.lvl, need: CARE_NEED, pet: { pts: CARE_PET, done: !!c.done.pet }, acts: acts, gave: c.gave, giveMax: BONES_DAY, givePts: CARE_GIVE, visited: c.visited, visitPts: CARE_VISIT, bones: h.bones || 0 };
+}
 const HOUSE_PIECE_GEMS = 30; // one extra puzzle piece a day, only after the norm is closed
 function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, u); if (h.last === day) return; h.last = day; h.pc++; h.n++; }
 function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; }
@@ -4383,7 +4407,7 @@ function houseLive(st, id) { // who is visiting me right now (pinged in the last
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { return { id: u, name: nameOf(st, u) }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { return { id: u, name: nameOf(st, u) }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -4397,14 +4421,17 @@ function appHouse(st, user, a, q) {
     if (x.gems < HOUSE_PIECE_GEMS) { q.out.push('Не вистачає ' + money(HOUSE_PIECE_GEMS - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - HOUSE_PIECE_GEMS); h.buyDay = day; h.pc++; h.n++; q.out.push('🧩 +1 шматочок'); return;
   }
-  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, pos: {}, last: '' }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, pos: {}, last: '', bones: 0 }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
   if (op === 'visit' || op === 'like' || op === 'ping') { // 🚪 visiting a family member's doghouse (read-only); the host sees who came
     const u = String(a.uid || ''); if (!st.people[u] || u === id) { q.out.push('Нема такої будки'); return; }
     const h2 = houseOf(st, u), g = h2.guests = h2.guests || [], day = dayKey(Date.now(), st.cfg);
     let e = g.filter(function (x) { return x.id === id && x.day === day; })[0];
     if (!e) { e = { id: id, name: nameOf(st, id), day: day, at: 0, like: 0 }; g.push(e); if (g.length > 20) g.splice(0, g.length - 20); }
     const myDog = h.dog || {}; e.dname = myDog.name || ''; e.female = !!myDog.female; e.coat = h.open['pet:dog'] || 'v1';
-    e.at = Date.now(); if (op === 'ping') return; if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
+    e.at = Date.now(); if (op === 'ping') return;
+    if (op === 'visit') { const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), c2 = careOf(h2, day);
+      if (!c.visited) { c.visited = 1; careAdd(h, CARE_VISIT, q); }
+      if (c2.hosted < 2 && !e.paid) { e.paid = 1; c2.hosted++; careAdd(h2, CARE_HOSTED); } } if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
     q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null } }; return;
   }
   if (op === 'adopt') { // first visit: boy/girl, a name and one of the free coats
@@ -4412,6 +4439,23 @@ function appHouse(st, user, a, q) {
     const dogSlot = HOUSE[0].slots.filter(function (x) { return x.id === 'dog'; })[0], c = dogSlot.looks.filter(function (x) { return x.id === String(a.coat) && x.free; })[0];
     const nm = String(a.name || '').replace(/[<>]/g, '').trim().slice(0, 20); if (!c || !nm) { q.out.push('Обери ім\'я і колір'); return; }
     h.dog = { name: nm, female: !!a.female }; h.dogAt = Date.now(); h.open['pet:dog'] = c.id; q.out.push('🐶 ' + nm + ' переїжджає!'); return;
+  }
+  if (op === 'care') { // 🤚 pet / 🍖 feed / 😴 rest / ⚽ play — each once a day
+    const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), a2 = String(a.a || '');
+    if (a2 === 'feed') { const pe = petOf(st, id); if (petOk(pe)) { petTick(st, pe, Date.now()); if (pe.fed < 100) { const why = petFeed(st, id, Date.now()); if (why) q.out.push(why); } } }
+    if (c.done[a2]) { if (!q.out.length) q.out.push('Сьогодні вже було 💛'); return; }
+    const pts = a2 === 'pet' ? CARE_PET : careVal(h, a2); if (!pts) { q.out.push('Ще нема чим'); return; }
+    c.done[a2] = 1; careAdd(h, pts, q); return;
+  }
+  if (op === 'give') { // 🦴 a bone for a family member (they can't be bought anywhere)
+    const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), u = String(a.uid || '');
+    if (!st.people[u] || u === id) { q.out.push('Нема кому'); return; }
+    if (c.gave >= BONES_DAY) { q.out.push('Сьогодні ти вже дав ' + BONES_DAY + ' кісточки 🦴'); return; }
+    const h2 = houseOf(st, u), c2 = careOf(h2, day); if ((c2.got || 0) >= BONES_DAY) { q.out.push(nameOf(st, u) + ' сьогодні вже має ' + BONES_DAY + ' кісточки 🦴'); return; }
+    c2.got = (c2.got || 0) + 1; h2.bones = (h2.bones || 0) + 1; h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
+    c.gave++; careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
+    try { const dn = (h2.dog || {}).name; say(Number(u), '🦴 ' + esc(nameOf(st, id)) + ' дав' + ((st.people[id] || {}).female ? 'ла' : '') + ' кісточку' + (dn ? ' для ' + esc(dn) : '') + '! Відкрий 🧸 Дім, щоб подивитися'); } catch (e) {}
+    return;
   }
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
