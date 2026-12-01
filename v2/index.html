@@ -642,7 +642,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .garl b{position:absolute;width:11px;height:14px;margin:-7px 0 0 -5.5px;border:1.5px solid rgba(255,255,255,.7);border-radius:50% 50% 45% 45%;background:var(--c);box-shadow:0 0 8px 2px var(--c);animation:blink 1.2s var(--d) ease-in-out infinite}
 @keyframes blink{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.35;filter:brightness(.7)}}
 .treetab .ti{font-size:30px!important;margin-top:-16px;background:radial-gradient(circle,#fff 55%,#e6f2ff);border-radius:50%;width:50px;height:50px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(40,120,70,.35);filter:none!important}
-.hdr.hbeta{flex-wrap:wrap;padding-top:8px}#betabar{flex-basis:100%;padding:4px 8px;border-radius:10px;background:repeating-linear-gradient(45deg,#7b5cff,#7b5cff 10px,#6a4be8 10px,#6a4be8 20px);color:#fff;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#betabar{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:90;pointer-events:none;padding:2px 10px;border-radius:0 0 10px 10px;opacity:.92;background:repeating-linear-gradient(45deg,#7b5cff,#7b5cff 10px,#6a4be8 10px,#6a4be8 20px);color:#fff;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bigb{border:0;border-radius:16px;padding:12px 8px;font:900 17px Nunito,sans-serif;color:#fff;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.18)}.bigb:disabled{opacity:.4;filter:grayscale(.6)}
 .betab{display:inline-block;font-size:10px;font-weight:900;color:#fff;background:#7b5cff;border-radius:6px;padding:1px 5px;margin-left:4px;vertical-align:middle}
 .mus{position:fixed;right:12px;bottom:calc(var(--navh,92px) + 10px);z-index:41;width:42px;height:42px;border-radius:50%;border:0;background:#fff;font-size:18px;display:grid;place-items:center;box-shadow:0 3px 10px rgba(60,90,130,.22),0 2px 0 #dce8f5;cursor:pointer}
@@ -815,7 +815,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1130';
+const APP_VER='01.12.1132';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1707,7 +1707,7 @@ function renderWinter(){const W=S.winter||{};const on=!!W.design;document.body.c
  if(on&&!snowMade){snowMade=true;$('snowfall').innerHTML=[...Array(34)].map(()=>{const s=2+Math.random()*5;return `<i style="--x:${Math.random()*100}%;--s:${s}px;--o:${.5+Math.random()*.5};--t:${7+Math.random()*9}s;--d:-${Math.random()*14}s;--w:${(Math.random()-.5)*60}px"></i>`}).join('')}
  if(on)roll($('hsn'),W.snow||0);const nv=document.querySelector('.nav');if(nv)document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');const tt=$('treetab');tt.style.display=on?'':'none';$('gdot').textContent=W.gifts||0;$('gdot').style.display=W.gifts?'grid':'none';
  document.querySelector('.nav .in').style.gridTemplateColumns=on?'repeat(6,1fr)':'';
- if(BETA&&!$('betabar')){$('hdr').classList.add('hbeta');$('hdr').insertAdjacentHTML('afterbegin','<div id="betabar">🧪 <b>БЕТА</b> · тестова копія — справжня ферма не змінюється</div>')}
+ if(BETA&&!$('betabar')){document.body.insertAdjacentHTML('beforeend','<div id="betabar">🧪 <b>БЕТА</b> · тестова копія</div>')}
  if(on&&!$('musb')){document.body.insertAdjacentHTML('beforeend',`<button class="mus" id="musb">${musicOn()?'🔊':'🔇'}</button>`);$('musb').onclick=e=>{e.stopPropagation();musicToggle()}}
  // garlands on ready crops
  document.querySelectorAll('.crop').forEach(c=>{if(c.querySelector('.garl'))return;const g=document.createElement('span');g.className='garl';const cols=['#ff4d4d','#ffd84a','#4dd2ff','#5ee07a','#ff8af0'];const pts=[];
