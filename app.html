@@ -834,7 +834,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1247';
+const APP_VER='01.12.1253';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1679,13 +1679,13 @@ const GSAY=()=>{const hp=(HH().pet||{}).name||'друже';return [`Привіт
 function gMount(){const sc=document.querySelector('#houseview .hroom');if(!sc||!VIS)return;GPET=GPET||{x:4,y:13,dir:1,pose:'stand'};if(OCC.bed==='guest')OCC.bed=null;GPET.pose='stand';
  sc.insertAdjacentHTML('beforeend','<div class="hpet gst"><b class="pbub"></b><img alt=""></div>');gPlace();const gg=++GG;setTimeout(()=>gLoop(gg),900)}
 const gEl=()=>document.querySelector('#houseview .hpet.gst');
-function gSay(t,ms=2300){const el=gEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,GPET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
+function gSay(t,ms=2300){ms*=SLOW;const el=gEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,GPET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
 function gHeart(){const el=gEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
 function gWalk(x,y,gg){return new Promise(res=>{const el=gEl();if(!el||gg!==GG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
- const d=Math.hypot(x-GPET.x,(y-GPET.y)*1.6),dur=Math.max(.35,d/11);if(Math.abs(x-GPET.x)>.5)GPET.dir=x>GPET.x?1:-1;GPET.x=x;GPET.y=y;GPET.pose='walk';
+ const d=Math.hypot(x-GPET.x,(y-GPET.y)*1.6),dur=Math.max(.5,d/8);if(Math.abs(x-GPET.x)>.5)GPET.dir=x>GPET.x?1:-1;GPET.x=x;GPET.y=y;GPET.pose='walk';
  el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=gEl();if(!e||gg!==GG)return clearInterval(iv);f^=1;e.querySelector('img').src=gSrc(f?'stand':'walk')},170);gPlace();
  setTimeout(()=>{clearInterval(iv);if(gg!==GG)return res(false);el.classList.remove('walking');el.style.transition='';GPET.pose='stand';gPlace();res(true)},dur*1000)})}
-const gwait=(ms,gg)=>new Promise(r=>setTimeout(()=>r(gg===GG),ms));
+const gwait=(ms,gg)=>new Promise(r=>setTimeout(()=>r(gg===GG),ms*SLOW));
 // what the host has and we don't: a whole item, or a 💎 colour we haven't bought
 const ACC={walls:'стіни',bed:'ліжко',rug:'килимок',bowl:'миску',lamp:'лампу',toys:'кошик з іграшками'};
 const accAdj=(slot,name)=>{const n=name.toLowerCase();return slot==='bowl'||slot==='lamp'?n.replace(/а$/,'у'):n};
@@ -1706,13 +1706,20 @@ async function gSniff(gg){if(PET.pose==='sleep'||PET.out)return;PG++;clearTimeou
  const tx=PET.x-PET.dir*PW*.7;if(!await gWalk(tx,PET.y+.5,gg)){PBUSY=false;return}GPET.dir=PET.dir;gPlace();gSay('Нюх-нюх 👃',1800);if(!await gwait(2000,gg))return;
  if(g!==PG)return;petSay('Ой! 😳',1200);await wait(900,g);const hx=GPET.x-GPET.dir*PW*.7;if(!await petWalk(hx,GPET.y+.5,g))return;PET.dir=GPET.dir;petPose('stand');petSay('Нюх-нюх 👃',1800);await wait(2000,g);if(g!==PG)return;
  petHeart();gHeart();gSay('Друзі! 💛',1800);await wait(2000,g);if(g!==PG)return;PBUSY=false;PT=setTimeout(()=>{if(g===PG)petLoop()},800)}
-async function gLoop(gg){if(gg!==GG||!VIS)return;const el=gEl();if(!el)return;const r=Math.random(),env=envyNow();
- if(env.length&&r<.3){envySave();GPET.pose='sit';gPlace();gSay(envyLine(pick(env)),3200);await gwait(3600,gg)}
- else if(r<.45&&VIS.h.open['pet:bed'])await gBed(gg);
- else if(r<.6)await gSniff(gg);
- else if(r<.75){GPET.pose='sit';gPlace();gSay(pick(GSAY()));await gwait(2800,gg)}
+let SNIFF_AT=0;
+async function gItem(k,gg){const f=petFront(k);if(!await gWalk(f.x+(Math.random()<.5?-4:4),f.y,gg))return;GPET.pose='sit';gPlace();const id=k.split(':')[1];
+ gSay({bowl:'Ням-ням, смачно в гостях! 🍖',toys:'Можна погратися? ⚽',rug:'Ой, який м\'якенький килимок!',lamp:'Яка гарна лампа ✨'}[id]||'Ого!',2600);await gwait(3000,gg)}
+async function gLoop(gg){if(gg!==GG||!VIS)return;const el=gEl();if(!el)return;const env=envyNow(),items=['pet:bowl','pet:toys','pet:rug','pet:lamp'].filter(k=>VIS.h.open[k]);
+ const w=[['walk',4],['talk',1.5],['nap',1.5],['bed',VIS.h.open['pet:bed']?1.5:0],['item',items.length?2:0],['envy',env.length?1.2:0],['sniff',Date.now()-SNIFF_AT>60000?.8:0]];
+ let r=Math.random()*w.reduce((s,x)=>s+x[1],0),a='walk';for(const x of w){r-=x[1];if(r<=0){a=x[0];break}}
+ if(a==='envy'){envySave();GPET.pose='sit';gPlace();gSay(envyLine(pick(env)),3200);await gwait(3600,gg)}
+ else if(a==='bed')await gBed(gg);
+ else if(a==='sniff'){SNIFF_AT=Date.now();await gSniff(gg)}
+ else if(a==='item')await gItem(pick(items),gg);
+ else if(a==='nap'){if(await gWalk(10+Math.random()*55,3+Math.random()*12,gg)){GPET.pose='sleep';gPlace();gSay('Хр-р-р… 💤',2000);await gwait(6000,gg);if(gg===GG){GPET.pose='stand';gPlace()}}}
+ else if(a==='talk'){GPET.pose='sit';gPlace();gSay(pick(GSAY()));await gwait(2800,gg)}
  else{await gWalk(Math.random()<.5?PET.x+(Math.random()<.5?-PW:PW):5+Math.random()*70,2+Math.random()*16,gg);await gwait(600+Math.random()*1500,gg)}
- if(gg===GG)gLoop(gg)}
+ if(gg===GG)setTimeout(()=>gLoop(gg),1500+Math.random()*2500)}
 const gSrc=p=>`img/house/dog_${p}_${(S.house.open||{})['pet:dog']||'v1'}.png?w2`;
 function gPlace(){const el=document.querySelector('#houseview .hpet.gst');if(!el||!GPET)return;const s=PSPR[GPET.pose];el.style.left=GPET.x+'%';el.style.bottom=GPET.y+'%';el.style.width=(PW*s[0]/300)+'%';el.style.zIndex=46;const im=el.querySelector('img');im.src=gSrc(GPET.pose);im.style.transform=GPET.pose==='sit'?'':`scaleX(${GPET.dir})`}
 // 🐶 the pet in the doghouse: walks, uses the items, has a mood, talks
@@ -1755,13 +1762,14 @@ function petMount(){PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:nul
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function petPose(p){PET.pose=p;const el=petEl();if(el)petPlace(el)}
 function bubSide(b,x){b.classList.toggle('bl',x<18);b.classList.toggle('br',x>58)}
-function petSay(t,ms=2300){const el=petEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,PET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
+function petSay(t,ms=2300){ms*=SLOW;const el=petEl();if(!el)return;const b=el.querySelector('.pbub');bubSide(b,PET.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms)}
 function petHeart(){const el=petEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
 function petWalk(x,y,g,keepZ){if(!keepZ&&PET.pose!=='sleep')PET.z=0;return new Promise(res=>{const el=petEl();if(!el||g!==PG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
- const d=Math.hypot(x-PET.x,(y-PET.y)*1.6),dur=Math.max(.35,d/11);if(Math.abs(x-PET.x)>.5)PET.dir=x>PET.x?1:-1;PET.x=x;PET.y=y;PET.pose='walk';
+ const d=Math.hypot(x-PET.x,(y-PET.y)*1.6),dur=Math.max(.5,d/8);if(Math.abs(x-PET.x)>.5)PET.dir=x>PET.x?1:-1;PET.x=x;PET.y=y;PET.pose='walk';
  el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{if(g!==PG||!petEl())return clearInterval(iv);f^=1;const im=el.querySelector('img');im.src=petSrc(f?'stand':'walk')},170);
  petPlace(el);setTimeout(()=>{clearInterval(iv);if(g!==PG)return res(false);el.classList.remove('walking');el.style.transition='';petPose('stand');res(true)},dur*1000)})}
-const wait=(ms,g)=>new Promise(r=>setTimeout(()=>r(g===PG),ms));
+const SLOW=2; // a child reads slowly: every line and every action lasts twice as long
+const wait=(ms,g)=>new Promise(r=>setTimeout(()=>r(g===PG),ms*SLOW));
 // where to stand for each item (from its saved position)
 function petFront(k){const L=HLAY[k]||{},P=hPos(HH(),k),w=L.w||20;if(L.hang)return {x:P.x+w/2-PW/2,y:12};return {x:P.x+w/2-PW/2+(P.x>45?-6:6),y:Math.max(1,P.y-5)}}
 function petSpot(k){const H=HH(),L=HLAY[k]||{},P=hPos(H,k),w=L.w||20;
@@ -1808,7 +1816,7 @@ async function petLoop(){const g=PG;if(g!==PG||PBUSY)return;{const e=petEl();if(
  else{const w=[['walk',4],['sit',1],['door',m==='bored'?2:1],['bed',has('pet:bed')?1.5:0],['bowl',has('pet:bowl')?(m==='hungry'?6:1.5):0],['toys',has('pet:toys')?(m==='happy'?3:2):0],['rug',has('pet:rug')?1.5:0],['lamp',has('pet:lamp')?1:0],['nap',has('pet:bed')?0:1.5],['beg',has('pet:bowl')?0:1],['ask',VIS?0:1]];
   let r=Math.random()*w.reduce((s,x)=>s+x[1],0);for(const x of w){r-=x[1];if(r<=0){a=x[0];break}}}
  await petDo(a,g);if(g!==PG)return;if(PET.pose==='sleep'&&m!=='sleepy'){PET.z=0;petPose('stand')}
- PT=setTimeout(()=>{if(g===PG)petLoop()},m==='sleepy'?6000:900+Math.random()*1800)}
+ PT=setTimeout(()=>{if(g===PG)petLoop()},m==='sleepy'?12000:2500+Math.random()*3500)}
 // 🐶 first visit: meet the puppy — boy or girl, a name, a colour (free coats only)
 let ADOPT=null;
 function adoptView(H,room){PG++;clearTimeout(PT);const dog=room.slots.find(x=>x.id==='dog'),free=dog.looks.filter(l=>l.free);ADOPT=ADOPT||{female:false,coat:free[0].id,name:(H.pet&&H.pet.name)||''};const A=ADOPT;
