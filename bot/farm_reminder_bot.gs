@@ -468,7 +468,7 @@ function contestVal(st, cid, u, day) { // ⚡ turbo: what is done after buying i
 }
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
-  shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 50, step: 5, desc: 'купони інших до кінця дня згорають. Один на всю ферму: хто перший — у того 🛡 біля аватарки' },
+  shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 50, step: 5, desc: 'до кінця дня кожен купон, який використає хтось інший, згорить без толку. Твої купони працюють як звичайно. Щит один на всю ферму: хто купив першим, у того 🛡 біля аватарки' },
   easy: { icon: '😴', label: 'Узаконити лінощі', price: 30, step: 1, max: 3, desc: '' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 25, step: 1, desc: '24 год: прогулянка −½ ситості, а коли гуляє чужий улюбленець — твій іде з ним (½ прогулянки + 💎)' },
 };
@@ -990,7 +990,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.0011'; // set by bump.sh on every push
+const BOT_VER = '02.12.0016'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
