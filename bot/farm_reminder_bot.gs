@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1144'; // set by bump.sh on every push
+const BOT_VER = '01.12.1200'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4383,7 +4383,7 @@ function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, 
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: (function () { const pe = petOf(st, id); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; })(), next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -4414,6 +4414,7 @@ function appHouse(st, user, a, q) {
       const x = inv(st, id); if (x.gems < look.price) { q.out.push('Не вистачає ' + money(look.price - x.gems) + ' 💎'); return; }
       x.gems = money(x.gems - look.price); h.own[lk] = 1;
     }
+    if (!h.open[k]) { h.newKey = k; h.newAt = Date.now(); } // a brand-new item: the pet reacts to it
     h.open[k] = look.id; q.out.push('✨ ' + slot.name + ' на місці!'); return;
   }
   q.out.push('Невідома дія');
