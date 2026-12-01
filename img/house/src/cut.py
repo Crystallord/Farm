@@ -28,7 +28,9 @@ win=((xx-265)**2+(yy-546)**2);view_w=win<=86**2
 ring=(win>80**2)&(win<=110**2)
 doorz=((((xx>=27)|(yy>=880))&(xx<150)&(yy>=545)&(yy<968))|(((xx-80)**2+(yy-640)**2)<=92**2))
 backb=(yy>=754)&(yy<800)&(xx>110)&(xx<660);rightb=(xx>=636)&(yy>=760)&(yy<968)&(xx<752)
-corners=(yy>=355)&(yy<=968)&((xx<=26)|(xx>=738)|((abs(xx-112)<=6)&(yy<=800))|((abs(xx-650)<=6)&(yy<=792)))
+cband=(yy>=355)&(yy<=968)&((xx<=26)|(xx>=738)|((abs(xx-112)<=6)&(yy<=800))|((abs(xx-650)<=6)&(yy<=792)))
+cline=cband&((V<200)|(S>55))
+corners=cband&(cv2.dilate(cline.astype('uint8'),np.ones((3,3),np.uint8))>0)
 frames=(orange&~roof&~floor&(yy>440)&(ring|doorz|backb|rightb)&~walls)|(corners&~floor&~roof)
 walls&=~corners
 bluish=(S<60)&(V>150)&~orange
