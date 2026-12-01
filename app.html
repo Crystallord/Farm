@@ -602,15 +602,20 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hroom .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
 .rmb{position:absolute;right:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 12px;background:#fff;box-shadow:0 2px 0 #f0dcc0;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}
 .slot.drag{touch-action:none;cursor:grab}.slot.drag:after{content:'';position:absolute;inset:-4px;border:2px dashed rgba(255,138,61,.55);border-radius:12px;pointer-events:none}.slot.held{cursor:grabbing;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2))}.slot.held:after{border-color:#ff8a3d}
-.hroom.rm{width:min(100%,calc(50vh*765/1024))}
-.rmp{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0002;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
-.rmp h4{margin:0 0 10px;font:900 16px Nunito,sans-serif;display:flex;align-items:center;gap:8px}.rmp h4 button{margin-left:auto;border:0;background:none;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
-.rmi{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.rmi button{flex:0 0 auto;border:0;border-radius:16px;background:#fff7ee;box-shadow:0 2px 0 #f0dcc0;padding:10px 14px;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}.rmi button b{display:block;font-size:24px}
-.rmi button.on{box-shadow:0 0 0 3px #2fb45c}
-.rmc{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 8px}.rmc button{flex:0 0 auto;width:64px;border:0;background:none;cursor:pointer;font:900 11px Nunito,sans-serif;color:var(--ink);text-align:center}
-.rmc button i{display:block;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ead8c0;background-size:cover;background-position:center;position:relative}
-.rmc button.on i{box-shadow:0 0 0 3px #2fb45c}.rmc button small{display:block;color:var(--mute);font-weight:800}.rmc button i em{position:absolute;right:-6px;top:-6px;font-style:normal;background:#5b3fd6;color:#fff;border-radius:999px;padding:1px 5px;font-size:10px}
-.rmk{display:flex;gap:8px;margin-top:6px}.rmk button{flex:1;border:0;border-radius:14px;padding:12px;font:900 14px Nunito,sans-serif;cursor:pointer;background:#f3ece2;color:var(--ink)}.rmk .sv{background:#2fb45c;color:#fff}.rmk .sv.gem{background:#5b3fd6}.rmk button:disabled{opacity:.45}
+.rmp{position:fixed;inset:0;z-index:60;background:#fff7ec;display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.rmh{display:flex;align-items:center;gap:8px;font:900 15px Nunito,sans-serif;padding:2px 4px 6px}.rmh small{color:var(--mute);font-weight:800;font-size:11.5px}.rmh button{margin-left:auto;border:0;background:none;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
+.rmw{flex:1;min-height:0;position:relative;display:flex;justify-content:center;align-items:center}
+.rmp .hroom{margin:0;box-shadow:none;flex:0 0 auto}
+.rmc{position:absolute;right:2px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;padding:8px 6px;background:rgba(255,255,255,.92);border-radius:999px;box-shadow:0 4px 14px #0002;max-height:100%;overflow-y:auto}
+.rmc button{border:0;background:none;padding:0;cursor:pointer;position:relative}
+.rmc button i{display:block;width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ead8c0;background-size:cover;background-position:center}
+.rmc button.on i{box-shadow:0 0 0 3px #2fb45c}.rmc button.cur:after{content:'✓';position:absolute;left:-4px;bottom:-2px;background:#2fb45c;color:#fff;border-radius:50%;width:16px;height:16px;font:900 10px/16px Nunito,sans-serif;text-align:center}
+.rmc button em{position:absolute;right:-6px;top:-6px;font:900 9px Nunito,sans-serif;font-style:normal;background:#5b3fd6;color:#fff;border-radius:999px;padding:1px 4px}
+.rmn{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:50;background:rgba(255,255,255,.92);border-radius:999px;padding:5px 12px;font:900 12px Nunito,sans-serif;white-space:nowrap;box-shadow:0 2px 8px #0002}
+.rmi{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 6px}.rmi button{flex:0 0 auto;border:0;border-radius:12px;background:#fff;box-shadow:0 2px 0 #f0dcc0;padding:6px 10px;font:900 12px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:4px}.rmi button b{font-size:17px}
+.rmi button.on{box-shadow:0 0 0 2.5px #2fb45c}
+.rmk{display:flex;gap:8px}.rmk button{flex:1;border:0;border-radius:14px;padding:11px;font:900 14px Nunito,sans-serif;cursor:pointer;background:#f3ece2;color:var(--ink)}.rmk .sv{background:#2fb45c;color:#fff}.rmk .sv.gem{background:#5b3fd6}.rmk button:disabled{opacity:.45}
+.hpz2{display:flex;align-items:center;gap:10px;padding:9px 12px}.hpz2 b{font:900 13px Nunito,sans-serif;white-space:nowrap}.hpz2 .pzbar{flex:1;margin:0}.hpz2 .do{padding:8px 12px;font-size:13px;white-space:nowrap}
 .hroom .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hroom.hasbg .wall,.hroom.hasbg .win,.hroom.hasbg .floor{display:none}
 .slot{position:absolute;display:grid;place-items:center;cursor:pointer}
 .slot .art{font-size:min(16vw,72px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}.slot img.art{width:100%;height:auto;transform:scaleY(var(--sy,1));transform-origin:bottom}
@@ -809,7 +814,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1111';
+const APP_VER='01.12.1126';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1653,16 +1658,14 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  const nx=H.next?hSlot(H,H.next.key):null,need=H.next?H.next.need:0,full=H.next&&H.pc>=need,pend=Object.entries(H.open).filter(([,v])=>!v).map(([k])=>k);
  $('hdot').style.display=full||pend.length?'grid':'none';
  const cols=need<=3?need:need<=4?2:need<=6?3:4,rows=Math.ceil(need/cols);
- const pz=nx?`<div class="card hpz"><div class="pzb">${hArt(nx.room.id,nx.slot.id,'',nx.slot.icon)}<div class="pzg" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${[...Array(need)].map((_,i)=>`<i class="${i<H.pc?'got':''}" style="${i===need-1&&need%cols?`grid-column:span ${cols-(need-1)%cols}`:''}">${i<H.pc?'':i+1}</i>`).join('')}</div></div>
-  <div><h4>🧩 ${full?'Пазл зібрано!':'Наступне: '+nx.slot.name}</h4><small>${full?'Натисни, щоб поставити в кімнату':`Закрий норму — отримаєш шматочок · ${Math.min(H.pc,need)} з ${need}`}</small>
-  <div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim" style="width:100%;margin-top:10px;padding:11px">🎁 Відкрити: '+nx.slot.name+'</button>':''}</div></div>`
-  :`<div class="card" style="padding:16px;text-align:center;font-weight:900">🎉 Кімнату заповнено! Наступна кімната — скоро</div>`;
+ const pz=nx?`<div class="card hpz2"><b>🧩 ${Math.min(H.pc,need)}/${need}</b><div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim">🎁 Відкрити</button>':'<small style="color:var(--mute);font-weight:800;font-size:11px;white-space:nowrap">сюрприз 🎁</small>'}</div>`
+  :`<div class="card" style="padding:10px;text-align:center;font-weight:900;font-size:13px">🎉 Будку заповнено! Далі — скоро</div>`;
  const room=H.rooms[0],V=k=>RM&&k in RM.prev?RM.prev[k]:H.open[k];
  const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${RM?'':'<button class="rmb" id="hrm">🖌️ Ремонт</button>'}<div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.filter(sl=>sl.pieces&&(room.id+':'+sl.id) in H.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(H,k),st=`left:${P.x}%;${L.hang?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
    if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot${RM?' drag':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
- if(RM){$('houseview').innerHTML=scene;rmPanel(room);document.querySelectorAll('#houseview [data-hk]').forEach(hDrag);return}rmClose(true);
+ if(RM){rmPanel(room,scene);{const w=document.querySelector('#rmp .rmw'),s=w.querySelector('.hroom'),k=Math.min(w.clientWidth/765,w.clientHeight/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}document.querySelectorAll('#rmp [data-hk]').forEach(hDrag);return}rmClose(true);
  $('houseview').innerHTML=`<div class="sect" style="margin:2px 4px 0"><b>${room.icon} ${room.name}</b></div>${pz}${scene}
   ${H.beta?`<div class="hbeta2"><button id="htest">🧪 Норма виконана (+1 🧩)</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: кожне натискання — ніби ще один день із закритою нормою</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
@@ -1684,13 +1687,14 @@ function hPick(key){const H=S.house;if(!H)return;hap('light');
  RM={key,prev:{},pos:{}};const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
  renderHouse();scrollTo({top:0,behavior:'smooth'})}
 function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent){RM=null;renderHouse()}}
-function rmPanel(room){const H=S.house,key=RM.key,{slot}=hSlot(H,key),items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
+function rmPanel(room,scene){const H=S.house,key=RM.key,{slot}=hSlot(H,key),items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
  const sel=RM.prev[key]||H.open[key],ch=Object.entries(RM.prev).filter(([k,v])=>v!==H.open[k]).map(([k,v])=>{const l=hSlot(H,k).slot.looks.find(x=>x.id===v);return {k,l,own:l.free||H.own[k+':'+v]}}),gem=ch.reduce((a,c)=>a+(c.own?0:c.l.price||0),0),mv=Object.keys(RM.pos).length,same=!ch.length&&!mv;
  let p=$('rmp');if(!p){p=document.createElement('div');p.id='rmp';p.className='rmp';document.body.appendChild(p)}
- p.innerHTML=`<h4>🖌️ Ремонт<button id="rmx">✕ Закрити</button></h4><small style="display:block;margin:-6px 0 10px;color:var(--mute);font-weight:800">👆 Тягни предмет у будці, щоб переставити</small>
+ p.innerHTML=`<div class="rmh">🖌️ Ремонт <small>тягни предмети · колір справа</small><button id="rmx">✕</button></div>
+  <div class="rmw">${scene}<div class="rmc">${slot.looks.map(l=>{const o=l.free||H.own[key+':'+l.id],bg=l.c?`background-color:${l.c}`:`background-image:url(img/house/${room.id}_${slot.id}_${l.id}.png);background-color:#fff7ee`;
+   return `<button data-l="${l.id}" class="${l.id===sel?'on':''} ${l.id===H.open[key]?'cur':''}" title="${l.name}"><i style="${bg}"></i>${o?'':`<em>${l.price}💎</em>`}</button>`}).join('')}</div>
+   <div class="rmn">${slot.icon} ${(slot.looks.find(x=>x.id===sel)||{}).name||''}</div></div>
   <div class="rmi">${items.map(x=>`<button data-it="${room.id}:${x.id}" class="${room.id+':'+x.id===key?'on':''}"><b>${x.icon}</b>${x.name}</button>`).join('')}</div>
-  <div class="rmc">${slot.looks.map(l=>{const o=l.free||H.own[key+':'+l.id],bg=l.c?`background-color:${l.c}`:`background-image:url(img/house/${room.id}_${slot.id}_${l.id}.png);background-color:#fff7ee`;
-   return `<button data-l="${l.id}" class="${l.id===sel?'on':''}"><i style="${bg}">${o?'':`<em>${l.price}💎</em>`}</i>${l.name}<small>${l.id===H.open[key]?'✓ зараз':o?'безкоштовно':'преміум'}</small></button>`}).join('')}</div>
   <div class="rmk"><button id="rmc">Скасувати</button><button id="rms" class="sv${gem?' gem':''}" ${same?'disabled':''}>${same?'✓ Збережено':gem?`💎 Купити за ${gem}`:'💾 Зберегти'}</button></div>`;
  p.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{hap('light');const k=b.dataset.it;RM.key=k;if(!H.open[k]&&!RM.prev[k])RM.prev[k]=hSlot(H,k).slot.looks[0].id;renderHouse()});
  p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{hap('light');RM.prev[key]=b.dataset.l;renderHouse()});
