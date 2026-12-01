@@ -333,6 +333,10 @@ function loadState() {
     try { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
+  if (!st.cfg.pet1201) { // 1.12: new pet levels (walks/paws), new hunger and the clothes tree — every pet starts as a tiny puppy, with 10 cans of food
+    Object.keys(st.pets || {}).forEach(function (u) { const pe = st.pets[u]; if (!pe) return; pe.lvl = 1; pe.laps = 0; pe.lapsAll = 0; pe.tree = {}; pe.gear = {}; pe.fed = 100; pe.fedAt = Date.now(); delete pe.find; delete pe.miss; inv(st, u).food = (inv(st, u).food || 0) + 10; });
+    st.cfg.pet1201 = true;
+  }
   if (!st.cfg.auto1201) { st.cfg.autoGold = 400; st.cfg.auto1201 = true; } // 1.12: an autofarm run is worth 400 gold
   if (!st.cfg.rate1201) { st.cfg.uahPer1000 = 15; st.cfg.uahPer1000Asia = 14; st.cfg.rate1201 = true; } // 1.12: real FunPay sales — 15 ₴ (America), 14 ₴ (Asia) per 1000 gold
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
@@ -3463,7 +3467,7 @@ function petTickMs(st) { return (st.cfg.pet.tickH || 3) * 3600 * 1000; }
 function petOf(st, id) { return (st.pets || {})[id]; }
 function petOk(pet) { return pet && pet.stage === 'ok'; }
 function pv(pet, m, f) { return pet && pet.female ? f : m; }
-function petLevel(pet) { let l = 0; PET_XP.forEach(function (x) { if (pet.xp >= x) l++; }); return l; }
+function petLevel(pet) { return pet.lvl || 1; } // levels come only from walks (paws), see PET2
 function petLvlPct(l) { return l >= 3 ? Math.min(7, l - 2) : 0; }
 function petSlotItem(slot, itemId) { return slot.items.filter(function (x) { return x[0] === itemId; })[0]; }
 function petClothes(pet) { // slots with something bought and unlocked: +1 % each
@@ -3479,10 +3483,10 @@ function petFace(pet) { // 🐕🎀🧥 Бусінка
   return PET_KINDS[pet.kind].icon + PET_SLOTS.map(function (s) { const it = petSlotItem(s, (pet.wear || {})[s.id]); return it ? it[1] : ''; }).join('');
 }
 function petName(pet) { return petFace(pet) + ' ' + b(pet.name); }
-function petTick(st, pet, now) { // satiety drops every cfg.pet.tickH hours (lazy: counted when someone looks)
+function petTick(st, pet, now) { // satiety goes down all the time: 30 a day on level 1, +2 a day per level (a bigger dog eats more)
   if (!petOk(pet)) return;
-  const T = petTickMs(st), n = Math.floor((now - pet.fedAt) / T);
-  if (n > 0) { pet.fed = Math.max(0, pet.fed - n * st.cfg.pet.decay); pet.fedAt += n * T; }
+  const dt = now - (pet.fedAt || now); if (dt <= 0) return;
+  pet.fed = Math.max(0, pet.fed - dt / 864e5 * petHungerDay(pet)); pet.fedAt = now;
 }
 function petChar(st, id) { // the character a person usually harvests on: the first button
   const p = st.people[id], cs = st.cfg.chars;
@@ -3491,7 +3495,8 @@ function petChar(st, id) { // the character a person usually harvests on: the fi
   return own >= 0 ? own : 0;
 }
 // XP; a level-up is announced in the group (one message per person, the new one replaces the old)
-function petXp(st, id, n) {
+function petXp(st, id, n) { return ''; } // old XP is gone: levels come from walks (PET2)
+function petXpOld(st, id, n) {
   const pet = petOf(st, id);
   if (!petOk(pet) || !n) return '';
   const pb = ((st.boosts || {})[id] || {}).petxp; if (pb && pb.until > Date.now()) n = Math.round(n * 1.3); // 🐾 boost: +30%
@@ -3510,30 +3515,19 @@ function petBar(v) { return ebar(Math.round(v / 10), levelColor(v, 100), 10); }
 function petCard(st, id) {
   const pet = petOf(st, id), now = Date.now(), c = st.cfg;
   if (!pet || !petOk(pet)) return petQuestText(st, id);
-  petTick(st, pet, now);
-  const l = petLevel(pet), nextXp = PET_XP[l], pct = petPct(st, pet), day = dayKey(now, c);
-  const xpLine = l >= PET_XP.length ? '⭐ Максимальний рівень! Досвід: ' + pet.xp
-    : '⭐ Досвід: ' + pbar(pet.xp - PET_XP[l - 1], nextXp - PET_XP[l - 1]) + ' ' + pet.xp + '/' + nextXp + ' (до ' + (l + 1) + ' рівня)';
-  const help = l < 3 ? '🐾 Помічник: відкриється на 3 рівні'
-    : '🐾 Помічник: ' + b('+' + pct + '%') + ' (рівень ' + petLvlPct(l) + '% + одяг ' + petClothes(pet) + '%)' +
-      (pet.fed < c.pet.min ? '\n    🥺 Голодн' + pv(pet, 'ий', 'а') + ', не допомагає — нагодуй до ' + c.pet.min + '%' : '') +
-      (c.pet.anyChar ? '' : '\n    ' + c.chars.map(function (ch, i) { const e = Math.min(pct, charPct(st, i)); return ch.name + ': ' + (e > 0 ? '+' + e + '%' : 'лише досвід ⭐'); }).join(' · '));
-  const clothes = PET_SLOTS.map(function (s) {
-    const it = petSlotItem(s, (pet.wear || {})[s.id]);
-    return s.title.split(' ')[0] + ' ' + (l < s.lvl ? '🔒 з ' + s.lvl + ' рівня' : it ? it[1] + ' ' + it[2] : '—');
-  }).join(' · ');
-  return petName(pet) + ' · ' + b(l + ' рівень') + '\n' + xpLine +
-    '\n🍖 Ситість: ' + petBar(pet.fed) + ' ' + pet.fed + '%' + (pet.fed < c.pet.min ? ' 🥺' : '') +
-    '\n' + help +
-    '\n🎓 Навчання сьогодні: ' + (pet.trainDay === day ? '✅ є' : 'ще ні — збери хробаків/бандли в дару') +
-    '\n👕 ' + clothes +
-    '\n\n' + GEM + ' У тебе: ' + b(inv(st, id).gems) + ' · 🍖 ' + (inv(st, id).food ? 'корму: ' + b(inv(st, id).food) : 'корм ' + priceOf(st, { price: c.pet.food }) + ' ' + GEM) + ' (+' + c.pet.feed + '% ситості, +5 ⭐)';
+  const v = petView(st, id, houseOf(st, id), now);
+  return petName(pet) + ' · ' + b(v.lvl + ' рівень') +
+    '\n🐾 ' + (v.need ? 'Лапки: ' + pbar(v.laps, v.need) + ' ' + v.laps + '/' + v.need + ' (до ' + (v.lvl + 1) + ' рівня)' : 'Найвищий рівень!') +
+    '\n🚶 Прогулянки сьогодні: ' + v.walks + ' з ' + v.walksMax + ' · кожна +' + v.walkGems + ' ' + GEM + ' і +' + v.walkCare + ' 💛' +
+    '\n🍖 Ситість: ' + petBar(v.fed) + ' ' + v.fed + '%' + (v.fed < v.min ? ' 🥺 нагодуй, щоб гуляти' : '') +
+    '\n\nПрогулянка = збір хробаків чи бандлів у дару. Одяг, годування й усе інше — у 🧸 Домі застосунку.'
+    + '';
 }
 function petKeyboard(st, id) {
   const pet = petOf(st, id);
   if (!petOk(pet)) return withBack(petQuestKeyboard(st, id), 'pet');
-  return withBack({ inline_keyboard: [[button('🍖 Нагодувати · ' + (inv(st, id).food ? 'корм з інвентаря (' + inv(st, id).food + ')' : priceOf(st, { price: st.cfg.pet.food }) + ' ' + GEM), 'pet:feed')],
-    [button('👕 Одяг', 'pet:wardrobe')]] }, 'pet');
+  return withBack({ inline_keyboard: [[button('🥫 Нагодувати · ' + (inv(st, id).food ? 'корм з інвентаря (' + inv(st, id).food + ')' : FOOD_GEMS + ' ' + GEM), 'pet:feed')],
+    ] }, 'pet');
 }
 // ---- the quest «Довіра»
 function petQuestText(st, id) {
@@ -3588,55 +3582,19 @@ function petAfterHarvest(st, uid, kinds, normDone, now) {
   return { text: (xp ? '⭐ ' + esc(pet.name) + ': +' + xp + ' досвіду\n' : '') + petFace(pet) + ' ' + esc(pet.name) + ' крутиться біля тебе. Ти ' + verb(p, 'збирав', 'збирала') + ' хробаків/бандли ' + b('в дару') + '?' + (st.cfg.pet.anyChar ? '' : ' На якому персонажі в грі?') + lost,
     kb: { inline_keyboard: (st.cfg.pet.anyChar ? [-1] : order).map(function (i) { return [button(i < 0 ? '🐾 Так, у дару' : '🐾 Так, у дару на ' + st.cfg.chars[i].name, 'pet:dar:' + i)]; }).concat([[button('🙅 Ні, не в дару', 'pet:nodar')]]) } };
 }
-function petOnDaru(st, user, ci, now) {
-  const id = String(user.id), pet = petOf(st, id), c = st.cfg, ask = (st.petAsk || {})[id], p = st.people[id];
+function petOnDaru(st, user, ci, now) { // 🐾 PET2: the Daru harvest = a walk
+  const id = String(user.id), pet = petOf(st, id), ask = (st.petAsk || {})[id];
   if (!petOk(pet) || !ask || now - ask.at > 6 * 3600 * 1000) { if (st.petAsk) delete st.petAsk[id]; return { text: 'Це вже старе питання 🙂', kb: null }; }
   delete st.petAsk[id];
-  petTick(st, pet, now);
-  const day = dayKey(now, c), lines = [], ch = c.chars[ci];
-  if (pet.trainDay !== day) { pet.trainDay = day; lines.push('🎓 Навчання: ' + esc(pet.name) + ' ' + pv(pet, 'дивився', 'дивилась') + ', як працює дару.' + petXp(st, id, 10)); }
-  if (pet.fed >= c.pet.min) lines.push('⭐ ' + esc(pet.name) + ' ' + pv(pet, 'ситий і радо пішов', 'сита і радо пішла') + ' з тобою.' + petXp(st, id, 10)); // a fed pet comes along
-  const l = petLevel(pet), pct = Math.min(petPct(st, pet), charPct(st, ci));
-  if (l < 3) lines.push('📚 ' + esc(pet.name) + ' ще вчиться. З 3 рівня ' + pv(pet, 'він', 'вона') + ' допомагатиме збирати!');
-  else if (pet.fed < c.pet.min && pct > 0) { // hungry: offer to feed now and still get the find
-    const n = Math.ceil((c.pet.min - pet.fed) / c.pet.feed), x = inv(st, id), fromInv = Math.min(n, x.food), gems = (n - fromInv) * priceOf(st, { price: c.pet.food });
-    pet.miss = { base: ask.uah, ci: ci, at: now };
-    lines.push('🥺 ' + esc(pet.name) + ' голодн' + pv(pet, 'ий', 'а') + ' (' + pet.fed + '%) і не ' + pv(pet, 'може', 'може') + ' допомогти — треба ' + c.pet.min + '%.' +
-      '\nНагодуй зараз — і знахідка ≈ ' + grn(Math.max(0.01, money(ask.uah * pct / 100))) + ' не пропаде!');
-    return { text: lines.join('\n'), kb: { inline_keyboard: [
-      [button('🍖 Нагодувати ×' + n + ' (' + [fromInv ? fromInv + ' з інвентаря' : '', gems ? gems + ' ' + GEM : ''].filter(Boolean).join(' + ') + ') і забрати', 'pet:rescue')],
-      [button('Ні, без знахідки', 'pet:norescue')]] } };
-  }
-  else if (pet.fed < c.pet.min) lines.push('🥺 ' + esc(pet.name) + ' голодн' + pv(pet, 'ий', 'а') + ' і не ' + pv(pet, 'зміг', 'змогла') + ' допомогти. Нагодуй до ' + c.pet.min + '% 🍖');
-  else if (pct <= 0) lines.push('🐾 ' + esc(pet.name) + ' ' + pv(pet, 'бігав', 'бігала') + ' поруч. На ' + esc(ch.name) + ' ще немає костюма дару, тож знахідок не буде — лише досвід.');
-  else {
-    const uah = Math.max(0.01, money(ask.uah * pct / 100));
-    pet.find = { uah: uah, pct: pct, base: ask.uah, at: now };
-    lines.push(petFace(pet) + ' ' + b(pet.name + ' ' + pv(pet, 'бігав', 'бігала') + ' за тобою й ' + pv(pet, 'зібрав', 'зібрала') + ' дещо, що ти не ' + verb(p, 'помітив', 'помітила') + '!') +
-      '\nЗнахідка: ' + grn(uah) + ' (' + pct + '% від збору ' + money(ask.uah) + ' грн)');
-    lines.push(petRun(st, pet));
-    return { text: lines.join('\n'), kb: { inline_keyboard: [[button('✅ Прийняти', 'pet:take')],
-      [button('🍖 Прийняти й пригостити · ' + (inv(st, id).food ? 'корм з інвентаря (' + inv(st, id).food + ')' : priceOf(st, { price: c.pet.food }) + ' ' + GEM), 'pet:treat')]] } };
-  }
-  lines.push(petRun(st, pet));
-  return { text: lines.join('\n'), kb: withBack({ inline_keyboard: [[button('🐾 До улюбленця', 'menu:pet')]] }, 'pet') };
+  const r = petWalk(st, id, now);
+  return { text: r.text, kb: withBack({ inline_keyboard: [[button('🐾 До улюбленця', 'menu:pet')]] }, 'pet') };
 }
 // running around with you in Daru form makes the pet hungry
 function petRun(st, pet) {
   const before = pet.fed; pet.fed = Math.max(0, pet.fed - st.cfg.pet.run);
   return before > pet.fed ? '🍖 ' + esc(pet.name) + ' ' + pv(pet, 'набігався', 'набігалась') + ': ситість −' + (before - pet.fed) + '% → ' + pet.fed + '%' + (pet.fed < st.cfg.pet.min ? ' 🥺 нагодуй!' : '') : '';
 }
-function petFeed(st, id, now) { // returns '' or why not
-  const pet = petOf(st, id), x = inv(st, id), price = priceOf(st, { price: st.cfg.pet.food });
-  petTick(st, pet, now);
-  if (pet.fed >= 100) return esc(pet.name) + ' не ' + pv(pet, 'голодний', 'голодна') + ' 😊';
-  if (x.food > 0) x.food -= 1; // 🍖 from the inventory first (bought in 🛒)
-  else if (x.gems < price) return 'Немає корму і не вистачає ' + (price - x.gems) + ' ' + GEM + '. Корм — у 🛒 Магазині';
-  else x.gems -= price;
-  pet.fed = Math.min(100, pet.fed + st.cfg.pet.feed); pet.meals = (pet.meals || 0) + 1;
-  petXp(st, id, 5);
-  return '';
-}
+function petFeed(st, id, now) { return petFeedKind(st, id, 'food', now); } // 🥫 the Telegram button: food (inventory / 2 💎)
 function petTake(st, user, treat, now) {
   const id = String(user.id), pet = petOf(st, id);
   if (!petOk(pet) || !pet.find) return { err: 'Знахідку вже забрано' };
@@ -4386,8 +4344,8 @@ function careVal(h, a) {
   const has = A.boost.filter(function (k) { return h.open[k]; }).length;
   return A.base + 5 * has + (A.boost.length && has === A.boost.length ? 5 : 0);
 }
-function careAdd(h, pts, q) { // returns levels gained
-  const c = h.care; c.xp += pts; let up = 0;
+function careAdd(h, pts, q) { // returns pieces gained
+  const c = h.care; c.xp += pts; c.all = (c.all || 0) + pts; let up = 0;
   while (c.xp >= CARE_NEED) { c.xp -= CARE_NEED; c.lvl++; h.pc++; h.n++; up++; }
   if (q) q.out.push('+' + pts + ' 💛' + (up ? ' · 🎉 Рівень турботи ' + c.lvl + '! +1 🧩' : ''));
   return up;
@@ -4417,6 +4375,89 @@ function mailRoll(st, id, h, q) {
 }
 const HOUSE_PIECE_GEMS = 30; // one extra puzzle piece a day, only after the norm is closed
 function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, u); if (h.last === day) return; h.last = day; h.pc++; h.n++; }
+// 🐾 PET2: a walk = a harvest of worms/bundles in Daru with a fed pet. Walks give paws (levels), 💎 finds and 💛 care.
+const WALK_LAPS = [2, 3, 4, 6, 24, 30, 36, 44, 50];          // paws from level N to N+1
+const WALK_DAY = [1, 1, 2, 2, 2, 2, 2, 2, 2, 2];             // walks a day by level (+1 from boots of the legs branch)
+const WALK_GEMS = [1, 1, 2, 2, 3, 3, 4, 4, 5, 6];            // 💎 found per walk by level
+const WALK_CARE = 10, WALK_COST = 15, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 20, MEAT_FED = 20;
+function petHungerDay(pet) { return 30 + 2 * ((pet.lvl || 1) - 1); }
+// the clothes tree: 3 branches, 4 items each; the next one stays a secret until the previous is bought
+const PET_TREE = {
+  head: { title: 'Голова', what: 'більше 💎', items: [
+    { id: 'cap', icon: '🧢', name: 'Кепка', lvl: 2, free: true, gem: 10 },
+    { id: 'panama', icon: '👒', name: 'Панамка', laps: 30, price: 40, bones: 1, gem: 20 },
+    { id: 'ushanka', icon: '🪖', name: 'Вушанка', care: 300, price: 80, bones: 2, gem: 35 },
+    { id: 'helmet', icon: '⛑️', name: 'Шолом шукача', lvl: 8, laps: 150, price: 150, bones: 4, gem: 50 }] },
+  body: { title: 'Тіло', what: 'турбота й удача', items: [
+    { id: 'sweater', icon: '🧥', name: 'Светр', lvl: 3, free: true, care: 0, plus: 2 },
+    { id: 'raincoat', icon: '🧥', name: 'Дощовик', care: 200, price: 50, bones: 1, plus: 5 },
+    { id: 'vest', icon: '🦺', name: 'Жилет з кишенями', laps: 60, price: 100, bones: 3, plus: 5, dbl: 10 },
+    { id: 'backpack', icon: '🎒', name: 'Рюкзак скарбів', lvl: 9, care: 300, price: 150, bones: 4, plus: 5, dbl: 20 }] },
+  legs: { title: 'Ніжки', what: 'менше втоми, більше прогулянок', items: [
+    { id: 'socks', icon: '🧦', name: 'Шкарпетки', lvl: 5, free: true, cost: 12 },
+    { id: 'shoes', icon: '👞', name: 'Черевики', laps: 40, price: 60, bones: 2, cost: 8 },
+    { id: 'striders', icon: '👢', name: 'Чоботи-скороходи', care: 300, price: 120, bones: 3, cost: 8, walk: 1 },
+    { id: 'rockets', icon: '🚀', name: 'Ракетні кросівки', lvl: 10, price: 200, bones: 5, cost: 5, walk: 1 }] } };
+function petGear(pet) { // what is worn → the effects
+  const g = pet.gear || {}, f = { gem: 0, plus: 0, dbl: 0, cost: WALK_COST, walk: 0 };
+  Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items.filter(function (x) { return x.id === g[b]; })[0]; if (!it) return;
+    if (it.gem) f.gem = it.gem; if (it.plus) f.plus = it.plus; if (it.dbl) f.dbl = it.dbl; if (it.cost) f.cost = it.cost; if (it.walk) f.walk = it.walk; });
+  return f;
+}
+function petAutoWear(pet) { // a free item is put on by itself when it opens, if nothing is worn there
+  pet.gear = pet.gear || {}; Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items[0]; if (!pet.gear[b] && it.free && (pet.lvl || 1) >= it.lvl && !pet['gearOff_' + b]) pet.gear[b] = it.id; });
+}
+function petWalksMax(pet) { return WALK_DAY[(pet.lvl || 1) - 1] + petGear(pet).walk; }
+function petWalksToday(st, pet, now) { return pet.walkDay === dayKey(now, st.cfg) ? pet.walks || 0 : 0; }
+function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bought) | 'lock' (visible: the next one) | 'hidden'
+  const care = (h.care || {}).all || 0, own = pet.tree || {};
+  const out = {}; Object.keys(PET_TREE).forEach(function (b) {
+    let prevOwned = true; out[b] = { title: PET_TREE[b].title, what: PET_TREE[b].what, wear: (pet.gear || {})[b] || '', items: PET_TREE[b].items.map(function (it) {
+      const isOwn = !!own[it.id] || (it.free && (pet.lvl || 1) >= it.lvl);
+      const need = []; if (it.lvl && (pet.lvl || 1) < it.lvl) need.push({ k: 'lvl', have: pet.lvl || 1, need: it.lvl }); if (it.laps && (pet.lapsAll || 0) < it.laps) need.push({ k: 'laps', have: pet.lapsAll || 0, need: it.laps }); if (it.care && !it.free && care < it.care) need.push({ k: 'care', have: care, need: it.care });
+      const state = isOwn ? 'own' : !prevOwned ? 'hidden' : need.length ? 'lock' : 'buy';
+      prevOwned = isOwn;
+      return state === 'hidden' ? { id: it.id, state: state } : { id: it.id, icon: it.icon, name: it.name, state: state, need: need, price: it.price || 0, bones: it.bones || 0, free: !!it.free, lvl: it.lvl || 0,
+        gem: it.gem || 0, plus: it.plus || 0, dbl: it.dbl || 0, cost: it.cost || 0, walk: it.walk || 0 };
+    }) }; });
+  return out;
+}
+function petView(st, id, h, now) {
+  const pe = petOf(st, id); if (!petOk(pe)) return null; petTick(st, pe, now); petAutoWear(pe);
+  const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
+  return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
+    walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
+    walkGems: Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)), walkCare: WALK_CARE + g.plus, walkCost: g.cost, dbl: g.dbl,
+    food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
+}
+// one walk (called from the Daru harvest): returns lines for the chat
+function petWalk(st, id, now) {
+  const pe = petOf(st, id), h = houseOf(st, id), day = dayKey(now, st.cfg), out = [];
+  petTick(st, pe, now); petAutoWear(pe);
+  if (pe.walkDay !== day) { pe.walkDay = day; pe.walks = 0; }
+  const max = petWalksMax(pe);
+  if (pe.walks >= max) return { ok: false, text: '😴 ' + esc(pe.name) + ' вже ' + pv(pe, 'находився', 'находилась') + ' сьогодні (' + max + ' з ' + max + ') і спить. Завтра — знову гуляти!' };
+  if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі (натисни на миску)' };
+  const g = petGear(pe), l = pe.lvl || 1;
+  let gems = Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)); const dbl = g.dbl && Math.random() * 100 < g.dbl; if (dbl) gems *= 2;
+  pe.walks++; pe.laps = (pe.laps || 0) + 1; pe.lapsAll = (pe.lapsAll || 0) + 1; pe.fed = Math.max(0, pe.fed - g.cost);
+  const x = inv(st, id); x.gems = money(x.gems + gems);
+  careOf(h, day); careAdd(h, WALK_CARE + g.plus);
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' Прогулянка ' + pe.walks + ' з ' + max);
+  out.push('💎 +' + gems + (dbl ? ' (подвійна знахідка! 🎒)' : '') + ' · 💛 +' + (WALK_CARE + g.plus) + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
+  const need = WALK_LAPS[l - 1];
+  if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + ' Тепер ' + petWalksMax(pe) + ' ' + plural(petWalksMax(pe), ['прогулянка', 'прогулянки', 'прогулянок']) + ' на день');
+    if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
+  else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
+  return { ok: true, text: out.join('\n') };
+}
+function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫 food (inventory / 2 💎)
+  const pe = petOf(st, id), h = houseOf(st, id), x = inv(st, id); petTick(st, pe, now);
+  if (pe.fed >= 100) return esc(pe.name) + ' ' + pv(pe, 'ситий', 'сита') + ' 😊';
+  if (kind === 'meat') { if (!h.meat) return 'М\'яса нема — його дарують друзі 🍖'; h.meat--; pe.fed = Math.min(100, pe.fed + MEAT_FED); }
+  else { if (x.food > 0) x.food--; else if (x.gems < FOOD_GEMS) return 'Не вистачає ' + money(FOOD_GEMS - x.gems) + ' 💎 на корм'; else x.gems = money(x.gems - FOOD_GEMS); pe.fed = Math.min(100, pe.fed + FOOD_FED); }
+  pe.meals = (pe.meals || 0) + 1; return '';
+}
 function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; }
 function houseLive(st, id) { // who is visiting me right now (pinged in the last 70 s)
   const h = houseOf(st, id), now = Date.now();
@@ -4425,7 +4466,7 @@ function houseLive(st, id) { // who is visiting me right now (pinged in the last
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: petView(st, id, h, Date.now()), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -4448,7 +4489,7 @@ function appHouse(st, user, a, q) {
     const myDog = h.dog || {}; e.dname = myDog.name || ''; e.female = !!myDog.female; e.coat = h.open['pet:dog'] || 'v1';
     e.at = Date.now(); if (op === 'ping') return;
     if (op === 'visit') { const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), c2 = careOf(h2, day);
-      if (!c.visited) { c.visited = 1; careAdd(h, CARE_VISIT, q); }
+      if (!c.visited) { c.visited = 1; careAdd(h, CARE_VISIT, q); const pe = petOf(st, id); if (petOk(pe)) { petTick(st, pe, Date.now()); pe.fed = Math.max(0, pe.fed - CARE_COST); } }
       if (c2.hosted < 2 && !e.paid) { e.paid = 1; c2.hosted++; careAdd(h2, CARE_HOSTED); } } if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
     q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null } }; return;
   }
@@ -4456,14 +4497,34 @@ function appHouse(st, user, a, q) {
     if (h.dog) { q.out.push('Цуценя вже живе в будці'); return; }
     const dogSlot = HOUSE[0].slots.filter(function (x) { return x.id === 'dog'; })[0], c = dogSlot.looks.filter(function (x) { return x.id === String(a.coat) && x.free; })[0];
     const nm = String(a.name || '').replace(/[<>]/g, '').trim().slice(0, 20); if (!c || !nm) { q.out.push('Обери ім\'я і колір'); return; }
-    h.dog = { name: nm, female: !!a.female }; h.dogAt = Date.now(); h.open['pet:dog'] = c.id; q.out.push('🐶 ' + nm + ' переїжджає!'); return;
+    h.dog = { name: nm, female: !!a.female }; h.dogAt = Date.now(); h.open['pet:dog'] = c.id;
+    st.pets = st.pets || {}; if (!petOk(st.pets[id])) { st.pets[id] = { kind: 'dog', female: !!a.female, name: nm, stage: 'ok', xp: 0, lvl: 1, laps: 0, lapsAll: 0, tree: {}, gear: {}, fed: 100, fedAt: Date.now(), own: {}, wear: {}, meals: 1, finds: 0, found: 0, since: dayKey(Date.now(), st.cfg) }; inv(st, id).food = (inv(st, id).food || 0) + 10; } q.out.push('🐶 ' + nm + ' переїжджає!'); return;
   }
   if (op === 'care') { // 🤚 pet / 🍖 feed / 😴 rest / ⚽ play — each once a day
     const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), a2 = String(a.a || '');
-    if (a2 === 'feed') { const pe = petOf(st, id); if (petOk(pe)) { petTick(st, pe, Date.now()); if (pe.fed < 100) { const why = petFeed(st, id, Date.now()); if (why) q.out.push(why); } } }
+    const pe = petOf(st, id);
+    if (a2 !== 'feed' && petOk(pe)) { petTick(st, pe, Date.now()); if (pe.fed < CARE_COST) { q.out.push('🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' — спершу нагодуй 🥣'); return; } }
     if (c.done[a2]) { if (!q.out.length) q.out.push('Сьогодні вже було 💛'); return; }
     const pts = a2 === 'pet' ? CARE_PET : careVal(h, a2); if (!pts) { q.out.push('Ще нема чим'); return; }
-    c.done[a2] = 1; careAdd(h, pts, q); return;
+    c.done[a2] = 1; careAdd(h, pts, q); if (a2 !== 'feed' && petOk(pe)) pe.fed = Math.max(0, pe.fed - CARE_COST); return;
+  }
+  if (op === 'feed') { // tap on the bowl → meat or food
+    const pe = petOf(st, id); if (!petOk(pe)) { q.out.push('Цуценя ще не живе в боті'); return; }
+    const why = petFeedKind(st, id, a.kind === 'meat' ? 'meat' : 'food', Date.now()); if (why) { q.out.push(why); return; }
+    const day = dayKey(Date.now(), st.cfg), c = careOf(h, day); q.out.push('🍖 Ситість ' + Math.round(pe.fed) + '%');
+    if (!c.done.feed && careVal(h, 'feed')) { c.done.feed = 1; careAdd(h, careVal(h, 'feed'), q); }
+    return;
+  }
+  if (op === 'treeBuy' || op === 'wear') {
+    const pe = petOf(st, id); if (!petOk(pe)) { q.out.push('Цуценя ще не живе в боті'); return; }
+    const br = PET_TREE[a.b]; if (!br) return; const ts = treeState(st, id, pe, h)[a.b].items.filter(function (x) { return x.id === a.id; })[0], it = br.items.filter(function (x) { return x.id === a.id; })[0];
+    if (!ts || !it) return;
+    if (op === 'wear') { if (ts.state !== 'own') { q.out.push('Ще не твоє'); return; } pe.gear = pe.gear || {}; pe.gear[a.b] = pe.gear[a.b] === it.id ? '' : it.id; pe['gearOff_' + a.b] = !pe.gear[a.b]; q.out.push(pe.gear[a.b] ? it.icon + ' Вдягнуто!' : 'Знято'); return; }
+    if (ts.state !== 'buy') { q.out.push(ts.state === 'own' ? 'Вже є' : 'Ще закрито'); return; }
+    const x = inv(st, id); if (x.gems < it.price) { q.out.push('Не вистачає ' + money(it.price - x.gems) + ' 💎'); return; }
+    if ((h.bones || 0) < it.bones) { q.out.push('Потрібно ' + it.bones + ' 🦴 — кісточки дарують друзі'); return; }
+    x.gems = money(x.gems - it.price); h.bones -= it.bones; pe.tree = pe.tree || {}; pe.tree[it.id] = 1; pe.gear = pe.gear || {}; pe.gear[a.b] = it.id;
+    q.out.push('🎉 ' + it.icon + ' ' + it.name + ' — твоє! Уже вдягнуто'); return;
   }
   if (op === 'give') { // 🦴 a bone for a family member (they can't be bought anywhere)
     const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), u = String(a.uid || '');
@@ -4471,9 +4532,9 @@ function appHouse(st, user, a, q) {
     if (c.gave >= BONES_DAY) { q.out.push('Сьогодні ти вже дав ' + BONES_DAY + ' кісточки 🦴'); return; }
     c.gaveTo = c.gaveTo || {}; if (c.gaveTo[u]) { q.out.push(nameOf(st, u) + ' сьогодні вже має твою кісточку 🦴 — подаруй комусь іншому'); return; }
     const h2 = houseOf(st, u), c2 = careOf(h2, day); if ((c2.got || 0) >= BONES_DAY) { q.out.push(nameOf(st, u) + ' сьогодні вже має ' + BONES_DAY + ' кісточки 🦴'); return; }
-    c2.got = (c2.got || 0) + 1; h2.bones = (h2.bones || 0) + 1; h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
+    c2.got = (c2.got || 0) + 1; h2.bones = (h2.bones || 0) + 1; h2.meat = (h2.meat || 0) + 1; // 🍖 meat on the bone: food now, the bone stays h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
     c.gave++; c.gaveTo[u] = 1; careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
-    try { const dn = (h2.dog || {}).name; say(Number(u), '🦴 ' + esc(nameOf(st, id)) + ' дав' + ((st.people[id] || {}).female ? 'ла' : '') + ' кісточку' + (dn ? ' для ' + esc(dn) : '') + '! Відкрий 🧸 Дім, щоб подивитися'); } catch (e) {}
+    try { const dn = (h2.dog || {}).name; say(Number(u), '🦴 ' + esc(nameOf(st, id)) + ' дав' + ((st.people[id] || {}).female ? 'ла' : '') + ' м\'ясо на кісточці 🍖' + (dn ? ' для ' + esc(dn) : '') + '! Відкрий 🧸 Дім, щоб подивитися'); } catch (e) {}
     return;
   }
   if (op === 'buyMail') {
