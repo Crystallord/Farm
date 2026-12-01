@@ -625,6 +625,11 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .paw{font-style:normal;filter:grayscale(1);opacity:.3}.paw.on{filter:none;opacity:1}
 .hwalk{position:absolute;left:6%;right:6%;bottom:30%;z-index:55;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 6px 18px rgba(80,40,0,.25);text-align:center;font-size:14px;animation:wig 1.6s infinite}.hwalk div{display:flex;gap:8px;margin-top:8px}.hwalk button{flex:1;border:0;border-radius:12px;padding:9px;font:900 14px Nunito,sans-serif;background:#2fb45c;color:#fff;cursor:pointer}.hwalk button+button{flex:.45;background:#f3ece2;color:var(--ink)}
 .hcur{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:900;font-size:12.5px;color:var(--mute)}.hcur button{flex:1;border:0;border-radius:12px;padding:7px;background:#f3ece2;font:900 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer}.hcur button.on{background:#2fb45c;color:#fff}
+.hwalkb{position:absolute;left:3%;bottom:24%;z-index:50;border:0;border-radius:16px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 #f0dcc0;padding:5px 8px;display:flex;flex-direction:column;align-items:center;font:900 11px Nunito,sans-serif;color:var(--ink);cursor:pointer}.hwalkb span{font-size:22px;line-height:1}
+.hwalkb.go{background:#2fb45c;color:#fff;box-shadow:0 3px 0 #1f7a3f;animation:wig 1.4s infinite}
+.wwarn{background:#fff1e0;border-radius:12px;padding:8px 10px;font-weight:900;font-size:13px;color:#b0542a}
+.wsteps{margin:8px 0 12px;padding-left:22px;font-weight:800;font-size:14px;line-height:1.5}
+.wrw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wrw div{background:#fff7ee;border-radius:12px;padding:8px 4px;text-align:center}.wrw b{display:block;font-size:14px}.wrw small{color:var(--mute);font-weight:800;font-size:10.5px}
 .hpchip{position:absolute;left:4.5%;top:12%;z-index:5;border:0;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;padding:5px 9px;font:900 12.5px Nunito,sans-serif;color:var(--ink);text-align:left;cursor:pointer}.hpchip small{display:block;font-size:11px;color:var(--mute);letter-spacing:0}
 .fbar span,.fbar b{white-space:nowrap}.fbar .hcb{flex:1 1 auto!important;min-width:0}.fbar{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-weight:900;font-size:13px}.fbar .hcb{flex:1}
 .fopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fo{border:0;border-radius:18px;background:#fff7ee;box-shadow:0 3px 0 #f0dcc0;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
@@ -880,7 +885,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1844';
+const APP_VER='01.12.1901';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1848,6 +1853,18 @@ async function hpDo(act,g){const H=HH(),has=k=>H.open[k];
 const CACT={pet:['🤚','Погладити','sit'],feed:['🍖','Нагодувати','bowl'],rest:['😴','Відпочити','bed'],play:['⚽','Погратися','toys']};
 // 🥣 feeding: meat from friends or food (inventory / 💎)
 const pawsHTML=P=>[...Array(P.walksMax)].map((_,i)=>`<i class="paw${i<P.walks?' on':''}">🐾</i>`).join('');
+// 🐾 the walk button by the door: worms timer; tap → what to do and what it gives
+const wormsCrop=()=>(S.farm&&S.farm.crops||[]).find(c=>c.id==='plots');
+function walkBtn(){const c=wormsCrop(),l=c?leftMs(c):0;return `<button class="hwalkb${l?'':' go'}" id="hwalkb"><span>🐾</span><small>${l?left(l/60000):'Гуляти!'}</small></button>`}
+setInterval(()=>{try{const b=$('hwalkb');if(b&&document.body.classList.contains('vhouse')){const c=wormsCrop(),l=c?leftMs(c):0;b.querySelector('small').textContent=l?left(l/60000):'Гуляти!';b.classList.toggle('go',!l)}}catch(e){}},30000);
+function walkSheet(){const P=S.house.pet2,c=wormsCrop(),l=c?leftMs(c):0,G=S.me.harvGem,k=S.me.gemPerUah||2,fem=S.me.female,pf2=(m,f)=>P.female?f:m;
+ const harv=c?(G?`+${Math.round(c.uah*k+(c.gem||0))} 💎`:`+${fmt(c.uah)} ₴`):'—',hungry=P.fed<P.min;
+ sheet(`<div style="text-align:center"><img src="img/house/dog_stand_${(S.house.open||{})['pet:dog']||'v1'}.png?w7" style="height:90px"></div>
+  <h3 style="text-align:center">🐾 ${esc(P.name)} ${pf2('засумував','засумувала')} і хоче на прогулянку з тобою!</h3>
+  ${hungry?`<p class="wwarn">🥺 Спершу нагодуй — треба ${P.min}% ситості (зараз ${P.fed}%). Натисни на миску 🥣</p>`:''}
+  <ol class="wsteps"><li>${l?`Дочекайся хробаків — ще <b>${left(l/60000)}</b>`:'Хробаки вже <b>готові</b>!'}</li><li>У грі перетворись у <b>дару</b> 🐾</li><li>Збери хробаків чи бандли</li><li>Натисни «Зібрати» тут і відповідай <b>«Так»</b> на «Ти ${fem?'була':'був'} в дару?»</li></ol>
+  <div class="wrw"><div><b>${harv}</b><small>за збір</small></div><div><b>+${P.walkGems} 💎</b><small>знахідка${P.dbl?` · ${P.dbl}% ×2`:''}</small></div><div><b>+${P.walkCare} 💛</b><small>турбота</small></div><div><b>🐾 +1</b><small>${P.need?`${P.laps+1}/${P.need} до ${P.lvl+1} рів.`:'макс. рівень'}</small></div></div>
+  <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`)}
 function feedSheet(){const P=S.house.pet2;hap('light');
  sheet(`<h3>🥣 Чим нагодувати цуценя?</h3><div class="fbar"><span>🍖 Ситість</span><div class="hcb big"><i style="width:${P.fed}%;background:linear-gradient(90deg,#ffd27a,#ff9a3d)"></i></div><b>${P.fed}%</b></div>
   <div class="fopts"><button class="fo" data-fk="meat" ${P.meat?'':'disabled'}><span>🍖</span><b>М'ясо на кісточці</b><small>+${P.meatFed} · від друзів</small><em>${P.meat?'є '+P.meat:'нема'}</em></button>
@@ -2003,7 +2020,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  {const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${Math.min(H.pc,need)}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
  hPreload(H);
  const room=H.rooms[0],HV=VIS?VIS.h:H,V=k=>RM&&k in RM.prev?RM.prev[k]:HV.open[k];
- const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w7" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['roof','floor','frames'].map(z=>{const v=V(room.id+':'+z);return v&&v!=='v1'?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w7" alt="">`:''}).join('')}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div>${H.pet2&&H.pet2.ask&&!VIS?`<div class="hwalk"><b>🐾 Ти ${S.me.female?'була':'був'} в дару? Це прогулянка!</b><div><button id="hwy">Так! +${H.pet2.walkGems} 💎</button><button id="hwn">Ні</button></div></div>`:''}${H.pet2?`<button class="hpchip" id="hpet">🐾 ${esc(H.pet2.name)} · ${H.pet2.lvl} рів.<small>${pawsHTML(H.pet2)} · 🍖 ${H.pet2.fed}%</small></button>`:''}<button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}${H.care&&H.dog?`<button class="rmb ${(H.friends||[]).length?'rmb3':'rmb2'}" id="hcare">💛 Турбота${careTodo(H)?`<b class="cdot">${careTodo(H)}</b>`:''}</button>`:''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
+ const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w7" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['roof','floor','frames'].map(z=>{const v=V(room.id+':'+z);return v&&v!=='v1'?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w7" alt="">`:''}).join('')}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div>${H.pet2&&H.pet2.ask&&!VIS?`<div class="hwalk"><b>🐾 Ти ${S.me.female?'була':'був'} в дару? Це прогулянка!</b><div><button id="hwy">Так! +${H.pet2.walkGems} 💎</button><button id="hwn">Ні</button></div></div>`:''}${H.pet2&&!VIS&&!H.pet2.ask&&H.pet2.walks<H.pet2.walksMax?walkBtn():''}${H.pet2?`<button class="hpchip" id="hpet">🐾 ${esc(H.pet2.name)} · ${H.pet2.lvl} рів.<small>${pawsHTML(H.pet2)} · 🍖 ${H.pet2.fed}%</small></button>`:''}<button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}${H.care&&H.dog?`<button class="rmb ${(H.friends||[]).length?'rmb3':'rmb2'}" id="hcare">💛 Турбота${careTodo(H)?`<b class="cdot">${careTodo(H)}</b>`:''}</button>`:''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.filter(sl=>(sl.pieces||sl.bones)&&(room.id+':'+sl.id) in HV.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(HV,k),st=`left:${P.x}%;${(L.hang||L.wall)?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
    if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}${k==='pet:mail'&&!VIS&&!RM&&mailReady()?' ready':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
@@ -2015,6 +2032,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
  if($('hcare'))$('hcare').onclick=()=>{hap('light');careOpen()};
  if($('hpet'))$('hpet').onclick=()=>{hap('light');petSheet()};
+ if($('hwalkb'))$('hwalkb').onclick=()=>{hap('light');walkSheet()};
  if($('hwy'))$('hwy').onclick=async()=>{hap('heavy');const r=await act('pet',{data:'pet:dar:-1'});SFX.done();setTimeout(()=>{petGo('door')},400)};
  if($('hwn'))$('hwn').onclick=async()=>{hap('light');await act('pet',{data:'pet:nodar'})};
  if(CDRAW)careOpen(true);
