@@ -333,6 +333,13 @@ function loadState() {
     try { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
+  if (!st.cfg.pal1201) { // 1.12: one palette for walls/roof/floor/frames — paid colours back to natural, bought colours refunded (15 💎 each)
+    Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; let back = 0;
+      Object.keys(h.own || {}).forEach(function (k) { if (/^pet:(walls|roof|floor|frames):/.test(k)) { back += 15; delete h.own[k]; } });
+      ['walls', 'roof', 'floor', 'frames'].forEach(function (z) { const k = 'pet:' + z; if (h.open[k] && h.open[k] !== 'v1' && h.open[k] !== 'v7') h.open[k] = 'v1'; });
+      if (back && st.people[u]) { inv(st, u).gems = money(inv(st, u).gems + back); try { say(Number(u), '🎨 Ми оновили кольори будки — тепер усі в одному стилі. За куплені раніше кольори повертаємо ' + back + ' 💎. Обери нові в 🖌️ Ремонті!'); } catch (e) {} } });
+    st.cfg.pal1201 = true;
+  }
   if (!st.cfg.pet1201) { // 1.12: new pet levels (walks/paws), new hunger and the clothes tree — every pet starts as a tiny puppy, with 10 cans of food
     Object.keys(st.pets || {}).forEach(function (u) { const pe = st.pets[u]; if (!pe) return; pe.lvl = 1; pe.laps = 0; pe.lapsAll = 0; pe.tree = {}; pe.gear = {}; pe.fed = 100; pe.fedAt = Date.now(); delete pe.find; delete pe.miss; inv(st, u).food = (inv(st, u).food || 0) + 10; });
     st.cfg.pet1201 = true;
@@ -963,7 +970,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1935'; // set by bump.sh on every push
+const BOT_VER = '01.12.1939'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
