@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1138'; // set by bump.sh on every push
+const BOT_VER = '01.12.1144'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4363,10 +4363,10 @@ const HOUSE = [
   { id: 'pet', name: 'Будка улюбленця', icon: '🏠', slots: [
     { id: 'walls', name: 'Стіни', icon: '🎨', pieces: 0, looks: [{ id: 'v1', c: '#f3e6cf', name: 'Вершкові', free: true }, { id: 'v2', c: '#c4e8d6', name: "М'ятні", free: true }, { id: 'v3', c: '#ffd6de', name: 'Рожеві', free: true }, { id: 'v4', c: '#cce2fa', name: 'Небесні', free: true }] },
     { id: 'bed', name: 'Ліжко', icon: '🛏️', pieces: 3, looks: [{ id: 'v1', c: '#8c2a3a', name: 'Бордове', free: true }, { id: 'v2', c: '#2e4382', name: 'Синє', free: true }, { id: 'v3', c: '#7fcfae', name: "М'ятне", free: true }, { id: 'v4', c: '#f2a2bd', name: 'Рожеве', free: true }] },
-    { id: 'rug', name: 'Килимок', icon: '🟢', pieces: 7, looks: [{ id: 'v1', name: 'З лапками', free: true }] },
-    { id: 'bowl', name: 'Миска', icon: '🥣', pieces: 7, looks: [{ id: 'v1', name: 'Золота', free: true }] },
-    { id: 'lamp', name: 'Лампа', icon: '💡', pieces: 7, looks: [{ id: 'v1', name: 'Тепла', free: true }] },
-    { id: 'toys', name: 'Кошик з іграшками', icon: '🧸', pieces: 7, looks: [{ id: 'v1', name: 'Плетений', free: true }] },
+    { id: 'rug', name: 'Килимок', icon: '🟢', pieces: 7, looks: [{ id: 'v1', c: '#a8dcc4', name: "М'ятний", free: true }, { id: 'v2', c: '#e8a7b5', name: 'Рожевий', free: true }, { id: 'v3', c: '#a9c3e6', name: 'Блакитний', free: true }, { id: 'v4', c: '#c7b3e6', name: 'Бузковий', free: true }] },
+    { id: 'bowl', name: 'Миска', icon: '🥣', pieces: 7, looks: [{ id: 'v1', c: '#f2c56b', name: 'Золота', free: true }, { id: 'v2', c: '#eeeeea', name: 'Срібна', free: true }, { id: 'v3', c: '#f0a3c0', name: 'Рожева', free: true }, { id: 'v4', c: '#9fe8c2', name: "М'ятна", free: true }] },
+    { id: 'lamp', name: 'Лампа', icon: '💡', pieces: 7, looks: [{ id: 'v1', c: '#fbe6a0', name: 'Вершкова', free: true }, { id: 'v2', c: '#f9a8c8', name: 'Рожева', free: true }, { id: 'v3', c: '#9ff0c8', name: "М'ятна", free: true }, { id: 'v4', c: '#a8cdf8', name: 'Блакитна', free: true }] },
+    { id: 'toys', name: 'Кошик з іграшками', icon: '🧸', pieces: 7, looks: [{ id: 'v1', c: '#e8b878', name: 'Плетений', free: true }, { id: 'v2', c: '#f3ece0', name: 'Білий', free: true }, { id: 'v3', c: '#8a5a30', name: 'Горіховий', free: true }, { id: 'v4', c: '#f2a8c8', name: 'Рожевий', free: true }] },
   ] },
 ]; // pieces 0: open from the start (walls: a free choice of colours)
 function houseOn() { return SANDBOX; }
@@ -4390,6 +4390,10 @@ function appHouse(st, user, a, q) {
   const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
   if (op === 'test') { h.pc++; h.n++; h.last = 'test' + h.n; q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
   if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, pos: {}, last: '' }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
+    const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
+    h.n += nx.slot.pieces; h.pc = 0; h.open[nx.key] = ''; q.out.push('🎁 Новий декор: ' + nx.slot.name + '!'); return;
+  }
   if (op === 'move') { // repair mode: where the items stand, % of the scene
     const P = a.pos || {}; h.pos = h.pos || {};
     Object.keys(P).forEach(function (k) { if (!(k in h.open)) return; const x = Number(P[k].x), y = Number(P[k].y); if (isFinite(x) && isFinite(y)) h.pos[k] = { x: Math.max(-10, Math.min(100, Math.round(x * 10) / 10)), y: Math.max(-10, Math.min(100, Math.round(y * 10) / 10)) }; });
