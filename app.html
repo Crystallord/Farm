@@ -629,7 +629,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hwalkb.go{background:#2fb45c;color:#fff;box-shadow:0 3px 0 #1f7a3f;animation:wig 1.4s infinite}
 .wwarn{background:#fff1e0;border-radius:12px;padding:8px 10px;font-weight:900;font-size:13px;color:#b0542a}
 .wsteps{margin:8px 0 12px;padding-left:22px;font-weight:800;font-size:14px;line-height:1.5}
-.wrw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wrw div{background:#fff7ee;border-radius:12px;padding:8px 4px;text-align:center}.wrw b{display:block;font-size:14px}.wrw small{color:var(--mute);font-weight:800;font-size:10.5px}
+.wrt{text-align:center;font:900 15px Nunito,sans-serif;letter-spacing:2px;color:var(--mute);margin:4px 0 6px}.wrw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrw div{background:#fff7ee;border-radius:18px;padding:14px 6px;text-align:center}.wrw b{display:block;font-size:30px;font-weight:900}
 .hpchip{position:absolute;left:4.5%;top:12%;z-index:5;border:0;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;padding:5px 9px;font:900 12.5px Nunito,sans-serif;color:var(--ink);text-align:left;cursor:pointer}.hpchip small{display:block;font-size:11px;color:var(--mute);letter-spacing:0}
 .fbar span,.fbar b{white-space:nowrap}.fbar .hcb{flex:1 1 auto!important;min-width:0}.fbar{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-weight:900;font-size:13px}.fbar .hcb{flex:1}
 .fopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fo{border:0;border-radius:18px;background:#fff7ee;box-shadow:0 3px 0 #f0dcc0;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
@@ -885,7 +885,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1901';
+const APP_VER='01.12.1902';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1863,7 +1863,7 @@ function walkSheet(){const P=S.house.pet2,c=wormsCrop(),l=c?leftMs(c):0,G=S.me.h
   <h3 style="text-align:center">🐾 ${esc(P.name)} ${pf2('засумував','засумувала')} і хоче на прогулянку з тобою!</h3>
   ${hungry?`<p class="wwarn">🥺 Спершу нагодуй — треба ${P.min}% ситості (зараз ${P.fed}%). Натисни на миску 🥣</p>`:''}
   <ol class="wsteps"><li>${l?`Дочекайся хробаків — ще <b>${left(l/60000)}</b>`:'Хробаки вже <b>готові</b>!'}</li><li>У грі перетворись у <b>дару</b> 🐾</li><li>Збери хробаків чи бандли</li><li>Натисни «Зібрати» тут і відповідай <b>«Так»</b> на «Ти ${fem?'була':'був'} в дару?»</li></ol>
-  <div class="wrw"><div><b>${harv}</b><small>за збір</small></div><div><b>+${P.walkGems} 💎</b><small>знахідка${P.dbl?` · ${P.dbl}% ×2`:''}</small></div><div><b>+${P.walkCare} 💛</b><small>турбота</small></div><div><b>🐾 +1</b><small>${P.need?`${P.laps+1}/${P.need} до ${P.lvl+1} рів.`:'макс. рівень'}</small></div></div>
+  <div class="wrt">НАГОРОДА:</div><div class="wrw"><div><b>+${P.walkGems} 💎</b></div><div><b>+${P.walkCare} 💛</b></div></div>
   <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`)}
 function feedSheet(){const P=S.house.pet2;hap('light');
  sheet(`<h3>🥣 Чим нагодувати цуценя?</h3><div class="fbar"><span>🍖 Ситість</span><div class="hcb big"><i style="width:${P.fed}%;background:linear-gradient(90deg,#ffd27a,#ff9a3d)"></i></div><b>${P.fed}%</b></div>
