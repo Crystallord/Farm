@@ -600,7 +600,16 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hroom .win{position:absolute;left:10%;top:9%;width:30%;height:24%;background:#bfe6ff;border:7px solid #fff;border-radius:10px}
 .hroom .win:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
 .hroom .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
-.wallb{position:absolute;right:10px;top:10px;z-index:5;border:0;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #f0dcc0;font-size:20px;cursor:pointer}
+.rmb{position:absolute;right:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 12px;background:#fff;box-shadow:0 2px 0 #f0dcc0;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}
+.hroom.rm{width:min(100%,calc(50vh*765/1024))}
+.rmp{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 24px #0002;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+.rmp h4{margin:0 0 10px;font:900 16px Nunito,sans-serif;display:flex;align-items:center;gap:8px}.rmp h4 button{margin-left:auto;border:0;background:none;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
+.rmi{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.rmi button{flex:0 0 auto;border:0;border-radius:16px;background:#fff7ee;box-shadow:0 2px 0 #f0dcc0;padding:10px 14px;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}.rmi button b{display:block;font-size:24px}
+.rmi button.on{box-shadow:0 0 0 3px #2fb45c}
+.rmc{display:flex;gap:12px;overflow-x:auto;padding:6px 2px 8px}.rmc button{flex:0 0 auto;width:64px;border:0;background:none;cursor:pointer;font:900 11px Nunito,sans-serif;color:var(--ink);text-align:center}
+.rmc button i{display:block;width:52px;height:52px;margin:0 auto 4px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #ead8c0;background-size:cover;background-position:center;position:relative}
+.rmc button.on i{box-shadow:0 0 0 3px #2fb45c}.rmc button small{display:block;color:var(--mute);font-weight:800}.rmc button i em{position:absolute;right:-6px;top:-6px;font-style:normal;background:#5b3fd6;color:#fff;border-radius:999px;padding:1px 5px;font-size:10px}
+.rmk{display:flex;gap:8px;margin-top:6px}.rmk button{flex:1;border:0;border-radius:14px;padding:12px;font:900 14px Nunito,sans-serif;cursor:pointer;background:#f3ece2;color:var(--ink)}.rmk .sv{background:#2fb45c;color:#fff}.rmk .sv.gem{background:#5b3fd6}.rmk button:disabled{opacity:.45}
 .hroom .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hroom.hasbg .wall,.hroom.hasbg .win,.hroom.hasbg .floor{display:none}
 .slot{position:absolute;display:grid;place-items:center;cursor:pointer}
 .slot .art{font-size:min(16vw,72px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}.slot img.art{width:100%;height:auto}
@@ -799,7 +808,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1059';
+const APP_VER='01.12.1103';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1645,22 +1654,41 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   <div><h4>🧩 ${full?'Пазл зібрано!':'Наступне: '+nx.slot.name}</h4><small>${full?'Натисни, щоб поставити в кімнату':`Закрий норму — отримаєш шматочок · ${Math.min(H.pc,need)} з ${need}`}</small>
   <div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim" style="width:100%;margin-top:10px;padding:11px">🎁 Відкрити: '+nx.slot.name+'</button>':''}</div></div>`
   :`<div class="card" style="padding:16px;text-align:center;font-weight:900">🎉 Кімнату заповнено! Наступна кімната — скоро</div>`;
- const room=H.rooms[0];
- const scene=`<div class="hroom"><img class="bgimg" src="img/house/${room.id}_bg_${H.open[room.id+':walls']||'v1'}.jpg" alt="" onload="this.parentNode.classList.add('hasbg')" onerror="this.remove()"><button class="wallb" data-hk="${room.id}:walls">🎨</button><div class="wall"></div><div class="win"></div><div class="floor"></div>
+ const room=H.rooms[0],V=k=>RM&&k in RM.prev?RM.prev[k]:H.open[k];
+ const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${RM?'':'<button class="rmb" id="hrm">🖌️ Ремонт</button>'}<div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.filter(sl=>sl.pieces).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},st=`left:${L.l}%;bottom:${L.b}%;width:${L.w}%;z-index:${L.z||2}`;
    if(!(k in H.open))return `<div class="slot" style="${st};aspect-ratio:1.6;pointer-events:none"><span class="lockb">${sl.icon}<small>🔒 ${sl.name}</small></span></div>`;
-   if(!H.open[k])return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
-   return `<div class="slot" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,H.open[k],sl.icon)}</div>`}).join('')}</div>`;
+   if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
+   return `<div class="slot" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
+ if(RM){$('houseview').innerHTML=scene;rmPanel(room);document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>{RM.key=el.dataset.hk;renderHouse()});return}rmClose(true);
  $('houseview').innerHTML=`<div class="sect" style="margin:2px 4px 0"><b>${room.icon} ${room.name}</b><small>${room.slots.filter(x=>x.pieces&&H.open[room.id+':'+x.id]).length} з ${room.slots.filter(x=>x.pieces).length} предметів</small></div>${pz}${scene}
   ${H.beta?`<div class="hbeta2"><button id="htest">🧪 Норма виконана (+1 🧩)</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: кожне натискання — ніби ще один день із закритою нормою</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
+ if($('hrm'))$('hrm').onclick=()=>hPick(null);
  document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>hPick(el.dataset.hk));
  if($('htest'))$('htest').onclick=async()=>{hap('medium');await act('house',{op:'test'})};
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будиночок і пазли в беті?'))await act('house',{op:'reset'})}}
-function hPick(key){const H=S.house,{room,slot}=hSlot(H,key);if(!slot)return;hap('light');const cur=H.open[key];
- sheet(`<h3>${slot.icon} ${slot.name}</h3><p>Обери, який поставити. Інші варіанти з'являться пізніше, деякі — за кристали.</p><div class="lkp">${slot.looks.map(l=>{const own=l.free||H.own[key+':'+l.id];
-  return `<button data-l="${l.id}" class="${cur===l.id?'on':''}">${slot.id==='walls'?`<img class="art" src="img/house/${room.id}_bg_${l.id}.jpg" style="border-radius:10px">`:hArt(room.id,slot.id,l.id,slot.icon)}${l.name}<small>${cur===l.id?'✓ стоїть':own?'безкоштовно':l.price+' 💎'}</small></button>`}).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
- $('sheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const l=slot.looks.find(x=>x.id===b.dataset.l),own=l.free||H.own[key+':'+l.id];unsheet();hap('heavy');await act('house',{op:own?'pick':'buy',key,look:l.id})})}
+// 🖌️ repair mode: pick an item → tap a colour → the room repaints at once → save (or buy, for 💎 looks)
+let RM=null;
+function hPick(key){const H=S.house;if(!H)return;hap('light');
+ const room=H.rooms[0],items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
+ if(!key){const pend=items.find(x=>!H.open[room.id+':'+x.id]);key=pend?room.id+':'+pend.id:items[0]&&room.id+':'+items[0].id}
+ RM={key,prev:{}};const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
+ renderHouse();scrollTo({top:0,behavior:'smooth'})}
+function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent){RM=null;renderHouse()}}
+function rmPanel(room){const H=S.house,key=RM.key,{slot}=hSlot(H,key),items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
+ const sel=RM.prev[key]||H.open[key],ch=Object.entries(RM.prev).filter(([k,v])=>v!==H.open[k]).map(([k,v])=>{const l=hSlot(H,k).slot.looks.find(x=>x.id===v);return {k,l,own:l.free||H.own[k+':'+v]}}),gem=ch.reduce((a,c)=>a+(c.own?0:c.l.price||0),0),same=!ch.length;
+ let p=$('rmp');if(!p){p=document.createElement('div');p.id='rmp';p.className='rmp';document.body.appendChild(p)}
+ p.innerHTML=`<h4>🖌️ Ремонт<button id="rmx">✕ Закрити</button></h4>
+  <div class="rmi">${items.map(x=>`<button data-it="${room.id}:${x.id}" class="${room.id+':'+x.id===key?'on':''}"><b>${x.icon}</b>${x.name}</button>`).join('')}</div>
+  <div class="rmc">${slot.looks.map(l=>{const o=l.free||H.own[key+':'+l.id],bg=l.c?`background-color:${l.c}`:`background-image:url(img/house/${room.id}_${slot.id}_${l.id}.png);background-color:#fff7ee`;
+   return `<button data-l="${l.id}" class="${l.id===sel?'on':''}"><i style="${bg}">${o?'':`<em>${l.price}💎</em>`}</i>${l.name}<small>${l.id===H.open[key]?'✓ зараз':o?'безкоштовно':'преміум'}</small></button>`}).join('')}</div>
+  <div class="rmk"><button id="rmc">Скасувати</button><button id="rms" class="sv${gem?' gem':''}" ${same?'disabled':''}>${same?'✓ Збережено':gem?`💎 Купити за ${gem}`:'💾 Зберегти'}</button></div>`;
+ p.querySelectorAll('[data-it]').forEach(b=>b.onclick=()=>{hap('light');const k=b.dataset.it;RM.key=k;if(!H.open[k]&&!RM.prev[k])RM.prev[k]=hSlot(H,k).slot.looks[0].id;renderHouse()});
+ p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{hap('light');RM.prev[key]=b.dataset.l;renderHouse()});
+ $('rmx').onclick=$('rmc').onclick=()=>rmClose();
+ $('rms').onclick=async()=>{if(gem&&!(await confirmTG(`Купити ${ch.filter(c=>!c.own).map(c=>'«'+c.l.name+'»').join(', ')} за ${gem} 💎?`)))return;hap('heavy');
+  for(const c of ch){const r=await act('house',{op:c.own?'pick':'buy',key:c.k,look:c.l.id});if(!(r&&r.ok===false))delete RM.prev[c.k]}RM=null;renderHouse()}}
 function renderWinter(){const W=S.winter||{};const on=!!W.design;document.body.classList.toggle('winter',on);
  if(on&&!snowMade){snowMade=true;$('snowfall').innerHTML=[...Array(34)].map(()=>{const s=2+Math.random()*5;return `<i style="--x:${Math.random()*100}%;--s:${s}px;--o:${.5+Math.random()*.5};--t:${7+Math.random()*9}s;--d:-${Math.random()*14}s;--w:${(Math.random()-.5)*60}px"></i>`}).join('')}
  if(on)roll($('hsn'),W.snow||0);const nv=document.querySelector('.nav');if(nv)document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');const tt=$('treetab');tt.style.display=on?'':'none';$('gdot').textContent=W.gifts||0;$('gdot').style.display=W.gifts?'grid':'none';
@@ -1748,7 +1776,7 @@ let armed=false;function musicArm(){if(musT||armed)return;armed=true;const go=()
 function musicToggle(){const on=!musicOn();try{localStorage.setItem('music',on?'1':'0')}catch(e){}$('musb').textContent=on?'🔊':'🔇';hap('light');if(on)musicStart();else musicStop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOn()&&S&&S.winter&&S.winter.design)musicArm()});
 // ===================== tabs
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');if(RM&&b.dataset.v!=='house')rmClose();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+b.dataset.v));scrollTo(0,0);if(b.dataset.v==='tree'&&S)safe(renderTree);if(S)safe(renderTreats);});
 // ===================== demo (outside Telegram)
 let D=null;
@@ -1768,7 +1796,7 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
  people:[{id:'2',name:'Марія',look:{av:'🦄',bg:'rose',fr:'rainbow',ti:'Королева грядок'}},{id:'1',name:'Тато',look:{av:'🐻',bg:'sky',fr:'gold',ti:''},owner:true}],
  looks:{av:['🙂','🐱','🐶','🦄','🧚','🐲','👑','🔮'].map((k,i)=>({key:k,price:i<3?0:15+i*5,own:i<4})),bg:['sand','sky','mint','rose','ocean','sunset','galaxy','gold'].map((k,i)=>({key:k,label:k,price:i<2?0:15+i*8,own:i<2||k==='rose'})),fr:['none','silver','gold','rainbow','fire','stars'].map((k,i)=>({key:k,label:k,price:[0,30,60,120,150,200][i],own:i===0||k==='rainbow'})),ti:[['','Без титулу'],['farmer','Фермерка'],['queen','Королева грядок'],['legend','Легенда ферми']].map((x,i)=>({key:x[0],label:x[1],price:[0,0,50,150][i],own:i<3}))},
  trades:[{id:'t1',other:'1',sent:true,mine:true,theyAgreed:true,give:[{key:'gem',n:5,icon:'💎',label:'Кристали',unit:'💎',pct:null}],get:[{key:'uah',n:10,icon:'💰',label:'Гривні',unit:'грн',pct:null}],myHave:[{key:'gem',n:67,icon:'💎',label:'Кристали',unit:'💎',step:1},{key:'uah',n:533,icon:'💰',label:'Гривні',unit:'грн',step:1}],theirHave:[{key:'uah',n:900,icon:'💰',label:'Гривні',unit:'грн',step:1}]}],
- house:{beta:true,pc:2,n:2,open:{'pet:walls':'v1'},own:{},next:{key:'pet:bed',need:3},rooms:[{id:'pet',name:'Будка улюбленця',icon:'🏠',slots:[{id:'walls',name:'Стіни',icon:'🎨',pieces:0,looks:[{id:'v1',name:'Вершкові',free:true},{id:'v2',name:"М'ятні",free:true},{id:'v3',name:'Рожеві',free:true},{id:'v4',name:'Небесні',free:true}]},{id:'bed',name:'Ліжко',icon:'🛏️',pieces:3,looks:[{id:'v1',name:'Бордове',free:true},{id:'v2',name:'Синє',free:true},{id:'v3',name:"М'ятне",free:true},{id:'v4',name:'Рожеве',free:true}]},{id:'rug',name:'Килимок',icon:'🟢',pieces:7,looks:[{id:'v1',name:'З лапками',free:true}]},{id:'bowl',name:'Миска',icon:'🥣',pieces:7,looks:[{id:'v1',name:'Золота',free:true}]},{id:'lamp',name:'Лампа',icon:'💡',pieces:7,looks:[{id:'v1',name:'Тепла',free:true}]}]}]},
+ house:{beta:true,pc:2,n:2,open:{'pet:walls':'v1'},own:{},next:{key:'pet:bed',need:3},rooms:[{id:'pet',name:'Будка улюбленця',icon:'🏠',slots:[{id:'walls',name:'Стіни',icon:'🎨',pieces:0,looks:[{id:'v1',c:'#f3e6cf',name:'Вершкові',free:true},{id:'v2',c:'#c4e8d6',name:"М'ятні",free:true},{id:'v3',c:'#ffd6de',name:'Рожеві',free:true},{id:'v4',c:'#cce2fa',name:'Небесні',free:true}]},{id:'bed',name:'Ліжко',icon:'🛏️',pieces:3,looks:[{id:'v1',c:'#8c2a3a',name:'Бордове',free:true},{id:'v2',c:'#2e4382',name:'Синє',free:true},{id:'v3',c:'#7fcfae',name:"М'ятне",free:true},{id:'v4',c:'#f2a2bd',name:'Рожеве',free:true}]},{id:'rug',name:'Килимок',icon:'🟢',pieces:7,looks:[{id:'v1',name:'З лапками',free:true}]},{id:'bowl',name:'Миска',icon:'🥣',pieces:7,looks:[{id:'v1',name:'Золота',free:true}]},{id:'lamp',name:'Лампа',icon:'💡',pieces:7,looks:[{id:'v1',name:'Тепла',free:true}]}]}]},
  winter:{design:false,tree:false,styles:false,beta:false,snow:320,rate:10,earn:{harvest:8,norm:40,perGem:2},buyTree:50,lvl:3,max:10,up:900,gifts:2,giftHour:9,pet:{icon:'🐕',name:'Бені'}},
  inv:{food:4},my:{today:{n:2,uah:21},week:{n:9,uah:112},month:{n:41,uah:533},days:[...Array(7)].map((_,i)=>({day:new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10),uah:[34,12,31,45,0,30,21][i],n:3})),rec:{bestStreak:12,bestDay:7,harvests:241,earned:3120},family:[{id:'1',name:'Тато',uah:140},{id:'2',name:'Марія',uah:112,me:true}],claim:[{key:'first',icon:'🌅',name:'З першого дня'},{key:'0.0',icon:'🌱',name:'Перший урожай'},{key:'0.1',icon:'🧺',name:'Десять кошиків'}],achGem:1,gemUah:.5,ach:{got:7,total:64,first:{key:'first',paid:false},next:[{title:'🚜 Збори',v:41,need:50,icon:'🚜',name:'Справжня фермерка',from:10,unit:['збір','збори','зборів'],done:2,steps:5,claim:{key:'0.1',icon:'🧺',name:'Десять кошиків'}},{title:'🔥 Стрік',v:9,need:14,icon:'🔥',name:'Два тижні',from:7,unit:['день','дні','днів'],done:2,steps:6},{title:'💰 Заробіток',v:533,need:1000,icon:'💎',name:'Тисячниця',from:500,unit:['гривня','гривні','гривень'],done:3,steps:6},{title:'⚡ Рекорд за день',v:4,need:6,icon:'⚡',name:'Робочий день',from:0,unit:['збір','збори','зборів'],done:0,steps:3},{title:'🏁 Перегони',v:1,need:3,icon:'🏁',name:'Чемпіонка',from:1,unit:['перемога','перемоги','перемог'],done:1,steps:4}]},items:[{what:'prize',icon:'🎁',label:'Невідкритий приз',n:1,act:'Відкрити'},{what:'ice',icon:'🍦',label:'Морозиво',n:2,act:'Хочу!'},{what:'cpn_x',icon:'🍽️',label:'Мий за мною посуд',n:1,act:'Використати'},{what:'',icon:'❄️',label:'Заморозка стріку',n:1,note:'спрацює сама'}]},invest:{landNorm:[...Array(14)].map((_,i)=>({pct:[0,2,4,3,5,6,8,7,9,11,10,12,13,14][i]})),real:[...Array(10)].map((_,i)=>({day:new Date(Date.now()-(10-i)*864e5).toISOString().slice(0,10),uah:[2.1,3.4,0,4.2,3.8,5.1,4.6,6.2,5.5,7.3][i],mon:i<3?82:i<7?112:150})),hist:[],min:20,balance:533,daily:3.42,wallet:12.5,plots:[{id:'p1',name:'Сонячна',type:'16×16 з будинком',owners:[{id:'1',share:.69},{id:'2',share:.31}],share:.31,my:930,got:12,canSell:true,day:1.14,dayAll:3.68},{id:'p2',name:'Лісова',type:'24×24 з будинком',share:.2,day:2.28,dayAll:11.4}],offers:[{id:'o1',who:[{id:'1',uah:1360},{id:'2',uah:500}],name:'Річкова',type:'16×16 з будинком',price:3000,raised:1860,my:500,dayAll:3.68}]}}}
 function demoCall(a,x){if(DEMO_SLOW)return new Promise(r=>setTimeout(()=>r(demoCall0(a,x)),900));return demoCall0(a,x)}
