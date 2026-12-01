@@ -623,13 +623,20 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .bshop{display:flex;gap:10px;align-items:center;background:#fff7ee;border-radius:14px;padding:10px;margin:6px 0}.bshop div{flex:1}.bshop small{display:block;color:var(--mute);font-weight:800}.bshop .do{padding:9px 12px;white-space:nowrap}
 .slot.ready{animation:mready 1.2s infinite}.slot.ready:after{content:'✉️';position:absolute;right:-12%;top:-22%;font-size:20px;animation:mfl 1.2s infinite}@keyframes mready{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(0)}}@keyframes mfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 #cdback{position:fixed;inset:0;z-index:96;background:rgba(40,25,10,.25);opacity:0;pointer-events:none;transition:opacity .25s}#cdback.on{opacity:1;pointer-events:auto}
-#cdraw{position:fixed;top:0;right:0;bottom:0;z-index:97;width:min(330px,86vw);background:#fff8ef;box-shadow:-8px 0 30px rgba(60,35,10,.25);padding:16px 14px calc(16px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);overflow-y:auto;box-sizing:border-box}#cdraw.on{transform:none}
+#cdraw{position:fixed;top:0;right:0;bottom:0;z-index:97;width:min(200px,58vw);background:#fff8ef;box-shadow:-8px 0 30px rgba(60,35,10,.25);padding:16px 14px calc(16px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);overflow-y:auto;box-sizing:border-box}#cdraw.on{transform:none}
 .cdh{display:flex;align-items:center;font-size:20px;margin-bottom:10px}.cdh button{margin-left:auto;border:0;background:none;font-size:20px;color:var(--mute);cursor:pointer}
 .cdl{display:flex;justify-content:space-between;font-weight:900;font-size:14px;margin-bottom:6px}.hcb.big{height:14px;border-radius:7px;display:block;flex:none}
 .cdp{color:var(--mute);font-weight:800;font-size:12.5px;margin:10px 0 12px}
 .crow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-radius:16px;background:#fff;box-shadow:0 2px 0 #f0dcc0;padding:11px 12px;margin:0 0 8px;cursor:pointer;text-align:left;font-family:Nunito,sans-serif;color:var(--ink)}
-.crow .ci{font-size:26px}.crow .ct{flex:1}.crow .ct b{display:block;font-size:15px}.crow .ct small{color:var(--mute);font-weight:800;font-size:12px}.crow .cp{font-weight:900;color:#e0567f;font-size:16px}.crow.dn{opacity:.55;box-shadow:none}.crow.dn .cp{color:#2fb45c}
+.crow{padding:9px 10px}.crow .ci{font-size:22px}.crow .ct{flex:1}.crow .ct b{display:block;font-size:14px}.crow .ct small:empty{display:none}.crow .ct small{color:var(--mute);font-weight:800;font-size:12px}.crow .cp{font-weight:900;color:#e0567f;font-size:16px}.crow.dn{opacity:.55;box-shadow:none}.crow.dn .cp{color:#2fb45c}
 .rmb3{top:106px}.cdot{display:inline-grid;place-items:center;min-width:18px;height:18px;border-radius:9px;background:#ff5d7a;color:#fff;font-size:11px;margin-left:6px;padding:0 4px}
+.bfrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:8px 0}
+.bfr{border:0;border-radius:18px;background:#fff7ee;box-shadow:0 3px 0 #f0dcc0;padding:10px 8px 12px;cursor:pointer;font-family:Nunito,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:2px}
+.bfr img{height:72px;width:auto}.bfr b{font-size:16px}.bfr small{color:var(--mute);font-weight:800;font-size:12px}.bfr span{margin-top:6px;background:#ff8a3d;color:#fff;border-radius:999px;padding:5px 14px;font-weight:900;font-size:14px}
+.bfr.dn{opacity:.6;box-shadow:none}.bfr.dn span{background:#2fb45c}.bfr:disabled{cursor:default}
+.bnote{text-align:center;color:var(--mute);font-weight:800;font-size:13px;margin:4px 0 12px}
+.bmail{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px #f3e6d4}.bmi{font-size:38px}.bmt{flex:1}.bmt b{display:block;font-size:15px}.bmt small{color:var(--mute);font-weight:800;font-size:12px}
+.bprog{display:flex;gap:4px;margin-top:4px}.bprog i{font-style:normal;font-size:18px;filter:grayscale(1);opacity:.35}.bprog i.on{filter:none;opacity:1}.bmail .do{padding:9px 14px;white-space:nowrap}
 .hcare{padding:9px 10px;margin-top:8px}.hct{display:flex;align-items:center;gap:7px;font-size:13px}.hct small{color:var(--mute);font-weight:800;white-space:nowrap}
 .hcb{flex:1;height:9px;border-radius:5px;background:#f3e6d4;overflow:hidden}.hcb i{display:block;height:100%;background:linear-gradient(90deg,#ffb3c7,#ff7aa2);border-radius:5px;transition:width .6s}
 .hbone{font-weight:900;font-size:13px;white-space:nowrap}
@@ -857,7 +864,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1538';
+const APP_VER='01.12.1542';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1829,10 +1836,10 @@ function careOpen(refresh){const H=S.house;if(!H||!H.care)return;CDRAW=true;let 
  const row=(a,ic,nm,pts,done,sub)=>`<button class="crow${done?' dn':''}" data-cd="${a}"><span class="ci">${ic}</span><span class="ct"><b>${nm}</b><small>${sub}</small></span><span class="cp">${done?'✓':'+'+pts}</span></button>`;
  d.innerHTML=`<div class="cdh"><b>💛 Турбота</b><button id="cdx">✕</button></div>
   <div class="cdl"><span>Рівень ${C.lvl}</span><span>${C.xp} / ${C.need}</span></div><div class="hcb big"><i style="width:${pct}%"></i></div>
-  <p class="cdp">Кожна справа — раз на день. Повна шкала = новий рівень і 🧩 шматочок пазла.</p>
-  ${row('pet','🤚','Погладити',C.pet.pts,C.pet.done,'натисни на цуценя')}
-  ${Object.entries(C.acts).map(([a,v])=>row(a,CACT[a][0],CACT[a][1],v.pts,v.done,{feed:'натисни на миску',rest:'натисни на ліжко',play:'натисни на кошик'}[a])).join('')}
-  ${fr?row('give','🦴','Подарувати кісточку',C.givePts,C.gave>=C.giveMax,`сьогодні ${C.gave} з ${C.giveMax} · у тебе ${C.bones} 🦴`)+row('visit','🚪','Сходити в гості',C.visitPts,!!C.visited,'до когось із сім’ї'):''}`;
+  <p class="cdp">Раз на день · повна шкала = 🧩</p>
+  ${row('pet','🤚','Погладити',C.pet.pts,C.pet.done,'')}
+  ${Object.entries(C.acts).map(([a,v])=>row(a,CACT[a][0],CACT[a][1],v.pts,v.done,'')).join('')}
+  ${fr?row('give','🦴','Кісточка',C.givePts,C.gave>=C.giveMax,`${C.gave} з ${C.giveMax}`)+row('visit','🚪','У гості',C.visitPts,!!C.visited,''):''}`;
  requestAnimationFrame(()=>{d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
  d.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const a=b.dataset.cd;careClose();if(a==='give')return boneSheet();if(a==='visit')return $('hvis')&&$('hvis').click();if(b.classList.contains('dn')&&a!=='give')return;careDo(a)})}
@@ -1848,14 +1855,16 @@ async function mailTap(){if(!mailReady()){const h=Math.ceil(mailLeft()/36e5);pet
  hap('heavy');const r=await act('house',{op:'mailOpen'});if(!r||!r.res)return;const R=r.res;confetti&&confetti();SFX.done();
  sheet(`<div style="text-align:center"><div style="font-size:64px;margin:6px 0">${R.img?`<img src="${R.img}" style="height:110px;border-radius:14px">`:R.icon}</div><h3>📮 Посилка від друзів!</h3><p style="font-size:16px;font-weight:900">${esc(R.text)}</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`);
  setTimeout(()=>{petPose('sit');petHeart();petSay('Яка класна посилка! 🎉',2600)},500)}
-function boneSheet(){const H=S.house,C=H.care,left=C.giveMax-C.gave;hap('light');
- sheet(`<h3>🦴 Подарувати кісточку</h3><p>${left?`Сьогодні можна подарувати ще ${left}. За кожну — +${C.givePts} 💛. Кісточки не купиш — лише від сім'ї, і за них будуть особливі речі.`:'Сьогодні ти вже подарував усі кісточки. Завтра — ще дві 🦴'}</p>
-  ${H.friends.map(f=>{const g=(C.gaveTo||{})[f.id];return `<button class="ghostb" style="display:block;width:100%;margin:6px 0;background:#fff7ee;color:var(--ink)" data-bu="${f.id}" ${left&&!g?'':'disabled'}>🦴 ${esc(f.name)}${g?' · ✓ сьогодні вже':''}</button>`}).join('')}
-  <h3 style="margin-top:14px">✨ Тільки за кісточки</h3><p>У тебе ${C.bones} 🦴. Ці речі не дає ні пазл, ні кристали — лише подарунки від сім'ї.</p>
-  ${(()=>{const ml=H.rooms[0].slots.find(x=>x.id==='mail');const own=!!H.open['pet:mail'];return `<div class="bshop"><span style="font-size:34px">📮</span><div><b>${ml.name}</b><small>Раз на 3 дні — посилка: 🧩, новий колір, 💎 або справжній смаколик</small></div><button class="do" id="bmail" ${own||C.bones<ml.bones?'disabled':''}>${own?'✓ Є':ml.bones+' 🦴'}</button></div>`})()}
+function boneSheet(){const H=S.house,C=H.care,left=C.giveMax-C.gave;hap('light');const ml=H.rooms[0].slots.find(x=>x.id==='mail'),own=!!H.open['pet:mail'],need=ml?ml.bones:2;
+ const fr=H.friends.map(f=>{const g=(C.gaveTo||{})[f.id];return `<button class="bfr${g?' dn':''}" data-bu="${f.id}" ${left&&!g?'':'disabled'}><img src="img/house/dog_sit_${f.coat||'v1'}.png?w6" alt=""><b>${esc(f.dog||f.name)}</b><small>${f.dog?esc(f.name):'ще без цуценяти'}</small><span>${g?'✓ дав':'🦴 Дати'}</span></button>`}).join('');
+ sheet(`<h3>🦴 Кісточки</h3>
+  <div class="bfrs">${fr}</div>
+  <p class="bnote">${left?`Сьогодні ще ${left} · кожна +${C.givePts} 💛`:'На сьогодні все. Завтра — ще 🦴🦴'}</p>
+  <div class="bmail"><div class="bmi">📮</div><div class="bmt"><b>Поштова скринька</b><small>Подарунки раз на 3 дні</small><div class="bprog">${[...Array(need)].map((_,i)=>`<i class="${i<C.bones||own?'on':''}">🦴</i>`).join('')}</div></div>
+   <button class="do" id="bmail" ${own||C.bones<need?'disabled':''}>${own?'✓ Є':C.bones>=need?'Взяти':`${C.bones}/${need}`}</button></div>
   <button class="ghostb" onclick="unsheet()">Закрити</button>`);
- if($('bmail'))$('bmail').onclick=async()=>{unsheet();const r=await act('house',{op:'buyMail'});if(r&&r.ok){confetti&&confetti();SFX.done()}};
- $('sheet').querySelectorAll('[data-bu]').forEach(b=>b.onclick=async()=>{unsheet();const r=await act('house',{op:'give',uid:b.dataset.bu});if(r&&r.ok){SFX.pop();setTimeout(()=>{petPose('sit');petSay('Ура, ми подарували кісточку! 🦴',2400)},400)}})}
+ $('sheet').querySelectorAll('[data-bu]').forEach(b=>b.onclick=async()=>{const r=await act('house',{op:'give',uid:b.dataset.bu});if(r&&r.ok){SFX.pop();boneSheet();setTimeout(()=>{petPose('sit');petSay('Ура, ми подарували кісточку! 🦴',2400)},400)}});
+ if($('bmail'))$('bmail').onclick=async()=>{unsheet();const r=await act('house',{op:'buyMail'});if(r&&r.ok){confetti&&confetti();SFX.done()}}}
 // 🥣 feeding = a tap on the bowl (the bot's pet satiety, the same food/💎 as before)
 async function hFeed(){hap('medium');if(S.house.pet){const r=await act('pet',{data:'pet:feed'});if(!r||r.error)return}setTimeout(()=>petGo('bowl'),300)}
 function petGo(a){hap('light');PG++;clearTimeout(PT);PBUSY=true;PET.out=false;if(OCC.bed==='host')OCC.bed=null;const e=petEl();if(e){e.classList.remove('gone');e.style.transition=''}const g=PG;if(PET.pose==='sleep')petPose('stand');hpDo(a,g).then(()=>{if(g!==PG)return;PBUSY=false;if(PET.pose==='sleep')petPose('stand');PT=setTimeout(()=>{if(g===PG)petLoop()},1500)})}
