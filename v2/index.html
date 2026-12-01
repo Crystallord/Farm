@@ -626,6 +626,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pzimg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pzimg polygon{fill:none;stroke:#c9b6e8;stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}.pzimg polygon.ok{stroke:transparent}
 .pzq{position:absolute;transform:translate(-50%,-50%);font:900 26px Nunito,sans-serif;color:#9b86c9;transition:opacity 2s,transform 2s}.pzq.clear{opacity:0;transform:translate(-50%,-90%) scale(1.6)}
 .pzn{display:block;text-align:center;color:var(--mute);font-weight:800;margin:6px 0}
+.hmus{position:absolute;right:8px;bottom:8px;z-index:50;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;font-size:17px;display:grid;place-items:center;cursor:pointer}
 .slot.drag{touch-action:none;cursor:grab}.slot.drag.sel:after,.slot.held:after{content:'';position:absolute;inset:-4px;border:2px dashed rgba(255,138,61,.55);border-radius:12px;pointer-events:none}.slot.held{cursor:grabbing;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2))}.slot.held:after{border-color:#ff8a3d}
 .rmp{position:fixed;inset:0;z-index:95;background:#fff7ec;display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
 .rmh{display:flex;align-items:center;gap:8px;font:900 15px Nunito,sans-serif;padding:2px 4px 6px}.rmh small{color:var(--mute);font-weight:800;font-size:11.5px}.rmh button{margin-left:auto;border:0;background:none;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}
@@ -840,7 +841,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1307';
+const APP_VER='01.12.1309';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1753,6 +1754,7 @@ const PNEW={bed:()=>['Ого, це мені?!','Яке м\'якеньке…',`�
  toys:()=>['ІГРАШКИ!!! 🎉','М\'ячик! І кісточка!','Пограєшся зі мною?','Я буду гратися весь день!',`Я ${pf('найщасливіший','найщасливіша')} цуцик на світі!`]};
 // hints for the next (still secret) item
 const XMAS=()=>{const m=new Date().getMonth();return m===11||m===0};
+const PSING=['🎶 Дзінь-дзінь-дзінь!','🎶 Гав-гав-гав, свято в нас!','Я співаю пісеньку! 🎶'];
 const PXMAS=['Хочу ялинку! 🎄','А в нас буде ялинка з гірляндами? ✨','Подивись, сніжок! А ялинки в нас нема… 🎄','От би гірлянди на стіну — щоб усе блищало ✨'];
 const PASK={bed:'Мені б щось м\'якеньке, щоб не спати на підлозі…',rug:'Лапкам холодно на підлозі… от би щось кругленьке й тепле',bowl:'Я їсти хочу, а їсти нема з чого…',lamp:'Вночі тут так темно… мені трошки страшно',toys:'Мені нудно! От би з чимось погратися…'};
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
@@ -1763,7 +1765,7 @@ function petPlace(el){const s=PSPR[PET.pose],w=PW*s[0]/300;el.style.left=PET.x+'
  const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('out',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
 function petMount(){PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:null};const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
  sc.insertAdjacentHTML('beforeend',`<div class="hpet"><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);
- el.onclick=e=>{e.stopPropagation();hap('light');petHeart();const m=petMood();if(m==='sleepy'&&PET.pose==='sleep'){petSay('Хр-р-р… 💤');return}petSay(pick(PSAY[m]()));if(PET.pose!=='sleep'){const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)}};
+ el.onclick=e=>{e.stopPropagation();hap('light');SFX.woof();petHeart();const m=petMood();if(m==='sleepy'&&PET.pose==='sleep'){petSay('Хр-р-р… 💤');return}petSay(pick(PSAY[m]()));if(PET.pose!=='sleep'){const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)}};
  const g=PG;GG++;if(VIS)gMount();PT=setTimeout(()=>{if(g===PG)petStart()},700)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function petPose(p){PET.pose=p;const el=petEl();if(el)petPlace(el)}
@@ -1792,7 +1794,7 @@ async function petDo(act,g){const H=HH(),has=k=>H.open[k];
  if(act==='rug'&&has('pet:rug')){const s=petSpot('pet:rug');if(!await petWalk(s.x,s.y,g))return;petPose(Math.random()<.5?'sit':'sleep');return wait(4000,g)}
  if(act==='lamp'&&has('pet:lamp')){const s=petSpot('pet:lamp');if(!await petWalk(s.x,s.y,g))return;petPose('sit');const l=document.querySelector('#houseview [data-hk="pet:lamp"]');l&&l.classList.add('swing');petSay('Як гарно світить ✨');await wait(3000,g);l&&l.classList.remove('swing');return}
  if(act==='door'){if(!await petWalk(1,13,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
- if(act==='sit'){petPose('sit');petSay(pick(PSAY[petMood()]()));return wait(3000,g)}
+ if(act==='sit'){petPose('sit');petSay(XMAS()&&musT&&Math.random()<.5?pick(PSING):pick(PSAY[petMood()]()));return wait(3000,g)}
  if(act==='nap'){if(!await petWalk(10+Math.random()*55,3+Math.random()*12,g))return;petPose('sleep');petSay(pick(['Холодненько на підлозі… 🥺','Хр-р-р… 💤','От би ліжечко…']),2600);return wait(7000,g)}
  if(act==='beg'){petPose('sit');petSay(pick(['Я їсти хочу, а миски нема… 🥺','Ням-ням хочу! 🍖','З чого ж мені їсти? 🥺']),2800);return wait(3200,g)}
  if(act==='ask'){petPose('sit');const nk=H.next&&H.next.key.split(':')[1];petSay(XMAS()&&Math.random()<.5?pick(PXMAS):(nk&&PASK[nk])||pick(PXMAS),3600);return wait(4000,g)}
@@ -1858,8 +1860,8 @@ function pzOpen(anim){const H=S.house;if(!H||!H.next){toast('Будку зібр
    canBuy?`<button class="do" id="pzbuy" style="width:100%;padding:12px;background:#5b3fd6">🧩 Ще шматочок за ${H.piecePrice} 💎</button><small class="pzn">Можна раз на день, коли норму закрито</small>`:
    `<small class="pzn">${H.boughtToday?'Сьогодні ти вже докупив шматочок 💜':`Після закритої норми можна докупити 1 шматочок за ${H.piecePrice} 💎`}</small>`}
   ${H.beta&&!full?'<button class="ghostb" id="pztest" style="color:#5b3fd6">🧪 Бета: норма виконана (+1 🧩)</button>':''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
- if(fresh){hap('heavy');setTimeout(()=>{document.querySelectorAll('#sheet .pzf.go').forEach(e=>e.classList.add('clear'));document.querySelectorAll('#sheet .pzq.go').forEach(e=>e.classList.add('clear'))},700)}
- if($('pzclaim'))$('pzclaim').onclick=async()=>{unsheet();hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
+ if(fresh){hap('heavy');setTimeout(()=>{SFX.reveal();document.querySelectorAll('#sheet .pzf.go').forEach(e=>e.classList.add('clear'));document.querySelectorAll('#sheet .pzq.go').forEach(e=>e.classList.add('clear'))},700)}
+ if($('pzclaim'))$('pzclaim').onclick=async()=>{unsheet();hap('heavy');SFX.done();confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('pztest'))$('pztest').onclick=async()=>{hap('medium');const r=await act('house',{op:'test'});if(r&&r.ok){ls('hpcseen',String(S.house.n));pzOpen(1)}};
  if($('pzbuy'))$('pzbuy').onclick=async()=>{if(!(await confirmTG(`Купити шматочок пазла за ${H.piecePrice} 💎?`)))return;const r=await act('house',{op:'buyPiece'});if(r&&r.ok){ls('hpcseen',String(S.house.n));pzOpen(1)}}}
 // a new piece since the last look → show it clearing the fog
@@ -1880,7 +1882,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  {const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${Math.min(H.pc,need)}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
  hPreload(H);
  const room=H.rooms[0],HV=VIS?VIS.h:H,V=k=>RM&&k in RM.prev?RM.prev[k]:HV.open[k];
- const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w2" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div><button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
+ const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_${V(room.id+':walls')||'v1'}.jpg?w2" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div><button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.filter(sl=>sl.pieces&&(room.id+':'+sl.id) in HV.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(HV,k),st=`left:${P.x}%;${L.hang?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
    if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
@@ -1890,6 +1892,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   ${H.beta&&!VIS?`<div class="hbeta2"><button id="hnorm">🧩 Норма виконана</button><button id="htest">🎁 Декор</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: «Норма виконана» — +1 шматочок, ніби новий день; «Декор» — одразу наступний предмет</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
+ if($('hmus'))$('hmus').onclick=e=>{e.stopPropagation();hMusicToggle()};
  if($('hvis'))$('hvis').onclick=()=>{hap('light');sheet(`<h3>🚪 У гості</h3><p>До кого підемо з цуценям?</p>${H.friends.map(f=>`<button class="ghostb" style="display:block;width:100%;margin:6px 0;background:#fff7ee;color:var(--ink)" data-vu="${f.id}">🏠 ${esc(f.name)}</button>`).join('')}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
   $('sheet').querySelectorAll('[data-vu]').forEach(b=>b.onclick=async()=>{unsheet();const r=await act('house',{op:'visit',uid:b.dataset.vu});if(r&&r.res&&r.res.h){VIS={uid:r.res.uid,name:r.res.name,h:Object.assign({rooms:H.rooms},r.res.h)};renderHouse();scrollTo(0,0)}})};
  if($('hhome'))$('hhome').onclick=()=>{hap('light');envySave();ls('henvyd','');VIS=null;GPET=null;renderHouse()};
@@ -2011,10 +2014,19 @@ function musicLoop(){if(!AC)return;while(musNext<AC.currentTime+1.2){const [n,d]
 function musicStart(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();musNext=AC.currentTime+.1;clearInterval(musT);musT=setInterval(musicLoop,300)}catch(e){}}
 function musicStop(){clearInterval(musT);musT=null;try{AC&&AC.suspend()}catch(e){}}
 let armed=false;function musicArm(){if(musT||armed)return;armed=true;const go=()=>{document.removeEventListener('pointerdown',go,true);armed=false;if(musicOn()&&S&&S.winter&&S.winter.design&&!musT)musicStart()};document.addEventListener('pointerdown',go,true)}
+// 🔊 house sounds: Jingle Bells while the house tab is open (Dec–Jan), little effects; one mute button for all
+function sfx(notes,vol=.12){if(!musicOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();let t=AC.currentTime+.03;
+ for(const [f,d,gap] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);t+=gap==null?d*.6:gap}}catch(e){}}
+const SFX={reveal:()=>sfx([[1046.5,.5,.09],[1318.5,.5,.09],[1568,.5,.09],[2093,.9,.12],[2637,.7,.1],[3136,1.2]],.08),
+ done:()=>sfx([[523.25,.25,.15],[659.25,.25,.15],[783.99,.25,.15],[1046.5,.9]],.13),
+ pop:()=>sfx([[880,.12,.05],[1320,.15]],.07),
+ woof:()=>sfx([[392,.12,.1],[330,.18]],.09)};
+function hMusic(on){const b=$('hmus');if(b)b.textContent=musicOn()?'🔊':'🔇';if(on&&musicOn()&&XMAS()){if(!musT)musicStart()}else if(musT)musicStop()}
+function hMusicToggle(){const on=!musicOn();try{localStorage.setItem('music',on?'1':'0')}catch(e){}hap('light');hMusic(on&&document.body.classList.contains('vhouse'))}
 function musicToggle(){const on=!musicOn();try{localStorage.setItem('music',on?'1':'0')}catch(e){}$('musb').textContent=on?'🔊':'🔇';hap('light');if(on)musicStart();else musicStop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOn()&&S&&S.winter&&S.winter.design)musicArm()});
 // ===================== tabs
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');document.body.classList.toggle('vhouse',b.dataset.v==='house');if(b.dataset.v==='house')setTimeout(()=>{try{hFit();pzAuto()}catch(e){}},0);if(RM&&b.dataset.v!=='house')rmClose();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');document.body.classList.toggle('vhouse',b.dataset.v==='house');try{hMusic(b.dataset.v==='house')}catch(e){}if(b.dataset.v==='house')setTimeout(()=>{try{hFit();pzAuto()}catch(e){}},0);if(RM&&b.dataset.v!=='house')rmClose();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+b.dataset.v));scrollTo(0,0);if(b.dataset.v==='tree'&&S)safe(renderTree);if(S)safe(renderTreats);});
 // ===================== demo (outside Telegram)
 let D=null;
