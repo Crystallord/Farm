@@ -2,9 +2,9 @@ import cv2,numpy as np,colorsys
 from PIL import Image
 SRC='/home/claude/farm/img/house/src/'
 def hsl(h,s,l):r,g,b=colorsys.hls_to_rgb(h/360,l,s);return np.array([r,g,b])*255
-HUE={'v3':345,'v8':2,'v7':28,'v6':50,'v9':24,'v4':210,'v5':265,'v2':150}
+HUE={'v10':30,'v11':30,'v3':345,'v8':2,'v7':28,'v6':50,'v9':24,'v4':210,'v5':265,'v2':150}
 TONE={'walls':(.62,.88),'floor':(.55,.78),'roof':(.55,.6),'frames':(.5,.62)}
-OVR={'v7':{'walls':(.85,.84),'floor':(.75,.7),'roof':(.75,.56),'frames':(.7,.58)},'v8':{'walls':(.7,.86),'floor':(.6,.72),'roof':(.65,.52),'frames':(.6,.54)},
+OVR={'v10':{'walls':(.04,.28),'floor':(.04,.22),'roof':(.04,.17),'frames':(.04,.14)},'v11':{'walls':(.05,.97),'floor':(.05,.93),'roof':(.04,.92),'frames':(.04,.95)},'v7':{'walls':(.85,.84),'floor':(.75,.7),'roof':(.75,.56),'frames':(.7,.58)},'v8':{'walls':(.7,.86),'floor':(.6,.72),'roof':(.65,.52),'frames':(.6,.54)},
  'v9':{'walls':(.3,.8),'floor':(.35,.52),'roof':(.4,.36),'frames':(.38,.4)}}
 def paint(part,v):
     im=np.asarray(Image.open(SRC+f'sp_{part}.png').convert('RGBA')).astype(float)
@@ -22,7 +22,10 @@ def paint(part,v):
         out=np.dstack([np.clip(L,0,255),A,B]);rgb2=cv2.cvtColor(out.astype('uint8'),cv2.COLOR_LAB2RGB);return np.dstack([rgb2,al])
     s,l=OVR.get(v,{}).get(part,TONE[part]);c=hsl(HUE[v],s,l)
     t=cv2.cvtColor(np.uint8([[c]]),cv2.COLOR_RGB2LAB)[0,0].astype(float)
-    out=np.zeros_like(lab);out[...,0]=np.clip(L*(t[0]/Lref),0,255)
+    out=np.zeros_like(lab)
+    if v=='v10': out[...,0]=np.clip(t[0]+(Lref-L)*.75,0,255)  # black: lines and shade go lighter, so they stay visible
+    elif v=='v11': out[...,0]=np.clip(t[0]-(Lref-L)*1.1,0,255)
+    else: out[...,0]=np.clip(L*(t[0]/Lref),0,255)
     dark=np.clip((Lref-L-15)/50,0,1)  # lines & shadows: a bit less chroma
     out[...,1]=t[1]+(128-t[1])*dark*.35;out[...,2]=t[2]+(128-t[2])*dark*.35
     rgb2=cv2.cvtColor(np.clip(out,0,255).astype('uint8'),cv2.COLOR_LAB2RGB)
