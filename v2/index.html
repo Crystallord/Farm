@@ -383,7 +383,7 @@ body{padding-bottom:96px}
 .ava.aura{animation:auraP 2.2s ease-in-out infinite}@keyframes auraP{0%,100%{filter:drop-shadow(0 0 3px #ffe27a) drop-shadow(0 0 6px #ff9ad5)}50%{filter:drop-shadow(0 0 8px #ffe27a) drop-shadow(0 0 14px #ff9ad5)}}
 .ava.sparkle::before{background:linear-gradient(120deg,#fff6c9,#ffd34d,#fffdf0,#ffb020,#fff6c9);background-size:300% 300%;animation:shine 3s linear infinite}
 @keyframes shine{0%{background-position:0% 50%}100%{background-position:300% 50%}}
-.ava .crw{position:absolute;top:calc(var(--s)*-.36);left:50%;transform:translateX(-50%) rotate(-10deg);font-size:calc(var(--s)*.42);z-index:3;line-height:1}
+.ava .shd{position:absolute;right:calc(var(--s)*-.16);bottom:calc(var(--s)*-.12);font-size:calc(var(--s)*.4);z-index:3;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.ava .crw{position:absolute;top:calc(var(--s)*-.36);left:50%;transform:translateX(-50%) rotate(-10deg);font-size:calc(var(--s)*.42);z-index:3;line-height:1}
 .rbn{background:linear-gradient(90deg,#ff5d5d,#ffb020,#4ad66d,#3cb4ff,#b26bff,#ff5d5d);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite}
 .cont{padding:12px 14px;background:linear-gradient(160deg,#fffaf0,#fff)}
 .cont .ch{display:flex;justify-content:space-between;align-items:baseline}.cont .ch b{font-size:16px;font-weight:900}.cont .ch small{font-size:12px;font-weight:900;color:#b35a00;font-variant-numeric:tabular-nums}
@@ -426,7 +426,7 @@ body{padding-bottom:96px}
 .hint{font-size:12.5px;font-weight:800;opacity:.85;margin-top:6px}.gob{margin-top:8px;width:100%;border:0;border-radius:12px;padding:10px;font:900 14px Nunito,sans-serif;background:#fff;color:#5b3fd6;cursor:pointer}
 .rbox.tb{background:linear-gradient(135deg,#fff3c4,#ffe08a);color:#3b2a1a;display:flex;flex-direction:column;gap:6px}.rbox.tb small{font-weight:800;color:#7a4a00}
 .rbox.small{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;font-size:12.5px;font-weight:800;background:#fff;color:var(--ink)}.rbox.small .win{display:flex;align-items:center;gap:4px;font-weight:900;white-space:nowrap}
-.bst .old{text-decoration:line-through;opacity:.6;font-size:12px;margin-right:4px}.bst .sale{display:inline-block;background:#ff5d5d;color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:900;margin-left:6px}
+.bst .sale.up{background:#a08a72}.bst .old{text-decoration:line-through;opacity:.6;font-size:12px;margin-right:4px}.bst .sale{display:inline-block;background:#ff5d5d;color:#fff;border-radius:8px;padding:1px 6px;font-size:11px;font-weight:900;margin-left:6px}
 
 .pzp{display:inline-flex;align-items:center;gap:4px}.pzp .ava{margin:-4px 0}
 .pprev{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.12);border-radius:14px;padding:12px;margin:8px 0}
@@ -626,7 +626,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hwalk{position:absolute;left:6%;right:6%;bottom:30%;z-index:55;background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 6px 18px rgba(80,40,0,.25);text-align:center;font-size:14px;animation:wig 1.6s infinite}.hwalk div{display:flex;gap:8px;margin-top:8px}.hwalk button{flex:1;border:0;border-radius:12px;padding:9px;font:900 14px Nunito,sans-serif;background:#2fb45c;color:#fff;cursor:pointer}.hwalk button+button{flex:.45;background:#f3ece2;color:var(--ink)}
 .fam{padding:10px 12px}.fh{margin-bottom:6px;font-size:14px}.fr{display:flex;align-items:center;gap:9px;padding:5px 0}.fr.me .fn b{color:#e0567f}
 .fn{flex:1;min-width:0}.fn b{font-size:13.5px;display:block}.fb{height:8px;border-radius:4px;background:#f3e6d4;overflow:hidden;margin-top:3px}.fb i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#ffc36b,#ff8a3d)}.fb i.ok{background:linear-gradient(90deg,#6fd18f,#2fb45c)}
-.fp{width:40px;text-align:right;font-weight:900;font-size:13px}.fs{width:42px;text-align:right;font-weight:900;font-size:13px}.fs.dim{opacity:.4;filter:grayscale(1)}
+.fn .fe{font-style:normal;font-weight:800;font-size:11.5px;color:#8a7560;margin-left:6px}.fp{width:40px;text-align:right;font-weight:900;font-size:13px}.fs{width:42px;text-align:right;font-weight:900;font-size:13px}.fs.dim{opacity:.4;filter:grayscale(1)}
 .hcur{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:900;font-size:12.5px;color:var(--mute)}.hcur button{flex:1;border:0;border-radius:12px;padding:7px;background:#f3ece2;font:900 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer}.hcur button.on{background:#2fb45c;color:#fff}
 .hwalkb{position:absolute;left:3%;bottom:24%;z-index:50;border:0;border-radius:16px;background:rgba(255,255,255,.92);box-shadow:0 3px 0 #f0dcc0;padding:5px 8px;display:flex;flex-direction:column;align-items:center;font:900 11px Nunito,sans-serif;color:var(--ink);cursor:pointer}.hwalkb span{font-size:22px;line-height:1}
 .hwalkb.go{background:#2fb45c;color:#fff;box-shadow:0 3px 0 #1f7a3f;animation:wig 1.4s infinite}
@@ -806,7 +806,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   </div>
   <div id="shm">
   <div class="card sh"><div><b>Крамниця дня</b><small>у тебе <span id="sg">0</span> 💎</small></div><div class="timer">🔄 <span id="stm">--:--:--</span></div></div>
-  <div class="sect"><b>⚡ Бусти</b><small>діють одразу</small></div>
+  <div class="sect"><b>⚡ Бусти</b><small>купують — дорожчають, ні — дешевшають</small></div>
   <div id="boosts" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="sect"><b>🛍️ Товари дня</b></div>
   <div class="items" id="items"></div>
@@ -890,13 +890,13 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.0006';
+const APP_VER='02.12.0011';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
 let S=null, OFF=0, busy=false, game='all';
 const P=id=>(S&&S.people||[]).find(p=>p.id===String(id))||{id,name:'?',look:{av:'🙂',bg:'sand',fr:'none',ti:''}};
-const ava=(look,s)=>`<span class="ava bg-${look.bg} fr-${look.fr}${look.aura?' aura':''}${look.sparkle?' sparkle':''}" style="--s:${s||40}px"><i>${look.av}</i>${look.crown?'<b class="crw">👑</b>':''}</span>`;
+const ava=(look,s)=>`<span class="ava bg-${look.bg} fr-${look.fr}${look.aura?' aura':''}${look.sparkle?' sparkle':''}" style="--s:${s||40}px"><i>${look.av}</i>${look.crown?'<b class="crw">👑</b>':''}${look.shield?'<b class="shd">🛡</b>':''}</span>`;
 const nm=p=>p.look&&p.look.rainbow?`<span class="rbn">${p.name}</span>`:p.name;
 const who=(id,s,title)=>{const p=P(id);return `<span class="who">${ava(p.look,s)}<span>${nm(p)}${title&&p.look.ti?` <span class="ttl">${p.look.ti}</span>`:''}</span></span>`};
 document.querySelectorAll('.dm').forEach(e=>e.textContent=DEMO?'демо-режим (відкрито не з Telegram)':'');
@@ -961,7 +961,7 @@ function safe(f){try{f()}catch(e){console.error(e);toast('⚠️ '+(e&&e.message
 function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});}
 function renderFam(){const el=$('famc');if(!el)return;const L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm));
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b></div>${L.map(p=>{const pc=Math.min(100,Math.round(p.done/p.norm*100)),ok=p.done>=p.norm;
-  return `<div class="fr${p.id===String(S.me.id)?' me':''}">${ava(p.look,30)}<div class="fn"><b>${esc(p.name)}</b><div class="fb"><i style="width:${pc}%" class="${ok?'ok':''}"></i></div></div><span class="fp">${ok?'✅':pc+'%'}</span><span class="fs${p.streak?'':' dim'}">🔥${p.streak}</span></div>`}).join('')}`}
+  return `<div class="fr${p.id===String(S.me.id)?' me':''}">${ava(p.look,30)}<div class="fn"><b>${esc(p.name)}${p.earned!=null?`<em class="fe">+${Math.round(p.earned)} ₴</em>`:''}</b><div class="fb"><i style="width:${pc}%" class="${ok?'ok':''}"></i></div></div><span class="fp">${ok?'✅':pc+'%'}</span><span class="fs${p.streak?'':' dim'}">🔥${p.streak}</span></div>`}).join('')}`}
 function renderTop(){try{renderFam()}catch(e){}const me=S.me,w=S.farm.week,done=w[w.length-1].ok,mp=P(me.id);
  $('hava').innerHTML=ava(mp.look,40);$('hname').innerHTML=nm(mp);$('httl').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('hava').onclick=styleSheet;$('hst').textContent=me.streak;
  $('flame2').classList.toggle('dim',!done);
@@ -1619,8 +1619,9 @@ function raceSheet(){const C=S.contest;if(!C)return;const wk=[...C.week].sort((a
 // ===================== ⚡ boosts
 function bleft(u){const l=Math.max(0,u-(Date.now()+OFF)),h=Math.floor(l/3600000),m=Math.floor(l%3600000/60000);return h?h+' год '+m+' хв':m+' хв'}
 function renderBoosts(){const B=S.boosts||[];
- $('boosts').innerHTML=B.map(b=>`<div class="card bst ${b.until?'on':''}"><div class="e">${b.icon}</div><div class="tx"><b>${b.label}${b.price<b.base?`<span class="sale">−${b.base-b.price} 💎</span>`:''}</b><small>${b.desc}</small></div>
-  ${b.until&&!b.canBuy?`<div class="act">діє ще<br>${bleft(b.until)}</div>`:`<button class="buy" data-b="${b.key}" ${S.me.gems<b.price?'disabled':''}>${b.until?'+24 год · ':''}${b.price<b.base?`<span class="old">${b.base}</span>`:''}${b.price} 💎</button>`}</div>`).join('');
+ $('boosts').innerHTML=B.map(b=>{const d=b.price-b.base,tag=d<0?`<span class="sale">−${-d} 💎</span>`:d>0?`<span class="sale up">+${d} 💎</span>`:'';
+  return `<div class="card bst ${b.until?'on':''}"><div class="e">${b.icon}</div><div class="tx"><b>${b.label}${tag}</b><small>${b.desc}</small></div>
+  ${!b.canBuy?`<div class="act">${b.note||(b.until?'діє до<br>кінця дня':'')}</div>`:`<button class="buy" data-b="${b.key}" ${S.me.gems<b.price?'disabled':''}>${b.until&&b.key==='hunt'?'+24 год · ':''}${b.price} 💎</button>`}</div>`}).join('');
  $('boosts').querySelectorAll('.buy').forEach(x=>x.onclick=async()=>{const b=B.find(y=>y.key===x.dataset.b);
   if(!(await confirmTG(`${b.icon} ${b.label} за ${b.price} 💎?`)))return;hap('heavy');const r=await act('boost',{key:b.key});if(r&&r.ok){hap('ok');confetti()}});
  $('hbst').innerHTML=B.filter(b=>b.until).map(b=>`<span>${b.icon}</span>`).join('')}
@@ -2202,7 +2203,8 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
   quests:[['cr','CR',2.69,0,1,0,0,0,1],['gr','GR',2.69,0,1,0,0,0,1],['halcy','Halcyona',2.35,10.42,3,0,12000,8000,1],['ws','WS',2.69],['aegis','Aegis',2.69],['rd','RD',9.09,null,1,400,0,7000,1]].map(x=>({id:x[0],label:x[1],uah:x[2],first:x[3]||null,max:x[4]||1,gold:x[5]||0,chest:x[6]||0,gs:x[7]||0,sch:!!x[8]}))}},
  treats:{orders:[],items:[['chips','Чіпси «Розумний вибір» зі смаком шашлику','60 г',18.9],['yogurt','Йогурт «Ростишка» банан','115 г',18.9],['papita','Печиво Papita з кокосом і драже','33 г',15.3],['2crack','Крекер Roshen 2 Crack з шоколадом','190 г',64.7],['kashtan','Морозиво «Каштан»','75 г',21.9],['milkaoreo','Шоколад Milka & Oreo','37 г',32.3],['jelly','Желе «Злагода» вишня','120 г',24.4],['juice','Сік Seniorik мультифруктовий','200 мл',16.7]].map(x=>({id:x[0],name:x[1],w:x[2],price:x[3],img:'img/treats/'+x[0]+'.jpg'}))},
  shop:{season:null,rise:30,resting:4,items:[{id:'ice',icon:'🍦',label:'Морозиво',open:true,price:40,times:0},{id:'cart',icon:'🎬',label:'Мультик +30 хв',open:true,price:33,times:1},{id:'toy',icon:'🧸',label:'Нова іграшка',open:true,price:90,times:0},{id:null,open:false,need:12,price:60},{id:null,open:false,need:14,price:80}],food:{price:1,pack:10,packN:12}},
- people:[{id:'2',name:'Марія',look:{av:'🦄',bg:'rose',fr:'rainbow',ti:'Королева грядок'},done:28,norm:40,streak:17},{id:'1',name:'Тато',look:{av:'🐻',bg:'sky',fr:'gold',ti:''},owner:true,done:152,norm:130,streak:23},{id:'3',name:'Таня',look:{av:'🌸',bg:'sand',fr:'none',ti:''},done:0,norm:30,streak:0}],
+ boosts:[{key:'shield',icon:'🛡',label:'Фух, не сьогодні…',price:50,base:50,desc:'купони інших до кінця дня згорають. Один на всю ферму: хто перший — у того 🛡 біля аватарки',until:0,canBuy:false,note:'🛡 має Тато'},{key:'easy',icon:'😴',label:'Узаконити лінощі',price:31,base:30,desc:'Підкупити Пана врожайчика, щоб він зарахував 13 грн у норму. До 3 на день · сьогодні 1/3',until:1,canBuy:true},{key:'hunt',icon:'🐾',label:'Разом на полювання!',price:23,base:25,desc:'24 год: прогулянка −½ ситості, а коли гуляє чужий улюбленець — твій іде з ним (½ прогулянки + 💎)',until:0,canBuy:true}],
+ people:[{id:'2',name:'Марія',look:{av:'🦄',bg:'rose',fr:'rainbow',ti:'Королева грядок'},done:28,norm:40,streak:17,earned:34},{id:'1',name:'Тато',look:{av:'🐻',bg:'sky',fr:'gold',ti:'',shield:true},owner:true,done:152,norm:130,streak:23,earned:171},{id:'3',name:'Таня',look:{av:'🌸',bg:'sand',fr:'none',ti:''},done:0,norm:30,streak:0,earned:0}],
  looks:{av:['🙂','🐱','🐶','🦄','🧚','🐲','👑','🔮'].map((k,i)=>({key:k,price:i<3?0:15+i*5,own:i<4})),bg:['sand','sky','mint','rose','ocean','sunset','galaxy','gold'].map((k,i)=>({key:k,label:k,price:i<2?0:15+i*8,own:i<2||k==='rose'})),fr:['none','silver','gold','rainbow','fire','stars'].map((k,i)=>({key:k,label:k,price:[0,30,60,120,150,200][i],own:i===0||k==='rainbow'})),ti:[['','Без титулу'],['farmer','Фермерка'],['queen','Королева грядок'],['legend','Легенда ферми']].map((x,i)=>({key:x[0],label:x[1],price:[0,0,50,150][i],own:i<3}))},
  trades:[{id:'t1',other:'1',sent:true,mine:true,theyAgreed:true,give:[{key:'gem',n:5,icon:'💎',label:'Кристали',unit:'💎',pct:null}],get:[{key:'uah',n:10,icon:'💰',label:'Гривні',unit:'грн',pct:null}],myHave:[{key:'gem',n:67,icon:'💎',label:'Кристали',unit:'💎',step:1},{key:'uah',n:533,icon:'💰',label:'Гривні',unit:'грн',step:1}],theirHave:[{key:'uah',n:900,icon:'💰',label:'Гривні',unit:'грн',step:1}]}],
  house:{beta:true,pet2:{name:'Бусінка',female:true,lvl:3,laps:2,need:4,lapsAll:6,walks:1,walksMax:2,fed:64,min:50,hunger:34,walkGems:2,walkCare:12,walkCost:15,dbl:0,food:3,foodGems:2,foodFed:10,meat:1,meatFed:15,careCost:10,gems:67,
