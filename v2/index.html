@@ -815,7 +815,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1132';
+const APP_VER='01.12.1133';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1652,6 +1652,10 @@ let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
 const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
+// fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
+function hFit(){const s=document.querySelector('#houseview .hroom');if(!s)return;const w=s.parentNode.clientWidth;if(!w){s.style.width=s.style.height='';return}
+ const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=innerHeight-top-(nv?nv.offsetHeight:0)-10,k=Math.min(w/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}
+addEventListener('resize',()=>{try{hFit()}catch(e){}});
 function hPos(H,k){const L=HLAY[k]||{l:40,b:10},p=(RM&&RM.pos[k])||(H.pos||{})[k];return p||{x:L.l,y:L.hang?L.t:L.b}}
 function hZ(k,P){const L=HLAY[k]||{};return L.flat?1:L.hang?40:Math.round(30-P.y)+2} // nearer the front → drawn on top
 function hSlot(H,key){const [r,sl]=key.split(':'),room=H.rooms.find(x=>x.id===r);return {room,slot:room&&room.slots.find(x=>x.id===sl)}}
@@ -1671,7 +1675,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   ${H.beta?`<div class="hbeta2"><button id="htest">🧪 Норма виконана (+1 🧩)</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: кожне натискання — ніби ще один день із закритою нормою</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
- {const s=document.querySelector('#houseview .hroom');if(s){const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=innerHeight-top-(nv?nv.offsetHeight:0)-10,k=Math.min(s.parentNode.clientWidth/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}}
+ hFit();
  document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>hPick(el.dataset.hk));
  if($('htest'))$('htest').onclick=async()=>{hap('medium');await act('house',{op:'test'})};
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будиночок і пазли в беті?'))await act('house',{op:'reset'})}}
@@ -1790,7 +1794,7 @@ let armed=false;function musicArm(){if(musT||armed)return;armed=true;const go=()
 function musicToggle(){const on=!musicOn();try{localStorage.setItem('music',on?'1':'0')}catch(e){}$('musb').textContent=on?'🔊':'🔇';hap('light');if(on)musicStart();else musicStop()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)musicStop();else if(musicOn()&&S&&S.winter&&S.winter.design)musicArm()});
 // ===================== tabs
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');if(RM&&b.dataset.v!=='house')rmClose();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{hap('light');if(b.dataset.v==='house')setTimeout(()=>{try{hFit()}catch(e){}},0);if(RM&&b.dataset.v!=='house')rmClose();document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v_'+b.dataset.v));scrollTo(0,0);if(b.dataset.v==='tree'&&S)safe(renderTree);if(S)safe(renderTreats);});
 // ===================== demo (outside Telegram)
 let D=null;
