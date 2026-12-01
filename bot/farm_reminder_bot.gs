@@ -963,7 +963,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1903'; // set by bump.sh on every push
+const BOT_VER = '01.12.1904'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4101,7 +4101,7 @@ function appApi(e) {
       else if (body.action === 'gemx') gemExchange(st, user, String(a.n), q, noop, true);
       else if (body.action === 'use') { if (useCoupon(st, user, String(a.item), q)) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
-      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now);
+      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
       else if (body.action === 'task') { const t = taskDef(String(a.id)); if (!t) q.out.push('Такого завдання немає'); else doTask(st, user, String(a.id), id, q, noop, a); }
       else if (body.action === 'item') { // 🎒 use something from the inventory
         const w = String(a.what || '');
@@ -4159,7 +4159,7 @@ function appApi(e) {
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = { narcissus: '🌼', mr: '🌿', tc: '🌵' };
-function appHarvest(st, user, k, crop, q, now) {
+function appHarvest(st, user, k, crop, q, now, daru) {
   if (!KINDS[k] || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now);
   st._cut = 0; st._early = 0; st._hgem = 0;
@@ -4184,11 +4184,12 @@ function appHarvest(st, user, k, crop, q, now) {
     '\n\n📊 Сьогодні:\n' + earnedLines(st, today(st, now)));
   checkAch(st, String(user.id));
   const ask = petAfterHarvest(st, String(user.id), [k], normHit, now);
-  if (ask) q.view = { text: ask.text, kb: ask.kb }; // asked right in the app
+  if (ask && daru && (st.petAsk || {})[String(user.id)]) { delete st.petAsk[String(user.id)]; const w = petWalk(st, String(user.id), now); q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); } // from the walk window: in Daru for sure, no question
+  else if (ask) q.view = { text: ask.text, kb: ask.kb }; // asked right in the app
   const hpay = st._hpay || 0; delete st._hpay;
   if (hpay) q.out.push('+' + hpay + ' 💎 за збір (замість ' + money(r) + ' грн)');
   else q.out.push('+' + reward + ' грн' + (gems + hgem + early ? ' · +' + money(gems + hgem + early) + ' 💎' : '') + (normHit ? ' · 🎯 норму виконано!' : ''));
-  q.res = { uah: hpay ? 0 : reward, gems: money(gems + hgem + early + hpay), norm: normHit, view: q.view ? appView(q.view) : null };
+  q.res = { walk: q.walk || null, uah: hpay ? 0 : reward, gems: money(gems + hgem + early + hpay), norm: normHit, view: q.view ? appView(q.view) : null };
 }
 // 🐾 a bot screen for the app: text + the buttons it has (the app sends pet:* buttons back as action 'pet')
 function appView(v) {

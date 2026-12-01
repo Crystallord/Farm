@@ -629,7 +629,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hwalkb.go{background:#2fb45c;color:#fff;box-shadow:0 3px 0 #1f7a3f;animation:wig 1.4s infinite}
 .wwarn{background:#fff1e0;border-radius:12px;padding:8px 10px;font-weight:900;font-size:13px;color:#b0542a}
 .wsteps{margin:8px 0 12px;padding-left:22px;font-weight:800;font-size:14px;line-height:1.5}
-.wrt{text-align:center;font:900 15px Nunito,sans-serif;letter-spacing:2px;color:var(--mute);margin:4px 0 6px}.wrw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrw div{background:#fff7ee;border-radius:18px;padding:14px 6px;text-align:center}.wrw b{display:block;font-size:30px;font-weight:900}
+.wrt{text-align:center;font:900 15px Nunito,sans-serif;letter-spacing:2px;color:var(--mute);margin:4px 0 6px}.wrw{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wrw div{background:#fff7ee;border-radius:18px;padding:14px 6px;text-align:center}.wrw b{display:block;font-size:30px;font-weight:900}.wrw small{color:var(--mute);font-weight:800;font-size:11px}.wrw.w3{grid-template-columns:repeat(3,1fr)}.wrw.w3 b{font-size:22px}
 .hpchip{position:absolute;left:4.5%;top:12%;z-index:5;border:0;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;padding:5px 9px;font:900 12.5px Nunito,sans-serif;color:var(--ink);text-align:left;cursor:pointer}.hpchip small{display:block;font-size:11px;color:var(--mute);letter-spacing:0}
 .fbar span,.fbar b{white-space:nowrap}.fbar .hcb{flex:1 1 auto!important;min-width:0}.fbar{display:flex;align-items:center;gap:8px;margin:8px 0 12px;font-weight:900;font-size:13px}.fbar .hcb{flex:1}
 .fopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.fo{border:0;border-radius:18px;background:#fff7ee;box-shadow:0 3px 0 #f0dcc0;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Nunito,sans-serif;color:var(--ink);cursor:pointer}
@@ -885,7 +885,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1903';
+const APP_VER='01.12.1904';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1017,7 +1017,7 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
  $('once').innerHTML=S.farm.once.map(o=>`<button class="ob" id="o_${o.id}"><span class="e">${o.icon}</span><span class="n">${o.name}</span><span class="r">+${fmt(o.uah)} ₴ · +${fmt(o.gem)} 💎</span><span class="x">↺ таймер «Грядки»</span></button>`).join('');
  for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=()=>harvest(Object.assign({},o,{kind:'beds',crop:o.id}),el,true);
   el.onpointerenter=()=>preview(o.uah);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(o.uah)}}
-async function harvest(c,el,once){
+async function harvest(c,el,once,daru){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
  hap('heavy');const before=S.me.done,norm=S.me.norm;
@@ -1025,10 +1025,11 @@ async function harvest(c,el,once){
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
    if(resp.state){apply(resp.state);hap('medium');bump($('uah'));if(before<norm&&resp.state.me.done>=norm)celebrate()}};
  fly(el,$('rb'),'🪙',6,finish);fly(el,$('uah'),'₴',4);fly(el,$('gem'),'💎',3);
- resp=await act('harvest',once?{kind:'beds',crop:c.crop}:{kind:c.id});
+ resp=await act('harvest',once?{kind:'beds',crop:c.crop}:daru?{kind:c.id,daru:true}:{kind:c.id});
  if(!resp||resp.error){render();return}
  landed++;finish();landed--; // response may come after the coins landed
  if(resp.res&&resp.res.view)setTimeout(()=>botView(resp.res.view),900)
+ if(resp.res&&resp.res.walk)setTimeout(()=>{sheet(`<div style="text-align:center"><div style="font-size:54px">🐾</div><p style="font-size:15px;font-weight:800;white-space:pre-line">${resp.res.walk.replace(/<[^>]+>/g,'')}</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`);SFX.done();try{petGo('door')}catch(e){}},700)
 }
 function celebrate(){hap('ok');const f=$('flame');f.classList.remove('dim');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  toast('🔥 Норму виконано! '+S.me.streak+' '+plural(S.me.streak,['день','дні','днів'])+' поспіль');confetti()}
@@ -1858,13 +1859,15 @@ const wormsCrop=()=>(S.farm&&S.farm.crops||[]).find(c=>c.id==='plots');
 function walkBtn(){const c=wormsCrop(),l=c?leftMs(c):0;return `<button class="hwalkb${l?'':' go'}" id="hwalkb"><span>🐾</span><small>${l?left(l/60000):'Гуляти!'}</small></button>`}
 setInterval(()=>{try{const b=$('hwalkb');if(b&&document.body.classList.contains('vhouse')){const c=wormsCrop(),l=c?leftMs(c):0;b.querySelector('small').textContent=l?left(l/60000):'Гуляти!';b.classList.toggle('go',!l)}}catch(e){}},30000);
 function walkSheet(){const P=S.house.pet2,c=wormsCrop(),l=c?leftMs(c):0,G=S.me.harvGem,k=S.me.gemPerUah||2,fem=S.me.female,pf2=(m,f)=>P.female?f:m;
- const harv=c?(G?`+${Math.round(c.uah*k+(c.gem||0))} 💎`:`+${fmt(c.uah)} ₴`):'—',hungry=P.fed<P.min;
+ const hungry=P.fed<P.min,tg=Math.round((G&&c?c.uah*k:0)+(c&&c.gem||0)+P.walkGems);
  sheet(`<div style="text-align:center"><img src="img/house/dog_stand_${(S.house.open||{})['pet:dog']||'v1'}.png?w7" style="height:90px"></div>
   <h3 style="text-align:center">🐾 ${esc(P.name)} ${pf2('засумував','засумувала')} і хоче на прогулянку з тобою!</h3>
   ${hungry?`<p class="wwarn">🥺 Спершу нагодуй — треба ${P.min}% ситості (зараз ${P.fed}%). Натисни на миску 🥣</p>`:''}
-  <ol class="wsteps"><li>${l?`Дочекайся хробаків — ще <b>${left(l/60000)}</b>`:'Хробаки вже <b>готові</b>!'}</li><li>У грі перетворись у <b>дару</b> 🐾</li><li>Збери хробаків чи бандли</li><li>Натисни «Зібрати» тут і відповідай <b>«Так»</b> на «Ти ${fem?'була':'був'} в дару?»</li></ol>
-  <div class="wrt">НАГОРОДА:</div><div class="wrw"><div><b>+${P.walkGems} 💎</b></div><div><b>+${P.walkCare} 💛</b></div></div>
-  <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`)}
+  <ol class="wsteps"><li>${l?`Дочекайся хробаків — ще <b>${left(l/60000)}</b>`:'Хробаки вже <b>готові</b>!'}</li><li>У грі перетворись у <b>дару</b> 🐾</li><li>Збери хробаків чи бандли</li><li>Натисни <b>«Ми зібрали в дару!»</b></li></ol>
+  <div class="wrt">НАГОРОДА:</div><div class="wrw${G?'':' w3'}">${G?'':`<div><b>+${fmt(c?c.uah:0)} ₴</b><small>за збір</small></div>`}<div><b>+${tg} 💎</b><small>${G?'збір + знахідка':'знахідка'+(c&&c.gem?' + за збір':'')}</small></div><div><b>+${P.walkCare} 💛</b><small>турбота</small></div></div>
+  ${!l&&!hungry&&c?`<button class="do" id="wgo" style="width:100%;padding:13px;margin-top:12px">🐾 Ми зібрали в дару!</button>`:''}
+  <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
+ if($('wgo'))$('wgo').onclick=()=>{unsheet();const el=$('c_plots');harvest(c,el?el.querySelector('.xi'):$('hwalkb'),false,true)}}
 function feedSheet(){const P=S.house.pet2;hap('light');
  sheet(`<h3>🥣 Чим нагодувати цуценя?</h3><div class="fbar"><span>🍖 Ситість</span><div class="hcb big"><i style="width:${P.fed}%;background:linear-gradient(90deg,#ffd27a,#ff9a3d)"></i></div><b>${P.fed}%</b></div>
   <div class="fopts"><button class="fo" data-fk="meat" ${P.meat?'':'disabled'}><span>🍖</span><b>М'ясо на кісточці</b><small>+${P.meatFed} · від друзів</small><em>${P.meat?'є '+P.meat:'нема'}</em></button>
