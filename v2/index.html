@@ -595,12 +595,12 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pzg i.got{opacity:0;transform:scale(.6)}
 .hpz h4{margin:0;font-size:16px}.hpz small{display:block;color:var(--mute);font-weight:800;font-size:12px;margin-top:2px}
 .pzbar{display:flex;gap:4px;margin-top:8px}.pzbar s{flex:1;height:8px;border-radius:3px;background:#f3e6d4}.pzbar s.on{background:#ff8a3d}
-.scene{position:relative;width:100%;aspect-ratio:3/4;max-height:62vh;margin:0 auto;border-radius:20px;overflow:hidden;background:#ffd9c2;box-shadow:0 4px 0 #f0dcc0}
-.scene .wall{position:absolute;inset:0 0 30% 0;background:#ffd2b8}
-.scene .win{position:absolute;left:10%;top:9%;width:30%;height:24%;background:#bfe6ff;border:7px solid #fff;border-radius:10px}
-.scene .win:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
-.scene .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
-.scene .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hroom{position:relative;width:min(100%,calc(64vh*679/1001));aspect-ratio:679/1001;margin:0 auto;border-radius:20px;overflow:hidden;background:#ffd9c2;box-shadow:0 4px 0 #f0dcc0}
+.hroom .wall{position:absolute;inset:0 0 30% 0;background:#ffd2b8}
+.hroom .win{position:absolute;left:10%;top:9%;width:30%;height:24%;background:#bfe6ff;border:7px solid #fff;border-radius:10px}
+.hroom .win:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
+.hroom .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
+.hroom .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hroom.hasbg .wall,.hroom.hasbg .win,.hroom.hasbg .floor{display:none}
 .slot{position:absolute;display:grid;place-items:center;cursor:pointer}
 .slot .art{font-size:min(16vw,72px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}.slot img.art{width:100%;height:auto}
 .lockb{display:flex;flex-direction:column;align-items:center;background:rgba(255,255,255,.5);border:2px dashed rgba(120,80,40,.3);border-radius:12px;padding:2px 7px;font-size:18px;opacity:.85}.lockb small{font:900 10.5px Nunito,sans-serif;color:rgba(90,60,30,.75);white-space:nowrap}
@@ -798,7 +798,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1043';
+const APP_VER='01.12.1045';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1645,7 +1645,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   <div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim" style="width:100%;margin-top:10px;padding:11px">🎁 Відкрити: '+nx.slot.name+'</button>':''}</div></div>`
   :`<div class="card" style="padding:16px;text-align:center;font-weight:900">🎉 Кімнату заповнено! Наступна кімната — скоро</div>`;
  const room=H.rooms[0];
- const scene=`<div class="scene"><img class="bgimg" src="img/house/${room.id}_bg.png" alt="" onerror="this.remove()"><div class="wall"></div><div class="win"></div><div class="floor"></div>
+ const scene=`<div class="hroom"><img class="bgimg" src="img/house/${room.id}_bg.png" alt="" onload="this.parentNode.classList.add('hasbg')" onerror="this.remove()"><div class="wall"></div><div class="win"></div><div class="floor"></div>
   ${room.slots.map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},st=`left:${L.l}%;bottom:${L.b}%;width:${L.w}%`;
    if(!(k in H.open))return `<div class="slot" style="${st};aspect-ratio:1.6;pointer-events:none"><span class="lockb">${sl.icon}<small>🔒 ${sl.name}</small></span></div>`;
    if(!H.open[k])return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
