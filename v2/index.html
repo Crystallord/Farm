@@ -772,7 +772,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=false; // 1.12.2026: no beta
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.0833';
+const APP_VER='01.12.0919';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1027,7 +1027,7 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
  const all=[];
  for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now-15*60000)continue; // ended up to 15 min ago: still in "Готово зараз" to mark it done
   const sv=w.srv||'am';const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
-  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah),0);all.push({w,q,chs,v})}
+  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*kSrv(ch),0);all.push({w,q,chs,v})}
  for(const r of all){const sv=r.w.srv||'am';if(r.w.e>now&&!((game==='am'||game==='asia')&&sv!==game))rows.push(r)}
  const rdy=[],seenR={};for(const r of [...all].filter(r=>r.w.s-now<=10*60000).sort((a,b)=>(a.w.e<=now)-(b.w.e<=now)||a.w.s-b.w.s)){const k=r.q.id+(r.w.srv||'am');if(!seenR[k]){seenR[k]=1;rdy.push(r)}}
  const live=rows.filter(r=>r.w.s-now<=10*60000),later=rows.filter(r=>r.w.s-now>10*60000&&r.w.s-now<24*3600000);
@@ -1069,7 +1069,8 @@ function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');if(qid){c
 function incMine(){const I=S.tasks.inc;IQ.chars=new Set();const q=incQ();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine)&&chOk(I.mine,IQ.t.id,q))IQ.chars.add(I.mine)}
 function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.find(x=>x.id===IQ.quest):null}
 function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:false} // the autofarm can run several times a day
-function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){if(!q)u+=I.auto;else u+=q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah}return +u.toFixed(2)}
+const kSrv=ch=>chInfo(ch).srv==='asia'?(S.tasks.inc.kAsia||1):1; // Asia gold sells cheaper
+function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){u+=(!q?I.auto:q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*kSrv(ch)}return +u.toFixed(2)}
 function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const a=$('ipu'),b=$('ipg');if(!a)return;if(first){a.textContent=fmt(v);b.textContent=fmt(+(v*I.rate).toFixed(2))}else{roll(a,v);roll(b,+(v*I.rate).toFixed(2))}
  $('ipn').textContent=fmt(v);document.querySelectorAll('#ipay button').forEach(x=>x.disabled=!on);$('ipay').classList.toggle('off',!on)}
