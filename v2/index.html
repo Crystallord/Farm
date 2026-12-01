@@ -673,6 +673,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pzimg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pzimg polygon{fill:none;stroke:#c9b6e8;stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}.pzimg polygon.ok{stroke:transparent}
 .pzq{position:absolute;transform:translate(-50%,-50%);font:900 26px Nunito,sans-serif;color:#9b86c9;transition:opacity 2s,transform 2s}.pzq.clear{opacity:0;transform:translate(-50%,-90%) scale(1.6)}
 .pzn{display:block;text-align:center;color:var(--mute);font-weight:800;margin:6px 0}
+.hsw{position:relative}.hmail{position:absolute;z-index:55;width:var(--mw,64px);padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 3px 0 rgba(150,100,60,.25));transform-origin:50% 100%}.hmail img{width:100%;display:block}.hmail.ready{animation:mready 1.4s infinite}.hmail.ready:after{content:'';position:absolute;right:2%;top:2%;width:12px;height:12px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px #fff}
 .hmus{position:absolute;right:8px;bottom:8px;z-index:50;width:38px;height:38px;border:0;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 0 #f0dcc0;font-size:17px;display:grid;place-items:center;cursor:pointer}
 .slot.drag{touch-action:none;cursor:grab}.slot.drag.sel:after,.slot.held:after{content:'';position:absolute;inset:-4px;border:2px dashed rgba(255,138,61,.55);border-radius:12px;pointer-events:none}.slot.held{cursor:grabbing;filter:drop-shadow(0 8px 6px rgba(0,0,0,.2))}.slot.held:after{border-color:#ff8a3d}
 .rmp{position:fixed;inset:0;z-index:95;background:#fff7ec;display:flex;flex-direction:column;padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
@@ -889,7 +890,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.2118';
+const APP_VER='02.12.0006';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1729,7 +1730,7 @@ async function buySheet(o){sheet(`<h3>🏡 «${o.name}»</h3><p>Рахую, що
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
-const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:15,t:42,w:12,wall:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
+const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w20" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
 let VIS=null,GPET=null,GG=0,LIVE=null,GSNIFF=false;
@@ -2018,7 +2019,7 @@ setInterval(async()=>{try{if(!S||!S.house||!S.house.dog||VIS||RM||!document.body
  else if(!g&&LIVE&&++LMISS>=2){const gg=++GG;await gWalk(1,13,gg);const e=gEl();e&&e.remove();LIVE=null;GPET=null;petSay('Бувай! Приходь ще 👋',2400)}}catch(e){}},20000);
 let hPre=false;function hPreload(H){if(hPre)return;hPre=true;['stand','walk','sleep','sit'].forEach(p=>['v1','v2','v3','v4','v5','v6','v7'].forEach(c=>{const i=new Image();i.src=`img/house/dog_${p}_${c}.png?w20`}));H.rooms.forEach(r=>r.slots.forEach(sl=>sl.looks.forEach(l=>{const i=new Image();if(sl.id==='dog'||(!sl.pieces&&sl.id!=='walls'&&l.id==='v1'))return;i.src=`img/house/${r.id}_${sl.id}_${l.id}.png?w20`})))}
 function hFit(){const s=document.querySelector('#houseview .hroom');if(!s)return;const w=s.parentNode.clientWidth;if(!w){s.style.width=s.style.height='';return}
- const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-10-(($('hcare')&&!VIS)?$('hcare').offsetHeight+8:0),k=Math.min(w/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}
+ const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-10-(($('hcare')&&!VIS)?$('hcare').offsetHeight+8:0),m=$('hmail'),k=Math.min(w/765,Math.max(260,av-(m?60:0))/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px';if(m){const mw=Math.round(765*k*.2);m.style.setProperty('--mw',mw+'px');m.style.left=(s.offsetLeft+mw*.08)+'px';m.style.top=(s.offsetTop+1024*k-mw*1.44*.5)+'px'}}
 addEventListener('resize',()=>{try{hFit()}catch(e){}});
 function hPos(H,k){const L=HLAY[k]||{l:40,b:10},p=(RM&&!VIS&&RM.pos[k])||(H.pos||{})[k];return p||{x:L.l,y:(L.hang||L.wall)?L.t:L.b}}
 function hZ(k,P){const L=HLAY[k]||{};return L.flat?1:L.wall?2:L.hang?40:Math.round(30-P.y)+2} // nearer the front → drawn on top
@@ -2033,12 +2034,12 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  hPreload(H);
  const room=H.rooms[0],HV=VIS?VIS.h:H,V=k=>RM&&k in RM.prev?RM.prev[k]:HV.open[k];
  const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_v1.jpg?w20" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['walls','roof','bone','floor','frames'].map(z=>{const v=V(room.id+':'+z)||(z==='bone'?'v1':'');return v&&(v!=='v1'||z==='bone')?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w20" alt="">`:''}).join('')}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}</div><button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div>${H.pet2&&H.pet2.ask&&!VIS?`<div class="hwalk"><b>🐾 Ти ${S.me.female?'була':'був'} в дару? Це прогулянка!</b><div><button id="hwy">Так! +${H.pet2.walkGems} 💎</button><button id="hwn">Ні</button></div></div>`:''}${H.pet2&&!VIS&&!H.pet2.ask&&H.pet2.walks<H.pet2.walksMax?walkBtn():''}${H.pet2?`<button class="hpchip" id="hpet">🐾 ${esc(H.pet2.name)} · ${H.pet2.lvl} рів.<small>${pawsHTML(H.pet2)} · 🍖 ${H.pet2.fed}%</small></button>`:''}<button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}${H.care&&H.dog?`<button class="rmb ${(H.friends||[]).length?'rmb3':'rmb2'}" id="hcare">💛 Турбота${careTodo(H)?`<b class="cdot">${careTodo(H)}</b>`:''}</button>`:''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
-  ${room.slots.filter(sl=>(sl.pieces||sl.bones)&&(room.id+':'+sl.id) in HV.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(HV,k),st=`left:${P.x}%;${(L.hang||L.wall)?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
+  ${room.slots.filter(sl=>(sl.pieces||sl.bones)&&sl.id!=='mail'&&(room.id+':'+sl.id) in HV.open).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},P=hPos(HV,k),st=`left:${P.x}%;${(L.hang||L.wall)?'top':'bottom'}:${P.y}%;width:${L.w}%;z-index:${hZ(k,P)};--sy:${L.sy||1}`;
    if(!V(k))return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}${k==='pet:mail'&&!VIS&&!RM&&mailReady()?' ready':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}</div>`}).join('')}</div>`;
  if(RM){rmPanel(room,scene);{const sc=document.querySelector('#rmp .hroom');if(sc){const s=PSPR.stand;sc.insertAdjacentHTML('beforeend',`<div class="hpet" style="left:${PET.x}%;bottom:${Math.min(PET.y,20)}%;width:${PW}%;z-index:45;pointer-events:none"><img src="${petSrc('stand')}" style="transform:scaleX(${PET.dir})"></div>`)}}{const w=document.querySelector('#rmp .rmw'),s=w.querySelector('.hroom'),k=Math.min(w.clientWidth/765,w.clientHeight/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}document.querySelectorAll('#rmp [data-hk]').forEach(hDrag);return}rmClose(true);
  if(!VIS&&!H.dog){adoptView(H,room);return}
- $('houseview').innerHTML=`${scene}
+ $('houseview').innerHTML=`<div class="hsw">${scene}${!VIS&&H.open['pet:mail']?`<button class="hmail${mailReady()?' ready':''}" id="hmail" aria-label="Поштова скринька"><img src="img/house/pet_mail_v1.png?w21" alt=""></button>`:''}</div>
   ${H.beta&&!VIS?`<div class="hbeta2"><button id="hnorm">🧩 Норма виконана</button><button id="htest">🎁 Декор</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: «Норма виконана» — +1 шматочок, ніби новий день; «Декор» — одразу наступний предмет</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
@@ -2049,6 +2050,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hwn'))$('hwn').onclick=async()=>{hap('light');await act('pet',{data:'pet:nodar'})};
  if(CDRAW)careOpen(true);
  document.querySelectorAll('#houseview [data-ca]').forEach(b=>b.onclick=()=>{const a=b.dataset.ca;if(a==='give')return boneSheet();if(a==='visit')return $('hvis')&&$('hvis').click();careDo(a)});
+ if($('hmail'))$('hmail').onclick=()=>{hap('light');mailTap()};
  if($('hmus'))$('hmus').onclick=e=>{e.stopPropagation();hMusicToggle()};
  if($('hvis'))$('hvis').onclick=()=>{hap('light');sheet(`<h3>🚪 У гості</h3><p>До кого підемо з цуценям?</p>${H.friends.map(f=>`<button class="ghostb" style="display:block;width:100%;margin:6px 0;background:#fff7ee;color:var(--ink)" data-vu="${f.id}">🏠 ${esc(f.name)}</button>`).join('')}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
   $('sheet').querySelectorAll('[data-vu]').forEach(b=>b.onclick=async()=>{unsheet();const r=await act('house',{op:'visit',uid:b.dataset.vu});if(r&&r.res&&r.res.h){VIS={uid:r.res.uid,name:r.res.name,h:Object.assign({rooms:H.rooms},r.res.h)};GPET=null;GSNIFF=true;LIVE=null;renderHouse();scrollTo(0,0);clearInterval(VPING);VPING=setInterval(()=>{if(VIS)try{call('house',{op:'ping',uid:VIS.uid})}catch(e){}else clearInterval(VPING)},25000)}})};
