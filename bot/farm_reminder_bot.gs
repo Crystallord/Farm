@@ -977,7 +977,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.2042'; // set by bump.sh on every push
+const BOT_VER = '01.12.2051'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4487,7 +4487,7 @@ function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫
 function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; }
 function houseLive(st, id) { // who is visiting me right now (pinged in the last 70 s)
   const h = houseOf(st, id), now = Date.now();
-  return { guests: (h.guests || []).filter(function (e) { return e.id !== id && now - e.at < 70000; }).map(function (e) { return { id: e.id, name: e.name, dname: e.dname || e.name, female: !!e.female, coat: e.coat || 'v1' }; }) };
+  return { guests: (h.guests || []).filter(function (e) { return e.id !== id && now - e.at < 70000; }).map(function (e) { const pe = petOf(st, e.id); return { id: e.id, name: e.name, dname: e.dname || e.name, female: !!e.female, coat: e.coat || 'v1', lvl: petOk(pe) ? pe.lvl || 1 : 1 }; }) };
 }
 function houseState(st, id) {
   if (!houseOn()) return null;
