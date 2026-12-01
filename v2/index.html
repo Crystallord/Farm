@@ -595,11 +595,12 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pzg i.got{opacity:0;transform:scale(.6)}
 .hpz h4{margin:0;font-size:16px}.hpz small{display:block;color:var(--mute);font-weight:800;font-size:12px;margin-top:2px}
 .pzbar{display:flex;gap:4px;margin-top:8px}.pzbar s{flex:1;height:8px;border-radius:3px;background:#f3e6d4}.pzbar s.on{background:#ff8a3d}
-.hroom{position:relative;width:min(100%,calc(64vh*679/1001));aspect-ratio:679/1001;margin:0 auto;border-radius:20px;overflow:hidden;background:#ffd9c2;box-shadow:0 4px 0 #f0dcc0}
+.hroom{position:relative;width:min(100%,calc(64vh*765/1024));aspect-ratio:765/1024;margin:0 auto;border-radius:20px;overflow:hidden;background:#ffd9c2;box-shadow:0 4px 0 #f0dcc0}
 .hroom .wall{position:absolute;inset:0 0 30% 0;background:#ffd2b8}
 .hroom .win{position:absolute;left:10%;top:9%;width:30%;height:24%;background:#bfe6ff;border:7px solid #fff;border-radius:10px}
 .hroom .win:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
 .hroom .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
+.wallb{position:absolute;right:10px;top:10px;z-index:5;border:0;width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 0 #f0dcc0;font-size:20px;cursor:pointer}
 .hroom .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hroom.hasbg .wall,.hroom.hasbg .win,.hroom.hasbg .floor{display:none}
 .slot{position:absolute;display:grid;place-items:center;cursor:pointer}
 .slot .art{font-size:min(16vw,72px);line-height:1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}.slot img.art{width:100%;height:auto}
@@ -798,7 +799,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1045';
+const APP_VER='01.12.1059';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1633,7 +1634,7 @@ async function buySheet(o){sheet(`<h3>🏡 «${o.name}»</h3><p>Рахую, що
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
-const HLAY={'pet:bed':{l:3,b:14,w:44},'pet:rug':{l:20,b:0,w:50},'pet:lamp':{l:75,b:26,w:21},'pet:toys':{l:57,b:15,w:25}}; // where items stand, % of the scene
+const HLAY={'pet:rug':{l:26,b:3,w:48,z:1},'pet:bed':{l:6,b:6,w:48,z:3},'pet:bowl':{l:63,b:7,w:20,z:3},'pet:lamp':{l:40,b:55,w:20,z:2}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 function hSlot(H,key){const [r,sl]=key.split(':'),room=H.rooms.find(x=>x.id===r);return {room,slot:room&&room.slots.find(x=>x.id===sl)}}
 function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.style.display=H?'':'none';{const n=[...document.querySelectorAll('.nav .tab')].filter(t=>t.style.display!=='none').length;document.querySelector('.nav .in').style.gridTemplateColumns=`repeat(${n},1fr)`}if(!H){return}
@@ -1645,12 +1646,12 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   <div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim" style="width:100%;margin-top:10px;padding:11px">🎁 Відкрити: '+nx.slot.name+'</button>':''}</div></div>`
   :`<div class="card" style="padding:16px;text-align:center;font-weight:900">🎉 Кімнату заповнено! Наступна кімната — скоро</div>`;
  const room=H.rooms[0];
- const scene=`<div class="hroom"><img class="bgimg" src="img/house/${room.id}_bg.png" alt="" onload="this.parentNode.classList.add('hasbg')" onerror="this.remove()"><div class="wall"></div><div class="win"></div><div class="floor"></div>
-  ${room.slots.map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},st=`left:${L.l}%;bottom:${L.b}%;width:${L.w}%`;
+ const scene=`<div class="hroom"><img class="bgimg" src="img/house/${room.id}_bg_${H.open[room.id+':walls']||'v1'}.jpg" alt="" onload="this.parentNode.classList.add('hasbg')" onerror="this.remove()"><button class="wallb" data-hk="${room.id}:walls">🎨</button><div class="wall"></div><div class="win"></div><div class="floor"></div>
+  ${room.slots.filter(sl=>sl.pieces).map(sl=>{const k=room.id+':'+sl.id,L=HLAY[k]||{l:40,b:10,w:20},st=`left:${L.l}%;bottom:${L.b}%;width:${L.w}%;z-index:${L.z||2}`;
    if(!(k in H.open))return `<div class="slot" style="${st};aspect-ratio:1.6;pointer-events:none"><span class="lockb">${sl.icon}<small>🔒 ${sl.name}</small></span></div>`;
    if(!H.open[k])return `<div class="slot pick" data-hk="${k}" style="${st};aspect-ratio:1.4"><span>✨ Обери<br>${sl.name}</span></div>`;
    return `<div class="slot" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,H.open[k],sl.icon)}</div>`}).join('')}</div>`;
- $('houseview').innerHTML=`<div class="sect" style="margin:2px 4px 0"><b>${room.icon} ${room.name}</b><small>${Object.values(H.open).filter(Boolean).length} з ${room.slots.length} предметів</small></div>${pz}${scene}
+ $('houseview').innerHTML=`<div class="sect" style="margin:2px 4px 0"><b>${room.icon} ${room.name}</b><small>${room.slots.filter(x=>x.pieces&&H.open[room.id+':'+x.id]).length} з ${room.slots.filter(x=>x.pieces).length} предметів</small></div>${pz}${scene}
   ${H.beta?`<div class="hbeta2"><button id="htest">🧪 Норма виконана (+1 🧩)</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: кожне натискання — ніби ще один день із закритою нормою</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>hPick(el.dataset.hk));
@@ -1658,7 +1659,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будиночок і пазли в беті?'))await act('house',{op:'reset'})}}
 function hPick(key){const H=S.house,{room,slot}=hSlot(H,key);if(!slot)return;hap('light');const cur=H.open[key];
  sheet(`<h3>${slot.icon} ${slot.name}</h3><p>Обери, який поставити. Інші варіанти з'являться пізніше, деякі — за кристали.</p><div class="lkp">${slot.looks.map(l=>{const own=l.free||H.own[key+':'+l.id];
-  return `<button data-l="${l.id}" class="${cur===l.id?'on':''}">${hArt(room.id,slot.id,l.id,slot.icon)}${l.name}<small>${cur===l.id?'✓ стоїть':own?'безкоштовно':l.price+' 💎'}</small></button>`}).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
+  return `<button data-l="${l.id}" class="${cur===l.id?'on':''}">${slot.id==='walls'?`<img class="art" src="img/house/${room.id}_bg_${l.id}.jpg" style="border-radius:10px">`:hArt(room.id,slot.id,l.id,slot.icon)}${l.name}<small>${cur===l.id?'✓ стоїть':own?'безкоштовно':l.price+' 💎'}</small></button>`}).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-l]').forEach(b=>b.onclick=async()=>{const l=slot.looks.find(x=>x.id===b.dataset.l),own=l.free||H.own[key+':'+l.id];unsheet();hap('heavy');await act('house',{op:own?'pick':'buy',key,look:l.id})})}
 function renderWinter(){const W=S.winter||{};const on=!!W.design;document.body.classList.toggle('winter',on);
  if(on&&!snowMade){snowMade=true;$('snowfall').innerHTML=[...Array(34)].map(()=>{const s=2+Math.random()*5;return `<i style="--x:${Math.random()*100}%;--s:${s}px;--o:${.5+Math.random()*.5};--t:${7+Math.random()*9}s;--d:-${Math.random()*14}s;--w:${(Math.random()-.5)*60}px"></i>`}).join('')}
@@ -1767,7 +1768,7 @@ function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',ge
  people:[{id:'2',name:'Марія',look:{av:'🦄',bg:'rose',fr:'rainbow',ti:'Королева грядок'}},{id:'1',name:'Тато',look:{av:'🐻',bg:'sky',fr:'gold',ti:''},owner:true}],
  looks:{av:['🙂','🐱','🐶','🦄','🧚','🐲','👑','🔮'].map((k,i)=>({key:k,price:i<3?0:15+i*5,own:i<4})),bg:['sand','sky','mint','rose','ocean','sunset','galaxy','gold'].map((k,i)=>({key:k,label:k,price:i<2?0:15+i*8,own:i<2||k==='rose'})),fr:['none','silver','gold','rainbow','fire','stars'].map((k,i)=>({key:k,label:k,price:[0,30,60,120,150,200][i],own:i===0||k==='rainbow'})),ti:[['','Без титулу'],['farmer','Фермерка'],['queen','Королева грядок'],['legend','Легенда ферми']].map((x,i)=>({key:x[0],label:x[1],price:[0,0,50,150][i],own:i<3}))},
  trades:[{id:'t1',other:'1',sent:true,mine:true,theyAgreed:true,give:[{key:'gem',n:5,icon:'💎',label:'Кристали',unit:'💎',pct:null}],get:[{key:'uah',n:10,icon:'💰',label:'Гривні',unit:'грн',pct:null}],myHave:[{key:'gem',n:67,icon:'💎',label:'Кристали',unit:'💎',step:1},{key:'uah',n:533,icon:'💰',label:'Гривні',unit:'грн',step:1}],theirHave:[{key:'uah',n:900,icon:'💰',label:'Гривні',unit:'грн',step:1}]}],
- house:{beta:true,pc:2,n:2,open:{},own:{},next:{key:'pet:bed',need:3},rooms:[{id:'pet',name:'Кімната улюбленця',icon:'🛏',slots:[{id:'bed',name:'Ліжко',icon:'🛏️',pieces:3,looks:[{id:'v1',name:'Затишне',free:true}]},{id:'rug',name:'Килим',icon:'🟢',pieces:7,looks:[{id:'v1',name:'Смугастий',free:true}]},{id:'lamp',name:'Лампа',icon:'💡',pieces:7,looks:[{id:'v1',name:'Блакитна',free:true}]},{id:'toys',name:'Скриня з іграшками',icon:'🧸',pieces:7,looks:[{id:'v1',name:"Дерев'яна",free:true}]}]}]},
+ house:{beta:true,pc:2,n:2,open:{'pet:walls':'v1'},own:{},next:{key:'pet:bed',need:3},rooms:[{id:'pet',name:'Будка улюбленця',icon:'🏠',slots:[{id:'walls',name:'Стіни',icon:'🎨',pieces:0,looks:[{id:'v1',name:'Вершкові',free:true},{id:'v2',name:"М'ятні",free:true},{id:'v3',name:'Рожеві',free:true},{id:'v4',name:'Небесні',free:true}]},{id:'bed',name:'Ліжко',icon:'🛏️',pieces:3,looks:[{id:'v1',name:'Бордове',free:true},{id:'v2',name:'Синє',free:true},{id:'v3',name:"М'ятне",free:true},{id:'v4',name:'Рожеве',free:true}]},{id:'rug',name:'Килимок',icon:'🟢',pieces:7,looks:[{id:'v1',name:'З лапками',free:true}]},{id:'bowl',name:'Миска',icon:'🥣',pieces:7,looks:[{id:'v1',name:'Золота',free:true}]},{id:'lamp',name:'Лампа',icon:'💡',pieces:7,looks:[{id:'v1',name:'Тепла',free:true}]}]}]},
  winter:{design:false,tree:false,styles:false,beta:false,snow:320,rate:10,earn:{harvest:8,norm:40,perGem:2},buyTree:50,lvl:3,max:10,up:900,gifts:2,giftHour:9,pet:{icon:'🐕',name:'Бені'}},
  inv:{food:4},my:{today:{n:2,uah:21},week:{n:9,uah:112},month:{n:41,uah:533},days:[...Array(7)].map((_,i)=>({day:new Date(Date.now()-(6-i)*864e5).toISOString().slice(0,10),uah:[34,12,31,45,0,30,21][i],n:3})),rec:{bestStreak:12,bestDay:7,harvests:241,earned:3120},family:[{id:'1',name:'Тато',uah:140},{id:'2',name:'Марія',uah:112,me:true}],claim:[{key:'first',icon:'🌅',name:'З першого дня'},{key:'0.0',icon:'🌱',name:'Перший урожай'},{key:'0.1',icon:'🧺',name:'Десять кошиків'}],achGem:1,gemUah:.5,ach:{got:7,total:64,first:{key:'first',paid:false},next:[{title:'🚜 Збори',v:41,need:50,icon:'🚜',name:'Справжня фермерка',from:10,unit:['збір','збори','зборів'],done:2,steps:5,claim:{key:'0.1',icon:'🧺',name:'Десять кошиків'}},{title:'🔥 Стрік',v:9,need:14,icon:'🔥',name:'Два тижні',from:7,unit:['день','дні','днів'],done:2,steps:6},{title:'💰 Заробіток',v:533,need:1000,icon:'💎',name:'Тисячниця',from:500,unit:['гривня','гривні','гривень'],done:3,steps:6},{title:'⚡ Рекорд за день',v:4,need:6,icon:'⚡',name:'Робочий день',from:0,unit:['збір','збори','зборів'],done:0,steps:3},{title:'🏁 Перегони',v:1,need:3,icon:'🏁',name:'Чемпіонка',from:1,unit:['перемога','перемоги','перемог'],done:1,steps:4}]},items:[{what:'prize',icon:'🎁',label:'Невідкритий приз',n:1,act:'Відкрити'},{what:'ice',icon:'🍦',label:'Морозиво',n:2,act:'Хочу!'},{what:'cpn_x',icon:'🍽️',label:'Мий за мною посуд',n:1,act:'Використати'},{what:'',icon:'❄️',label:'Заморозка стріку',n:1,note:'спрацює сама'}]},invest:{landNorm:[...Array(14)].map((_,i)=>({pct:[0,2,4,3,5,6,8,7,9,11,10,12,13,14][i]})),real:[...Array(10)].map((_,i)=>({day:new Date(Date.now()-(10-i)*864e5).toISOString().slice(0,10),uah:[2.1,3.4,0,4.2,3.8,5.1,4.6,6.2,5.5,7.3][i],mon:i<3?82:i<7?112:150})),hist:[],min:20,balance:533,daily:3.42,wallet:12.5,plots:[{id:'p1',name:'Сонячна',type:'16×16 з будинком',owners:[{id:'1',share:.69},{id:'2',share:.31}],share:.31,my:930,got:12,canSell:true,day:1.14,dayAll:3.68},{id:'p2',name:'Лісова',type:'24×24 з будинком',share:.2,day:2.28,dayAll:11.4}],offers:[{id:'o1',who:[{id:'1',uah:1360},{id:'2',uah:500}],name:'Річкова',type:'16×16 з будинком',price:3000,raised:1860,my:500,dayAll:3.68}]}}}
 function demoCall(a,x){if(DEMO_SLOW)return new Promise(r=>setTimeout(()=>r(demoCall0(a,x)),900));return demoCall0(a,x)}
@@ -1775,8 +1776,8 @@ let DEMO_SLOW=1;
 function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
  if(a==='harvest'){const c=x.crop?D.farm.once.find(o=>o.id===x.crop):D.farm.crops.find(c=>c.id===x.kind);const k=D.farm.crops.find(c=>c.id===x.kind);
   D.me.done+=c.uah;D.me.balance+=c.uah;D.me.gems+=c.gem;k.due=now+k.cycle*60000;D.farm.now=now;if(D.me.done>=D.me.norm&&!D.farm.week[6].ok){D.farm.week[6].ok=true;D.me.streak++}t='+'+c.uah+' грн · +'+c.gem+' 💎'}
- if(a==='house'){const H=D.house,nxt=()=>{for(const r of H.rooms)for(const sl of r.slots){const k=r.id+':'+sl.id;if(!(k in H.open))return {key:k,need:sl.pieces}}return null};
-  if(x.op==='test'){H.pc++;H.n++;t='🧩 +1 шматочок'}if(x.op==='reset'){H.pc=0;H.n=0;H.open={};H.own={};t='🧪 Скинуто'}
+ if(a==='house'){const H=D.house,nxt=()=>{for(const r of H.rooms)for(const sl of r.slots){const k=r.id+':'+sl.id;if(sl.pieces&&!(k in H.open))return {key:k,need:sl.pieces}}return null};
+  if(x.op==='test'){H.pc++;H.n++;t='🧩 +1 шматочок'}if(x.op==='reset'){H.pc=0;H.n=0;H.open={'pet:walls':'v1'};H.own={};t='🧪 Скинуто'}
   if(x.op==='claim'&&H.next&&H.pc>=H.next.need){H.pc-=H.next.need;H.open[H.next.key]='';t='🧩 Пазл зібрано!'}
   if(x.op==='pick'||x.op==='buy'){H.open[x.key]=x.look;t='✨ На місці!'}H.next=nxt()}
  if(a==='ctask'){const T=D.tasks;if(x.del)T.ct=T.ct.filter(t=>t.id!=='c_'+x.del);else T.ct.push({id:'c_d'+Date.now(),icon:x.icon,label:x.name,game:x.game,per:x.per,norm:x.per==='day'||x.per<=24,chars:x.chars,gs:x.gs,uah:+(x.amt*x.price/1000).toFixed(2),amt:x.amt,price:x.price,next:{},wait:0});t=x.del?'🗑 Завдання прибрано':'➕ Нове завдання: '+x.name}

@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1045'; // set by bump.sh on every push
+const BOT_VER = '01.12.1059'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4360,15 +4360,20 @@ function appLook(st, id, a, q) {
 // Each slot of a room needs a puzzle (the first one 3 pieces, the rest 7). A full puzzle opens the slot: pick one of its free looks;
 // premium looks cost 💎. For now only in the beta (HOUSE_ON); the art comes from Gemini (img/house/<room>_<slot>_<look>.png).
 const HOUSE = [
-  { id: 'pet', name: 'Кімната улюбленця', icon: '🛏', slots: [
-    { id: 'bed', name: 'Ліжко', icon: '🛏️', pieces: 3, looks: [{ id: 'v1', name: 'Затишне', free: true }] },
-    { id: 'rug', name: 'Килим', icon: '🟢', pieces: 7, looks: [{ id: 'v1', name: 'Смугастий', free: true }] },
-    { id: 'lamp', name: 'Лампа', icon: '💡', pieces: 7, looks: [{ id: 'v1', name: 'Блакитна', free: true }] },
-    { id: 'toys', name: 'Скриня з іграшками', icon: '🧸', pieces: 7, looks: [{ id: 'v1', name: 'Дерев\'яна', free: true }] },
+  { id: 'pet', name: 'Будка улюбленця', icon: '🏠', slots: [
+    { id: 'walls', name: 'Стіни', icon: '🎨', pieces: 0, looks: [{ id: 'v1', name: 'Вершкові', free: true }, { id: 'v2', name: "М'ятні", free: true }, { id: 'v3', name: 'Рожеві', free: true }, { id: 'v4', name: 'Небесні', free: true }] },
+    { id: 'bed', name: 'Ліжко', icon: '🛏️', pieces: 3, looks: [{ id: 'v1', name: 'Бордове', free: true }, { id: 'v2', name: 'Синє', free: true }, { id: 'v3', name: "М'ятне", free: true }, { id: 'v4', name: 'Рожеве', free: true }] },
+    { id: 'rug', name: 'Килимок', icon: '🟢', pieces: 7, looks: [{ id: 'v1', name: 'З лапками', free: true }] },
+    { id: 'bowl', name: 'Миска', icon: '🥣', pieces: 7, looks: [{ id: 'v1', name: 'Золота', free: true }] },
+    { id: 'lamp', name: 'Лампа', icon: '💡', pieces: 7, looks: [{ id: 'v1', name: 'Тепла', free: true }] },
   ] },
-];
+]; // pieces 0: open from the start (walls: a free choice of colours)
 function houseOn() { return SANDBOX; }
-function houseOf(st, u) { const H = st.house = st.house || {}; return H[u] = H[u] || { pc: 0, n: 0, open: {}, own: {}, last: '' }; }
+function houseOf(st, u) {
+  const H = st.house = st.house || {}, h = H[u] = H[u] || { pc: 0, n: 0, open: {}, own: {}, last: '' };
+  HOUSE.forEach(function (r) { r.slots.forEach(function (x) { const k = r.id + ':' + x.id; if (!x.pieces && !(k in h.open)) h.open[k] = x.looks[0].id; }); });
+  return h;
+}
 function houseNext(h) { // the slot the puzzle is for: the first one not opened yet
   for (let i = 0; i < HOUSE.length; i++) for (let j = 0; j < HOUSE[i].slots.length; j++) { const k = HOUSE[i].id + ':' + HOUSE[i].slots[j].id; if (!(k in h.open)) return { room: HOUSE[i], slot: HOUSE[i].slots[j], key: k }; }
   return null;
@@ -4383,7 +4388,7 @@ function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
   const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
   if (op === 'test') { h.pc++; h.n++; h.last = 'test' + h.n; q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
-  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, last: '' }; q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, last: '' }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
   if (op === 'claim') { // a full puzzle opens the next slot
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
     if (h.pc < nx.slot.pieces) { q.out.push('Ще ' + (nx.slot.pieces - h.pc) + ' шматочків'); return; }
