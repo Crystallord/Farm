@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1108'; // set by bump.sh on every push
+const BOT_VER = '01.12.1111'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4383,13 +4383,18 @@ function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, 
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
   const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
   if (op === 'test') { h.pc++; h.n++; h.last = 'test' + h.n; q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
-  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, last: '' }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, pos: {}, last: '' }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'move') { // repair mode: where the items stand, % of the scene
+    const P = a.pos || {}; h.pos = h.pos || {};
+    Object.keys(P).forEach(function (k) { if (!(k in h.open)) return; const x = Number(P[k].x), y = Number(P[k].y); if (isFinite(x) && isFinite(y)) h.pos[k] = { x: Math.max(-10, Math.min(100, Math.round(x * 10) / 10)), y: Math.max(-10, Math.min(100, Math.round(y * 10) / 10)) }; });
+    q.out.push('✨ Переставлено'); return;
+  }
   if (op === 'claim') { // a full puzzle opens the next slot
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
     if (h.pc < nx.slot.pieces) { q.out.push('Ще ' + (nx.slot.pieces - h.pc) + ' шматочків'); return; }
