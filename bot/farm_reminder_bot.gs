@@ -963,7 +963,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1831'; // set by bump.sh on every push
+const BOT_VER = '01.12.1837'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3579,8 +3579,12 @@ function petAfterHarvest(st, uid, kinds, normDone, now) {
   const first = petChar(st, uid), order = [first].concat(daru.filter(function (i) { return i !== first; })).filter(function (i) { return daru.indexOf(i) >= 0; });
   const p = st.people[uid];
   if (!pet.meals) return { text: petHungryText(st, uid), kb: petKeyboard(st, uid) }; // never fed: first things first
-  return { text: (xp ? '⭐ ' + esc(pet.name) + ': +' + xp + ' досвіду\n' : '') + petFace(pet) + ' ' + esc(pet.name) + ' крутиться біля тебе. Ти ' + verb(p, 'збирав', 'збирала') + ' хробаків/бандли ' + b('в дару') + '?' + (st.cfg.pet.anyChar ? '' : ' На якому персонажі в грі?') + lost,
-    kb: { inline_keyboard: (st.cfg.pet.anyChar ? [-1] : order).map(function (i) { return [button(i < 0 ? '🐾 Так, у дару' : '🐾 Так, у дару на ' + st.cfg.chars[i].name, 'pet:dar:' + i)]; }).concat([[button('🙅 Ні, не в дару', 'pet:nodar')]]) } };
+  const day0 = dayKey(now, st.cfg), wMax = petWalksMax(pet), wDone = pet.walkDay === day0 ? pet.walks || 0 : 0;
+  if (wDone >= wMax) { delete st.petAsk[uid]; return null; } // all walks done today: no question
+  const v0 = petView(st, uid, houseOf(st, uid), now);
+  if (pet.fed < WALK_MIN) { delete st.petAsk[uid]; return { text: '🥺 ' + esc(pet.name) + ' хоче гуляти, але голодн' + pv(pet, 'ий', 'а') + ' (' + Math.round(pet.fed) + '%). Нагодуй у 🧸 Домі до ' + WALK_MIN + '% — і наступний збір у дару буде прогулянкою: +' + v0.walkGems + ' 💎', kb: null }; }
+  return { text: (xp ? '⭐ ' + esc(pet.name) + ': +' + xp + ' досвіду\n' : '') + petFace(pet) + ' ' + esc(pet.name) + ' крутиться біля тебе. Ти ' + verb(p, 'збирав', 'збирала') + ' хробаків/бандли ' + b('в дару') + '?\nТоді це прогулянка ' + (wDone + 1) + ' з ' + wMax + ': ' + b('+' + v0.walkGems + ' 💎') + ', +' + v0.walkCare + ' 💛 і 🐾 лапка' + (st.cfg.pet.anyChar ? '' : '\nНа якому персонажі в грі?') + lost,
+    kb: { inline_keyboard: (st.cfg.pet.anyChar ? [-1] : order).map(function (i) { return [button(i < 0 ? '🐾 Так, гуляли в дару! +' + v0.walkGems + ' 💎' : '🐾 Так, у дару на ' + st.cfg.chars[i].name, 'pet:dar:' + i)]; }).concat([[button('🙅 Ні, не в дару', 'pet:nodar')]]) } };
 }
 function petOnDaru(st, user, ci, now) { // 🐾 PET2: the Daru harvest = a walk
   const id = String(user.id), pet = petOf(st, id), ask = (st.petAsk || {})[id];
@@ -4466,7 +4470,7 @@ function houseLive(st, id) { // who is visiting me right now (pinged in the last
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: petView(st, id, h, Date.now()), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: (function () { const v = petView(st, id, h, Date.now()); if (v) v.ask = !!((st.petAsk || {})[id] && Date.now() - st.petAsk[id].at < 6 * 3600000); return v; })(), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
