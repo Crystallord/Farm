@@ -622,7 +622,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 #aname{width:100%;box-sizing:border-box;margin-top:10px;border:2px solid #f0dcc0;border-radius:14px;padding:11px 12px;font:800 15px Nunito,sans-serif;background:#fff}
 .pzbox{display:flex;justify-content:center;margin:6px 0 12px}.pzimg{position:relative;display:inline-block;max-width:100%}
 .pzimg>img{display:block;max-height:240px;max-width:100%}.pzf{position:absolute;inset:0;transition:opacity 2.2s ease,filter 2.2s ease}.pzf img{width:100%;height:100%;filter:blur(9px) saturate(.4) brightness(1.25)}
-.pzf i{position:absolute;inset:-10%;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.95),rgba(245,240,255,.85) 60%,rgba(255,255,255,.9))}.pzf.clear{opacity:0;filter:blur(6px)}
+.pzf i{position:absolute;inset:-10%;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.95),rgba(245,240,255,.85) 60%,rgba(255,255,255,.9))}.pzf.clear{opacity:0;filter:blur(10px);transform:scale(1.06)}
 .pzimg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pzimg polygon{fill:none;stroke:#c9b6e8;stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}.pzimg polygon.ok{stroke:transparent}
 .pzq{position:absolute;transform:translate(-50%,-50%);font:900 26px Nunito,sans-serif;color:#9b86c9;transition:opacity 2s,transform 2s}.pzq.clear{opacity:0;transform:translate(-50%,-90%) scale(1.6)}
 .pzn{display:block;text-align:center;color:var(--mute);font-weight:800;margin:6px 0}
@@ -840,7 +840,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1305';
+const APP_VER='01.12.1307';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1857,9 +1857,10 @@ function pzOpen(anim){const H=S.house;if(!H||!H.next){toast('Будку зібр
   ${full?`<button class="do" id="pzclaim" style="width:100%;padding:13px">🎁 Забрати в будку</button>`:
    canBuy?`<button class="do" id="pzbuy" style="width:100%;padding:12px;background:#5b3fd6">🧩 Ще шматочок за ${H.piecePrice} 💎</button><small class="pzn">Можна раз на день, коли норму закрито</small>`:
    `<small class="pzn">${H.boughtToday?'Сьогодні ти вже докупив шматочок 💜':`Після закритої норми можна докупити 1 шматочок за ${H.piecePrice} 💎`}</small>`}
-  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
+  ${H.beta&&!full?'<button class="ghostb" id="pztest" style="color:#5b3fd6">🧪 Бета: норма виконана (+1 🧩)</button>':''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  if(fresh){hap('heavy');setTimeout(()=>{document.querySelectorAll('#sheet .pzf.go').forEach(e=>e.classList.add('clear'));document.querySelectorAll('#sheet .pzq.go').forEach(e=>e.classList.add('clear'))},700)}
  if($('pzclaim'))$('pzclaim').onclick=async()=>{unsheet();hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
+ if($('pztest'))$('pztest').onclick=async()=>{hap('medium');const r=await act('house',{op:'test'});if(r&&r.ok){ls('hpcseen',String(S.house.n));pzOpen(1)}};
  if($('pzbuy'))$('pzbuy').onclick=async()=>{if(!(await confirmTG(`Купити шматочок пазла за ${H.piecePrice} 💎?`)))return;const r=await act('house',{op:'buyPiece'});if(r&&r.ok){ls('hpcseen',String(S.house.n));pzOpen(1)}}}
 // a new piece since the last look → show it clearing the fog
 function pzAuto(){const H=S.house;if(!H||!H.next||VIS||RM||!H.dog||!document.body.classList.contains('vhouse'))return;const seen=+(ls('hpcseen')||0);if(H.n>seen&&H.pc>0){ls('hpcseen',String(H.n));pzOpen(Math.min(H.pc,H.n-seen,H.next.need))}}
