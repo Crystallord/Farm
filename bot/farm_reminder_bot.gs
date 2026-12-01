@@ -570,7 +570,7 @@ function appContest(st, id, now) {
 }
 // ↩️ Action history: what each press changed in money, crystals and stats (numbers only), so the owner can roll it back.
 // A snapshot of these parts is taken when the state loads; saveState logs the difference under the current action.
-const HIST_ROOTS = ['balance', 'inv', 'stats', 'bank', 'gemLog', 'dayLog', 'snow', 'qlog', 'qall', 'count', 'invWallet'];
+const HIST_ROOTS = ['balance', 'inv', 'stats', 'bank', 'gemLog', 'dayLog', 'snow', 'qlog', 'qall', 'count', 'invWallet', 'house'];
 let HSNAP = null, ACT = null;
 function histPick(st) { const o = {}; HIST_ROOTS.forEach(function (k) { if (st[k] !== undefined) o[k] = st[k]; }); return JSON.stringify(o); }
 function numDiff(a, b, path, out) {
@@ -625,7 +625,7 @@ function btnLabel(st, parts) { // a bot button, said the same way as in the app
 function appHistory(st) {
   return (st.hist || []).slice().reverse().map(function (e) { return { id: e.id, at: e.at, uid: e.uid, who: nameOf(st, e.uid), label: e.label, undone: !!e.u, sum: histSum(e), n: e.d.length }; });
 }
-const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
+const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
 function actLabel(st, action, a) {
   a = a || {};
   if (action === 'harvest') { const k = KINDS[a.kind]; return '🌾 Збір: ' + (a.crop ? (CROPS[a.crop] || {}).label || a.crop : k ? k.title(st.cfg).replace(/^\S+\s/, '') : a.kind); }
@@ -959,7 +959,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.0919'; // set by bump.sh on every push
+const BOT_VER = '01.12.1043'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1111,7 +1111,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   }
   const cnt = st.count[day] = st.count[day] || {};
   if (harvest) cnt[kind] = (cnt[kind] || 0) + 1;
-  const pn = (st.people[user.id] || {}).norm || 0, before = harvest ? doneToday(st, String(user.id), now) : 0; // ❄️ winter: snowflakes for the harvest and for reaching the norm
+  const pn = (st.people[user.id] || {}).norm || 0, before = pn ? doneToday(st, String(user.id), now) : 0; // ❄️ winter: snowflakes for the harvest and for reaching the norm
   if (harvest) snowAdd(st, String(user.id), SNOW.harvest);
   if (harvest) { st.grown = st.grown || {}; st.grown[kind] = now + KINDS[kind].cycle(st.cfg) * 60000; st.grownMin = st.grownMin || {}; st.grownMin[kind] = KINDS[kind].cycle(st.cfg); } // when it is really ripe (the reminder may wait for the morning)
   Object.keys(st.count).sort().slice(0, -3).forEach(function (k) { delete st.count[k]; });
@@ -1132,7 +1132,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (harvest || GK[kind]) { const L = st._gm || [['am', harvest ? 'farm' : kind, gross]]; L.forEach(function (e) { gameAdd(st, String(user.id), now, e[0], e[1], e[2]); }); }
     delete st._gm;
   }
-  if (harvest && pn && before < pn && doneToday(st, String(user.id), now) >= pn) snowAdd(st, String(user.id), SNOW.norm);
+  if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg)); } // 🧩 the norm is closed: a puzzle piece
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
   const keys = Object.keys(st.stats).sort(); // keep ~70 days, 12 weeks and 13 months
   [['d', 70], ['w', 12], ['m', 13]].forEach(function (p) {
@@ -4112,7 +4112,6 @@ function appApi(e) {
     const body = JSON.parse(e.postData.contents || '{}'), user = appUser(body.initData);
     if (!user) return appJson({ error: 'auth', msg: 'Не вдалося перевірити вхід. Відкрий застосунок ще раз з Telegram.' });
     SANDBOX = false;
-    if (body.beta) return appJson({ error: 'beta', msg: 'Бету вимкнено' });
     if (body.beta) { const real = JSON.parse(readState() || '{}'); if (String(user.id) !== String(real.owner)) return appJson({ error: 'beta', msg: 'Бета поки лише для власника ферми' }); SANDBOX = true; }
     return appJson(withLock(function () {
       const st = loadState(), id = String(user.id);
@@ -4160,6 +4159,7 @@ function appApi(e) {
         else { closeOffer(st, o, true); q.out.push('🎉 «' + o.name + '» куплена! Норми й заробіток перераховано'); }
       }
       else if (body.action === 'tree') appTree(st, user, a, q);
+      else if (body.action === 'house') appHouse(st, user, a, q);
       else if (body.action === 'betaReset') { if (SANDBOX) { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
       else if (body.action === 'grow') appSetGrow(st, user, a, q);
       else if (body.action === 'pet') appPet(st, user, String(a.data || 'pet:card'), q);
@@ -4355,6 +4355,53 @@ function appLook(st, id, a, q) {
     const pe = st.people[id]; if (pe && L[1] >= 30) sayK(st, 'look:' + id, '✨ ' + esc(pe.name) + ' ' + verb(pe, 'оновив', 'оновила') + ' свій стиль: ' + (kind === 'av' ? key : (L[2] || '')) + ' 💅');
   } else q.out.push('👌 Вдягнуто');
   st.look[id][kind] = key;
+}
+// ---------------------------------------------------------------- 🧸 THE HOUSE: a puzzle piece for each closed norm, a puzzle opens an item
+// Each slot of a room needs a puzzle (the first one 3 pieces, the rest 7). A full puzzle opens the slot: pick one of its free looks;
+// premium looks cost 💎. For now only in the beta (HOUSE_ON); the art comes from Gemini (img/house/<room>_<slot>_<look>.png).
+const HOUSE = [
+  { id: 'pet', name: 'Кімната улюбленця', icon: '🛏', slots: [
+    { id: 'bed', name: 'Ліжко', icon: '🛏️', pieces: 3, looks: [{ id: 'v1', name: 'Затишне', free: true }] },
+    { id: 'rug', name: 'Килим', icon: '🟢', pieces: 7, looks: [{ id: 'v1', name: 'Смугастий', free: true }] },
+    { id: 'lamp', name: 'Лампа', icon: '💡', pieces: 7, looks: [{ id: 'v1', name: 'Блакитна', free: true }] },
+    { id: 'toys', name: 'Скриня з іграшками', icon: '🧸', pieces: 7, looks: [{ id: 'v1', name: 'Дерев\'яна', free: true }] },
+  ] },
+];
+function houseOn() { return SANDBOX; }
+function houseOf(st, u) { const H = st.house = st.house || {}; return H[u] = H[u] || { pc: 0, n: 0, open: {}, own: {}, last: '' }; }
+function houseNext(h) { // the slot the puzzle is for: the first one not opened yet
+  for (let i = 0; i < HOUSE.length; i++) for (let j = 0; j < HOUSE[i].slots.length; j++) { const k = HOUSE[i].id + ':' + HOUSE[i].slots[j].id; if (!(k in h.open)) return { room: HOUSE[i], slot: HOUSE[i].slots[j], key: k }; }
+  return null;
+}
+function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, u); if (h.last === day) return; h.last = day; h.pc++; h.n++; }
+function houseState(st, id) {
+  if (!houseOn()) return null;
+  const h = houseOf(st, id), nx = houseNext(h);
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, beta: SANDBOX, gems: inv(st, id).gems };
+}
+function appHouse(st, user, a, q) {
+  if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
+  const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
+  if (op === 'test') { h.pc++; h.n++; h.last = 'test' + h.n; q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
+  if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, last: '' }; q.out.push('🧪 Будиночок скинуто'); return; }
+  if (op === 'claim') { // a full puzzle opens the next slot
+    const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
+    if (h.pc < nx.slot.pieces) { q.out.push('Ще ' + (nx.slot.pieces - h.pc) + ' шматочків'); return; }
+    h.pc -= nx.slot.pieces; h.open[nx.key] = ''; q.out.push('🧩 Пазл зібрано: ' + nx.slot.name + '! Обери, який саме'); return;
+  }
+  if (op === 'pick' || op === 'buy') {
+    const k = String(a.key || ''), parts = k.split(':'), room = HOUSE.filter(function (r) { return r.id === parts[0]; })[0], slot = room && room.slots.filter(function (x) { return x.id === parts[1]; })[0];
+    const look = slot && slot.looks.filter(function (x) { return x.id === String(a.look); })[0];
+    if (!look || !(k in h.open)) { q.out.push('Спершу збери пазл для цього місця'); return; }
+    const lk = k + ':' + look.id;
+    if (!look.free && !h.own[lk]) {
+      if (op !== 'buy') { q.out.push('Цей варіант — за кристали'); return; }
+      const x = inv(st, id); if (x.gems < look.price) { q.out.push('Не вистачає ' + money(look.price - x.gems) + ' 💎'); return; }
+      x.gems = money(x.gems - look.price); h.own[lk] = 1;
+    }
+    h.open[k] = look.id; q.out.push('✨ ' + slot.name + ' на місці!'); return;
+  }
+  q.out.push('Невідома дія');
 }
 // ---------------------------------------------------------------- ❄️ WINTER: design, winter styles, the Christmas tree
 // Tree and gifts: 1 Dec – 1 Jan. Winter design, styles and decorating: 1 Dec – end of February. The beta (SANDBOX) is always winter.
@@ -4674,7 +4721,7 @@ function appState(st, id) {
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },
     gemUah: st.cfg.gemUah,
     ver: BOT_VER, farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: appInvest(st, id), my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
-    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const e = exclHolder(st, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: e ? e.uid : null, until: e ? e.until : 0 }; }),
+    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const e = exclHolder(st, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: e ? e.uid : null, until: e ? e.until : 0 }; }),
   };
 }
 
@@ -5191,12 +5238,11 @@ function onMessage(msg) {
       try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); }
       return;
     }
-    if (cmd === 'beta') { say(msg.chat.id, 'Бету вимкнено.'); return; } // 1.12.2026: the beta is gone
-    if (cmd === 'beta_old') {
+    if (cmd === 'beta') { // /beta: the owner's test copy of the app (its own balances, nothing reaches the group) — now: the house & puzzles
       if (String(msg.from.id) !== String(st.owner)) { say(msg.chat.id, 'Бета поки лише для власника ферми'); return; }
       const u = appFullUrl(); if (!u) { say(msg.chat.id, 'Спершу підключи застосунок: /app'); return; }
-      say(msg.chat.id, '🧪 ' + b('Бета: зимове оновлення') + '\nОкрема копія ферми з тестовим балансом. Усе, що робиш тут, не змінює справжню ферму й не пише в групу.',
-        { inline_keyboard: [[{ text: '🎄 Відкрити бету', web_app: { url: u + (u.indexOf('?') < 0 ? '?' : '&') + 'beta=1' } }]] });
+      say(msg.chat.id, '🧪 ' + b('Бета: будиночок і пазли') + '\nОкрема копія ферми з тестовим балансом. Усе, що робиш тут, не змінює справжню ферму й не пише в групу.',
+        { inline_keyboard: [[{ text: '🧸 Відкрити бету', web_app: { url: u + (u.indexOf('?') < 0 ? '?' : '&') + 'beta=1' } }]] });
       return;
     }
     if (cmd === 'app') { // /app https://<you>.github.io/farm/ : connect the 📱 Mini App
