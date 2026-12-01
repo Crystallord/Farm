@@ -328,6 +328,10 @@ function loadState() {
     });
     st.cfg.fixExtra1130 = true;
   }
+  if (!st.cfg.noBeta1201 && !SANDBOX) { // 1.12: the beta copy is dropped — free its properties
+    try { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); } catch (e) {}
+    st.cfg.noBeta1201 = true;
+  }
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
     (st.cfg.ctasks || []).forEach(function (ct) {
       const m = (st.clast || {})[ct.id] || {};
@@ -952,7 +956,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.0001'; // set by bump.sh on every push
+const BOT_VER = '01.12.0833'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4103,6 +4107,7 @@ function appApi(e) {
     const body = JSON.parse(e.postData.contents || '{}'), user = appUser(body.initData);
     if (!user) return appJson({ error: 'auth', msg: 'Не вдалося перевірити вхід. Відкрий застосунок ще раз з Telegram.' });
     SANDBOX = false;
+    if (body.beta) return appJson({ error: 'beta', msg: 'Бету вимкнено' });
     if (body.beta) { const real = JSON.parse(readState() || '{}'); if (String(user.id) !== String(real.owner)) return appJson({ error: 'beta', msg: 'Бета поки лише для власника ферми' }); SANDBOX = true; }
     return appJson(withLock(function () {
       const st = loadState(), id = String(user.id);
@@ -4350,11 +4355,13 @@ function appLook(st, id, a, q) {
 // Tree and gifts: 1 Dec – 1 Jan. Winter design, styles and decorating: 1 Dec – end of February. The beta (SANDBOX) is always winter.
 const WINTER_LOOKS = { av: ['❄️', '🐧', '☃️', '🦌', '🎅', '🤶', '🎄'], bg: ['snow', 'xmas', 'aurora'], fr: ['frost', 'garland'], ti: ['elf', 'snowq'] };
 function isWinterLook(kind, key) { return (WINTER_LOOKS[kind] || []).indexOf(key) >= 0; }
-function winterOf(st, now) {
+function winterOf(st, now) { // 1.12.2026: the winter idea is dropped — no tree, snow, snowflakes, winter styles or music
+  if (WINTER_OFF) return { design: false, tree: false, styles: false };
   if (SANDBOX) return { design: true, tree: true, styles: true };
   const md = dayKey(now, st.cfg).slice(5), w = md >= '12-01' || md <= '02-29';
   return { design: w, styles: w, tree: md >= '12-01' || md === '01-01' };
 }
+const WINTER_OFF = true;
 const SNOW = { rate: 10, harvest: 8, norm: 40, perGem: 2, tree: 50 }; // 1 💎 → 10 ❄️; earned: a harvest +8, the norm +40, a task +2 per its 💎
 const TREE_UP = [0, 400, 650, 900, 1150, 1400, 1700, 2000, 2300, 2600]; // ❄️ to grow from level i to i+1 (13 100 in all): ≥ half of a day's 💎
 const GIFT_HOUR = 9;
@@ -5179,7 +5186,8 @@ function onMessage(msg) {
       try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); }
       return;
     }
-    if (cmd === 'beta') { // /beta: the owner's test copy of the app (its own balances, nothing reaches the group)
+    if (cmd === 'beta') { say(msg.chat.id, 'Бету вимкнено.'); return; } // 1.12.2026: the beta is gone
+    if (cmd === 'beta_old') {
       if (String(msg.from.id) !== String(st.owner)) { say(msg.chat.id, 'Бета поки лише для власника ферми'); return; }
       const u = appFullUrl(); if (!u) { say(msg.chat.id, 'Спершу підключи застосунок: /app'); return; }
       say(msg.chat.id, '🧪 ' + b('Бета: зимове оновлення') + '\nОкрема копія ферми з тестовим балансом. Усе, що робиш тут, не змінює справжню ферму й не пише в групу.',
