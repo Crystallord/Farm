@@ -963,7 +963,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '01.12.1904'; // set by bump.sh on every push
+const BOT_VER = '01.12.1924'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4675,7 +4675,7 @@ function appTree(st, user, a, q) {
   }
   q.out.push('?');
 }
-function appPeople(st) { return Object.keys(st.people).map(function (u) { return { id: u, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner) }; }); }
+function appPeople(st) { const now = Date.now(); return Object.keys(st.people).map(function (u) { return { id: u, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner), done: money(doneToday(st, u, now)), norm: st.people[u].norm || 0, streak: streakOf(st, u, now) }; }); }
 function appLooks(st, id) {
   const p = st.people[id] || {};
   const w = winterOf(st, Date.now()).styles;
