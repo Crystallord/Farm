@@ -48,7 +48,7 @@
 // ---------------------------------------------------------------- settings (changed with buttons, see settingsPanel)
 const DEFAULTS = {
   honorPrice: 0.042,   // gold for 1 honor point on the AH (27.11.2026)
-  autoGold: 500,       // gold a buffalo autofarm brings a character a day
+  autoGold: 400,       // gold one autofarm run brings (1.12: 400)
   questPct: 50,        // the norm counts this share of all daily quests on all characters
   gemPerUah: 2,        // a quest / autofarm reward taken in crystals: 1 UAH = 2 💎
   bedCrop: 'tc',       // what grows in the seedbeds (see CROPS)
@@ -333,6 +333,7 @@ function loadState() {
     try { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
+  if (!st.cfg.auto1201) { st.cfg.autoGold = 400; st.cfg.auto1201 = true; } // 1.12: an autofarm run is worth 400 gold
   if (!st.cfg.rate1201) { st.cfg.uahPer1000 = 15; st.cfg.uahPer1000Asia = 14; st.cfg.rate1201 = true; } // 1.12: real FunPay sales — 15 ₴ (America), 14 ₴ (Asia) per 1000 gold
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
     (st.cfg.ctasks || []).forEach(function (ct) {
