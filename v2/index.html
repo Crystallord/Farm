@@ -814,7 +814,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1126';
+const APP_VER='01.12.1128';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1670,6 +1670,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
   ${H.beta?`<div class="hbeta2"><button id="htest">🧪 Норма виконана (+1 🧩)</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: кожне натискання — ніби ще один день із закритою нормою</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
+ {const s=document.querySelector('#houseview .hroom');if(s){const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=innerHeight-top-(nv?nv.offsetHeight:0)-10,k=Math.min(s.parentNode.clientWidth/765,Math.max(260,av)/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}}
  document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>hPick(el.dataset.hk));
  if($('htest'))$('htest').onclick=async()=>{hap('medium');await act('house',{op:'test'})};
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будиночок і пазли в беті?'))await act('house',{op:'reset'})}}
@@ -1684,9 +1685,9 @@ let RM=null;
 function hPick(key){const H=S.house;if(!H)return;hap('light');
  const room=H.rooms[0],items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
  if(!key){const pend=items.find(x=>!H.open[room.id+':'+x.id]);key=pend?room.id+':'+pend.id:items[0]&&room.id+':'+items[0].id}
- RM={key,prev:{},pos:{}};const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
+ RM={key,prev:{},pos:{}};try{TG&&TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
  renderHouse();scrollTo({top:0,behavior:'smooth'})}
-function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent){RM=null;renderHouse()}}
+function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent)try{TG&&TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}if(!silent){RM=null;renderHouse()}}
 function rmPanel(room,scene){const H=S.house,key=RM.key,{slot}=hSlot(H,key),items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
  const sel=RM.prev[key]||H.open[key],ch=Object.entries(RM.prev).filter(([k,v])=>v!==H.open[k]).map(([k,v])=>{const l=hSlot(H,k).slot.looks.find(x=>x.id===v);return {k,l,own:l.free||H.own[k+':'+v]}}),gem=ch.reduce((a,c)=>a+(c.own?0:c.l.price||0),0),mv=Object.keys(RM.pos).length,same=!ch.length&&!mv;
  let p=$('rmp');if(!p){p=document.createElement('div');p.id='rmp';p.className='rmp';document.body.appendChild(p)}
