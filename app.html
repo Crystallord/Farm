@@ -885,7 +885,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='01.12.1902';
+const APP_VER='01.12.1903';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1889,7 +1889,7 @@ function petSheet(){const P=S.house.pet2;if(!P)return;const T=P.tree;
   <p class="cdp">🦴 у тебе: ${S.house.care.bones} · 💎 ${P.gems}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-tb]').forEach(b=>b.onclick=async()=>{const [br,id]=b.dataset.tb.split(':');const it=T[br].items.find(x=>x.id===id);if(it.free)return;if(!(await confirmTG(`Купити ${it.name} за ${it.price} 💎${it.bones?' і '+it.bones+' 🦴':''}?`)))return;const r=await act('house',{op:'treeBuy',b:br,id});if(r&&r.ok){confetti&&confetti();SFX.done();petSheet()}});
  $('sheet').querySelectorAll('[data-tw]').forEach(b=>b.onclick=async()=>{const [br,id]=b.dataset.tw.split(':');const r=await act('house',{op:'wear',b:br,id});if(r&&r.ok)petSheet()})}
-function careTodo(H){const C=H.care;if(!C)return 0;let n=C.pet.done?0:1;Object.values(C.acts).forEach(v=>{if(!v.done)n++});if((H.friends||[]).length){if(C.gave<C.giveMax)n++;if(!C.visited)n++}return n}
+function careTodo(H){const C=H.care;if(!C)return 0;let n=H.pet2?Math.max(0,H.pet2.walksMax-H.pet2.walks):C.pet.done?0:1;Object.values(C.acts).forEach(v=>{if(!v.done)n++});if((H.friends||[]).length){if(C.gave<C.giveMax)n++;if(!C.visited)n++}return n}
 // the care panel slides in from the right, like a menu
 let CDRAW=false;
 function careOpen(refresh){const H=S.house;if(!H||!H.care)return;CDRAW=true;let d=$('cdraw');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="cdback"></div><div id="cdraw"></div>');d=$('cdraw');$('cdback').onclick=careClose}
@@ -1898,12 +1898,12 @@ function careOpen(refresh){const H=S.house;if(!H||!H.care)return;CDRAW=true;let 
  d.innerHTML=`<div class="cdh"><b>💛 Турбота</b><button id="cdx">✕</button></div>
   <div class="cdl"><span>до 🧩</span><span>${C.xp} / ${C.need}</span></div><div class="hcb big"><i style="width:${pct}%"></i></div>
   <p class="cdp">Раз на день · повна шкала = 🧩<br>Кожна справа −10 🍖 ситості</p>
-  ${row('pet','🤚','Погладити',C.pet.pts,C.pet.done,'')}
+  ${H.pet2?row('walk','🐾','Прогулянка',H.pet2.walkCare,H.pet2.walks>=H.pet2.walksMax,`${H.pet2.walks} з ${H.pet2.walksMax}`):row('pet','🤚','Погладити',C.pet.pts,C.pet.done,'')}
   ${Object.entries(C.acts).map(([a,v])=>row(a,CACT[a][0],CACT[a][1],v.pts,v.done,'')).join('')}
   ${fr?row('give','🦴','Кісточка',C.givePts,C.gave>=C.giveMax,`${C.gave} з ${C.giveMax}`)+row('visit','🚪','У гості',C.visitPts,!!C.visited,''):''}`;
  requestAnimationFrame(()=>{d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
- d.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const a=b.dataset.cd;careClose();if(a==='give')return boneSheet();if(a==='visit')return $('hvis')&&$('hvis').click();if(b.classList.contains('dn')&&a!=='give')return;careDo(a)})}
+ d.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const a=b.dataset.cd;careClose();if(a==='walk'){if(!b.classList.contains('dn'))walkSheet();return}if(a==='give')return boneSheet();if(a==='visit')return $('hvis')&&$('hvis').click();if(b.classList.contains('dn')&&a!=='give')return;careDo(a)})}
 function careClose(){CDRAW=false;const d=$('cdraw'),k=$('cdback');d&&d.classList.remove('on');k&&k.classList.remove('on')}
 function careHTML(H){const C=H.care,pct=Math.round(C.xp/C.need*100);
  const chip=(a,ic,nm,pts,done,extra='')=>`<button data-ca="${a}" class="${done?'dn':''}">${ic} ${nm} ${done?'✓':`<b>+${pts}</b>`}${extra}</button>`;
