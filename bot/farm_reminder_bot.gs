@@ -4379,7 +4379,7 @@ function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, 
 const WALK_LAPS = [2, 3, 4, 6, 24, 30, 36, 44, 50];          // paws from level N to N+1
 const WALK_DAY = [1, 1, 2, 2, 2, 2, 2, 2, 2, 2];             // walks a day by level (+1 from boots of the legs branch)
 const WALK_GEMS = [1, 1, 2, 2, 3, 3, 4, 4, 5, 6];            // 💎 found per walk by level
-const WALK_CARE = 10, WALK_COST = 15, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 20, MEAT_FED = 20;
+const WALK_CARE = 10, WALK_COST = 15, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 10, MEAT_FED = 15;
 function petHungerDay(pet) { return 30 + 2 * ((pet.lvl || 1) - 1); }
 // the clothes tree: 3 branches, 4 items each; the next one stays a secret until the previous is bought
 const PET_TREE = {
