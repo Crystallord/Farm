@@ -8,10 +8,18 @@ OVR={'v7':{'walls':(.85,.84),'floor':(.75,.7),'roof':(.75,.56),'frames':(.7,.58)
  'v9':{'walls':(.3,.8),'floor':(.35,.52),'roof':(.4,.36),'frames':(.38,.4)}}
 def paint(part,v):
     im=np.asarray(Image.open(SRC+f'sp_{part}.png').convert('RGBA')).astype(float)
-    if v=='v1': return im
+    if v=='v1' and part not in ('walls','floor'): return im
     al=im[...,3];rgb=im[...,:3].astype('uint8')
     lab=cv2.cvtColor(rgb,cv2.COLOR_RGB2LAB).astype(float);L=lab[...,0]
     m=al>128;Lref=np.percentile(L[m],70)
+    if part in ('walls','floor'):  # flatten the painted texture: smooth shading, keep the lines
+        mf=m.astype(np.float32);Ls=cv2.GaussianBlur(np.where(m,L,0).astype(np.float32),(0,0),30)/(cv2.GaussianBlur(mf,(0,0),30)+1e-6)
+        Lm=cv2.GaussianBlur(np.where(m,L,0).astype(np.float32),(0,0),4)/(cv2.GaussianBlur(mf,(0,0),4)+1e-6)
+        line=L<Lm-12
+        L=np.where(line,Ls-(Lm-L).clip(0,60),Ls)
+    if v=='v1':
+        A=cv2.GaussianBlur(lab[...,1].astype(np.float32),(0,0),8);B=cv2.GaussianBlur(lab[...,2].astype(np.float32),(0,0),8)
+        out=np.dstack([np.clip(L,0,255),A,B]);rgb2=cv2.cvtColor(out.astype('uint8'),cv2.COLOR_LAB2RGB);return np.dstack([rgb2,al])
     s,l=OVR.get(v,{}).get(part,TONE[part]);c=hsl(HUE[v],s,l)
     t=cv2.cvtColor(np.uint8([[c]]),cv2.COLOR_RGB2LAB)[0,0].astype(float)
     out=np.zeros_like(lab);out[...,0]=np.clip(L*(t[0]/Lref),0,255)
