@@ -1005,7 +1005,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1736'; // set by bump.sh on every push
+const BOT_VER = '02.12.2012'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2728,6 +2728,7 @@ function goalView(st, g, id) {
   const boss = String(id) === String(g.by) || String(id) === String(st.owner), rows = [];
   if (boss && g.price) rows.push([button('➖5%', 'gp:' + g.id + ':-5'), button('➖1%', 'gp:' + g.id + ':-1'), button('➕1%', 'gp:' + g.id + ':1'), button('➕5%', 'gp:' + g.id + ':5')]);
   if (boss) rows.push([button('❌ Скасувати ціль', 'gx:' + g.id)]);
+  if (gIn(g, id) && String(id) !== String(g.by)) rows.push([button('🚪 Вийти з цілі', 'gq:' + g.id)]);
   rows.push([button('⬅️ Усі цілі', 'menu:goals')]);
   return { text: goalCard(st, g, true) + (boss ? pctTable(st, g, true) : ''), kb: { inline_keyboard: rows } };
 }
@@ -2832,6 +2833,19 @@ function onGoalButton(st, user, parts, q, edit, eph) {
     g.pct = n; refreshGoal(st, g);
     const e = goalEta(st, g);
     toast(q, n + '% → тепер ' + etaShort(st, g) + ' при повних нормах'); show(goalView(st, g, id)); return;
+  }
+  if (a === 'gq') { // 🚪 a participant leaves: nothing more is set aside; what they put in stays or comes back
+    const x = g.parts[id];
+    if (!gIn(g, id)) { toast(q, 'Тебе в цій цілі немає'); return; }
+    if (String(id) === String(g.by)) { toast(q, 'Ти автор — можна лише скасувати ціль'); return; }
+    if (!parts[2]) { toast(q, ''); const put = g.price ? money(x.uah || 0) : 0;
+      edit('🚪 Вийти з «' + esc(g.name) + '»?\nБільше нічого не відкладатиметься з твоїх зборів.' + (put ? '\n\nТи вже вклав(ла) ' + put + ' грн. Що з ними зробити?' : ''),
+        { inline_keyboard: (put ? [[button('🎁 Лишити в цілі', 'gq:' + g.id + ':keep')], [button('💰 Повернути ' + put + ' грн собі', 'gq:' + g.id + ':back')]] : [[button('Так, вийти', 'gq:' + g.id + ':keep')]]).concat([[button('⬅️ Назад', 'gv:' + g.id)]]) }); return; }
+    let back = 0;
+    if (parts[2] === 'back' && g.price && x.uah) { back = money(x.uah); g.fund = Math.max(0, money(g.fund - back)); st.balance[id] = money((st.balance[id] || 0) + back); gstat(st, id).saved = Math.max(0, money(gstat(st, id).saved - back)); x.uah = 0; }
+    x.s = 'no'; refreshGoal(st, g);
+    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі «' + esc(g.name) + '»' + (back ? ' і забрав(ла) свої ' + back + ' грн' : '') + '.');
+    toast(q, back ? '💰 ' + back + ' грн повернулось на баланс' : 'Ти вийшов(ла) з цілі'); show(goalsView(st, id)); return;
   }
   if (a === 'gx') {
     if (parts[2] !== 'ok') { toast(q, ''); edit('❌ Точно скасувати «' + esc(g.name) + '»?' + (g.fund ? '\nВідкладені ' + money(g.fund) + ' грн повернуться кожному на баланс.' : ''), { inline_keyboard: [[button('Так, скасувати', 'gx:' + g.id + ':ok'), button('Ні', 'gv:' + g.id)]] }); return; }
@@ -5400,7 +5414,7 @@ function onButton(q) {
   if (action === 'icebought') { toast(q, '😋'); edit(old + '\n✅ Куплено ' + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + ', морозиво вже чекає! 😋'); return; }
   if (action === 'pet') { onPetButton(st, user, parts, q, edit, eph); saveState(st); return; } // the pet works in the private chat too
   if (String(chat) !== String(st.group)) { toast(q, 'Цей чат не прив\'язаний'); return; }
-  if (/^g[wvjpx]$/.test(action)) { onGoalButton(st, user, parts, q, edit, eph); saveState(st); return; }
+  if (/^g[wvjpxq]$/.test(action)) { onGoalButton(st, user, parts, q, edit, eph); saveState(st); return; }
   const p = person(st, user);
   const kind = parts[1] === 'slot' ? 'plots' : parts[1];
   const K = KINDS[kind];
