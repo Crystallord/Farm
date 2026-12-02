@@ -990,7 +990,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1157'; // set by bump.sh on every push
+const BOT_VER = '02.12.1200'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4436,7 +4436,7 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter 
   { id: 'star', icon: '⭐', name: 'Зірка на верхівку', snow: 65, kind: 'orn' },
   { id: 'wlamp', icon: '💡', name: 'Зимова лампа', snow: 65, kind: 'look', slot: 'lamp', act: 'mood' },
   { id: 'wtoys', icon: '🧸', name: 'Зимові іграшки', snow: 65, kind: 'look', slot: 'toys', act: 'play' },
-  { id: 'icicles', icon: '🧊', name: 'Бурульки й шишки', snow: 70, kind: 'orn' },
+  { id: 'icicles', icon: '🧊', name: 'Бурульки', snow: 70, kind: 'orn' },
   { id: 'fire', icon: '🔥', name: 'Камін', snow: 80, kind: 'hung', slot: 'fire' },
   { id: 'snowman', icon: '⛄', name: 'Сніговик', snow: 90, kind: 'hung', slot: 'snowman' },
   { id: 'roof', icon: '❄️', name: 'Сніг на даху', snow: 95, kind: 'hung' },
