@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1308'; // set by bump.sh on every push
+const BOT_VER = '02.12.1313'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4518,6 +4518,7 @@ function xmasOp(st, id, h, op, a, q) {
     const it = XMAS.filter(function (i) { return i.id === String(a.id); })[0]; if (!it) return;
     if (!h.open['pet:tree']) { q.out.push('Спершу постав ялинку 🎄'); return; }
     if (x.own[it.id]) { q.out.push('Вже є'); return; }
+    const nx = XMAS.filter(function (i) { return !x.own[i.id]; })[0]; if (nx && nx.id !== it.id) { q.out.push('Спершу — ' + nx.icon + ' ' + nx.name); return; } // one by one: the next item opens after the previous
     if ((x.snow || 0) < it.snow) { q.out.push('Не вистачає ' + (it.snow - Math.round(x.snow || 0)) + ' ❄️'); return; }
     x.snow -= it.snow; x.own[it.id] = 1;
     if (it.kind === 'look') h.own['pet:' + it.slot + ':w1'] = 1;
