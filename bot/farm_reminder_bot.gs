@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1231'; // set by bump.sh on every push
+const BOT_VER = '02.12.1249'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4582,10 +4582,22 @@ function petView(st, id, h, now) {
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
     walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
     walkGems: Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)) + ((pe.x || {}).gem || 0), scarf: !!(pe.x || {}).set, walkCare: WALK_CARE + g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
-    food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
+    payPrice: payWalkPrice(st, now), normDone: !st.people[id].norm || doneToday(st, id, now) >= st.people[id].norm, food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
 // one walk (called from the Daru harvest): returns lines for the chat
-function petWalk(st, id, now) {
+// 💰 «Заплатити Пану Врожайчику за прогулянку»: only with the norm closed; 25 💎, +10% for each paid walk on the farm today.
+// Counts as a walk (level, daily limit, hunger) and gives care, but no find — nobody harvested in Daru.
+const PAYWALK = 25;
+function payWalkPrice(st, now) { const d = dayKey(now, st.cfg), n = st.payWalk && st.payWalk.day === d ? st.payWalk.n : 0; return Math.round(PAYWALK * Math.pow(1.1, n)); }
+function payWalk(st, id, q) {
+  const now = Date.now(), pe = petOf(st, id), p = st.people[id]; if (!petOk(pe)) { q.out.push('Улюбленця ще немає'); return; }
+  if (p && p.norm && doneToday(st, id, now) < p.norm) { q.out.push('Пан Врожайчик бере плату лише після закритої норми 🎯'); return; }
+  const price = payWalkPrice(st, now), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
+  const w = petWalk(st, id, now, true); if (!w.ok) { q.out.push(w.text.replace(/<[^>]+>/g, '')); return; }
+  x.gems = money(x.gems - price); const d = dayKey(now, st.cfg); if (!st.payWalk || st.payWalk.day !== d) st.payWalk = { day: d, n: 0 }; st.payWalk.n++;
+  q.res = { walk: '💰 Пан Врожайчик отримав ' + price + ' 💎\n' + w.text }; q.out.push('🐾 Погуляли!');
+}
+function petWalk(st, id, now, paid) {
   const pe = petOf(st, id), h = houseOf(st, id), day = dayKey(now, st.cfg), out = [];
   xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   if (pe.walkDay !== day) { pe.walkDay = day; pe.walks = 0; }
@@ -4593,17 +4605,17 @@ function petWalk(st, id, now) {
   if (pe.walks >= max) return { ok: false, text: '😴 ' + esc(pe.name) + ' вже ' + pv(pe, 'находився', 'находилась') + ' сьогодні (' + max + ' з ' + max + ') і спить. Завтра — знову гуляти!' };
   if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі (натисни на миску)' };
   const g = petGear(pe), l = pe.lvl || 1;
-  const xx = pe.x || {}, scarf = xx.set ? scarfRoll() : 0; let gems = Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)) + (xx.gem || 0) + scarf; const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
+  const xx = pe.x || {}, scarf = xx.set && !paid ? scarfRoll() : 0; let gems = paid ? 0 : Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)) + (xx.gem || 0) + scarf; const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = !paid && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
   pe.walks++; pe.laps = (pe.laps || 0) + 1; pe.lapsAll = (pe.lapsAll || 0) + 1; pe.fed = Math.max(0, pe.fed - (huntOn(st, id, now) ? g.cost / 2 : g.cost)); // 🐾 hunt boost: half the hunger
   const x = inv(st, id); x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, WALK_CARE + g.plus + xmasCare(h, 'walk'));
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' Прогулянка ' + pe.walks + ' з ' + max);
-  out.push('💎 +' + gems + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 шарф +' + scarf + ')' : '') + ' · 💛 +' + (WALK_CARE + g.plus + xmasCare(h, 'walk')) + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + (paid ? ' з Паном Врожайчиком!' : ' з тобою!')) + ' Прогулянка ' + pe.walks + ' з ' + max);
+  out.push((paid ? '💎 знахідки немає — у дару ніхто не збирав' : '💎 +' + gems) + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 шарф +' + scarf + ')' : '') + ' · 💛 +' + (WALK_CARE + g.plus + xmasCare(h, 'walk')) + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
   const need = WALK_LAPS[l - 1];
   if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + ' Тепер ' + petWalksMax(pe) + ' ' + plural(petWalksMax(pe), ['прогулянка', 'прогулянки', 'прогулянок']) + ' на день');
     if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
   else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
-  huntAlong(st, id, now, out);
+  if (!paid) huntAlong(st, id, now, out);
   return { ok: true, text: out.join('\n') };
 }
 const HUNT_CARE = 5;
@@ -4721,6 +4733,7 @@ function appHouse(st, user, a, q) {
     h.mailAt = Date.now(); q.res = mailRoll(st, id, h, q); return;
   }
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
+  if (op === 'payWalk') { payWalk(st, id, q); return; }
   if (['buyTree', 'tclick', 'charge', 'xbuy', 'xchg'].indexOf(op) >= 0) { xmasOp(st, id, h, op, a, q); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
