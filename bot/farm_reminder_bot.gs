@@ -342,6 +342,7 @@ function loadState() {
       if (back && st.people[u]) inv(st, u).gems = money(inv(st, u).gems + back); });
     st.cfg.bw1201 = true;
   }
+  if (!st.cfg.gem1203) { st.cfg.harvestGem = 0; st.cfg.overMax = 0; st.cfg.gem1203 = true; } // 3.12: no more small bonus 💎 for a harvest / over the norm / the norm
   if (!st.cfg.pal1201) { // 1.12: one palette for walls/roof/floor/frames — paid colours back to natural, bought colours refunded (15 💎 each)
     Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; let back = 0;
       Object.keys(h.own || {}).forEach(function (k) { if (/^pet:(walls|roof|floor|frames):/.test(k)) { back += 15; delete h.own[k]; } });
@@ -1049,7 +1050,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0115'; // set by bump.sh on every push
+const BOT_VER = '03.12.0146'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1670,7 +1671,7 @@ function _invKeyboard(st, id) {
   if (x.vac.length) rows.push([button('🏖 Хочу у відпустку (сьогодні)', 'inv:vac:' + id)]);
   if (x.cash) rows.push([button('💰 Забрати ' + money(x.cash) + ' грн', 'inv:cash:' + id)]);
   Object.keys(x.coupons).forEach(function (k) { const it = shopItem(k); if (it) rows.push([button('🎟 Використати: ' + it.icon + ' ' + it.label, 'inv:cpn_' + k + ':' + id)]); });
-  if (x.gems > 0) rows.push([button('💱 Обміняти ' + GEM + ' на гривні', 'gemx:menu')]);
+  if (x.gems > 0) rows.push([button('💱 Ціна кристалів', 'gemx:menu')]);
   rows.push([button('🛒 Магазин', 'menu:shop')]);
   return rows.length ? { inline_keyboard: rows } : null;
 }
@@ -1718,7 +1719,7 @@ function raceSettingsText(st) {
 // Two hours before the end of the day the bot warns everyone whose streak is at risk.
 // st.streak[uid] = { n, last: 'YYYY-MM-DD', best }; st.normLog['YYYY-MM-DD'][uid] = 1 done / 0 not / 2 frozen
 const GEM = '💎';
-function gemsFor(n) { return n >= 5 ? 10 : 4 + n; }
+function gemsFor(n) { return 0; } // 3.12: the streak gives no crystals any more (only the 🔥 and its looks)
 // Price in crystals (≈ days of saving: ~20 💎 a day are free after the pet). kid: only for the children (not the owner).
 // Each person's shop is sorted by price and opens one item per day of streak: 1st day the cheapest, 2nd the next ...
 const SHOP = [
@@ -2162,13 +2163,13 @@ function streakNow(st, id, now) {
     else return '';
     s.best = Math.max(s.best || 0, s.n); const g2 = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g2; s.gems = g2;
     st.normLog[day] = st.normLog[day] || {}; st.normLog[day][id] = 1;
-    return '\n🔥 ' + esc(p.name) + ': норма після підсумку дня — стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд! +' + g2 + ' ' + GEM;
+    return '\n🔥 ' + esc(p.name) + ': норма після підсумку дня — стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд!' + (g2 ? ' +' + g2 + ' ' + GEM : '');
   }
   const cont = s.last === addDays(day, -1);
   s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
   const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g;
   st.normLog[day] = st.normLog[day] || {}; st.normLog[day][id] = 1;
-  return '\n🔥 ' + esc(p.name) + ': стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд! +' + g + ' ' + GEM;
+  return '\n🔥 ' + esc(p.name) + ': стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд!' + (g ? ' +' + g + ' ' + GEM : '');
 }
 // Catch-up: someone reached the norm but the day was not counted yet (e.g. before an update) — count it now.
 function catchUpStreaks(st, now) {
@@ -2184,21 +2185,21 @@ function settleStreaks(st, now) {
   Object.keys(st.people).forEach(function (id) {
     const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id), name = esc(nameOf(st, id));
     if (s.last === day) { // counted already during the day, when the norm was reached
-      if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд · +' + (s.gems || gemsFor(s.n)) + ' ' + GEM + extraGems(st, day, id) + wallet(x));
+      if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (s.gems ? ' · +' + s.gems + ' ' + GEM : '') + extraGems(st, day, id) + wallet(x));
       return;
     }
     const cont = s.last === addDays(day, -1), done = doneToday(st, id, now) >= st.people[id].norm;
     if (done) {
       s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
       const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g; st.normLog[day][id] = 1;
-      out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд · +' + g + ' ' + GEM + extraGems(st, day, id) + wallet(x));
+      out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (g ? ' · +' + g + ' ' + GEM : '') + extraGems(st, day, id) + wallet(x));
     } else if (cont && s.n > 0 && x.freeze > 0) {
       x.freeze -= 1; s.last = day; st.normLog[day][id] = 2; // the streak stays, without crystals
-      out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' · +0 ' + GEM + extraGems(st, day, id) + wallet(x));
+      out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + '' + extraGems(st, day, id) + wallet(x));
     } else {
       st.normLog[day][id] = 0; s.lost = { day: day, n: s.n, cont: cont }; // kept: if the norm still comes before midnight, the streak is restored
-      out.push(cont && s.n > 0 ? '💔 ' + name + ': стрік ' + s.n + ' ' + plural(s.n, ['день', 'дні', 'днів']) + ' обнулився · +0 ' + GEM + extraGems(st, day, id) + wallet(x) + '\n    Завтра починаємо знову!'
-        : '▫️ ' + name + ': норму не виконано, стріку немає · +0 ' + GEM + extraGems(st, day, id) + wallet(x));
+      out.push(cont && s.n > 0 ? '💔 ' + name + ': стрік ' + s.n + ' ' + plural(s.n, ['день', 'дні', 'днів']) + ' обнулився' + extraGems(st, day, id) + wallet(x) + '\n    Завтра починаємо знову!'
+        : '▫️ ' + name + ': норму не виконано, стріку немає' + extraGems(st, day, id) + wallet(x));
       s.n = 0; s.last = day;
     }
   });
@@ -4146,18 +4147,25 @@ function applySetting(st, parts) {
 }
 
 // 💱 Crystals -> UAH at cfg.gemUah (part of the crystal tasks is real gold in the game)
+// 💱 3.12: no direct exchange with the bot. People trade 💎 among themselves; the hint: the recommended rate
+// = the farm's real income in UAH ÷ all crystals that appeared, over the last 14 days.
+function gemRec(st) {
+  const day = dayKey(Date.now(), st.cfg); let uah = 0, gems = 0;
+  for (let i = 1; i <= 14; i++) { const d = addDays(day, -i), b = st.stats['d:' + d] || {}, L = (st.dayLog || {})[d]; if (!L) continue; // only days where crystals were counted
+    Object.keys(b).forEach(function (u) { const r = b[u] || {}; uah += r.g !== undefined ? r.g : r.uah || 0; });
+    Object.keys(L).forEach(function (u) { gems += L[u].gin || 0; }); }
+  return gems > 0 && uah > 0 ? { uah: money(uah / gems), per: money(gems / uah), days: 14 } : null;
+}
 function gxView(st, id) {
-  const x = inv(st, id), r = st.cfg.gemUah, rows = [];
-  const opts = [10, 25, 50, 100].filter(function (n) { return n <= x.gems; }).map(function (n) { return button(n + ' ' + GEM + ' → ' + money(n * r) + ' грн', 'gemx:' + n); });
-  for (let i = 0; i < opts.length; i += 2) rows.push(opts.slice(i, i + 2));
-  if (x.gems > 0) rows.push([button('Усі ' + x.gems + ' ' + GEM + ' → ' + money(x.gems * r) + ' грн', 'gemx:all')]);
-  rows.push([button('⬅️ 🎒 Інвентар', 'menu:inv')]);
-  return { text: '💱 ' + b('Обмін кристалів') + '\n1 ' + GEM + ' = ' + b(r + ' грн') + '\n\nУ тебе: ' + b(x.gems + ' ' + GEM) + ' = ' + grn(money(x.gems * r)) + '\nГривні підуть на баланс 💰', kb: { inline_keyboard: rows } };
+  const r = gemRec(st);
+  return { text: '💱 ' + b('Обміну з ботом більше немає') + '\nКристали міняй з іншими в 🔁 Торгівлі — ви самі домовляєтесь про ціну.' + (r ? '\n\n💡 Рекомендована ціна: ' + b('1 ' + GEM + ' ≈ ' + r.uah + ' грн') + '\n(заробіток ферми ÷ усі нові ' + GEM + ' за ' + r.days + ' днів)' : ''),
+    kb: { inline_keyboard: [[button('⬅️ 🎒 Інвентар', 'menu:inv')]] } };
 }
 function gemExchange(st, user, what, q, edit, eph) {
   const id = String(user.id), x = inv(st, id), p = person(st, user);
   const show = function (v) { if (eph) edit(v.text, v.kb); else sayTo(st, id, v.text, v.kb, q, 'inv'); };
-  if (what === 'menu') { toast(q, ''); show(gxView(st, id)); return; }
+  if (eph === true) { q.out.push('Обміну з ботом немає — міняйся в 🔁 Торгівлі'); return; }
+  toast(q, ''); show(gxView(st, id)); return;
   const n = what === 'all' ? x.gems : Math.floor(+what);
   if (!(n > 0) || n > x.gems) { toast(q, 'Стільки кристалів немає'); show(gxView(st, id)); return; }
   const uah = money(n * st.cfg.gemUah);
@@ -5132,7 +5140,7 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
   const days = []; for (let i = 6; i >= 0; i--) { const d = dayKey(now - i * 86400000, st.cfg); days.push(Object.assign({ day: d }, pick('d:' + d))); }
   const mine = st.ach[id] || {}, x = inv(st, id);
   return {
-    claim: achUnpaid(st, id).map(function (k) { return Object.assign({ key: k }, achLabel(st, id, k)); }), achGem: st.cfg.achGem || 1, gemUah: st.cfg.gemUah,
+    claim: achUnpaid(st, id).map(function (k) { return Object.assign({ key: k }, achLabel(st, id, k)); }), achGem: st.cfg.achGem || 1, gemUah: st.cfg.gemUah, gemRec: gemRec(st),
     today: pick('d:' + day), week: pick(wk), month: pick(mo), days: days,
     rec: { bestStreak: bestStreak(st, id), bestDay: bestDay(st, id), harvests: harvestsRaw(st, id), earned: money(earnedRaw(st, id)) },
     family: Object.keys(st.people).map(function (u) { const w = pick(wk, u); return { id: u, name: nameOf(st, u), color: colorOf(st, u), uah: w.uah, n: w.n, me: u === String(id) }; })

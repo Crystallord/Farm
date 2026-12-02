@@ -893,7 +893,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0115';
+const APP_VER='03.12.0146';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1373,9 +1373,8 @@ function renderClaim(){const M=S.my,C=M.claim||[],el={style:{},querySelectorAll:
   (C.length>6?`<div class="cl"><b style="text-align:center;color:#7a4a00">…і ще ${C.length-6}</b></div>`:'')+`<button class="claimall" id="clall">Забрати все · +${C.length*M.achGem} 💎</button>`;
  }
  const md=$('mdot'),n=C.length+(M.items||[]).filter(i=>i.act).length+(S.trades||[]).filter(x=>x.mine&&x.sent).length;md.textContent=n;md.style.display=n?'grid':'none';
- const g=S.me.gems,r=M.gemUah;
- $('gx').innerHTML=`<div class="h"><b>💱 Кристали → ₴</b><small id="mgemw">є ${fmt(g)} 💎 · 1 💎 = ${fmt(r)} ₴</small></div><div class="chips">${[10,50].map(v=>`<button data-n="${v}" ${g<v?'disabled':''}>${v} 💎 → ${fmt(v*r)} ₴</button>`).join('')}<button data-n="all" ${g<1?'disabled':''}>Усі ${fmt(Math.floor(g))}</button></div>`;
- $('gx').querySelectorAll('button').forEach(b=>b.onclick=()=>exchange(b.dataset.n,b))}
+ const R=M.gemRec;
+ $('gx').innerHTML=`<div class="h"><b>💱 Ціна кристалів</b><small>обміну з ботом немає</small></div><p style="margin:6px 0 0;font-size:13px;font-weight:700;line-height:1.4">Кристали міняй з іншими в <b>🔁 Торгівлі</b> — ціну обираєте самі.${R?`<br>💡 Рекомендована: <b>1 💎 ≈ ${fmt(R.uah)} ₴</b><br><small style="color:var(--mute)">заробіток ферми ÷ усі нові 💎 за ${R.days} днів</small>`:''}</p>`}
 async function claim(key,btn){if(busy)return;hap('heavy');plus(btn,'+💎','#6a48f0');fly(btn,$('mava'),'💎',4);const r=await act('claim',{key});if(r&&r.ok){hap('ok');confetti()}}
 async function exchange(n,btn){if(busy)return;const k=n==='all'?Math.floor(S.me.gems):+n;
  if(!(await confirmTG(`Обміняти ${k} 💎 на ${fmt(k*S.my.gemUah)} ₴?`)))return;hap('heavy');fly(btn,$('mava'),'₴',5);await act('gemx',{n:String(n)})}
@@ -1421,8 +1420,7 @@ function renderTrades(){const T=S.trades||[];$('trn').textContent=T.length?T.len
   <span class="st ${x.mine?'my':''}">${!x.sent?'чернетка':x.mine?(x.theyAgreed?'прийми!':'твоя черга'):'чекаємо'}</span></div>`).join('');
  $('trades').querySelectorAll('.trc').forEach(el=>el.onclick=()=>tradeSheet(el.dataset.t));
  $('trnew').onclick=()=>{const others=(S.people||[]).filter(p=>p.id!==String(S.me.id));
-  sheet(`<h3>🔁 Нова угода</h3><p>З ким міняємось?</p><div class="pick"><button id="trbank"><span class="ava bg-gold" style="--s:52px"><i>🏦</i></span>Бот<small style="color:var(--mute);font-size:11px">💎 → ₴</small></button>${others.map(p=>`<button data-u="${p.id}">${ava(p.look,52)}${p.name}</button>`).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
-  $('trbank').onclick=bankSheet;
+  sheet(`<h3>🔁 Нова угода</h3><p>З ким міняємось?${S.my&&S.my.gemRec?`<br><small style="color:var(--mute)">💡 Рекомендована ціна: 1 💎 ≈ ${fmt(S.my.gemRec.uah)} ₴</small>`:''}</p><div class="pick">${others.map(p=>`<button data-u="${p.id}">${ava(p.look,52)}${p.name}</button>`).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
   $('sheet').querySelectorAll('.pick button[data-u]').forEach(b=>b.onclick=()=>{TD={tid:null,to:b.dataset.u,mine:{},theirs:{}};tradeEdit()})}}
 // a slider row: native range, no server calls while you drag
 const unitOf=i=>i.pct!=null?'%':i.unit==='грн'?' ₴':i.unit==='💎'?' 💎':' шт';
