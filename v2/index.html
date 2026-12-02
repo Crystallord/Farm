@@ -607,7 +607,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hpet{position:absolute;cursor:pointer;transition:transform .4s;transform-origin:50% 100%}.hpet img{width:100%;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
 .hpet.walking img{animation:pbob .34s infinite}@keyframes pbob{0%,100%{translate:0 0}50%{translate:0 -6%}}
 .hpet.chomp img{animation:pchomp .3s infinite}@keyframes pchomp{0%,100%{translate:0 0}50%{translate:0 4%}}
-.hpet.out{transform:scale(.5)}.hpet.gone{visibility:hidden}
+.hpet.pout{transform:scale(.5)}.hpet.gone{visibility:hidden}
 .pmood{position:absolute;right:-4%;top:-14%;font-size:15px;font-style:normal;pointer-events:none}.hpet.zz .pmood{top:-30%}
 .pbub{position:absolute;left:50%;bottom:104%;transform:translateX(-50%) scale(.6);opacity:0;transition:.2s;background:#fff;border-radius:14px;padding:6px 10px;font:900 12px/1.25 Nunito,sans-serif;color:var(--ink);box-shadow:0 3px 10px #0002;width:max-content;max-width:180px;text-align:center;pointer-events:none;z-index:60}
 .pbub.bl{left:0;transform:scale(.6)}.pbub.bl.on{transform:scale(1)}.pbub.bl:after{left:25%}.pbub.br{left:auto;right:0;transform:scale(.6)}.pbub.br.on{transform:scale(1)}.pbub.br:after{left:75%}
@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1652';
+const APP_VER='02.12.1657';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1850,7 +1850,7 @@ const lvlSc=l=>.55+.05*(Math.max(1,Math.min(10,l||1))-1);
 const PSC=()=>VIS?lvlSc((VIS.h.pet||{}).lvl):lvlSc(((S.house||{}).pet2||{}).lvl);
 const GSC=()=>VIS?lvlSc(((S.house||{}).pet2||{}).lvl):LIVE?lvlSc(LIVE.lvl):.8;
 function petPlace(el){const s=PSPR[PET.pose],w=PW*PSC()*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=45;
- const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('out',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
+ const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('pout',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
 function petMount(){Object.values(OTH).forEach(o=>o.g++);OTH={};PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:null};const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
  sc.insertAdjacentHTML('beforeend',`<div class="hpet"><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);
  el.onclick=e=>{e.stopPropagation();hap('light');if(PQ)return;const fresh=!el.querySelector('.pmark');petMark('💛',3500);if(!fresh)return;SFX.woof();if(!VIS&&HH().care&&!HH().care.pet.done){careDo('pet');return}if(PCUR||PBUSY||PET.pose==='sleep')return;const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)};
@@ -1867,12 +1867,13 @@ function petWalk(x,y,g,keepZ){if(!keepZ&&PET.pose!=='sleep')PET.z=0;return new P
 const SLOW=2; // a child reads slowly: every line and every action lasts twice as long
 const wait=(ms,g)=>new Promise(r=>setTimeout(()=>r(g===PG),ms*SLOW));
 // where to stand for each item (from its saved position)
-function petFront(k){const L=HLAY[k]||{},P=hPos(HH(),k),w=L.w||20;if(L.hang||L.wall)return {x:P.x+w/2-PW/2,y:L.wall?16:12};return {x:P.x+w/2-PW/2+(P.x>45?-6:6),y:Math.max(1,P.y-5)}}
+const pW=(pose='stand')=>PW*PSC()*PSPR[pose][0]/300; // the pet's real width now (it is smaller at low levels)
+function petFront(k){const L=HLAY[k]||{},P=hPos(HH(),k),w=L.w||20;if(L.hang||L.wall)return {x:P.x+w/2-pW()/2,y:L.wall?16:12};return {x:P.x+w/2-pW()/2+(P.x>45?-6:6),y:Math.max(1,P.y-5)}}
 function petSpot(k){const H=HH(),L=HLAY[k]||{},P=hPos(H,k),w=L.w||20;
- if(k==='pet:tree')return {x:Math.max(1,P.x-PW*.55),y:Math.max(2,P.y-4)};
- if(k==='pet:bed')return {x:P.x+w*.2,y:P.y+3,z:hZ(k,P)+1};
- if(k==='pet:rug')return {x:P.x+w*.3,y:P.y+3};
- if(k==='pet:lamp')return {x:P.x+w*.5-PW/2,y:18};
+ if(k==='pet:tree')return {x:Math.max(1,P.x-pW()*.55),y:Math.max(2,P.y-4)};
+ if(k==='pet:bed')return {x:P.x+w/2-pW('sleep')/2,y:P.y+3,z:hZ(k,P)+1};
+ if(k==='pet:rug')return {x:P.x+w/2-pW()/2,y:P.y+3};
+ if(k==='pet:lamp')return {x:P.x+w*.5-pW()/2,y:18};
  return {x:P.x+(P.x>45?-PW+2:w-3),y:Math.max(2,P.y-1)}}
 async function hpDo(act,g){const H=HH(),has=k=>H.open[k];
  if(act==='bed'&&has('pet:bed')){const s=petSpot('pet:bed'),f=petFront('pet:bed');if(!await petWalk(f.x,f.y,g))return;
@@ -1883,7 +1884,7 @@ async function hpDo(act,g){const H=HH(),has=k=>H.open[k];
  if(act==='rug'&&has('pet:rug')){const s=petSpot('pet:rug');if(!await petWalk(s.x,s.y,g))return;petPose(Math.random()<.5?'sit':'sleep');return wait(4000,g)}
  if(act==='tree'&&has('pet:tree')){const s=petSpot('pet:tree');if(!await petWalk(s.x,s.y,g))return;PET.dir=1;petPose('sit');const sing=xmMood();petSay(sing?pick(['🎵 Jingle bells, jingle bells… 🎄','🎶 Нова радість стала… ✨','🎵 Щедрик, щедрик, щедрівочка… 🎶','🎶 Тиха ніч, свята ніч… ⭐','🎵 Дінь-дінь-дінь! Заходьте заряджати ялинку! ✨']):pick(['Яка гарна ялинка! 🎄','Пахне святом ✨','Скоро Різдво! 🎁']),3200);if(sing)xmNotes();await wait(sing?4200:3400,g);return}
  if(act==='lamp'&&has('pet:lamp')){const s=petSpot('pet:lamp');if(!await petWalk(s.x,s.y,g))return;petPose('sit');const l=document.querySelector('#houseview [data-hk="pet:lamp"]');l&&l.classList.add('swing');petSay('Як гарно світить ✨');await wait(3000,g);l&&l.classList.remove('swing');return}
- if(act==='door'){if(!await petWalk(1,13,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
+ if(act==='door'){petSay(pick(['Гуляти! Гуляти! 🐾','Чую запах пригод! 👃','Я по шишки й пригоди 🌲','Хто зі мною? Гайда! 🐕','Пробіжуся і знайду щось цікаве 💎','Тільки шарфик візьму 🧣','Лап-лап до дверей! 🚪','Повернуся з подарунком! 🎁','Нюх уже веде мене надвір 🐾','Ура, прогулянка! 🎉']),2400);if(!await wait(1600,g))return;if(!await petWalk(1,13,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
  if(act==='sit'){petPose('sit');petSay(XMAS()&&musT&&Math.random()<.5?pick(PSING):pick(PSAY[petMood()]()));return wait(3000,g)}
  if(act==='nap'){if(!await petWalk(10+Math.random()*55,3+Math.random()*12,g))return;petPose('sleep');petSay(pick(['Холодненько на підлозі… 🥺','Хр-р-р… 💤','От би ліжечко…']),2600);return wait(7000,g)}
  if(act==='mail'&&has('pet:mail')){if(!mailReady())return;if(!await petWalk(16+Math.random()*6,8+Math.random()*4,g))return;PET.dir=-1;petPlace(petEl());petPose('stand');petSay(pick(['Гав! Гав! 📮','Гав! Там посилка! 📦','Гав-гав! Пошта прийшла! ✉️']),2600);SFX.bark&&SFX.bark();await wait(2800,g);petPose('sit');return wait(1500,g)}
