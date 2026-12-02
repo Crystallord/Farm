@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1342'; // set by bump.sh on every push
+const BOT_VER = '02.12.1344'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4458,6 +4458,7 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter 
 ];
 const XM_FX = { orn: '+1 💎 за кожну прогулянку', look: '+3 💛', hung: '−5% голоду', dbl: '+5% шанс подвійної знахідки' };
 function XMAS_ON() { if (SANDBOX) return true; const md = Utilities.formatDate(new Date(), 'Europe/Kiev', 'MM-dd'); return md >= '12-01' || md <= '01-07'; }
+function xmAvail(h, i) { return i.kind !== 'look' || !!h.open['pet:' + i.slot]; } // a winter look needs the item itself (puzzles first)
 function xmOf(h) { return h.xmas = h.xmas || { snow: 0, own: {} }; }
 function xmasCare(h, act) { const o = (h.xmas || {}).own || {}; return XMAS.filter(function (x) { return x.kind === 'look' && x.act === act && o[x.id]; }).length * 3; }
 function xmasFx(h) { const o = (h.xmas || {}).own || {}, n = function (k) { return XMAS.filter(function (x) { return x.kind === k && o[x.id]; }).length; };
@@ -4481,7 +4482,7 @@ function xmasView(st, id, h) {
     chargedToday: x.chDay === day, ex: { gems: XM_EX.gems, snow: XM_EX.snow, n: x.exDay === day ? x.exN || 1 : 0, max: XM_EX.max, done: x.exDay === day && (x.exN || 1) >= XM_EX.max }, choco: chocoOn(st, id),
     orn: XMAS.filter(function (i) { return i.kind === 'orn' && o[i.id]; }).map(function (i) { return i.id; }), roof: !!o.roof,
     fx: f, set: f.set, guests: Object.keys(x.chargedBy || {}).length,
-    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: XM_FX[i.kind], own: !!o[i.id], slot: i.slot || '' }; }) };
+    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: XM_FX[i.kind], own: !!o[i.id], slot: i.slot || '', avail: xmAvail(h, i) }; }) };
 }
 function xmasOp(st, id, h, op, a, q) {
   const x = xmOf(h), day = dayKey(Date.now(), st.cfg), inv0 = inv(st, id);
@@ -4518,7 +4519,8 @@ function xmasOp(st, id, h, op, a, q) {
     const it = XMAS.filter(function (i) { return i.id === String(a.id); })[0]; if (!it) return;
     if (!h.open['pet:tree']) { q.out.push('Спершу постав ялинку 🎄'); return; }
     if (x.own[it.id]) { q.out.push('Вже є'); return; }
-    const nx = XMAS.filter(function (i) { return !x.own[i.id]; })[0]; if (nx && nx.id !== it.id) { q.out.push('Спершу — ' + nx.icon + ' ' + nx.name); return; } // one by one: the next item opens after the previous
+    if (!xmAvail(h, it)) { q.out.push('Спершу збери пазл для цієї речі 🧩'); return; }
+    const nx = XMAS.filter(function (i) { return !x.own[i.id] && xmAvail(h, i); })[0]; if (nx && nx.id !== it.id) { q.out.push('Спершу — ' + nx.icon + ' ' + nx.name); return; } // one by one: the next item opens after the previous
     if ((x.snow || 0) < it.snow) { q.out.push('Не вистачає ' + (it.snow - Math.round(x.snow || 0)) + ' ❄️'); return; }
     x.snow -= it.snow; x.own[it.id] = 1;
     if (it.kind === 'look') h.own['pet:' + it.slot + ':w1'] = 1;

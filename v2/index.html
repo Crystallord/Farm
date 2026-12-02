@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1342';
+const APP_VER='02.12.1344';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2115,8 +2115,8 @@ function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDR
   <button class="crow${X.ex.done?' dn':''}" id="xex"><span class="ci">💱</span><span class="ct"><b>${X.ex.gems} 💎 → ${X.ex.snow} ❄️</b><small>${X.ex.done?'Сьогодні вже всі':'Обмін'} · ${X.ex.n||0}/${X.ex.max||3} сьогодні</small></span></button>
   <div class="xsec">Святкова крамниця <small>${own}/${X.shop.length}</small></div>
   <p class="cdp" style="margin:0 0 8px">Бонус діє назавжди — навіть якщо не ставиш вигляд</p>
-  ${(()=>{const nx=X.shop.findIndex(i=>!i.own);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow?'disabled':''}>${i.snow} ❄️</button>`}</div>`).join('')}
-  ${(()=>{const n=X.shop.filter(i=>!i.own).length-1;return n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:''})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${own}/${X.shop.length}</small></div>`;
+  ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow?'disabled':''}>${i.snow} ❄️</button>`}</div>`).join('')}
+  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${own}/${X.shop.length}</small></div>`;
  requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
  $('xmood').onclick=()=>{if(X.moodDone)return;careClose();careDo('mood')};
