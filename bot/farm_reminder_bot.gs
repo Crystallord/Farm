@@ -436,17 +436,17 @@ function dayAdd(st, u, k, n) {
 // Prizes ≈ 10–12 💎 of value a win (Maria earns ~50–70 💎 a day): small enough not to inflate the shop.
 const CONTESTS = {
   earn: [
-    { id: 'gin', icon: '💎', label: 'Хто заробить більше кристалів', unit: '💎', hint: 'Збирай урожай, роби завдання, забирай нагороди', go: 'tasks' },
+    { id: 'gin', icon: '💎', label: 'Хто заробить більше кристалів', unit: '💎', hint: 'Збирай урожай, роби завдання, забирай нагороди · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
     { id: 'walk', icon: '🐾', label: 'Хто більше гулятиме з улюбленцем', unit: 'прог.', hint: 'Збирай у дару — і гуляй (або заплати Пану Врожайчику)', go: 'house' },
-    { id: 'tasks', icon: '📋', label: 'Хто виконає більше завдань', unit: 'завд.', hint: 'Тисни «Зроблено» в Завданнях — рахується одразу', go: 'tasks' },
+    { id: 'tasks', icon: '📋', label: 'Хто виконає більше завдань', unit: 'завд.', hint: 'Тисни «Зроблено» в Завданнях — рахується одразу · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
     { id: 'bones', icon: '🦴', label: 'Хто першим подарує кісточки всім сусідам', unit: '', first: 1, hint: 'Кісточка кожному улюбленцю в сім’ї — хто раніше', go: 'house' },
     { id: 'care', icon: '💛', label: 'Хто набере більше турботи', unit: '💛', hint: 'Турбота в будці: годуй, грайся, гуляй, ходи в гості', go: 'house' },
     { id: 'trees', icon: '🎄', label: 'Хто першим зарядить ялинки всіх сусідів', unit: '', first: 1, xmas: 1, hint: 'Заходь у гості, коли улюбленці співають біля ялинки', go: 'house' },
   ],
   spend: [
-    { id: 'style', icon: '🎨', label: 'Хто витратить більше 💎 на стиль', unit: '💎', hint: 'Аватари, рамки, титули й ексклюзиви — у «Мій стиль»', go: 'style' },
-    { id: 'shop', icon: '🛍️', label: 'Хто витратить більше 💎 у крамниці', unit: '💎', hint: 'Товари дня, корм і бусти — усе рахується', go: 'shop' },
-    { id: 'home', icon: '🧸', label: 'Хто витратить більше 💎 на Дім', unit: '💎', hint: 'Пазли, ремонт, корм, одяг, платні прогулянки', go: 'house' },
+    { id: 'style', icon: '🎨', label: 'Хто витратить більше 💎 на стиль', unit: '💎', hint: 'Аватари, рамки, титули й ексклюзиви — у «Мій стиль» · ⚖️ рахується відносно твоєї норми', go: 'style' },
+    { id: 'shop', icon: '🛍️', label: 'Хто витратить більше 💎 у крамниці', unit: '💎', hint: 'Товари дня, корм і бусти — усе рахується · ⚖️ рахується відносно твоєї норми', go: 'shop' },
+    { id: 'home', icon: '🧸', label: 'Хто витратить більше 💎 на Дім', unit: '💎', hint: 'Пазли, ремонт, корм, одяг, платні прогулянки · ⚖️ рахується відносно твоєї норми', go: 'house' },
   ],
 };
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
@@ -498,9 +498,16 @@ function contestRaw(st, cid, u, day) {
     return Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0) + (st.pend || []).filter(function (x) { return String(x.uid) === String(u) && x.day === day; }).length; }
   return 0;
 }
-function contestVal(st, cid, u, day) { // ⚡ turbo: what is done after buying it counts ×1.5
-  const v = contestRaw(st, cid, u, day), t = ((st.boosts || {})[u] || {}).turbo;
-  return t && t.day === day && t.base[cid] !== undefined ? money(t.base[cid] + (v - t.base[cid]) * 1.5) : v;
+// ⚖️ fair races: what depends on how much one plays is scaled to the norm, so a big norm doesn't win by itself.
+// Everybody is brought to the level of the biggest non-owner norm (the owner and small norms are scaled to it).
+const CONTEST_NORMED = { gin: 1, tasks: 1, style: 1, shop: 1, home: 1 };
+function contestK(st, u) {
+  const own = (st.people[u] || {}).norm || 0, ref = Object.keys(st.people).filter(function (k) { return String(k) !== String(st.owner); }).reduce(function (a, k) { return Math.max(a, st.people[k].norm || 0); }, 0) || own;
+  return own > 0 && ref > 0 ? ref / own : 1;
+}
+function contestVal(st, cid, u, day) {
+  const v = contestRaw(st, cid, u, day);
+  return CONTEST_NORMED[cid] ? money(v * contestK(st, u)) : v;
 }
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
@@ -1038,7 +1045,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0041'; // set by bump.sh on every push
+const BOT_VER = '03.12.0059'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
