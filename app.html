@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1643';
+const APP_VER='02.12.1648';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2103,7 +2103,7 @@ setInterval(async()=>{try{if(!S||!S.house||!S.house.dog||VIS||RM||!document.body
  else if(!g&&LIVE&&++LMISS>=2){const gg=++GG;await gWalk(1,13,gg);const e=gEl();e&&e.remove();LIVE=null;GPET=null;petSay('Бувай! Приходь ще 👋',2400)}}catch(e){}},20000);
 let hPre=false;function hPreload(H){if(hPre)return;hPre=true;['stand','walk','sleep','sit'].forEach(p=>['v1','v2','v3','v4','v5','v6','v7'].forEach(c=>{const i=new Image();i.src=`img/house/dog_${p}_${c}.png?w20`}));H.rooms.forEach(r=>r.slots.forEach(sl=>sl.looks.forEach(l=>{const i=new Image();if(sl.id==='dog'||(!sl.pieces&&sl.id!=='walls'&&l.id==='v1'))return;i.src=`img/house/${r.id}_${sl.id}_${l.id}.png?w20`})))}
 function hFit(){const s=document.querySelector('#houseview .hroom');if(!s)return;const w=s.parentNode.clientWidth;if(!w){s.style.width=s.style.height='';return}
- const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-10-(($('hcare')&&!VIS)?$('hcare').offsetHeight+8:0),m=$('hmail'),k=Math.min(w/765,Math.max(260,av-(m?60:0))/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px';if(m){const mw=Math.round(765*k*.2);m.style.setProperty('--mw',mw+'px');m.style.left=(s.offsetLeft+mw*.08)+'px';m.style.top=(s.offsetTop+1024*k-mw*1.44*.5)+'px'}}
+ const nv=document.querySelector('.nav'),top=s.getBoundingClientRect().top+scrollY,av=S.house&&!S.house.dog&&!VIS?innerHeight*.36:innerHeight-top-(nv?nv.offsetHeight:0)-8,m=$('hmail'),k=Math.min(w/765,Math.max(260,av)/(1024+(m?765*.2*1.44*.5:0)));s.style.width=765*k+'px';s.style.height=1024*k+'px';if(m){const mw=Math.round(765*k*.2);m.style.setProperty('--mw',mw+'px');m.style.left=(s.offsetLeft+mw*.08)+'px';m.style.top=(s.offsetTop+1024*k-mw*1.44*.5)+'px'}}
 addEventListener('resize',()=>{try{hFit()}catch(e){}});
 function hPos(H,k){const L=HLAY[k]||{l:40,b:10},p=(RM&&!VIS&&RM.pos[k])||(H.pos||{})[k];return p||{x:L.l,y:(L.hang||L.wall)?L.t:L.b}}
 function hZ(k,P){const L=HLAY[k]||{};return L.flat?1:L.wall?2:L.hang?40:Math.round(30-P.y)+2} // nearer the front → drawn on top
