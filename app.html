@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1729';
+const APP_VER='02.12.1736';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1787,7 +1787,7 @@ function gSay(t,ms=2300){ms*=SLOW;const el=gEl();if(!el)return;const b=el.queryS
 function gHeart(){const el=gEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
 function gWalk(x,y,gg){return new Promise(res=>{const el=gEl();if(!el||gg!==GG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
  const d=Math.hypot(x-GPET.x,(y-GPET.y)*1.6),dur=Math.max(.5,d/8);if(Math.abs(x-GPET.x)>.5)GPET.dir=x>GPET.x?1:-1;GPET.x=x;GPET.y=y;GPET.pose='walk';
- el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=gEl();if(!e||gg!==GG)return clearInterval(iv);f^=1;e.querySelector('img').src=gSrc(f?'stand':'walk')},170);gPlace();
+ el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=gEl();if(!e||gg!==GG)return clearInterval(iv);f=(f+1)%4;e.querySelector('img').src=gSrc(WCYC[f])},150);gPlace();
  setTimeout(()=>{clearInterval(iv);if(gg!==GG)return res(false);el.classList.remove('walking');el.style.transition='';GPET.pose='stand';gPlace();res(true)},dur*1000)})}
 const gwait=(ms,gg)=>new Promise(r=>setTimeout(()=>r(gg===GG),ms*SLOW));
 // what the host has and we don't: a whole item, or a 💎 colour we haven't bought
@@ -1828,7 +1828,8 @@ const gSrc=p=>`img/house/dog_${p}_${GID().coat}.png?w20`;
 function gPlace(){const el=document.querySelector('#houseview .hpet.gst');if(!el||!GPET)return;const s=PSPR[GPET.pose];el.style.left=GPET.x+'%';el.style.bottom=GPET.y+'%';el.style.width=(PW*GSC()*s[0]/300)+'%';el.style.zIndex=46;const im=el.querySelector('img');im.src=gSrc(GPET.pose);im.style.transform=GPET.pose==='sit'?'':`scaleX(${GPET.dir})`}
 // 🐶 the pet in the doghouse: walks, uses the items, has a mood, talks
 const PW=19; // width of the standing pet, % of the scene (the 300px sprite)
-const PSPR={stand:[300,274],walk:[300,274],sleep:[325,189],sit:[257,270]};
+const WCYC=['walk','stand','step','stand']; // 🐾 walk cycle: front paw up → down → back paw up → down
+const PSPR={stand:[300,274],walk:[300,274],step:[300,274],sleep:[325,189],sit:[257,270]};
 let PET={x:40,y:10,dir:1,pose:'stand',out:false},PG=0,PT=null,PBUSY=false;
 const pf=(m,f)=>petInfo().female?f:m;
 function petInfo(){const H=HH()||{},d=H.dog,p=H.pet||{};return {name:d?d.name:(p.name||'Цуцик'),female:d?!!d.female:!!p.female,fed:p.fed!=null?p.fed:80,min:p.min||50}}
@@ -1863,7 +1864,7 @@ const PSC=()=>VIS?lvlSc((VIS.h.pet||{}).lvl):lvlSc(((S.house||{}).pet2||{}).lvl)
 const GSC=()=>VIS?lvlSc(((S.house||{}).pet2||{}).lvl):LIVE?lvlSc(LIVE.lvl):.8;
 function petPlace(el){const s=PSPR[PET.pose],w=PW*PSC()*s[0]/300;el.style.left=PET.x+'%';el.style.bottom=PET.y+'%';el.style.width=w+'%';el.style.zIndex=45;
  const im=el.querySelector('img');im.src=petSrc(PET.pose);im.style.transform=PET.pose==='sit'?'':`scaleX(${PET.dir})`;el.classList.toggle('pout',PET.out);el.classList.toggle('zz',PET.pose==='sleep')}
-function petMount(){Object.values(OTH).forEach(o=>o.g++);OTH={};PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:null};const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
+function petMount(){try{WCYC.forEach(p=>{new Image().src=petSrc(p)})}catch(e){}Object.values(OTH).forEach(o=>o.g++);OTH={};PG++;clearTimeout(PT);PBUSY=false;PET.out=false;OCC={bed:null};const sc=document.querySelector('#houseview .hroom');if(!sc||RM)return;
  sc.insertAdjacentHTML('beforeend',`<div class="hpet"><b class="pbub"></b><img alt=""></div>`);const el=petEl();petPlace(el);
  el.onclick=e=>{e.stopPropagation();hap('light');if(PQ)return;const fresh=!el.querySelector('.pmark');petMark('💛',3500);if(!fresh)return;SFX.woof();if(!VIS&&HH().care&&!HH().care.pet.done){careDo('pet');return}if(PCUR||PBUSY||PET.pose==='sleep')return;const g=PG;PBUSY=true;petPose('sit');PT=setTimeout(()=>{if(g===PG){PBUSY=false;petLoop()}},2600)};
  const g=PG;GG++;if(VIS||LIVE)gMount();PT=setTimeout(()=>{if(g===PG)petStart()},700)}
@@ -1874,7 +1875,7 @@ function petSay(t,ms=2300){if(PQ)return;ms*=SLOW;const el=petEl();if(!el)return;
 function petHeart(){const el=petEl();if(!el)return;const h=document.createElement('span');h.className='pheart';h.textContent='💛';el.appendChild(h);setTimeout(()=>h.remove(),1200)}
 function petWalk(x,y,g,keepZ){if(!keepZ&&PET.pose!=='sleep')PET.z=0;return new Promise(res=>{const el=petEl();if(!el||g!==PG)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));
  const d=Math.hypot(x-PET.x,(y-PET.y)*1.6),dur=Math.max(.5,d/8);if(Math.abs(x-PET.x)>.5)PET.dir=x>PET.x?1:-1;PET.x=x;PET.y=y;PET.pose='walk';
- el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{if(g!==PG||!petEl())return clearInterval(iv);f^=1;const im=el.querySelector('img');im.src=petSrc(f?'stand':'walk')},170);
+ el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{if(g!==PG||!petEl())return clearInterval(iv);f=(f+1)%4;const im=el.querySelector('img');im.src=petSrc(WCYC[f])},150);
  petPlace(el);setTimeout(()=>{clearInterval(iv);if(g!==PG)return res(false);el.classList.remove('walking');el.style.transition='';petPose('stand');res(true)},dur*1000)})}
 const SLOW=2; // a child reads slowly: every line and every action lasts twice as long
 const wait=(ms,g)=>new Promise(r=>setTimeout(()=>r(g===PG),ms*SLOW));
@@ -2091,7 +2092,7 @@ let OTH={};
 const oEl=id=>document.querySelector(`#houseview .hpet.oth[data-oid="${id}"]`);
 function oPlace(o){const el=oEl(o.id);if(!el)return;const s=PSPR[o.pose];el.style.left=o.x+'%';el.style.bottom=o.y+'%';el.style.width=(PW*lvlSc(o.lvl)*s[0]/300)+'%';el.style.zIndex=44;const im=el.querySelector('img');im.src=`img/house/dog_${o.pose}_${o.coat}.png?w20`;im.style.transform=o.pose==='sit'?'':`scaleX(${o.dir})`}
 function oWalk(o,x,y){return new Promise(res=>{const el=oEl(o.id),g=o.g;if(!el)return res(false);x=Math.max(2,Math.min(80,x));y=Math.max(1,Math.min(24,y));const d=Math.hypot(x-o.x,(y-o.y)*1.6),dur=Math.max(.5,d/8);if(Math.abs(x-o.x)>.5)o.dir=x>o.x?1:-1;o.x=x;o.y=y;o.pose='walk';
- el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=oEl(o.id);if(!e||g!==o.g)return clearInterval(iv);f^=1;e.querySelector('img').src=`img/house/dog_${f?'stand':'walk'}_${o.coat}.png?w20`},170);oPlace(o);
+ el.style.transition=`left ${dur}s linear,bottom ${dur}s linear`;el.classList.add('walking');let f=0;const iv=setInterval(()=>{const e=oEl(o.id);if(!e||g!==o.g)return clearInterval(iv);f=(f+1)%4;e.querySelector('img').src=`img/house/dog_${WCYC[f]}_${o.coat}.png?w20`},150);oPlace(o);
  setTimeout(()=>{clearInterval(iv);const e=oEl(o.id);if(!e||g!==o.g)return res(false);e.classList.remove('walking');e.style.transition='';o.pose='stand';oPlace(o);res(true)},dur*1000)})}
 function oSay(o,t,ms=2300){const el=oEl(o.id);if(!el)return;const b=el.querySelector('.pbub');bubSide(b,o.x);b.textContent=t;b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),ms*SLOW)}
 const owait=ms=>new Promise(r=>setTimeout(r,ms*SLOW));
