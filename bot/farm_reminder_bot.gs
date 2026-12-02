@@ -1005,7 +1005,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1411'; // set by bump.sh on every push
+const BOT_VER = '02.12.1632'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5064,7 +5064,8 @@ function appState(st, id) {
   const pet = petOf(st, id), ok = petOk(pet), P = st.cfg.pet;
   const shop = shopFor(st, id);
   return {
-    goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length }; }),
+    goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length,
+      by: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).map(function (k) { const pp = g.parts[k]; return { id: k, name: nameOf(st, k), v: money(g.price ? pp.uah || 0 : pp.n || 0) }; }).filter(function (x) { return x.v > 0; }).sort(function (a2, b2) { return b2.v - a2.v; }) }; }),
     me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem, gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
       src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
