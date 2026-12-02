@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1344';
+const APP_VER='02.12.1411';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1584,7 +1584,7 @@ function fullStats(){const F=S.fstats;if(!F)return;if(fsView==='farm')return far
  <div class="mc">${[['uah','💰 Гривні'],['gin','💎 Кристали']].map(([k,l])=>`<button data-m="${k}" class="${k===met?'on':''}">${l}</button>`).join('')}</div>
  ${pp.every(p=>!val(p))?'<div class="rbox small"><span>За цей період ще немає даних 🌱</span></div>':`<div class="pod">${pods}</div>`}
  <div class="lb bl2">${rank.map((p,i)=>`<div class="br ${p.id===String(S.me.id)?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${ava(P(p.id).look,28)}<span class="bb"><i style="width:${Math.max(4,val(p)/mx*100)}%"></i><span>${P(p.id).name} · <b>${fmt(Math.round(val(p)))}${u}</b></span></span></div>`).join('')}</div>
- ${(()=>{const K=[['b_narcissus','🌼','Narcissus','#ffd84a'],['b_clover','🍀','Clover','#9be07a'],['b_corn','🌽','Corn','#f2c14e'],['b_mr','🌿','Mint','#4fc38a'],['b_tc','🌵','Cactus','#ff9a6b'],['plots','🪱','Хробаки','#c08a5a']];
+ ${(()=>{const K=[['b_narcissus','🌼','Narcissus','#ffd84a'],['b_clover','🍀','Clover','#9be07a'],['b_corn','🌽','Corn','#f2c14e'],['b_mr','🌿','Mint','#4fc38a'],['b_tc','🌵','Cactus','#ff9a6b'],['b_azalea','🌺','Azalea','#f78fb3'],['b_chili','🌶️','Chili','#e5533d'],['plots','🪱','Хробаки','#c08a5a']];
   const rows=pp.map(p=>{const k=(p.kinds||{})[per]||{},tot=K.reduce((a,x)=>a+(k[x[0]]||0),0);return {p,k,tot}}).filter(r=>r.tot>0);
   if(!rows.length)return '';const used=K.filter(x=>rows.some(r=>r.k[x[0]]));
   return `<div class="sect" style="margin:14px 2px 6px"><b>🧺 Хто що любить збирати</b><small>за кількістю зборів</small></div><div class="cmp">${rows.map(r=>`<div class="lk"><div class="lkh">${who(r.p.id,24)}<span>${r.tot} ${plural(r.tot,['збір','збори','зборів'])}</span></div>
@@ -1715,7 +1715,7 @@ async function refSheet(){if(!RI){const r=DEMO?{res:{ref:{bedCrop:'tc',bundleCro
    bcrops:[['clover','Clover',90],['narcissus','Narcissus',170],['rose','Rose',170],['corn','Corn',180]].map(x=>({key:x[0],label:x[1],min:x[2]}))}}:await call('refPreview',{});
   if(!r||!r.res){toast('Немає зв’язку з ботом 😕');return}RI=r.res;RD=Object.assign({},RI.ref)}
  refDraw()}
-function refDraw(){const I=RI,D=RD,ro=!I.edit,N=I.next||I.now,O=I.now,ic={narcissus:'🌼',clover:'🍀',corn:'🌽',mr:'🌿',tc:'🌵'};
+function refDraw(){const I=RI,D=RD,ro=!I.edit,N=I.next||I.now,O=I.now,ic={narcissus:'🌼',clover:'🍀',corn:'🌽',mr:'🌿',tc:'🌵',azalea:'🌺',chili:'🌶️'};
  const dirty=['bedCrop','bundleCrop','bedRuns','plotRuns'].some(k=>D[k]!==I.ref[k])||Math.abs(D.bundleShare-I.ref.bundleShare)>.001;
  const row=(nm,a,b,u,goodUp)=>{const d=b-a,c=!dirty||Math.abs(d)<.01?'same':(d>0)===!!goodUp?'dn':'up';return `<div class="cr2"><span class="nm">${nm}</span>${dirty&&Math.abs(d)>=.01?`<span class="a">${fmt(a)}${u} →</span>`:''}<span class="b ${c}">${fmt(b)}${u}</span></div>`};
  const sc=$('sheet').scrollTop;
@@ -2299,7 +2299,7 @@ let D=null;
 function demoState(){const now=Date.now();return{me:{id:'2',name:'Марія',gems:67,balance:533,streak:9,done:37,norm:60,src:{auto:8,quest:10.42,invest:3.2,pet:1.4,extra:15},games:{am:{farm:13.98,pet:1.4,auto:8,quest:7.42,invest:3.2},asia:{quest:3},wow:{c_t1:15}}},
  farm:{now,week:[...Array(7)].map((_,i)=>({day:new Date(now-(6-i)*864e5).toISOString().slice(0,10),ok:i<6&&i!==1})),
   crops:[{id:'beds',name:'Грядки',icon:'🌱',uah:14,gem:1,cycle:120,due:0},{id:'plots',name:'Хробаки',icon:'🪱',uah:13,gem:1,cycle:90,due:now+25*60000}],
-  once:[{id:'narcissus',icon:'🌼',name:'Narcissus',uah:6,gem:.5},{id:'mr',icon:'🌿',name:'Mint',uah:16,gem:1},{id:'tc',icon:'🌵',name:'Cactus',uah:14,gem:1}]},
+  once:[{id:'narcissus',icon:'🌼',name:'Narcissus',uah:6,gem:.5},{id:'azalea',icon:'🌺',name:'Azalea',uah:5,gem:.5},{id:'chili',icon:'🌶️',name:'Chili',uah:11,gem:1},{id:'mr',icon:'🌿',name:'Mint',uah:16,gem:1},{id:'tc',icon:'🌵',name:'Cactus',uah:14,gem:1}]},
  tasks:{ar:[{id:'alt',icon:'🧑‍🌾',label:'Прокачати альта й поставити пугало',per:'за альта',gems:50,today:0,wait:0},{id:'restock',icon:'📦',label:'Поповнити запаси ферми',per:'за раз',gems:10,today:0,wait:0},{id:'daily',icon:'☀️',label:'Щоденні справи',per:'за персонажа',gems:5,today:1,wait:1,list:['📅 Нагорода в календарі','🫘 Боб з ринку']},{id:'dog',icon:'🐃',label:'Запустити автоферму',per:'за персонажа',gems:5,today:0,wait:0,inc:true},{id:'quest',icon:'⚔️',label:'Щоденні квести',per:'за квест на персонажі',gems:5,today:0,wait:0,inc:true},{id:'gift',icon:'🎁',label:'Забрати подарунок',per:'за персонажа',gems:1,today:0,wait:0}],
   ct:[{id:'c_t1',icon:'⚗️',label:'Трансмутація',game:'wow',per:48,norm:false,chars:['Алхімік'],gs:0,uah:15,amt:1200,price:12.5,next:{'Алхімік':Date.now()+13*36e5},wait:0}],
   wow:[{id:'wd_dm',icon:'🏰',label:'The Deadmines',lvl:'18-23',gems:30,done:0,wait:0},{id:'wd_wc',icon:'🏰',label:'Wailing Caverns',lvl:'17-25',gems:20,done:1,wait:0}],waitGems:5,waitN:1,maxLvl:35,inc:{rate:2,chars:['Oleksa','Tetan','Maria'],mine:'Maria',done:{Oleksa:{auto:1,halcy:1},Tetan:{},Maria:{}},auto:8,

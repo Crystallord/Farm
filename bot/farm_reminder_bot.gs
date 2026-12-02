@@ -97,6 +97,8 @@ const CROPS = {
   clover: { label: 'Clover', min: 30, plan: ['Clover'] },
   corn: { label: 'Corn', min: 60, plan: ['Corn'] },
   mr: { label: 'Mint / Rosemary', min: 90, plan: ['Mint', 'Rosemary'] }, // Grand: sold raw, only Rare is worth refining
+  azalea: { label: 'Azalea', min: 10, plan: ['Azalea'] },
+  chili: { label: 'Chili Pepper', min: 240, plan: ['Chili Pepper'], rare: true }, // sold raw
   tc: { label: 'Cactus / Turmeric', min: 120, plan: ['Turmeric', 'Cactus'],
     refine: { Turmeric: 'Ground Spices', Cactus: 'Dried Flowers' } },
 };
@@ -115,11 +117,11 @@ const PLOTS = {
   plots24: { label: '24×24 з будинком', beds: 3, bundles: 20, comps: 30, price: 70000 },
   plots28: { label: '28×28 гільдії', beds: 0, bundles: 0, comps: 65, price: 0 }, // not ours: no value in the farm price
 };
-// Market prices in gold per item, NA, average of the 3-day and 14-day price (scan 28.11.2026). Update now and then.
+// Market prices in gold per item, NA, average of the 3-day and 14-day price (scan 02.12.2026). Update now and then.
 const PRICES = {
-  date: '28.11.2026',
-  Narcissus: 0.131, Rose: 0.1229, Clover: 0.1265, Corn: 0.1285, Mint: 0.2622, Rosemary: 0.2338,
-  'Ground Spices': 0.0589, 'Dried Flowers': 0.055, 'Bait Worm': 0.0848,
+  date: '02.12.2026',
+  Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
+  'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863,
 };
 const COSTS = { basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; badge = Vocation Badge
 const AH_KEEP = 0.95; // the auction house keeps 5%
@@ -133,7 +135,7 @@ function bedHarvest(cfg) {
     return { gold: 140 * (PRICES.Mint + PRICES.Rosemary) / 2 * AH_KEEP - 50 * COSTS.grandSeed + 12 * COSTS.badge, labor: 60 };
   }
   const price = PRICES[bedCrop(cfg).label];
-  return { gold: 140 * price * AH_KEEP - 50 * COSTS.basicSeed + 12 * COSTS.badge, labor: 30 };
+  return { gold: 140 * price * AH_KEEP - 50 * (bedCrop(cfg).rare ? COSTS.rareSeed : COSTS.basicSeed) + 12 * COSTS.badge, labor: 30 };
 }
 function bundleHarvest(cfg) { // one bundle: 24 crops, 10 seeds + 4 Bait Worm (the 5th comes back), 12 badges
   const B = bundleCrop(cfg), crop = B.crops.reduce(function (a, n) { return a + PRICES[n]; }, 0) / B.crops.length;
@@ -1003,7 +1005,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1344'; // set by bump.sh on every push
+const BOT_VER = '02.12.1411'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2528,7 +2530,7 @@ function seasonSettingsText(st) {
 // cfg.iplots = [{ id, name, type: 'plots16', price (UAH), since: 'YYYY-MM-DD', shares: { uid: UAH }, got: { uid: UAH },
 //                 days: { 'YYYY-MM-DD': { uid: UAH } } }];  st.offers = open fundraisings for new plots (several at once)
 const TAX_CERTS = { plots8: 0, plots16: 90, plots24: 0 }; // tax certificates per week
-const CERT_GOLD = 1.17;                                   // NA price of a tax certificate (scan 28.11.2026)
+const CERT_GOLD = 1.1594;                                   // NA price of a tax certificate (scan 02.12.2026)
 const INV_MIN = 20, SELL_AFTER = 14;                      // minimum stake (UAH), days before a stake can be sold back
 function iplotGold(c, p) { // gold one harvest of this plot gives: { beds, plots }
   const P = PLOTS[p.type], ratio = REF.bundleShare; // investor plots: bundles and composters as in the reference day
@@ -4207,7 +4209,7 @@ function appApi(e) {
 }
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
-const ONCE_CROPS = { narcissus: '🌼', mr: '🌿', tc: '🌵' };
+const ONCE_CROPS = { narcissus: '🌼', azalea: '🌺', mr: '🌿', tc: '🌵', chili: '🌶️' };
 function appHarvest(st, user, k, crop, q, now, daru) {
   if (!KINDS[k] || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now);
@@ -4260,11 +4262,11 @@ function appFarm(st, id, now) {
   return {
     now: now, week: week,
     crops: ['beds', 'plots'].map(function (k) { const t = st.timers[k];
-      return { id: k, name: k === 'beds' ? 'Грядки' : 'Хробаки', icon: k === 'beds' ? ({ narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵' }[st.cfg.bedCrop] || '🌱') : '🪱', crop: k === 'beds' ? bedCrop(st.cfg).label : plotType(st.cfg).label,
+      return { id: k, name: k === 'beds' ? 'Грядки' : 'Хробаки', icon: k === 'beds' ? ({ narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[st.cfg.bedCrop] || '🌱') : '🪱', crop: k === 'beds' ? bedCrop(st.cfg).label : plotType(st.cfg).label,
         uah: rewardNow(st, k), gem: harvestGemFor(st, k, now), cycle: KINDS[k].cycle(st.cfg), due: t ? t.due : 0, ripe: (st.grown || {})[k] || 0 }; }),
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
-      return { id: c, icon: ONCE_CROPS[c], name: { narcissus: 'Narcissus', mr: 'Mint', tc: 'Cactus' }[c], uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g }; }),
+      return { id: c, icon: ONCE_CROPS[c], name: { narcissus: 'Narcissus', azalea: 'Azalea', mr: 'Mint', tc: 'Cactus', chili: 'Chili' }[c], uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g }; }),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
@@ -4974,7 +4976,7 @@ function appFarmStats(st, now) {
 function appGrow(st, id) {
   const c = st.cfg, f = farmCalc(c);
   return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, bundles: f.pbundles, comps: f.comps, nbundles: f.nbundles, neutral: f.neutral,
-    crops: Object.keys(CROPS).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
+    crops: Object.keys(CROPS).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
     bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min, gold: money(bundleHarvest(Object.assign({}, c, { bundleCrop: k })).gold) }; }),
     compGold: money(composterHarvest().gold), plotMin: plotType(c).min, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
 }
