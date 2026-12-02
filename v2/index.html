@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1256';
+const APP_VER='02.12.1300';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1310,15 +1310,28 @@ function renderMe(){const M=S.my;if(!M)return;safe(()=>renderGoals());const mp=P
  const R=M.rec;$('recs').innerHTML=`<div><b>🔥 ${R.bestStreak}</b><small>найдовший стрік</small></div><div><b>⚡ ${R.bestDay}</b><small>зборів за день</small></div>
   <div><b>🚜 ${fmt(R.harvests)}</b><small>зборів усього</small></div><div><b>💰 ${fmt(Math.round(R.earned))} ₴</b><small>зароблено</small></div>`}
 $('achmore').onclick=()=>{achAll=!achAll;renderMe()};
-$('logbtn').onclick=async()=>{hap('light');let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){toast('Не вдалося завантажити','err');return}
+async function logShow(auto){let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){if(!auto)toast('Не вдалося завантажити','err');return}if(!L.length)return;
+ const key=L[0].d+':'+L[0].i.length,seen=ls('clseen')||'';if(auto&&(key===seen||$('shade').classList.contains('on')))return;
+ const sd=seen.split(':')[0],sn=+(seen.split(':')[1]||0),fresh=auto&&seen?L.filter(x=>x.d>sd||(x.d===sd&&x.i.length>sn)).map(x=>x.d===sd?{d:x.d,i:x.i.slice(0,x.i.length-sn)}:x):L.slice(0,auto?1:L.length);
  const fd=d=>{const t=new Date(d+'T12:00');return t.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})};
- sheet(`<h3>🆕 Що нового</h3>${L.map(x=>`<div class="clg"><b>${fd(x.d)}</b><ul>${x.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}<button class="ghostb" onclick="unsheet()">Закрити</button>`)};
+ sheet(`<h3>🆕 Що нового</h3>${fresh.map(x=>`<div class="clg"><b>${fd(x.d)}</b><ul>${x.i.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('')}<button class="do" id="clok" style="width:100%;padding:13px">👍 ${S&&S.me&&S.me.female?'Ознайомилась':'Ознайомився'}</button>`);
+ $('clok').onclick=()=>{ls('clseen',key);hap('light');unsheet()}}
+setTimeout(()=>{if(S)logShow(true);else setTimeout(()=>S&&logShow(true),4000)},2500);
+$('logbtn').onclick=()=>{hap('light');logShow(false)};
+
 async function useIt(i,btn){if(busy)return;hap('heavy');const r=await act('item',{what:i.what});if(r&&r.ok){plus(btn,i.icon);hap('ok');if(i.what==='prize')confetti()}}
 // ===================== bottom sheet
+// 📱 Telegram: a downward swipe also closes the whole mini app. While any layer is open (sheet, side panel, repair) the
+// app's own vertical swipes are locked, and Telegram's ◀ Back button closes the top layer instead.
+function tgLayers(){const sheetOn=$('shade').classList.contains('on'),dr=$('cdraw'),drOn=!!(dr&&dr.classList.contains('on'));const any=sheetOn||drOn||!!RM;
+ try{if(any)TG.disableVerticalSwipes&&TG.disableVerticalSwipes();else TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}
+ try{if(any)TG.BackButton.show();else TG.BackButton.hide()}catch(e){}}
+function tgBack(){hap('light');if($('shade').classList.contains('on'))return unsheet();const dr=$('cdraw');if(dr&&dr.classList.contains('on'))return careClose();if(RM)return rmClose()}
+try{TG.BackButton.onClick(tgBack)}catch(e){}
 function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on');sh.innerHTML='<div class="grab"></div>'+html;sh.style.transform='';
- if(!was){$('shade').classList.add('on');document.body.classList.add('sheeton')}}
+ if(!was){$('shade').classList.add('on');document.body.classList.add('sheeton')}tgLayers()}
 function unsheet(){const sh=$('sheet');if(!$('shade').classList.contains('on'))return;sh.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';sh.style.transform='translateY(105%)';document.body.classList.remove('sheeton');
- setTimeout(()=>{$('shade').classList.remove('on');sh.style.transition='';sh.style.transform=''},260)}
+ setTimeout(()=>{$('shade').classList.remove('on');sh.style.transition='';sh.style.transform='';tgLayers()},260)}
 (function(){let y0=null,dy=0,t0=0;const sh=()=>$('sheet');
  document.addEventListener('pointerdown',e=>{const s=sh();if(!s||!s.contains(e.target)||e.target.closest('input,button,.sgrid,.cpick'))return;if(s.scrollTop>0&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=Date.now();s.style.transition='none';document.body.classList.add('drag')},true);
  document.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>4)sh().style.transform=`translateY(${dy}px)`;$('shade').style.background=`rgba(40,25,10,${.45*(1-Math.min(1,dy/400))})`},true);
@@ -1927,10 +1940,10 @@ function careOpen(refresh){const H=S.house;if(!H||!H.care)return;CDRAW=true;XDRA
   ${H.pet2?row('walk','🐾','Прогулянка',H.pet2.walkCare,H.pet2.walks>=H.pet2.walksMax,`${H.pet2.walks} з ${H.pet2.walksMax}`):row('pet','🤚','Погладити',C.pet.pts,C.pet.done,'')}
   ${Object.entries(C.acts).map(([a,v])=>row(a,CACT[a][0],CACT[a][1],v.pts,v.done,'')).join('')}
   ${fr?row('give','🦴','Кісточка',C.givePts,C.gave>=C.giveMax,`${C.gave} з ${C.giveMax}`)+row('visit','🚪','У гості',C.visitPts,!!C.visited,''):''}`;
- requestAnimationFrame(()=>{d.classList.add('on');$('cdback').classList.add('on')});
+ requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
  d.querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{const a=b.dataset.cd;careClose();if(a==='walk'){if(!b.classList.contains('dn'))walkSheet();return}if(a==='give')return boneSheet();if(a==='visit')return $('hvis')&&$('hvis').click();if(b.classList.contains('dn')&&a!=='give')return;careDo(a)})}
-function careClose(){CDRAW=false;XDRAW=false;const dd=$('cdraw');dd&&dd.classList.remove('wide');const d=$('cdraw'),k=$('cdback');d&&d.classList.remove('on');k&&k.classList.remove('on')}
+function careClose(){CDRAW=false;XDRAW=false;const dd=$('cdraw');dd&&dd.classList.remove('wide');const d=$('cdraw'),k=$('cdback');d&&d.classList.remove('on');k&&k.classList.remove('on');tgLayers()}
 function careHTML(H){const C=H.care,pct=Math.round(C.xp/C.need*100);
  const chip=(a,ic,nm,pts,done,extra='')=>`<button data-ca="${a}" class="${done?'dn':''}">${ic} ${nm} ${done?'✓':`<b>+${pts}</b>`}${extra}</button>`;
  return `<div class="card hcare" id="hcare"><div class="hct"><b>💛 Турбота</b><small>рів. ${C.lvl}</small><span class="hcb"><i style="width:${pct}%"></i></span><small>${C.xp}/${C.need}</small><span class="hbone" data-ca="give" title="Кісточки">🦴 ${C.bones}</span></div>
@@ -2074,7 +2087,7 @@ function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDR
   <p class="cdp" style="margin:0 0 8px">Бонус діє назавжди — навіть якщо не ставиш вигляд</p>
   ${X.shop.map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow?'disabled':''}>${i.snow} ❄️</button>`}</div>`).join('')}
   <div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>+1 прогулянка на день і +1–3 💎 за кожну, назавжди · ${own}/${X.shop.length}</small></div>`;
- requestAnimationFrame(()=>{d.classList.add('on');$('cdback').classList.add('on')});
+ requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
  $('xmood').onclick=()=>{if(X.moodDone)return;careClose();careDo('mood')};
  $('xex').onclick=async()=>{if(X.ex.done)return;hap('medium');await act('house',{op:'xchg'})};
@@ -2135,9 +2148,9 @@ let RM=null;
 function hPick(key){const H=S.house;if(!H||VIS)return;hap('light');
  const room=H.rooms[0],items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
  if(!key){const pend=items.find(x=>!H.open[room.id+':'+x.id]);key=pend?room.id+':'+pend.id:items[0]&&room.id+':'+items[0].id}
- RM={key,prev:{},pos:{}};try{TG&&TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
+ RM={key,prev:{},pos:{}};tgLayers();const cur=H.open[key];if(!cur){const sl=hSlot(H,key).slot;RM.prev[key]=sl.looks[0].id}
  renderHouse();scrollTo({top:0,behavior:'smooth'})}
-function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent)try{TG&&TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}if(!silent){RM=null;renderHouse()}}
+function rmClose(silent){const p=$('rmp');if(p)p.remove();if(!silent){RM=null;renderHouse();tgLayers()}}
 function rmPanel(room,scene){const H=S.house,key=RM.key,{slot}=hSlot(H,key),items=room.slots.filter(x=>(room.id+':'+x.id) in H.open);
  const sel=RM.prev[key]||H.open[key],ch=Object.entries(RM.prev).filter(([k,v])=>v!==H.open[k]).map(([k,v])=>{const l=hSlot(H,k).slot.looks.find(x=>x.id===v);return {k,l,own:l.free||H.own[k+':'+v]}}),gem=ch.reduce((a,c)=>a+(c.own?0:c.l.price||0),0),mv=Object.keys(RM.pos).length,same=!ch.length&&!mv;
  let p=$('rmp');if(!p){p=document.createElement('div');p.id='rmp';p.className='rmp';document.body.appendChild(p)}
