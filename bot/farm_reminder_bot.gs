@@ -486,6 +486,14 @@ function boostPrice(st, k, now) { return boostPx(st, k, now).p; }
 function easyUah(st) { return Math.max(1, Math.round(farmMax(st.cfg) * 5 / 100)); } // 😴 5% of the farm's reference day
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
 function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
+function boostIcons(st, id) { // ⚡ active boosts, visible to everybody (avatar badge, doghouse)
+  id = String(id); const now = Date.now(), b = (st.boosts || {})[id] || {}, day = dayKey(now, st.cfg), sh = shieldOf(st, now), out = [];
+  if (sh && String(sh.uid) === id) out.push('🛡');
+  if (b.easy && b.easy.day === day) out.push('😴');
+  if (huntOn(st, id, now)) out.push('🐾');
+  if (chocoOn(st, id)) out.push('☕');
+  return out;
+}
 function huntOn(st, id, now) { const h = ((st.boosts || {})[id] || {}).hunt; return !!h && h.until > now; }
 function boostState(st, id, now) {
   const b = (st.boosts || {})[id] || {}, day = dayKey(now, st.cfg);
@@ -995,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1207'; // set by bump.sh on every push
+const BOT_VER = '02.12.1210'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4341,7 +4349,7 @@ function lookOf(st, id) {
   const l = (st.look || {})[id] || {}, p = st.people[id] || {}, t = LOOKS.ti.filter(function (x) { return x[0] === (l.ti || ''); })[0];
   const mine = function (k) { const e = exclHolder(st, k); return !!e && String(e.uid) === String(id); }, tmp = (st.temp || {})[id] || {};
   return { av: l.av || '🙂', bg: l.bg || 'sand', fr: l.fr || 'none', ti: t && t[0] ? (p.female === false && t[3] ? t[3] : t[2]) : '',
-    crown: mine('crown'), sparkle: mine('sparkle'), rainbow: mine('rainbow'), aura: (tmp.aura || 0) > Date.now(), shield: !!(shieldOf(st) && String(shieldOf(st).uid) === String(id)) };
+    crown: mine('crown'), sparkle: mine('sparkle'), rainbow: mine('rainbow'), aura: (tmp.aura || 0) > Date.now(), shield: !!(shieldOf(st) && String(shieldOf(st).uid) === String(id)), bst: boostIcons(st, id) };
 }
 function lookOwns(st, id, kind, key) { const L = LOOKS[kind].filter(function (x) { return x[0] === key; })[0]; return !!L && (L[1] === 0 || !!(((st.lookOwn || {})[id] || {})[kind + ':' + key])); }
 function appLook(st, id, a, q) {
@@ -4650,7 +4658,7 @@ function appHouse(st, user, a, q) {
     if (op === 'visit') { const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), c2 = careOf(h2, day);
       if (!c.visited) { c.visited = 1; careAdd(h, CARE_VISIT, q); const pe = petOf(st, id); if (petOk(pe)) { petTick(st, pe, Date.now()); pe.fed = Math.max(0, pe.fed - CARE_COST); } }
       if (c2.hosted < 2 && !e.paid) { e.paid = 1; c2.hosted++; careAdd(h2, CARE_HOSTED); } } if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
-    q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null, xm: xmasGuest(st, id, h2) } }; return;
+    q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null, xm: xmasGuest(st, id, h2), bst: boostIcons(st, u) } }; return;
   }
   if (op === 'adopt') { // first visit: boy/girl, a name and one of the free coats
     if (h.dog) { q.out.push('Цуценя вже живе в будці'); return; }
