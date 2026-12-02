@@ -521,7 +521,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .nav{position:fixed}.ver{text-align:center;margin-top:2px;font-size:9.5px;font-weight:800;color:#c8b49c;letter-spacing:.02em;pointer-events:none;font-variant-numeric:tabular-nums}
 
 /* 1 drawer */
-.grab{width:42px;height:5px;border-radius:3px;background:#d9c7b0;margin:-8px auto 12px}
+.shx{position:sticky;top:-6px;float:right;margin:-8px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:0;background:#f3e7d6;color:#8a7560;font:900 15px Nunito,sans-serif;z-index:5;cursor:pointer}
 .sheet{touch-action:pan-y;transition:transform .32s cubic-bezier(.32,.72,0,1)}
 .shade.on .sheet{animation:up .38s cubic-bezier(.32,.72,0,1)}
 body>.hdr,body>.view{transition:transform .38s cubic-bezier(.32,.72,0,1),border-radius .38s,filter .38s;transform-origin:50% 0}
@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1657';
+const APP_VER='02.12.1701';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1312,17 +1312,22 @@ function renderMe(){const M=S.my;if(!M)return;safe(()=>renderGoals());const mp=P
  const R=M.rec;$('recs').innerHTML=`<div><b>🔥 ${R.bestStreak}</b><small>найдовший стрік</small></div><div><b>⚡ ${R.bestDay}</b><small>зборів за день</small></div>
   <div><b>🚜 ${fmt(R.harvests)}</b><small>зборів усього</small></div><div><b>💰 ${fmt(Math.round(R.earned))} ₴</b><small>зароблено</small></div>`}
 $('achmore').onclick=()=>{achAll=!achAll;renderMe()};
+const clH=t=>{let h=5381;for(const c of t)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)};
+function clSeen(){try{return new Set(JSON.parse(ls('clseen2')||'[]'))}catch(e){return new Set()}}
 async function logShow(auto){let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){if(!auto)toast('Не вдалося завантажити','err');return}if(!L.length)return;
- const N=x=>x.new||x.g||(x.i?[{t:'',i:x.i}]:[]),cnt=x=>N(x).reduce((a,g)=>a+g.i.length,0)+(x.chg||[]).length+(x.fix||[]).length;
- const key=L[0].d+':'+cnt(L[0]),seen=ls('clseen')||'';if(auto&&(key===seen||$('shade').classList.contains('on')))return;
- const sd=seen.split(':')[0],fresh=auto&&seen?L.filter(x=>x.d>=sd):L.slice(0,auto?1:L.length);
+ const N=x=>x.new||x.g||(x.i?[{t:'',i:x.i}]:[]);
+ const all=[];L.forEach(x=>{N(x).forEach(g=>g.i.forEach(t=>all.push(x.d+'|'+t)));(x.chg||[]).forEach(t=>all.push(x.d+'|c|'+t));(x.fix||[]).forEach(t=>all.push(x.d+'|f|'+t))});
+ const seen=clSeen();
+ const nw=k=>!auto||!seen.has(clH(k));
+ const view=L.map(x=>({d:x.d,new:N(x).map(g=>({t:g.t,i:g.i.filter(t=>nw(x.d+'|'+t))})).filter(g=>g.i.length),chg:(x.chg||[]).filter(t=>nw(x.d+'|c|'+t)),fix:(x.fix||[]).filter(t=>nw(x.d+'|f|'+t))})).filter(x=>x.new.length||x.chg.length||x.fix.length);
+ if(auto&&(!view.length||$('shade').classList.contains('on')))return;
  const fd=d=>{const t=new Date(d+'T12:00');return t.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})};
  const ul=a=>`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
- sheet(`<h3>🆕 Що нового</h3>${fresh.map(x=>`<div class="clg"><div class="cld">${fd(x.d)}</div>
-  ${N(x).length?`<div class="cls">✨ Нове</div>${N(x).map(g=>`<div class="clb">${g.t?`<b>${g.t}</b>`:''}${ul(g.i)}</div>`).join('')}`:''}
-  ${(x.chg||[]).length?`<div class="cls">🔄 Зміни</div><div class="clb chg">${ul(x.chg)}</div>`:''}
-  ${(x.fix||[]).length?`<details class="clf"><summary>🛠 Виправлення · ${x.fix.length}</summary>${ul(x.fix)}</details>`:''}</div>`).join('')}<button class="do" id="clok" style="width:100%;padding:13px">👍 ${S&&S.me&&S.me.female?'Ознайомилась':'Ознайомився'}</button>`);
- $('clok').onclick=()=>{ls('clseen',key);hap('light');unsheet()}}
+ sheet(`<h3>🆕 Що нового</h3>${view.map(x=>`<div class="clg"><div class="cld">${fd(x.d)}</div>
+  ${x.new.length?`<div class="cls">✨ Нове</div>${x.new.map(g=>`<div class="clb">${g.t?`<b>${g.t}</b>`:''}${ul(g.i)}</div>`).join('')}`:''}
+  ${x.chg.length?`<div class="cls">🔄 Зміни</div><div class="clb chg">${ul(x.chg)}</div>`:''}
+  ${x.fix.length?`<details class="clf"><summary>🛠 Виправлення · ${x.fix.length}</summary>${ul(x.fix)}</details>`:''}</div>`).join('')}<button class="do" id="clok" style="width:100%;padding:13px">👍 ${S&&S.me&&S.me.female?'Ознайомилась':'Ознайомився'}</button>`);
+ $('clok').onclick=()=>{const z=clSeen();all.forEach(k=>z.add(clH(k)));ls('clseen2',JSON.stringify([...z]));hap('light');unsheet()}}
 setTimeout(()=>{if(S)logShow(true);else setTimeout(()=>S&&logShow(true),4000)},2500);
 $('logbtn').onclick=()=>{hap('light');logShow(false)};
 
@@ -1330,21 +1335,16 @@ async function useIt(i,btn){if(busy)return;hap('heavy');const r=await act('item'
 // ===================== bottom sheet
 // 📱 Telegram: a downward swipe also closes the whole mini app. While any layer is open (sheet, side panel, repair) the
 // app's own vertical swipes are locked, and Telegram's ◀ Back button closes the top layer instead.
+try{TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){} // the game never closes by an accidental swipe; close with Telegram's ✕
 function tgLayers(){const sheetOn=$('shade').classList.contains('on'),dr=$('cdraw'),drOn=!!(dr&&dr.classList.contains('on'));const any=sheetOn||drOn||!!RM;
- try{if(any)TG.disableVerticalSwipes&&TG.disableVerticalSwipes();else TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}
  try{if(any)TG.BackButton.show();else TG.BackButton.hide()}catch(e){}}
 function tgBack(){hap('light');if($('shade').classList.contains('on'))return unsheet();const dr=$('cdraw');if(dr&&dr.classList.contains('on'))return careClose();if(RM)return rmClose()}
 try{TG.BackButton.onClick(tgBack)}catch(e){}
-function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on');sh.innerHTML='<div class="grab"></div>'+html;sh.style.transform='';
+function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on');sh.innerHTML='<button class="shx" onclick="unsheet()" aria-label="Закрити">✕</button>'+html;sh.style.transform='';
  if(!was){$('shade').classList.add('on');document.body.classList.add('sheeton')}tgLayers()}
 function unsheet(){const sh=$('sheet');if(!$('shade').classList.contains('on'))return;sh.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';sh.style.transform='translateY(105%)';document.body.classList.remove('sheeton');
  setTimeout(()=>{$('shade').classList.remove('on');sh.style.transition='';sh.style.transform='';tgLayers()},260)}
-(function(){let y0=null,dy=0,t0=0;const sh=()=>$('sheet');
- document.addEventListener('pointerdown',e=>{const s=sh();if(!s||!s.contains(e.target)||e.target.closest('input,button,.sgrid,.cpick'))return;if(s.scrollTop>0&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=Date.now();s.style.transition='none';document.body.classList.add('drag')},true);
- document.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>4)sh().style.transform=`translateY(${dy}px)`;$('shade').style.background=`rgba(40,25,10,${.45*(1-Math.min(1,dy/400))})`},true);
- const end=()=>{document.body.classList.remove('drag');if(y0==null)return;const s=sh(),v=dy/Math.max(1,Date.now()-t0);s.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';$('shade').style.background='';
-  if(dy>110||(dy>30&&v>.6)){hap('light');unsheet()}else s.style.transform='';y0=null};
- document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
+// no swipe-to-close: inside Telegram a downward swipe closes the whole game. Close = ✕, a tap outside, or Telegram «◀ Назад»
 $('shade').onclick=e=>{if(e.target.id==='shade')unsheet()};
 // ===================== claim achievements, exchange
 function renderClaim(){const M=S.my,C=M.claim||[],el={style:{},querySelectorAll:()=>[]};
