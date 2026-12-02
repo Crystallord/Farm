@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1708';
+const APP_VER='02.12.1715';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1771,7 +1771,7 @@ async function buySheet(o){sheet(`<h3>🏡 «${o.name}»</h3><p>Рахую, що
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
-const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:84,b:5,w:13}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
+const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:24,b:22,w:10}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w20" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
 let VIS=null,GPET=null,GG=0,LIVE=null,GSNIFF=false;
