@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1323'; // set by bump.sh on every push
+const BOT_VER = '02.12.1326'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4140,7 +4140,7 @@ function appApi(e) {
         return { ok: true, toast: e ? '↩️ Скасовано: ' + e.label : 'Уже скасовано', res: appHistory(st), state: appState(st, id) };
       }
       if (body.action === 'harvCur') { st.people[id].harvGem = !!(a.gem === true || a.gem === 'true'); saveState(st); return { ok: true, toast: st.people[id].harvGem ? '💎 Збір тепер платить кристалами' : '₴ Збір тепер платить гривнями', state: appState(st, id) }; }
-      if (body.action === 'houseLive') return { ok: true, res: houseOn() ? houseLive(st, id) : { guests: [] } };
+      if (body.action === 'houseLive') { const hu = a && a.uid ? String(a.uid) : id; if (!houseOn() || !st.people[hu]) return { ok: true, res: { guests: [] } }; const r = houseLive(st, hu); if (hu !== id) { r.guests = r.guests.filter(function (g) { return g.id !== id; }); delete r.chg; } return { ok: true, res: r }; } // at my place, or the other guests where I am visiting
       if (body.action === 'buyPreview') return { ok: true, res: appBuyPreview(st, id, String(a.oid)) };
       if (body.action === 'refPreview') return { ok: true, res: appRef(st, id, a && Object.keys(a).length ? a : null) }; // nothing saved, no full state
       let changed = true;
