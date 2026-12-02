@@ -890,7 +890,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1210';
+const APP_VER='02.12.1212';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1858,7 +1858,7 @@ async function hpDo(act,g){const H=HH(),has=k=>H.open[k];
  if(act==='door'){if(!await petWalk(1,13,g))return;PET.out=true;petPose('stand');await wait(400,g);let e=petEl();e&&e.classList.add('gone');if(!await wait(5000,g)){PET.out=false;return}e=petEl();e&&e.classList.remove('gone');PET.out=false;petPose('stand');return wait(600,g)}
  if(act==='sit'){petPose('sit');petSay(XMAS()&&musT&&Math.random()<.5?pick(PSING):pick(PSAY[petMood()]()));return wait(3000,g)}
  if(act==='nap'){if(!await petWalk(10+Math.random()*55,3+Math.random()*12,g))return;petPose('sleep');petSay(pick(['Холодненько на підлозі… 🥺','Хр-р-р… 💤','От би ліжечко…']),2600);return wait(7000,g)}
- if(act==='mail'&&has('pet:mail')){const s=petFront('pet:mail');if(!await petWalk(s.x,s.y,g))return;petPose('sit');petSay(mailReady()?'Гав! Там посилка! 📮':'Чекаю листа від друзів 📮',3000);return wait(3400,g)}
+ if(act==='mail'&&has('pet:mail')){if(!mailReady())return;if(!await petWalk(16+Math.random()*6,8+Math.random()*4,g))return;PET.dir=-1;petPlace(petEl());petPose('stand');petSay(pick(['Гав! Гав! 📮','Гав! Там посилка! 📦','Гав-гав! Пошта прийшла! ✉️']),2600);SFX.bark&&SFX.bark();await wait(2800,g);petPose('sit');return wait(1500,g)}
  if(act==='askfood'){if(has('pet:bowl')){const s=petSpot('pet:bowl');if(!await petWalk(s.x,s.y,g))return}petPose('sit');petSay('Нагодуєш? Натисни на миску 🥣',3200);return wait(3600,g)}
  if(act==='beg'){petPose('sit');petSay(pick(['Я їсти хочу, а миски нема… 🥺','Ням-ням хочу! 🍖','З чого ж мені їсти? 🥺']),2800);return wait(3200,g)}
  if(act==='ask'){petPose('sit');const nk=H.next&&H.next.key.split(':')[1];petSay(XMAS()&&Math.random()<.5?pick(PXMAS):(nk&&PASK[nk])||pick(PXMAS),3600);return wait(4000,g)}
@@ -1968,7 +1968,7 @@ async function petStart(){const g=PG,H=HH();
  petLoop()}
 async function petLoop(){const g=PG;if(g!==PG||PBUSY)return;{const e=petEl();if(!e||!e.offsetParent){PT=setTimeout(()=>{if(g===PG)petLoop()},2000);return}}const m=petMood(),H=HH(),has=k=>H.open[k];let a;
  if(m==='sleepy')a=has('pet:bed')?'bed':has('pet:rug')?'rug':'nap';
- else{const w=[['walk',4],['sit',1],['door',m==='bored'?2:1],['bed',has('pet:bed')?1.5:0],['bowl',has('pet:bowl')?(m==='hungry'?6:1.5):0],['toys',has('pet:toys')?(m==='happy'?3:2):0],['rug',has('pet:rug')?1.5:0],['lamp',has('pet:lamp')?1:0],['nap',has('pet:bed')?0:1.5],['beg',has('pet:bowl')?0:1],['askfood',has('pet:bowl')&&m==='hungry'?4:0],['mail',has('pet:mail')&&!VIS?(mailReady()?4:.5):0],['tree',has('pet:tree')?(xmMood()?14:.8):0],['ask',VIS?0:1]];
+ else{const w=[['walk',4],['sit',1],['door',m==='bored'?2:1],['bed',has('pet:bed')?1.5:0],['bowl',has('pet:bowl')?(m==='hungry'?6:1.5):0],['toys',has('pet:toys')?(m==='happy'?3:2):0],['rug',has('pet:rug')?1.5:0],['lamp',has('pet:lamp')?1:0],['nap',has('pet:bed')?0:1.5],['beg',has('pet:bowl')?0:1],['askfood',has('pet:bowl')&&m==='hungry'?4:0],['mail',has('pet:mail')&&!VIS&&mailReady()?4:0],['tree',has('pet:tree')?(xmMood()?14:.8):0],['ask',VIS?0:1]];
   let r=Math.random()*w.reduce((s,x)=>s+x[1],0);for(const x of w){r-=x[1];if(r<=0){a=x[0];break}}}
  await hpDo(a,g);if(g!==PG)return;if(PET.pose==='sleep'&&m!=='sleepy'){PET.z=0;petPose('stand')}
  PT=setTimeout(()=>{if(g===PG)petLoop()},m==='sleepy'?12000:2500+Math.random()*3500)}
