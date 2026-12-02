@@ -809,6 +809,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   <div class="sect"><b>⚡ Бусти</b><small>купують — дорожчають, ні — дешевшають</small></div>
   <div id="boosts" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="sect"><b>🛍️ Товари дня</b></div>
+  <div id="discb"></div>
   <div class="items" id="items"></div>
   <div class="sect"><b>Скоро відкриється</b><small id="rest"></small></div>
   <div class="items" id="tomorrow"></div>
@@ -892,7 +893,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0059';
+const APP_VER='03.12.0115';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1218,7 +1219,7 @@ async function doTask(t,el){if(busy)return;hap('heavy');const chip=el.querySelec
  await act('task',{id:t.id})}
 document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{game=b.dataset.g;hap('light');renderTasks()});
 // ===================== shop
-function renderShop(){const sh=S.shop,g=S.me.gems;$('sg').textContent=fmt(g);
+function renderShop(){const sh=S.shop,g=S.me.gems;$('sg').textContent=fmt(g);{const db=$('discb');if(db)db.innerHTML=sh.disc?`<div class="card" style="padding:10px 14px;background:linear-gradient(135deg,#e9f9ec,#fff);font-weight:800;font-size:13.5px">🏷 Знижка −${sh.disc.n} 💎 — ще на ${sh.disc.left} ${plural(sh.disc.left,['покупку','покупки','покупок'])}</div>`:''}
  const on=sh.items.filter(i=>i.id&&i.open),locked=sh.items.filter(i=>!i.open).slice(0,4);
  $('items').innerHTML=on.length?on.map(i=>{const k=Math.min(1,g/i.price),need=Math.ceil(i.price-g);
   return `<div class="card item" id="i_${i.id}">${i.times?`<span class="rise">${i.times+1}-й раз · +${sh.rise}%</span>`:''}
@@ -1646,7 +1647,7 @@ function prizeBox(c){const pz=c.pz||{};const me=P(S.me.id).look;
   :pz.t==='crown'?`<div class="pprev">${ava(Object.assign({},me,{crown:true}),64)}<div><b>Корона над тобою 👑</b><small>Усі бачитимуть її 7 днів</small></div></div>`
   :pz.t==='food'?`<div class="pprev"><span style="font-size:46px">🍖</span><div><b>${pz.n} порцій корму</b><small>Годуй улюбленця скільки хочеш</small></div></div>`
   :pz.t==='gem'?`<div class="pprev"><span style="font-size:46px">💎</span><div><b>+${pz.n} кристалів</b><small>Одразу на баланс</small></div></div>`
-  :pz.t==='piece'?`<div class="pprev"><span style="font-size:46px">🧩</span><div><b>Шматочок пазла</b><small>Відкриває наступний декор у будці</small></div></div>`:pz.t==='bone'?`<div class="pprev"><span style="font-size:46px">🦴</span><div><b>Кісточка з м’ясом</b><small>+1 🦴 і +1 🍖 для улюбленця</small></div></div>`:pz.t==='care'?`<div class="pprev"><span style="font-size:46px">💛</span><div><b>+${pz.n} турботи</b><small>Кожні 100 💛 — шматочок пазла</small></div></div>`:pz.t==='snow'?`<div class="pprev"><span style="font-size:46px">❄️</span><div><b>+${pz.n} сніжинок</b><small>Для святкової крамниці</small></div></div>`:pz.t==='boost'?`<div class="pprev"><span style="font-size:46px">${pz.k==='choco'?'☕':'🐾'}</span><div><b>${pz.k==='choco'?'Гарячий шоколад':'Разом на полювання!'}</b><small>Безкоштовний буст на 24 год</small></div></div>`:pz.t==='cash'?`<div class="pprev"><span style="font-size:46px">💸</span><div><b>Кешбек ${pz.pct}%</b><small>Повернемо ${pz.pct}% витраченого сьогодні, до ${pz.max} 💎</small></div></div>`:'';
+  :pz.t==='disc'?`<div class="pprev"><span style="font-size:46px">🏷</span><div><b>−${pz.n} 💎 на ${pz.k} покупки</b><small>Знижка на наступні ${pz.k} товари дня в крамниці</small></div></div>`:pz.t==='piece'?`<div class="pprev"><span style="font-size:46px">🧩</span><div><b>Шматочок пазла</b><small>Відкриває наступний декор у будці</small></div></div>`:pz.t==='bone'?`<div class="pprev"><span style="font-size:46px">🦴</span><div><b>Кісточка з м’ясом</b><small>+1 🦴 і +1 🍖 для улюбленця</small></div></div>`:pz.t==='care'?`<div class="pprev"><span style="font-size:46px">💛</span><div><b>+${pz.n} турботи</b><small>Кожні 100 💛 — шматочок пазла</small></div></div>`:pz.t==='snow'?`<div class="pprev"><span style="font-size:46px">❄️</span><div><b>+${pz.n} сніжинок</b><small>Для святкової крамниці</small></div></div>`:pz.t==='boost'?`<div class="pprev"><span style="font-size:46px">${pz.k==='choco'?'☕':'🐾'}</span><div><b>${pz.k==='choco'?'Гарячий шоколад':'Разом на полювання!'}</b><small>Безкоштовний буст на 24 год</small></div></div>`:pz.t==='cash'?`<div class="pprev"><span style="font-size:46px">💸</span><div><b>Кешбек ${pz.pct}%</b><small>Повернемо ${pz.pct}% витраченого сьогодні, до ${pz.max} 💎</small></div></div>`:'';
  return look}
 function goTo(v){unsheet();if(v==='style'){styleSheet();return}const b=document.querySelector('.tab[data-v="'+v+'"]');if(b)b.click()}
 function raceSheet(){const C=S.contest;if(!C)return;const wk=[...C.week].sort((a,b)=>b.wins-a.wins);

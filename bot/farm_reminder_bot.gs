@@ -439,6 +439,7 @@ const CONTESTS = {
     { id: 'gin', icon: '💎', label: 'Хто заробить більше кристалів', unit: '💎', hint: 'Збирай урожай, роби завдання, забирай нагороди · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
     { id: 'walk', icon: '🐾', label: 'Хто більше гулятиме з улюбленцем', unit: 'прог.', hint: 'Збирай у дару — і гуляй (або заплати Пану Врожайчику)', go: 'house' },
     { id: 'tasks', icon: '📋', label: 'Хто виконає більше завдань', unit: 'завд.', hint: 'Тисни «Зроблено» в Завданнях — рахується одразу · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
+    { id: 'beds', icon: '🌱', label: 'Хто більше разів збере грядки', unit: 'зб.', hint: 'Будь-які грядки: Azalea, Narcissus, Mint… — кожен збір рахується · ⚖️ рахується відносно твоєї норми', go: 'today' },
     { id: 'bones', icon: '🦴', label: 'Хто першим подарує кісточки всім сусідам', unit: '', first: 1, hint: 'Кісточка кожному улюбленцю в сім’ї — хто раніше', go: 'house' },
     { id: 'care', icon: '💛', label: 'Хто набере більше турботи', unit: '💛', hint: 'Турбота в будці: годуй, грайся, гуляй, ходи в гості', go: 'house' },
     { id: 'trees', icon: '🎄', label: 'Хто першим зарядить ялинки всіх сусідів', unit: '', first: 1, xmas: 1, hint: 'Заходь у гості, коли улюбленці співають біля ялинки', go: 'house' },
@@ -452,12 +453,12 @@ const CONTESTS = {
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
   earn: [[30, { t: 'gem', n: 12 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
-  spend: [[72, { t: 'cash', pct: 30, max: 15 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
+  spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
 function xmasDay(day) { const md = day.slice(5); return md >= '12-01' || md <= '01-07'; }
 function prizeOf(k, day, skip) {
-  const L = PRIZES[k].filter(function (e) { return (!e[1].xmas || xmasDay(day)) && (e[1].t === 'gem' || e[1].t === 'cash' || JSON.stringify(e[1]) !== skip); }), tot = L.reduce(function (a, e) { return a + e[0]; }, 0);
+  const L = PRIZES[k].filter(function (e) { return (!e[1].xmas || xmasDay(day)) && (e[1].t === 'gem' || e[1].t === 'disc' || JSON.stringify(e[1]) !== skip); }), tot = L.reduce(function (a, e) { return a + e[0]; }, 0);
   let h = (Math.imul(dayIdx(day), 2654435761) ^ (k === 'earn' ? 0x9e3779b9 : 0x85ebca6b)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16;
   let r = (h >>> 0) / 4294967296 * tot; for (let i = 0; i < L.length; i++) { r -= L[i][0]; if (r < 0) return L[i][1]; } return L[0][1];
 }
@@ -474,6 +475,7 @@ function cPrizeText(pz, val) {
   if (pz.t === 'crown') return '👑 Корона на ' + pz.days + ' днів';
   if (pz.t === 'ice') return '🍦 морозиво';
   if (pz.t === 'piece') return '🧩 шматочок пазла';
+  if (pz.t === 'disc') return '🏷 −' + pz.n + ' 💎 на ' + pz.k + ' наступні покупки в крамниці';
   if (pz.t === 'bone') return '🦴 кісточка з м’ясом';
   if (pz.t === 'care') return '💛 +' + pz.n + ' турботи';
   if (pz.t === 'snow') return '❄️ +' + pz.n + ' сніжинок';
@@ -490,6 +492,7 @@ function contestRaw(st, cid, u, day) {
   if (cid === 'style') return money(r.style || 0);
   if (cid === 'shop') return money(r.shop || 0);
   if (cid === 'home') return money(r.home || 0);
+  if (cid === 'beds') { const k = (((st.stats || {})['d:' + day] || {})[u] || {}).k || {}; return Object.keys(k).filter(function (x) { return x.indexOf('b_') === 0; }).reduce(function (a, x) { return a + k[x]; }, 0); }
   if (cid === 'walk') { const pe = (st.pets || {})[u]; return pe && pe.walkDay === day ? pe.walks || 0 : 0; }
   if (cid === 'care') { const c = (((st.house || {})[u] || {}).care) || {}; return c.day === day ? c.pts || 0 : 0; }
   if (cid === 'bones' || cid === 'trees') { const t = (((st.firstLog || {})[day] || {})[cid] || {})[u]; return t ? Math.max(1, Math.round((dayIdx(day) * 86400000 + 86400000 * 1.5 - t) / 1000)) : 0; } // earlier → bigger (seconds)
@@ -500,7 +503,7 @@ function contestRaw(st, cid, u, day) {
 }
 // ⚖️ fair races: what depends on how much one plays is scaled to the norm, so a big norm doesn't win by itself.
 // Everybody is brought to the level of the biggest non-owner norm (the owner and small norms are scaled to it).
-const CONTEST_NORMED = { gin: 1, tasks: 1, style: 1, shop: 1, home: 1 };
+const CONTEST_NORMED = { beds: 1, gin: 1, tasks: 1, style: 1, shop: 1, home: 1 };
 function contestK(st, u) {
   const own = (st.people[u] || {}).norm || 0, ref = Object.keys(st.people).filter(function (k) { return String(k) !== String(st.owner); }).reduce(function (a, k) { return Math.max(a, st.people[k].norm || 0); }, 0) || own;
   return own > 0 && ref > 0 ? ref / own : 1;
@@ -625,6 +628,7 @@ function claimPrize(st, id, key, q) {
     else if (pz.t === 'ice') x.ice += pz.n || 1;
     else if (pz.t === 'aura') { st.temp = st.temp || {}; const t = st.temp[id] = st.temp[id] || {}; t.aura = Math.max(Date.now(), t.aura || 0) + pz.days * 86400000; }
     else if (pz.t === 'piece') { const h = houseOf(st, id); h.pc++; h.n++; }
+    else if (pz.t === 'disc') { x.disc = { n: pz.n, left: ((x.disc && x.disc.n === pz.n ? x.disc.left : 0) || 0) + pz.k }; }
     else if (pz.t === 'bone') { const h = houseOf(st, id); h.bones = (h.bones || 0) + 1; h.meat = (h.meat || 0) + 1; }
     else if (pz.t === 'care') { const h = houseOf(st, id); careOf(h, dayKey(Date.now(), st.cfg)); careAdd(h, pz.n); }
     else if (pz.t === 'snow') { const h = houseOf(st, id), xm = xmOf(h); xm.snow = (xm.snow || 0) + pz.n; }
@@ -1045,7 +1049,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0059'; // set by bump.sh on every push
+const BOT_VER = '03.12.0115'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2291,9 +2295,9 @@ function buy(st, user, itemId, owner, q, edit) {
   if (!it) { toast(q, 'Такого товару немає'); return; }
   if (n < it.need) { toast(q, '🔒 Відкриється на ' + it.need + '-й день стріку (зараз ' + n + ')'); return; }
   if (shopToday(st, user.id).indexOf(it.id) < 0) { toast(q, '🌙 Сьогодні цього товару немає — завтра будуть інші'); edit(shopText(st, user.id), shopKeyboard(st, user.id)); return; }
-  const price = priceOf(st, it);
+  const dsc = discOf(st, user.id), price = Math.max(0, priceOf(st, it) - dsc);
   if (x.gems < price) { toast(q, 'Не вистачає ' + (price - x.gems) + ' ' + GEM); return; }
-  x.gems -= price; x.bought = (x.bought || 0) + 1; dayAdd(st, String(user.id), 'shop', price);
+  x.gems -= price; x.bought = (x.bought || 0) + 1; dayAdd(st, String(user.id), 'shop', price); if (dsc) x.disc.left--;
   const w = weekKey(dayKey(Date.now(), st.cfg)); st.shopWeek = st.shopWeek || {};
   if (!st.shopWeek[user.id] || st.shopWeek[user.id].w !== w) st.shopWeek[user.id] = { w: w };
   st.shopWeek[user.id][it.id] = (st.shopWeek[user.id][it.id] || 0) + 1;
@@ -2362,6 +2366,7 @@ function gemBoost(st, id, n) {
   x.days[dayKey(Date.now(), st.cfg)] = 1; x.gems += n + extra;
   return extra;
 }
+function discOf(st, id) { const d = inv(st, id).disc; return d && d.left > 0 ? d.n : 0; } // 🏷 a race prize: −N 💎 on the next K buys of the day's goods
 function priceOf(st, it) { return seasonOn(st, 'gems') ? Math.max(1, Math.round(it.price * (100 - SEASON_BOOST) / 100)) : it.price; }
 // 🌅 season: +1 💎 for a harvest before cfg.earlyHour
 function earlyBonus(st, id, now) {
@@ -5176,7 +5181,8 @@ function appState(st, id) {
     shop: { season: seasonOn(st, 'gems'), boost: SEASON_BOOST, daily: st.cfg.shopDaily, rise: st.cfg.shopRise,
       items: shop.map(function (it) { const open = n >= it.need, on = today.indexOf(it.id) >= 0;
         return open && !on ? null : { id: open ? it.id : null, icon: open ? it.icon : '🔒', label: open ? it.label : null, hint: open ? it.hint || '' : '',
-          need: it.need, open: open, price: priceOf(st, it), base: it.base, times: it.times }; }).filter(Boolean),
+          need: it.need, open: open, price: Math.max(0, priceOf(st, it) - discOf(st, id)), disc: discOf(st, id), base: it.base, times: it.times }; }).filter(Boolean),
+      disc: inv(st, id).disc && inv(st, id).disc.left > 0 ? inv(st, id).disc : null,
       resting: shop.filter(function (it) { return n >= it.need && today.indexOf(it.id) < 0; }).length,
       food: { price: priceOf(st, { price: P.food }), pack: P.pack, packN: P.packN } },
     inv: { food: x.food, ice: x.ice, vac: x.vac.length, cash: money(x.cash), freeze: x.freeze, gifts: x.gift.length,
