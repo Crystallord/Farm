@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1303'; // set by bump.sh on every push
+const BOT_VER = '02.12.1308'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4438,7 +4438,7 @@ function mailRoll(st, id, h, q) {
 // 🎄 «Підготовка до Різдва» (Dec 1 – Jan 7): a tree for 100 💎 in the doghouse. A care act «святковий настрій» starts a
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
-const XM_TREE = 100, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 15, snow: 30, max: 3 };
+const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 15, snow: 30, max: 3 };
 const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
