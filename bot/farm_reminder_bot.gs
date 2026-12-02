@@ -1005,7 +1005,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.2012'; // set by bump.sh on every push
+const BOT_VER = '02.12.2334'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1184,7 +1184,8 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (harvest || GK[kind]) { const L = st._gm || [['am', harvest ? 'farm' : kind, gross]]; L.forEach(function (e) { gameAdd(st, String(user.id), now, e[0], e[1], e[2]); }); }
     delete st._gm;
   }
-  if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg)); } // 🧩 the norm is closed: a puzzle piece
+  if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg));
+    if (!harvest && st.group) { const sl = streakNow(st, String(user.id), now); if (sl) sayK(st, 'streakNow', '🎯 ' + esc((st.people[user.id] || {}).name || '') + ': норму на сьогодні виконано!' + sl); } } // 🧩 the norm is closed: a puzzle piece
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
   const keys = Object.keys(st.stats).sort(); // keep ~70 days, 12 weeks and 13 months
   [['d', 70], ['w', 12], ['m', 13]].forEach(function (p) {
@@ -2108,7 +2109,17 @@ function streakNow(st, id, now) {
   const day = dayKey(now, st.cfg), p = st.people[id];
   if (!p || doneToday(st, id, now) < p.norm) return '';
   const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id);
-  if (s.last === day) return '';
+  if (s.last === day) { // the evening summary already ran today: the norm came later — fix the day it marked as missed / frozen
+    const L = (st.normLog[day] || {})[id];
+    if (L === 0) { let n0; if (s.lost && s.lost.day === day) n0 = s.lost.cont ? s.lost.n : 0;
+      else { n0 = 0; for (let d = addDays(day, -1); [1, 2].indexOf((st.normLog[d] || {})[id]) >= 0; d = addDays(d, -1)) n0++; } // older state: count the streak back from the log
+      s.n = n0 + 1; delete s.lost; }
+    else if (L === 2) { s.n += 1; x.freeze = (x.freeze || 0) + 1; } // the freeze is not needed: give it back
+    else return '';
+    s.best = Math.max(s.best || 0, s.n); const g2 = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g2; s.gems = g2;
+    st.normLog[day] = st.normLog[day] || {}; st.normLog[day][id] = 1;
+    return '\n🔥 ' + esc(p.name) + ': норма після підсумку дня — стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд! +' + g2 + ' ' + GEM;
+  }
   const cont = s.last === addDays(day, -1);
   s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
   const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g;
@@ -2141,7 +2152,7 @@ function settleStreaks(st, now) {
       x.freeze -= 1; s.last = day; st.normLog[day][id] = 2; // the streak stays, without crystals
       out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' · +0 ' + GEM + extraGems(st, day, id) + wallet(x));
     } else {
-      st.normLog[day][id] = 0;
+      st.normLog[day][id] = 0; s.lost = { day: day, n: s.n, cont: cont }; // kept: if the norm still comes before midnight, the streak is restored
       out.push(cont && s.n > 0 ? '💔 ' + name + ': стрік ' + s.n + ' ' + plural(s.n, ['день', 'дні', 'днів']) + ' обнулився · +0 ' + GEM + extraGems(st, day, id) + wallet(x) + '\n    Завтра починаємо знову!'
         : '▫️ ' + name + ': норму не виконано, стріку немає · +0 ' + GEM + extraGems(st, day, id) + wallet(x));
       s.n = 0; s.last = day;
@@ -4211,6 +4222,7 @@ function appApi(e) {
       else if (body.action === 'decide') { if (String(id) !== String(st.owner)) q.out.push('Підтверджує лише власник'); else { decideTasks(st, !!a.ok, String(a.which), q, noop); postPending(st); } }
       else if (body.action === 'wear') { const pet = petOf(st, id); const why = petOk(pet) ? petCloth(st, id, String(a.slot), String(a.item)) : 'Улюбленця ще немає'; q.out.push(why ? why.replace(/<[^>]+>/g, '') : '👕 Обновка!'); }
       else changed = false; // 'state': just look
+      catchUpStreaks(st, now);
       const pet = petOf(st, id); if (petOk(pet)) petTick(st, pet, now);
       if (hourOf(now) >= 8) schedLoad(st); // ⏰ the day's quest timetable, once, from 08:00
       saveState(st);
