@@ -1005,7 +1005,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1632'; // set by bump.sh on every push
+const BOT_VER = '02.12.1643'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2266,7 +2266,7 @@ function useCoupon(st, user, itemId, q) {
   }
   const sh = shieldOf(st, Date.now());
   if (sh && sh.uid !== uid) { // 🛡 «Фух, не сьогодні…»: the coupon is used up and does nothing
-    x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId]; sh.burnt = (sh.burnt || 0) + 1;
+    x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId]; sh.burnt = (sh.burnt || 0) + 1; inboxAdd(st, sh.uid, '🛡', esc(nameOf(st, uid)) + ' ' + verb(p, 'використав', 'використала') + ' купон ' + it.icon + ' ' + esc(it.label) + ' — твій щит його спалив 🔥');
     toast(q, '🛡 Фух, не сьогодні… Купон згорів 🔥');
     sayK(st, 'coupon', '🎟 ' + mention(st, user.id) + ' ' + verb(p, 'використав', 'використала') + ' купон: ' + it.icon + ' ' + b(it.label) + '…\n🛡 Але ' + mention(st, sh.uid) + ' ' + verb(st.people[sh.uid] || {}, 'мав', 'мала') + ' захист «Фух, не сьогодні…» — купон згорів 🔥');
     return 'burn';
@@ -4506,9 +4506,8 @@ function xmasOp(st, id, h, op, a, q) {
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже зарядив(ла) цю ялинку ✨'); return; }
     x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
     x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; careOf(h, day); careAdd(h, XM_CHARGE.care);
-    const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); x2.snow = (x2.snow || 0) + hs;
+    const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); inboxAdd(st, u, '✨', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'зарядила' : 'зарядив') + ' твою ялинку', { snow: hs });
     q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
-    try { say(Number(u), '✨ ' + esc(nameOf(st, id)) + ' зарядив' + ((st.people[id] || {}).female ? 'ла' : '') + ' твою ялинку! ❄️ +' + hs); } catch (e) {}
     return;
   }
   if (op === 'xchg') {
@@ -4531,6 +4530,30 @@ function xmasOp(st, id, h, op, a, q) {
     if (xmasFx(h).set) { h.pc++; h.n++; q.out.push('🧣 Уся колекція! Шарф: +1 прогулянка на день і +1–3 💎 за кожну. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + ' прикрас' + ((st.people[id] || {}).female ? 'ила' : 'ив') + ' будку до Різдва повністю! 🎄'); }
     return;
   }
+}
+// 📬 Пошта: everything that happened while the player was away (a guest, a joint walk, a charged tree, a bone…) lands
+// as a letter in the mailbox. Currencies wait in the letter (💎 ❄️ 💛 🦴 🍖) until «Забрати все»; walks and levels
+// are credited at once (the letter only tells). Letters older than 7 days are credited automatically.
+const INBOX_DAYS = 7, INBOX_MAX = 60;
+function inboxAdd(st, uid, ic, text, rw) {
+  uid = String(uid); if (!st.people[uid]) return; const h = houseOf(st, uid), L = h.inbox = h.inbox || [];
+  L.push({ id: (h.inboxN = (h.inboxN || 0) + 1), at: Date.now(), ic: ic, t: text, rw: rw || null });
+  while (L.length > INBOX_MAX) inboxApply(st, uid, h, [L.shift()]);
+}
+function inboxApply(st, uid, h, list) { // credit the rewards of these letters → totals
+  const T = { gems: 0, snow: 0, care: 0, bones: 0, meat: 0, pc: 0 }, day = dayKey(Date.now(), st.cfg);
+  list.forEach(function (l) { const r = l.rw || {}; ['gems', 'snow', 'care', 'bones', 'meat'].forEach(function (k) { T[k] += r[k] || 0; }); });
+  if (T.gems) inv(st, uid).gems = money(inv(st, uid).gems + T.gems);
+  if (T.snow) { const x = xmOf(h); x.snow = (x.snow || 0) + T.snow; }
+  if (T.bones) h.bones = (h.bones || 0) + T.bones;
+  if (T.meat) h.meat = (h.meat || 0) + T.meat;
+  if (T.care) { careOf(h, day); T.pc = careAdd(h, T.care); }
+  return T;
+}
+function inboxView(st, uid, h) {
+  const L = h.inbox = h.inbox || [], old = L.filter(function (l) { return Date.now() - l.at > INBOX_DAYS * 86400000; });
+  if (old.length) { inboxApply(st, uid, h, old); h.inbox = L.filter(function (l) { return old.indexOf(l) < 0; }); }
+  return h.inbox.map(function (l) { return { id: l.id, at: l.at, ic: l.ic, t: l.t, rw: l.rw }; });
 }
 const HOUSE_PIECE_GEMS = 30; // one extra puzzle piece a day, only after the norm is closed
 function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, u); if (h.last === day) return; h.last = day; h.pc++; h.n++; }
@@ -4629,12 +4652,12 @@ function huntAlong(st, id, now, out) { // 🐾 «Разом на полюван�
   Object.keys(st.boosts || {}).forEach(function (u) {
     if (u === String(id) || !huntOn(st, u, now)) return; const pe = petOf(st, u); if (!petOk(pe)) return;
     petTick(st, pe, now); const g = petGear(pe), l = pe.lvl || 1, gems = Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100));
-    inv(st, u).gems = money(inv(st, u).gems + gems); pe.laps = (pe.laps || 0) + 0.5; pe.lapsAll = (pe.lapsAll || 0) + 0.5;
+    pe.laps = (pe.laps || 0) + 0.5; pe.lapsAll = (pe.lapsAll || 0) + 0.5;
     if (!pe.hunt || pe.hunt.day !== day) pe.hunt = { day: day, n: 0, gems: 0 }; pe.hunt.n++; pe.hunt.gems += gems;
-    const h2 = houseOf(st, u); careOf(h2, day); careAdd(h2, HUNT_CARE);
+    const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { gems: gems, care: HUNT_CARE });
     out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_CARE);
     const need = WALK_LAPS[l - 1];
-    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
+    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
   });
 }
 function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫 food (inventory / 2 💎)
@@ -4653,7 +4676,7 @@ function houseLive(st, id) { // who is visiting me right now (pinged in the last
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: (function () { const v = petView(st, id, h, Date.now()); if (v) v.ask = !!((st.petAsk || {})[id] && Date.now() - st.petAsk[id].at < 6 * 3600000); return v; })(), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems, xmas: xmasView(st, id, h) };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: (function () { const v = petView(st, id, h, Date.now()); if (v) v.ask = !!((st.petAsk || {})[id] && Date.now() - st.petAsk[id].at < 6 * 3600000); return v; })(), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: MAIL_H * 3600000 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems, xmas: xmasView(st, id, h), inbox: inboxView(st, id, h) };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -4677,7 +4700,8 @@ function appHouse(st, user, a, q) {
     e.at = Date.now(); if (op === 'ping') return;
     if (op === 'visit') { const day = dayKey(Date.now(), st.cfg), c = careOf(h, day), c2 = careOf(h2, day);
       if (!c.visited) { c.visited = 1; careAdd(h, CARE_VISIT, q); const pe = petOf(st, id); if (petOk(pe)) { petTick(st, pe, Date.now()); pe.fed = Math.max(0, pe.fed - CARE_COST); } }
-      if (c2.hosted < 2 && !e.paid) { e.paid = 1; c2.hosted++; careAdd(h2, CARE_HOSTED); } } if (op === 'like') { e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
+      if (!e.lt) { e.lt = 1; const paid = c2.hosted < 2 && !e.paid; if (paid) { e.paid = 1; c2.hosted++; } inboxAdd(st, u, '🚪', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'заходила' : 'заходив') + ' в гості' + (myDog.name ? ' з ' + esc(myDog.name) : ''), paid ? { care: CARE_HOSTED } : null); } }
+    if (op === 'like') { if (!e.like) inboxAdd(st, u, '❤️', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'вподобала' : 'вподобав') + ' твою будку'); e.like = 1; q.out.push('❤️ Сподобалось!'); return; }
     q.res = { uid: u, name: nameOf(st, u), h: { open: h2.open, pos: h2.pos || {}, pet: housePet(st, u), dog: h2.dog || null, xm: xmasGuest(st, id, h2), bst: boostIcons(st, u) } }; return;
   }
   if (op === 'adopt') { // first visit: boy/girl, a name and one of the free coats
@@ -4720,9 +4744,9 @@ function appHouse(st, user, a, q) {
     if (c.gave >= BONES_DAY) { q.out.push('Сьогодні ти вже дав ' + BONES_DAY + ' кісточки 🦴'); return; }
     c.gaveTo = c.gaveTo || {}; if (c.gaveTo[u]) { q.out.push(nameOf(st, u) + ' сьогодні вже має твою кісточку 🦴 — подаруй комусь іншому'); return; }
     const h2 = houseOf(st, u), c2 = careOf(h2, day); if ((c2.got || 0) >= BONES_DAY) { q.out.push(nameOf(st, u) + ' сьогодні вже має ' + BONES_DAY + ' кісточки 🦴'); return; }
-    c2.got = (c2.got || 0) + 1; h2.bones = (h2.bones || 0) + 1; h2.meat = (h2.meat || 0) + 1; // 🍖 meat on the bone: food now, the bone stays h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
+    c2.got = (c2.got || 0) + 1; inboxAdd(st, u, '🦴', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'подарувала' : 'подарував') + ' кісточку з м\'ясом' + ((h2.dog || {}).name ? ' для ' + esc(h2.dog.name) : ''), { bones: 1, meat: 1 }); // 🍖 meat on the bone: food now, the bone stays h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
     c.gave++; c.gaveTo[u] = 1; careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
-    try { const dn = (h2.dog || {}).name; say(Number(u), '🦴 ' + esc(nameOf(st, id)) + ' дав' + ((st.people[id] || {}).female ? 'ла' : '') + ' м\'ясо на кісточці 🍖' + (dn ? ' для ' + esc(dn) : '') + '! Відкрий 🧸 Дім, щоб подивитися'); } catch (e) {}
+    try { say(Number(u), '📬 Тобі лист у поштовій скриньці 🦴 Відкрий 🧸 Дім'); } catch (e) {}
     return;
   }
   if (op === 'buyMail') {
@@ -4740,6 +4764,7 @@ function appHouse(st, user, a, q) {
   }
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
   if (op === 'payWalk') { payWalk(st, id, q); return; }
+  if (op === 'mailClaim') { const L = h.inbox || []; if (!L.length) { q.out.push('Листів немає'); return; } const T = inboxApply(st, id, h, L); h.inbox = []; q.res = T; return; }
   if (['buyTree', 'tclick', 'charge', 'xbuy', 'xchg'].indexOf(op) >= 0) { xmasOp(st, id, h, op, a, q); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
