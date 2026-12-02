@@ -437,32 +437,66 @@ function dayAdd(st, u, k, n) {
 const CONTESTS = {
   earn: [
     { id: 'gin', icon: '💎', label: 'Хто заробить більше кристалів', unit: '💎', hint: 'Збирай урожай, роби завдання, забирай нагороди', go: 'tasks' },
+    { id: 'walk', icon: '🐾', label: 'Хто більше гулятиме з улюбленцем', unit: 'прог.', hint: 'Збирай у дару — і гуляй (або заплати Пану Врожайчику)', go: 'house' },
     { id: 'tasks', icon: '📋', label: 'Хто виконає більше завдань', unit: 'завд.', hint: 'Тисни «Зроблено» в Завданнях — рахується одразу', go: 'tasks' },
-    { id: 'xp', icon: '🐾', label: 'Чий улюбленець набере більше досвіду', unit: 'XP', hint: 'Годуй улюбленця й бери його з собою на збір', go: 'farm' },
-    { id: 'ach', icon: '🏅', label: 'Хто отримає більше досягнень', unit: 'шт', hint: 'Глянь у «Я», яке досягнення найближче', go: 'me' },
+    { id: 'bones', icon: '🦴', label: 'Хто першим подарує кісточки всім сусідам', unit: '', first: 1, hint: 'Кісточка кожному улюбленцю в сім’ї — хто раніше', go: 'house' },
+    { id: 'care', icon: '💛', label: 'Хто набере більше турботи', unit: '💛', hint: 'Турбота в будці: годуй, грайся, гуляй, ходи в гості', go: 'house' },
+    { id: 'trees', icon: '🎄', label: 'Хто першим зарядить ялинки всіх сусідів', unit: '', first: 1, xmas: 1, hint: 'Заходь у гості, коли улюбленці співають біля ялинки', go: 'house' },
   ],
   spend: [
     { id: 'style', icon: '🎨', label: 'Хто витратить більше 💎 на стиль', unit: '💎', hint: 'Аватари, рамки, титули й ексклюзиви — у «Мій стиль»', go: 'style' },
     { id: 'shop', icon: '🛍️', label: 'Хто витратить більше 💎 у крамниці', unit: '💎', hint: 'Товари дня, корм і бусти — усе рахується', go: 'shop' },
+    { id: 'home', icon: '🧸', label: 'Хто витратить більше 💎 на Дім', unit: '💎', hint: 'Пазли, ремонт, корм, одяг, платні прогулянки', go: 'house' },
   ],
 };
+// Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
-  earn: [{ t: 'gem', n: 12 }, { t: 'food', n: 10 }, { t: 'aura', days: 3 }],
-  spend: [{ t: 'cash', pct: 30, max: 15 }, { t: 'aura', days: 3 }],
+  earn: [[30, { t: 'gem', n: 12 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
+  spend: [[72, { t: 'cash', pct: 30, max: 15 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
+function xmasDay(day) { const md = day.slice(5); return md >= '12-01' || md <= '01-07'; }
+function prizeOf(k, day, skip) {
+  const L = PRIZES[k].filter(function (e) { return (!e[1].xmas || xmasDay(day)) && (e[1].t === 'gem' || e[1].t === 'cash' || JSON.stringify(e[1]) !== skip); }), tot = L.reduce(function (a, e) { return a + e[0]; }, 0);
+  let h = (Math.imul(dayIdx(day), 2654435761) ^ (k === 'earn' ? 0x9e3779b9 : 0x85ebca6b)) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b) >>> 0; h ^= h >>> 16;
+  let r = (h >>> 0) / 4294967296 * tot; for (let i = 0; i < L.length; i++) { r -= L[i][0]; if (r < 0) return L[i][1]; } return L[0][1];
+}
 function contestsOf(day) {
   const i = dayIdx(day);
-  return ['earn', 'spend'].map(function (k) { const c = CONTESTS[k][i % CONTESTS[k].length], pz = PRIZES[k][i % PRIZES[k].length]; return Object.assign({ type: k, prize: pz }, c); });
+  return ['earn', 'spend'].map(function (k) { const C = CONTESTS[k].filter(function (c) { return !c.xmas || xmasDay(day); }), c = C[i % C.length];
+    const prev = JSON.stringify(prizeOf(k, addDays(day, -1))); return Object.assign({ type: k, prize: prizeOf(k, day, prev) }, c); });
 }
 function cPrizeText(pz, val) {
   if (pz.t === 'gem') return '+' + pz.n + ' 💎';
   if (pz.t === 'food') return '🍖 ' + pz.n + ' кормів';
-  if (pz.t === 'aura') return '✨ Аура на ' + pz.days + ' дні';
+  if (pz.t === 'aura') return '✨ Аура на ' + pz.days + ' ' + plural(pz.days, ['день', 'дні', 'днів']);
   if (pz.t === 'cash') return '💸 кешбек ' + pz.pct + '%' + (val !== undefined ? ' (+' + Math.min(pz.max, Math.round(val * pz.pct / 100)) + ' 💎)' : ' (до ' + pz.max + ' 💎)');
   if (pz.t === 'crown') return '👑 Корона на ' + pz.days + ' днів';
   if (pz.t === 'ice') return '🍦 морозиво';
+  if (pz.t === 'piece') return '🧩 шматочок пазла';
+  if (pz.t === 'bone') return '🦴 кісточка з м’ясом';
+  if (pz.t === 'care') return '💛 +' + pz.n + ' турботи';
+  if (pz.t === 'snow') return '❄️ +' + pz.n + ' сніжинок';
+  if (pz.t === 'boost') return pz.k === 'choco' ? '☕ Гарячий шоколад на 24 год' : '🐾 «Разом на полювання!» на 24 год';
   return '';
+}
+// 🏁 «who is first»: the moment someone finishes; earlier = better (the board shows the order)
+function firstMark(st, id, k, done) { if (!done) return; const day = dayKey(Date.now(), st.cfg), f = st.firstLog = st.firstLog || {}; f[day] = f[day] || {}; f[day][k] = f[day][k] || {};
+  if (!f[day][k][id]) f[day][k][id] = Date.now(); Object.keys(f).sort().slice(0, -3).forEach(function (d) { delete f[d]; }); }
+function contestRaw(st, cid, u, day) {
+  const r = ((st.dayLog || {})[day] || {})[u] || {};
+  if (cid === 'gin') return money(r.gin || 0);
+  if (cid === 'xp') return r.xp || 0;
+  if (cid === 'style') return money(r.style || 0);
+  if (cid === 'shop') return money(r.shop || 0);
+  if (cid === 'home') return money(r.home || 0);
+  if (cid === 'walk') { const pe = (st.pets || {})[u]; return pe && pe.walkDay === day ? pe.walks || 0 : 0; }
+  if (cid === 'care') { const c = (((st.house || {})[u] || {}).care) || {}; return c.day === day ? c.pts || 0 : 0; }
+  if (cid === 'bones' || cid === 'trees') { const t = (((st.firstLog || {})[day] || {})[cid] || {})[u]; return t ? Math.max(1, Math.round((dayIdx(day) * 86400000 + 86400000 * 1.5 - t) / 1000)) : 0; } // earlier → bigger (seconds)
+  if (cid === 'ach') { const a = st.ach[u] || {}; return Object.keys(a).filter(function (k) { return a[k] === day; }).length; }
+  if (cid === 'tasks') { const n = (((st.gemLog || {})[day] || {})[u] || {}).n || {};
+    return Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0) + (st.pend || []).filter(function (x) { return String(x.uid) === String(u) && x.day === day; }).length; }
+  return 0;
 }
 function contestVal(st, cid, u, day) { // ⚡ turbo: what is done after buying it counts ×1.5
   const v = contestRaw(st, cid, u, day), t = ((st.boosts || {})[u] || {}).turbo;
@@ -529,17 +563,6 @@ function buyBoost(st, user, k, q) {
   q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму' : ' — увімкнено!'));
   if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 ' + esc(p.name) + ': норму виконано — Пан врожайчик підкуплений!' + line); }
 }
-function contestRaw(st, cid, u, day) {
-  const r = ((st.dayLog || {})[day] || {})[u] || {};
-  if (cid === 'gin') return money(r.gin || 0);
-  if (cid === 'xp') return r.xp || 0;
-  if (cid === 'style') return money(r.style || 0);
-  if (cid === 'shop') return money(r.shop || 0);
-  if (cid === 'ach') { const a = st.ach[u] || {}; return Object.keys(a).filter(function (k) { return a[k] === day; }).length; }
-  if (cid === 'tasks') { const n = (((st.gemLog || {})[day] || {})[u] || {}).n || {};
-    return Object.keys(n).reduce(function (a, k) { return a + n[k]; }, 0) + (st.pend || []).filter(function (x) { return String(x.uid) === String(u) && x.day === day; }).length; }
-  return 0;
-}
 function settleContests(st, at) {
   const day = dayKey(at, st.cfg); st.contestDone = st.contestDone || {};
   if (st.contestDone[day]) return '';
@@ -558,13 +581,14 @@ function settleContests(st, at) {
       st.prizeSeq = (st.prizeSeq || 0) + 1;
       st.prizes.push({ id: 'z' + st.prizeSeq, uid: x.u, day: day, icon: c.icon, label: c.label, prize: pz });
       st.cwins[wk][x.u] = (st.cwins[wk][x.u] || 0) + 1;
-      lines.push('🏆 ' + c.icon + ' ' + c.label + ': ' + b(nameOf(st, x.u)) + ' (' + x.v + ' ' + c.unit + ') → ' + cPrizeText(pz));
+      const ft = c.first ? (((st.firstLog || {})[day] || {})[c.id] || {})[x.u] : 0;
+      lines.push('🏆 ' + c.icon + ' ' + c.label + ': ' + b(nameOf(st, x.u)) + ' (' + (c.first ? 'о ' + hhmm(ft) : x.v + ' ' + c.unit) + ') → ' + cPrizeText(pz));
     });
   });
   if (new Date(day + 'T12:00:00Z').getUTCDay() === 0) { // Sunday: the week's champion
     const w = st.cwins[wk], best = Math.max.apply(null, Object.keys(w).map(function (u) { return w[u]; }).concat([0]));
     Object.keys(w).filter(function (u) { return best > 0 && w[u] === best; }).forEach(function (u) {
-      [{ t: 'crown', days: 7 }, { t: 'ice', n: 1 }].forEach(function (pz) { st.prizeSeq++; st.prizes.push({ id: 'z' + st.prizeSeq, uid: u, day: day, icon: '👑', label: 'Чемпіон тижня (' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + ')', prize: pz }); });
+      [{ t: 'crown', days: 7 }, { t: 'ice', n: 1 }, { t: 'piece' }].forEach(function (pz) { st.prizeSeq++; st.prizes.push({ id: 'z' + st.prizeSeq, uid: u, day: day, icon: '👑', label: 'Чемпіон тижня (' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + ')', prize: pz }); });
       lines.push('👑 ' + b('Чемпіон тижня: ' + esc(nameOf(st, u))) + ' — ' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + '! Корона на 7 днів і 🍦');
     });
     Object.keys(st.cwins).sort().slice(0, -4).forEach(function (k) { delete st.cwins[k]; });
@@ -589,6 +613,11 @@ function claimPrize(st, id, key, q) {
     else if (pz.t === 'food') x.food += pz.n;
     else if (pz.t === 'ice') x.ice += pz.n || 1;
     else if (pz.t === 'aura') { st.temp = st.temp || {}; const t = st.temp[id] = st.temp[id] || {}; t.aura = Math.max(Date.now(), t.aura || 0) + pz.days * 86400000; }
+    else if (pz.t === 'piece') { const h = houseOf(st, id); h.pc++; h.n++; }
+    else if (pz.t === 'bone') { const h = houseOf(st, id); h.bones = (h.bones || 0) + 1; h.meat = (h.meat || 0) + 1; }
+    else if (pz.t === 'care') { const h = houseOf(st, id); careOf(h, dayKey(Date.now(), st.cfg)); careAdd(h, pz.n); }
+    else if (pz.t === 'snow') { const h = houseOf(st, id), xm = xmOf(h); xm.snow = (xm.snow || 0) + pz.n; }
+    else if (pz.t === 'boost') { st.boosts = st.boosts || {}; const bb = st.boosts[id] = st.boosts[id] || {}; bb[pz.k] = { until: Math.max(Date.now(), (bb[pz.k] || {}).until || 0) + 86400000 }; }
     else if (pz.t === 'crown' && !giveExcl(st, id, 'crown', pz.days)) { x.gems = money(x.gems + 15); got.push('корона зайнята — замість неї +15 💎'); return; }
     got.push(cPrizeText(pz));
   });
@@ -609,8 +638,8 @@ function appContest(st, id, now) {
   return { ends: nextHour(0), done: !!(st.contestDone || {})[day],
     last: (function () { const ks = Object.keys(st.contestLog || {}).filter(function (k) { return k < day; }).sort(); return ks.length ? { day: ks[ks.length - 1], list: st.contestLog[ks[ks.length - 1]] } : null; })(),
     turbo: !!(((st.boosts || {})[id] || {}).turbo && st.boosts[id].turbo.day === day),
-    list: contestsOf(day).map(function (c) { return { pz: c.prize, id: c.id, hint: c.hint, go: c.go, icon: c.icon, label: c.label, unit: c.unit, prize: cPrizeText(c.prize),
-      board: Object.keys(st.people).map(function (u) { return { id: u, v: contestVal(st, c.id, u, day) }; }).sort(function (a, b) { return b.v - a.v; }) }; }),
+    list: contestsOf(day).map(function (c) { return { pz: c.prize, id: c.id, hint: c.hint, go: c.go, icon: c.icon, label: c.label, unit: c.unit, prize: cPrizeText(c.prize), first: !!c.first,
+      board: Object.keys(st.people).map(function (u) { const ft = c.first ? (((st.firstLog || {})[day] || {})[c.id] || {})[u] : 0; return { id: u, v: contestVal(st, c.id, u, day), at: ft ? hhmm(ft) : '' }; }).sort(function (a, b) { return b.v - a.v; }) }; }),
     prizes: (st.prizes || []).filter(function (z) { return String(z.uid) === String(id); }).map(function (z) { return { id: z.id, icon: z.icon, label: z.label, text: cPrizeText(z.prize), day: z.day }; }),
     week: Object.keys(st.people).map(function (u) { return { id: u, wins: w[u] || 0 }; }).sort(function (a, b) { return b.wins - a.wins; }) };
 }
@@ -1005,7 +1034,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.2334'; // set by bump.sh on every push
+const BOT_VER = '03.12.0007'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4427,14 +4456,14 @@ const CARE_ACTS = { // an activity is unlocked by its key item; boosters (+5 eac
   rest: { key: 'pet:bed', base: 20, boost: ['pet:rug', 'pet:lamp'] },
   play: { key: 'pet:toys', base: 20, boost: [] },
 };
-function careOf(h, day) { const c = h.care = h.care || { xp: 0, lvl: 0, day: '', done: {}, gave: 0, visited: 0, hosted: 0 }; if (c.day !== day) { c.day = day; c.done = {}; c.gave = 0; c.gaveTo = {}; c.visited = 0; c.hosted = 0; c.got = 0; } return c; }
+function careOf(h, day) { const c = h.care = h.care || { xp: 0, lvl: 0, day: '', done: {}, gave: 0, visited: 0, hosted: 0 }; if (c.day !== day) { c.day = day; c.pts = 0; c.done = {}; c.gave = 0; c.gaveTo = {}; c.visited = 0; c.hosted = 0; c.got = 0; } return c; }
 function careVal(h, a) {
   const A = CARE_ACTS[a]; if (!A || !h.open[A.key]) return 0;
   const has = A.boost.filter(function (k) { return h.open[k]; }).length;
   return A.base + 5 * has + (A.boost.length && has === A.boost.length ? 5 : 0) + xmasCare(h, a);
 }
 function careAdd(h, pts, q) { // returns pieces gained
-  const c = h.care; c.xp += pts; c.all = (c.all || 0) + pts; let up = 0;
+  const c = h.care; c.xp += pts; c.all = (c.all || 0) + pts; c.pts = (c.pts || 0) + pts; let up = 0;
   while (c.xp >= CARE_NEED) { c.xp -= CARE_NEED; c.lvl++; h.pc++; h.n++; up++; }
   if (q) q.out.push('+' + pts + ' 💛' + (up ? ' · 🎉 Рівень турботи ' + c.lvl + '! +1 🧩' : ''));
   return up;
@@ -4518,7 +4547,7 @@ function xmasOp(st, id, h, op, a, q) {
   if (op === 'buyTree') {
     if (h.open['pet:tree']) { q.out.push('Ялинка вже стоїть 🎄'); return; }
     if (inv0.gems < XM_TREE) { q.out.push('Не вистачає ' + money(XM_TREE - inv0.gems) + ' 💎'); return; }
-    inv0.gems = money(inv0.gems - XM_TREE); h.open['pet:tree'] = 'v1'; h.newKey = 'pet:tree'; h.newAt = Date.now();
+    inv0.gems = money(inv0.gems - XM_TREE); dayAdd(st, id, 'home', XM_TREE); h.open['pet:tree'] = 'v1'; h.newKey = 'pet:tree'; h.newAt = Date.now();
     q.out.push('🎄 Ялинка в будці! Починається підготовка до Різдва'); return;
   }
   if (op === 'tclick') { // the client sends one call per 10 taps
@@ -4531,7 +4560,8 @@ function xmasOp(st, id, h, op, a, q) {
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже зарядив(ла) цю ялинку ✨'); return; }
     x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
-    x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; careOf(h, day); careAdd(h, XM_CHARGE.care);
+    x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
+    firstMark(st, id, 'trees', Object.keys(st.house || {}).filter(function (k) { return k !== String(id) && (st.house[k].open || {})['pet:tree']; }).every(function (k) { return x.chTo[k]; }));
     const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); inboxAdd(st, u, '✨', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'зарядила' : 'зарядив') + ' твою ялинку', { snow: hs });
     q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
     return;
@@ -4540,7 +4570,7 @@ function xmasOp(st, id, h, op, a, q) {
     const en = x.exDay === day ? x.exN || 1 : 0;
     if (en >= XM_EX.max) { q.out.push('Сьогодні вже ' + XM_EX.max + ' обміни — завтра ще'); return; }
     if (inv0.gems < XM_EX.gems) { q.out.push('Не вистачає 💎'); return; }
-    inv0.gems = money(inv0.gems - XM_EX.gems); x.snow = (x.snow || 0) + XM_EX.snow; x.exDay = day; x.exN = en + 1; q.out.push('❄️ +' + XM_EX.snow + ' (' + (en + 1) + '/' + XM_EX.max + ')'); return;
+    inv0.gems = money(inv0.gems - XM_EX.gems); dayAdd(st, id, 'home', XM_EX.gems); x.snow = (x.snow || 0) + XM_EX.snow; x.exDay = day; x.exN = en + 1; q.out.push('❄️ +' + XM_EX.snow + ' (' + (en + 1) + '/' + XM_EX.max + ')'); return;
   }
   if (op === 'xbuy') {
     const it = XMAS.filter(function (i) { return i.id === String(a.id); })[0]; if (!it) return;
@@ -4648,7 +4678,7 @@ function payWalk(st, id, q) {
   if (p && p.norm && doneToday(st, id, now) < p.norm) { q.out.push('Пан Врожайчик бере плату лише після закритої норми 🎯'); return; }
   const price = payWalkPrice(st, now), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const w = petWalk(st, id, now, true); if (!w.ok) { q.out.push(w.text.replace(/<[^>]+>/g, '')); return; }
-  x.gems = money(x.gems - price); const d = dayKey(now, st.cfg); if (!st.payWalk || st.payWalk.day !== d) st.payWalk = { day: d, n: 0 }; st.payWalk.n++;
+  x.gems = money(x.gems - price); const d = dayKey(now, st.cfg); if (!st.payWalk || st.payWalk.day !== d) st.payWalk = { day: d, n: 0 }; st.payWalk.n++; dayAdd(st, id, 'home', price);
   q.res = { walk: '💰 Пан Врожайчик отримав ' + price + ' 💎\n' + w.text }; q.out.push('🐾 Погуляли!');
 }
 function petWalk(st, id, now, paid) {
@@ -4690,7 +4720,7 @@ function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫
   const pe = petOf(st, id), h = houseOf(st, id), x = inv(st, id); petTick(st, pe, now);
   if (pe.fed >= 100) return esc(pe.name) + ' ' + pv(pe, 'ситий', 'сита') + ' 😊';
   if (kind === 'meat') { if (!h.meat) return 'М\'яса нема — його дарують друзі 🍖'; h.meat--; pe.fed = Math.min(100, pe.fed + MEAT_FED); }
-  else { if (x.food > 0) x.food--; else if (x.gems < FOOD_GEMS) return 'Не вистачає ' + money(FOOD_GEMS - x.gems) + ' 💎 на корм'; else x.gems = money(x.gems - FOOD_GEMS); pe.fed = Math.min(100, pe.fed + FOOD_FED); }
+  else { if (x.food > 0) x.food--; else if (x.gems < FOOD_GEMS) return 'Не вистачає ' + money(FOOD_GEMS - x.gems) + ' 💎 на корм'; else { x.gems = money(x.gems - FOOD_GEMS); dayAdd(st, String(id), 'home', FOOD_GEMS); } pe.fed = Math.min(100, pe.fed + FOOD_FED); }
   pe.meals = (pe.meals || 0) + 1; return '';
 }
 function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; }
@@ -4714,7 +4744,7 @@ function appHouse(st, user, a, q) {
     if (h.last !== day) { q.out.push('Спершу закрий сьогоднішню норму'); return; }
     if (h.buyDay === day) { q.out.push('Сьогодні шматочок уже куплено'); return; }
     if (x.gems < HOUSE_PIECE_GEMS) { q.out.push('Не вистачає ' + money(HOUSE_PIECE_GEMS - x.gems) + ' 💎'); return; }
-    x.gems = money(x.gems - HOUSE_PIECE_GEMS); h.buyDay = day; h.pc++; h.n++; q.out.push('🧩 +1 шматочок'); return;
+    x.gems = money(x.gems - HOUSE_PIECE_GEMS); dayAdd(st, id, 'home', HOUSE_PIECE_GEMS); h.buyDay = day; h.pc++; h.n++; q.out.push('🧩 +1 шматочок'); return;
   }
   if (op === 'reset') { st.house[id] = { pc: 0, n: 0, open: {}, own: {}, pos: {}, last: '', bones: 0 }; houseOf(st, id); q.out.push('🧪 Будиночок скинуто'); return; }
   if (op === 'visit' || op === 'like' || op === 'ping') { // 🚪 visiting a family member's doghouse (read-only); the host sees who came
@@ -4761,7 +4791,7 @@ function appHouse(st, user, a, q) {
     if (ts.state !== 'buy') { q.out.push(ts.state === 'own' ? 'Вже є' : 'Ще закрито'); return; }
     const x = inv(st, id); if (x.gems < it.price) { q.out.push('Не вистачає ' + money(it.price - x.gems) + ' 💎'); return; }
     if ((h.bones || 0) < it.bones) { q.out.push('Потрібно ' + it.bones + ' 🦴 — кісточки дарують друзі'); return; }
-    x.gems = money(x.gems - it.price); h.bones -= it.bones; pe.tree = pe.tree || {}; pe.tree[it.id] = 1; pe.gear = pe.gear || {}; pe.gear[a.b] = it.id;
+    x.gems = money(x.gems - it.price); h.bones -= it.bones; dayAdd(st, id, 'home', it.price); pe.tree = pe.tree || {}; pe.tree[it.id] = 1; pe.gear = pe.gear || {}; pe.gear[a.b] = it.id;
     q.out.push('🎉 ' + it.icon + ' ' + it.name + ' — твоє! Уже вдягнуто'); return;
   }
   if (op === 'give') { // 🦴 a bone for a family member (they can't be bought anywhere)
@@ -4771,7 +4801,7 @@ function appHouse(st, user, a, q) {
     c.gaveTo = c.gaveTo || {}; if (c.gaveTo[u]) { q.out.push(nameOf(st, u) + ' сьогодні вже має твою кісточку 🦴 — подаруй комусь іншому'); return; }
     const h2 = houseOf(st, u), c2 = careOf(h2, day); if ((c2.got || 0) >= BONES_DAY) { q.out.push(nameOf(st, u) + ' сьогодні вже має ' + BONES_DAY + ' кісточки 🦴'); return; }
     c2.got = (c2.got || 0) + 1; inboxAdd(st, u, '🦴', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'подарувала' : 'подарував') + ' кісточку з м\'ясом' + ((h2.dog || {}).name ? ' для ' + esc(h2.dog.name) : ''), { bones: 1, meat: 1 }); // 🍖 meat on the bone: food now, the bone stays h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
-    c.gave++; c.gaveTo[u] = 1; careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
+    c.gave++; c.gaveTo[u] = 1; firstMark(st, id, 'bones', Object.keys(st.people).filter(function (k) { return k !== String(id) && petOk(petOf(st, k)); }).every(function (k) { return c.gaveTo[k]; })); careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
     try { say(Number(u), '📬 Тобі лист у поштовій скриньці 🦴 Відкрий 🧸 Дім'); } catch (e) {}
     return;
   }
@@ -4815,7 +4845,7 @@ function appHouse(st, user, a, q) {
     if (!look.free && !h.own[lk]) {
       if (op !== 'buy') { q.out.push('Цей варіант — за кристали'); return; }
       const x = inv(st, id); if (x.gems < look.price) { q.out.push('Не вистачає ' + money(look.price - x.gems) + ' 💎'); return; }
-      x.gems = money(x.gems - look.price); h.own[lk] = 1;
+      x.gems = money(x.gems - look.price); h.own[lk] = 1; dayAdd(st, id, 'home', look.price);
     }
     if (!h.open[k]) { h.newKey = k; h.newAt = Date.now(); } // a brand-new item: the pet reacts to it
     h.open[k] = look.id; q.out.push('✨ ' + slot.name + ' на місці!'); return;

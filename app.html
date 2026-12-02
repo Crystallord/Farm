@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.2334';
+const APP_VER='03.12.0007';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1622,7 +1622,7 @@ $('fsbtn').onclick=e=>{e.preventDefault();fullStats()};$('fsbtn2').onclick=fullS
 function cdn(){if(!S||!S.contest)return '';const l=Math.max(0,S.contest.ends-(Date.now()+OFF));return [l/3600000|0,(l%3600000)/60000|0,(l%60000)/1000|0].map(x=>String(x).padStart(2,'0')).join(':')}
 function lanes(c,big){const mx=Math.max(0,...c.board.map(x=>x.v)),me=String(S.me.id);
  return c.board.map((x,i)=>{const pos=mx>0?3+(big?66:58)*x.v/mx:3,lead=mx>0&&x.v===mx;
-  return `<div class="lane ${big?'big':''} ${lead?'lead':''} ${x.id===me?'me':''}"><span class="runner" data-pos="${pos}" style="left:3%">${ava(P(x.id).look,big?40:30)}<b>${fmt(x.v)}${lead?' 🥇':''}</b></span><span class="fin">🏁</span></div>`}).join('')}
+  return `<div class="lane ${big?'big':''} ${lead?'lead':''} ${x.id===me?'me':''}"><span class="runner" data-pos="${pos}" style="left:3%">${ava(P(x.id).look,big?40:30)}<b>${c.first?(x.at?'✓ '+x.at:'…'):fmt(x.v)}${lead?' 🥇':''}</b></span><span class="fin">🏁</span></div>`}).join('')}
 function renderContest(){const C=S.contest,el=$('cont');if(!C){el.style.display='none';return}el.style.display='';el.className='card race';
  el.innerHTML=`<div class="rh"><b>🏁 Гонка дня</b><span class="cdp">⏱ <span class="cdn">${cdn()}</span></span></div>`+
  C.prizes.map(z=>`<div class="cz"><span style="font-size:24px">${z.icon}</span><div class="tx"><b>${z.text}</b>${z.label}</div><button data-z="${z.id}">Забрати</button></div>`).join('')+
@@ -1635,11 +1635,11 @@ function pzPrev(pz,s){if(!pz)return'';const me=P(S.me.id).look;
  if(pz.t==='aura')return ava(Object.assign({},me,{aura:true}),s);if(pz.t==='crown')return ava(Object.assign({},me,{crown:true}),s);
  if(pz.t==='rainbow')return `<b class="rbn">${S.me.name}</b>`;return ''}
 function prizeBox(c){const pz=c.pz||{};const me=P(S.me.id).look;
- const look=pz.t==='aura'?`<div class="pprev">${ava(Object.assign({},me,{aura:true}),64)}<div><b>Ось так сяятимеш ти ✨</b><small>Аура світиться навколо аватара всюди: у хедері, гонці, статистиці, торгівлі — 3 дні</small></div></div>`
+ const look=pz.t==='aura'?`<div class="pprev">${ava(Object.assign({},me,{aura:true}),64)}<div><b>Ось так сяятимеш ти ✨</b><small>Аура світиться навколо аватара всюди: у хедері, гонці, статистиці, торгівлі — ${pz.days} ${pz.days===1?'день':'дні'}</small></div></div>`
   :pz.t==='crown'?`<div class="pprev">${ava(Object.assign({},me,{crown:true}),64)}<div><b>Корона над тобою 👑</b><small>Усі бачитимуть її 7 днів</small></div></div>`
   :pz.t==='food'?`<div class="pprev"><span style="font-size:46px">🍖</span><div><b>${pz.n} порцій корму</b><small>Годуй улюбленця скільки хочеш</small></div></div>`
   :pz.t==='gem'?`<div class="pprev"><span style="font-size:46px">💎</span><div><b>+${pz.n} кристалів</b><small>Одразу на баланс</small></div></div>`
-  :pz.t==='cash'?`<div class="pprev"><span style="font-size:46px">💸</span><div><b>Кешбек ${pz.pct}%</b><small>Повернемо ${pz.pct}% витраченого сьогодні, до ${pz.max} 💎</small></div></div>`:'';
+  :pz.t==='piece'?`<div class="pprev"><span style="font-size:46px">🧩</span><div><b>Шматочок пазла</b><small>Відкриває наступний декор у будці</small></div></div>`:pz.t==='bone'?`<div class="pprev"><span style="font-size:46px">🦴</span><div><b>Кісточка з м’ясом</b><small>+1 🦴 і +1 🍖 для улюбленця</small></div></div>`:pz.t==='care'?`<div class="pprev"><span style="font-size:46px">💛</span><div><b>+${pz.n} турботи</b><small>Кожні 100 💛 — шматочок пазла</small></div></div>`:pz.t==='snow'?`<div class="pprev"><span style="font-size:46px">❄️</span><div><b>+${pz.n} сніжинок</b><small>Для святкової крамниці</small></div></div>`:pz.t==='boost'?`<div class="pprev"><span style="font-size:46px">${pz.k==='choco'?'☕':'🐾'}</span><div><b>${pz.k==='choco'?'Гарячий шоколад':'Разом на полювання!'}</b><small>Безкоштовний буст на 24 год</small></div></div>`:pz.t==='cash'?`<div class="pprev"><span style="font-size:46px">💸</span><div><b>Кешбек ${pz.pct}%</b><small>Повернемо ${pz.pct}% витраченого сьогодні, до ${pz.max} 💎</small></div></div>`:'';
  return look}
 function goTo(v){unsheet();if(v==='style'){styleSheet();return}const b=document.querySelector('.tab[data-v="'+v+'"]');if(b)b.click()}
 function raceSheet(){const C=S.contest;if(!C)return;const wk=[...C.week].sort((a,b)=>b.wins-a.wins);
