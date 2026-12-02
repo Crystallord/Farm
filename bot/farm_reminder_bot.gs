@@ -1038,7 +1038,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0038'; // set by bump.sh on every push
+const BOT_VER = '03.12.0041'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5048,10 +5048,10 @@ function appFarmStats(st, now) {
   const span = function (a, z) { return Math.round((new Date(z + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 86400000) + 1; };
   const cmax = goldUah(st.cfg, charQuestMax(st.cfg));
   const chars = charNames(st.cfg).map(function (ch) {
-    const o = { name: ch };
+    const o = { name: ch }, co = charOf(st.cfg, ch), mx = co ? goldUah(st.cfg, charQuestMax(st.cfg, co), co.srv) : cmax; // this character's own maximum (its quests by gear score, its server's gold price)
     Object.keys(QR).forEach(function (k) { const a = QR[k][0], z = QR[k][1], n = {}; let q = 0, au = 0;
       Object.keys(st.qlog || {}).filter(function (d) { return d >= a && d <= z; }).forEach(function (d) { const r = st.qlog[d][ch]; if (!r) return; q += r.q || 0; au += r.a || 0; Object.keys(r.n || {}).forEach(function (x) { n[x] = (n[x] || 0) + r.n[x]; }); });
-      o[k] = { quest: money(q), auto: money(au), n: n, pct: cmax ? Math.round(q / (cmax * span(a, z)) * 100) : 0 }; });
+      o[k] = { quest: money(q), auto: money(au), n: n, pct: mx ? Math.round(q / (mx * span(a, z)) * 100) : 0 }; });
     const A = (st.qall || {})[ch] || {}; o.all = { quest: money(A.q || 0), auto: money(A.a || 0), n: A.n || {}, pct: null };
     return o; });
   return { days: days, people: people, src: src, chars: chars, quests: QUESTS.map(function (q) { return { id: q.id, label: q.label }; }),

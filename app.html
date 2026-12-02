@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0038';
+const APP_VER='03.12.0041';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1586,10 +1586,10 @@ function farmStats(){const F=S.fstats,per=fsPer,x=Object.assign({farm:0,auto:0,q
  ${(()=>{const L=[['farm','sf','Збір'],['auto','sa','Автоферми'],['quest','sq','Квести'],['task','ctk','Завдання'],['extra','sx','Поза нормою']].filter(([k])=>x[k]>0.004).sort((a,b)=>x[b[0]]-x[a[0]]);
   return `<div class="fsrc">${L.map(([k,c])=>`<s class="${c}" style="flex:${x[k]}"></s>`).join('')}</div><div class="fleg">${L.map(([k,c,l])=>`<div><b>${fmt(Math.round(x[k]))} ₴</b><small style="display:block;white-space:nowrap"><i class="${c}"></i>${l}</small><small>${pc(x[k])}%</small></div>`).join('')}</div>`})()}
  <div class="sect" style="margin:14px 2px 6px"><b>🧙 Персонажі</b><small>квести й автоферма ${lab}</small></div>
- <div class="ctab"><div class="cr9 h"><span style="text-align:left">Персонаж</span><span>⚔️ Квести</span><span>🐃 Авто</span><span>Квестів</span></div>
+ <div class="ctab"><div class="cr9 h"><span style="text-align:left">Персонаж</span><span>⚔️ Квести</span><span>🐃 Авто</span><span>Від макс.</span></div>
  ${CH.map(c=>{const r=c[per]||{quest:0,auto:0,n:{}},ns=qn.filter(q=>r.n&&r.n[q.id]).map(q=>q.label+' ×'+r.n[q.id]).join(' · ');
   return `<div class="cr9"><b>${c.name}</b><span>${fmt(r.quest)} ₴</span><span>${fmt(r.auto)} ₴</span><span>${r.pct==null?'—':r.pct+'%'}</span>${ns?`<small>${ns}</small>`:''}</div>`}).join('')}</div>
- <p class="hint">«Квестів» — яку частку від усіх можливих квестів за ${per==='today'||per==='yday'?'день':'дні періоду'} зроблено на персонажі.</p>
+ <p class="hint">«Від макс.» — скільки ₴ принесли квести від найбільшого, що цей персонаж міг заробити за ${per==='today'||per==='yday'?'день':'дні періоду'} (з його доступними квестами й цінами його сервера)</p>
  <div class="sect" style="margin:14px 2px 6px"><b>🌾 Разом</b></div>
  <div class="ftot"><div><b>${fmt(Math.round(F.farm.week.uah))} ₴</b><small>за тиждень</small></div><div><b>${fmt(Math.round(F.farm.month.uah))} ₴</b><small>за місяць</small></div><div><b>${fmt(F.farm.all.n)}</b><small>зборів усього</small></div>
   <div><b>${fmt(Math.round(F.farm.all.uah))} ₴</b><small>зароблено</small></div><div><b>${fmt(F.farm.bank)} ₴</b><small>🐷 скарбничка</small></div><div><b>${F.farm.plots}</b><small>🏡 ділянок</small></div></div>
