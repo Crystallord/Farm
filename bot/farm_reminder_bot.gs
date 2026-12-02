@@ -470,6 +470,7 @@ function contestVal(st, cid, u, day) { // ⚡ turbo: what is done after buying i
 const BOOSTS = {
   shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 50, step: 5, desc: 'до кінця дня кожен купон, який використає хтось інший, згорить без толку. Твої купони працюють як звичайно. Щит один на всю ферму: хто купив першим, у того 🛡 біля аватарки' },
   easy: { icon: '😴', label: 'Узаконити лінощі', price: 30, step: 1, max: 3, desc: '' },
+  choco: { icon: '☕', label: 'Гарячий шоколад', price: 30, step: 1, xmas: 1, desc: '24 год: ❄️ за заряджання ялинок ×2 — і коли заряджаєш ти, і коли заряджають твою' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 25, step: 1, desc: '24 год: прогулянка −½ ситості, а коли гуляє чужий улюбленець — твій іде з ним (½ прогулянки + 💎 + 5 💛)' },
 };
 // 💸 dynamic prices, the same for everybody: every 2nd purchase of a boost in a day (all players) → +step at once;
@@ -484,11 +485,13 @@ function boostPx(st, k, now) {
 function boostPrice(st, k, now) { return boostPx(st, k, now).p; }
 function easyUah(st) { return Math.max(1, Math.round(farmMax(st.cfg) * 5 / 100)); } // 😴 5% of the farm's reference day
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
+function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
 function huntOn(st, id, now) { const h = ((st.boosts || {})[id] || {}).hunt; return !!h && h.until > now; }
 function boostState(st, id, now) {
   const b = (st.boosts || {})[id] || {}, day = dayKey(now, st.cfg);
-  return Object.keys(BOOSTS).map(function (k) {
+  return Object.keys(BOOSTS).filter(function (k) { return !BOOSTS[k].xmas || XMAS_ON(); }).map(function (k) {
     const B = BOOSTS[k]; let on = 0, canBuy = true, desc = B.desc, note = '';
+    if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
     if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '× · +' + h.gems + ' 💎'; }
     if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
       desc = 'Підкупити Пана врожайчика, щоб він зарахував ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
@@ -503,6 +506,7 @@ function buyBoost(st, user, k, q) {
   const e0 = b.easy && b.easy.day === day ? b.easy : null;
   if (k === 'easy' && e0 && (e0.n || 1) >= B.max) { q.out.push('Сьогодні вже ' + B.max + ' з ' + B.max + ' 😴'); return; }
   if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { q.out.push(sh.uid === id ? 'Захист уже твій 🛡' : 'Захист уже має ' + nameOf(st, sh.uid) + ' 🛡'); return; } }
+  if (k === 'choco' && !XMAS_ON()) { q.out.push('Свято минуло'); return; }
   if (k === 'hunt' && !petOk(petOf(st, id))) { q.out.push('Улюбленця ще немає'); return; }
   const e = boostPx(st, k, now), price = e.p, x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const before = doneToday(st, id, now), p = st.people[id];
@@ -510,6 +514,7 @@ function buyBoost(st, user, k, q) {
   e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.3), e.p + B.step); // every 2nd purchase today: dearer for everybody
   if (k === 'easy') { const r = e0 || { day: day, n: 0, uah: 0 }; if (e0 && r.n === undefined) r.n = 1; r.n++; r.uah = money((r.uah || 0) + easyUah(st)); b.easy = r; }
   if (k === 'shield') st.shield = { day: day, uid: id };
+  if (k === 'choco') b.choco = { until: Math.max(now, (b.choco || {}).until || 0) + 86400000 };
   if (k === 'hunt') b.hunt = { until: Math.max(now, (b.hunt || {}).until || 0) + 86400000 };
   q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму' : ' — увімкнено!'));
   if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 ' + esc(p.name) + ': норму виконано — Пан врожайчик підкуплений!' + line); }
@@ -990,7 +995,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1201'; // set by bump.sh on every push
+const BOT_VER = '02.12.1207'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4423,7 +4428,7 @@ function mailRoll(st, id, h, q) {
 // 🎄 «Підготовка до Різдва» (Dec 1 – Jan 7): a tree for 100 💎 in the doghouse. A care act «святковий настрій» starts a
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
-const XM_TREE = 100, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 15 };
+const XM_TREE = 100, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 15, snow: 30, max: 3 };
 const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
@@ -4463,7 +4468,7 @@ function xmasView(st, id, h) {
   return { on: on, tree: !!h.open['pet:tree'], treePrice: XM_TREE, snow: Math.round(x.snow || 0), mood: xmMoodLeft(h), moodMin: XM_MIN, moodDone: !!(careOf(h, day).done || {}).mood,
     clicks: x.cday === day ? x.cn || 0 : 0, clickMax: XM_CLICK_MAX * XM_CLICKS, perClick: XM_CLICKS,
     charge: { snow: XM_CHARGE.snow + f.chSnow, care: XM_CHARGE.care, gem: [XM_CHARGE.gem[0] + f.chGem, XM_CHARGE.gem[1] + f.chGem], host: XM_CHARGE.host },
-    chargedToday: x.chDay === day, ex: { gems: XM_EX.gems, snow: XM_EX.snow, done: x.exDay === day },
+    chargedToday: x.chDay === day, ex: { gems: XM_EX.gems, snow: XM_EX.snow, n: x.exDay === day ? x.exN || 1 : 0, max: XM_EX.max, done: x.exDay === day && (x.exN || 1) >= XM_EX.max }, choco: chocoOn(st, id),
     orn: XMAS.filter(function (i) { return i.kind === 'orn' && o[i.id]; }).map(function (i) { return i.id; }), roof: !!o.roof,
     fx: f, set: f.set, guests: Object.keys(x.chargedBy || {}).length,
     shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: XM_FX[i.kind], own: !!o[i.id], slot: i.slot || '' }; }) };
@@ -4486,18 +4491,18 @@ function xmasOp(st, id, h, op, a, q) {
     const u = String(a.uid || ''), h2 = (st.house || {})[u]; if (!h2 || u === id || !h2.open['pet:tree']) { q.out.push('Тут немає ялинки'); return; }
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже зарядив(ла) цю ялинку ✨'); return; }
-    x2.chargedBy[id] = 1; const f = xmasFx(h), sn = XM_CHARGE.snow + f.chSnow, gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
+    x2.chargedBy[id] = 1; const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
     x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; careOf(h, day); careAdd(h, XM_CHARGE.care);
-    x2.snow = (x2.snow || 0) + XM_CHARGE.host;
+    const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); x2.snow = (x2.snow || 0) + hs;
     q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
-    try { say(Number(u), '✨ ' + esc(nameOf(st, id)) + ' зарядив' + ((st.people[id] || {}).female ? 'ла' : '') + ' твою ялинку! ❄️ +' + XM_CHARGE.host); } catch (e) {}
+    try { say(Number(u), '✨ ' + esc(nameOf(st, id)) + ' зарядив' + ((st.people[id] || {}).female ? 'ла' : '') + ' твою ялинку! ❄️ +' + hs); } catch (e) {}
     return;
   }
   if (op === 'xchg') {
-    if (x.exDay === day) { q.out.push('Сьогодні обмін уже був'); return; }
-    if (x.chDay !== day) { q.out.push('Спершу заряди чиюсь ялинку сьогодні ✨'); return; }
+    const en = x.exDay === day ? x.exN || 1 : 0;
+    if (en >= XM_EX.max) { q.out.push('Сьогодні вже ' + XM_EX.max + ' обміни — завтра ще'); return; }
     if (inv0.gems < XM_EX.gems) { q.out.push('Не вистачає 💎'); return; }
-    inv0.gems = money(inv0.gems - XM_EX.gems); x.snow = (x.snow || 0) + XM_EX.snow; x.exDay = day; q.out.push('❄️ +' + XM_EX.snow); return;
+    inv0.gems = money(inv0.gems - XM_EX.gems); x.snow = (x.snow || 0) + XM_EX.snow; x.exDay = day; x.exN = en + 1; q.out.push('❄️ +' + XM_EX.snow + ' (' + (en + 1) + '/' + XM_EX.max + ')'); return;
   }
   if (op === 'xbuy') {
     const it = XMAS.filter(function (i) { return i.id === String(a.id); })[0]; if (!it) return;
