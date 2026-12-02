@@ -1003,7 +1003,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '02.12.1314'; // set by bump.sh on every push
+const BOT_VER = '02.12.1323'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4501,7 +4501,7 @@ function xmasOp(st, id, h, op, a, q) {
     const u = String(a.uid || ''), h2 = (st.house || {})[u]; if (!h2 || u === id || !h2.open['pet:tree']) { q.out.push('Тут немає ялинки'); return; }
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже зарядив(ла) цю ялинку ✨'); return; }
-    x2.chargedBy[id] = 1; const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
+    x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
     x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; careOf(h, day); careAdd(h, XM_CHARGE.care);
     const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); x2.snow = (x2.snow || 0) + hs;
     q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
@@ -4643,7 +4643,8 @@ function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫
 function housePet(st, u) { const pe = petOf(st, u); if (petOk(pe)) petTick(st, pe, Date.now()); return petOk(pe) ? { name: pe.name, kind: pe.kind, female: !!pe.female, fed: Math.round(pe.fed || 0), min: st.cfg.pet.min, lvl: petLevel(pe) } : null; }
 function houseLive(st, id) { // who is visiting me right now (pinged in the last 70 s)
   const h = houseOf(st, id), now = Date.now();
-  return { guests: (h.guests || []).filter(function (e) { return e.id !== id && now - e.at < 70000; }).map(function (e) { const pe = petOf(st, e.id); return { id: e.id, name: e.name, dname: e.dname || e.name, female: !!e.female, coat: e.coat || 'v1', lvl: petOk(pe) ? pe.lvl || 1 : 1 }; }) };
+  const cb = (h.xmas || {}).chargedBy || {}, chg = Object.keys(cb).filter(function (u) { return cb[u] > 1 && now - cb[u] < 15 * 60000; }).map(function (u) { return { name: nameOf(st, u), at: cb[u], snow: XM_CHARGE.host * (chocoOn(st, id) ? 2 : 1) }; });
+  return { chg: chg, snow: Math.round((h.xmas || {}).snow || 0), guests: (h.guests || []).filter(function (e) { return e.id !== id && now - e.at < 70000; }).map(function (e) { const pe = petOf(st, e.id); return { id: e.id, name: e.name, dname: e.dname || e.name, female: !!e.female, coat: e.coat || 'v1', lvl: petOk(pe) ? pe.lvl || 1 : 1 }; }) };
 }
 function houseState(st, id) {
   if (!houseOn()) return null;

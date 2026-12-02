@@ -601,7 +601,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hroom .win:after{content:'';position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff}
 .hroom .floor{position:absolute;left:0;right:0;bottom:0;height:30%;background:repeating-linear-gradient(90deg,#d9a066 0 23%,#cf9559 23% 23.6%)}
 .rmb{position:absolute;right:10px;top:10px;z-index:5;border:0;border-radius:999px;padding:8px 12px;background:#fff;box-shadow:0 2px 0 #f0dcc0;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}
-.hpzc{display:none!important}body.vhouse .hb .hm{display:none!important}body.vhouse .hpzc{display:inline-flex!important}
+.hpzc{display:none!important}body.vhouse .hb .hm{display:none!important}.hb .hxs{display:none;color:#2a7fc9;align-items:center;gap:3px}body.vhouse.xmon .hb .hxs{display:inline-flex}.hb .hxs.bump{animation:xbump .6s}@keyframes xbump{40%{transform:scale(1.25)}}body.vhouse .hpzc{display:inline-flex!important}
 .hpzc.full{background:#ff8a3d!important;color:#fff;animation:wig 1.4s infinite;cursor:pointer}.hpzc.full b{color:#fff}
 .hrname{position:absolute;left:4.5%;top:3.5%;z-index:5;max-width:30%;font:900 15px/1.15 Nunito,sans-serif;color:#7a4a22;pointer-events:none}
 .hpet{position:absolute;cursor:pointer;transition:transform .4s;transform-origin:50% 100%}.hpet img{width:100%;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.08))}
@@ -776,7 +776,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
-  <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
+  <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
 <div class="wrap view on" id="v_farm">
   <div class="card fam" id="famc"></div>
   <div class="hv" id="hv"></div>
@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1314';
+const APP_VER='02.12.1323';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2055,6 +2055,7 @@ function pzAuto(){const H=S.house;if(!H||!H.next||VIS||RM||!H.dog||!document.bod
 let LMISS=0;
 setInterval(async()=>{try{if(!S||!S.house||!S.house.dog||VIS||RM||!document.body.classList.contains('vhouse')||document.visibilityState!=='visible')return;
  const r=await call('houseLive',{});const g=r&&r.res&&r.res.guests&&r.res.guests[0];
+ {const C=(r&&r.res&&r.res.chg)||[],last=+(ls('xchgat')||0),nw=C.filter(c=>c.at>last).sort((a,b)=>a.at-b.at);if(nw.length){ls('xchgat',String(nw[nw.length-1].at));if(S.house.xmas&&r.res.snow!=null){S.house.xmas.snow=r.res.snow;xmChip()}const t=document.querySelector('#houseview [data-hk="pet:tree"]');nw.forEach((c,k)=>setTimeout(()=>{toast(`✨ ${c.name} зарядили ялинку! +${c.snow} ❄️`);t&&xmFloat(t,'+'+c.snow+' ❄️');SFX.done&&SFX.done()},k*1800))}}
  if(g&&!LIVE){LIVE=g;LMISS=0;GPET=null;GSNIFF=true;toast(`🐾 ${g.name} ${g.female?'прийшла':'прийшов'} у гості!`);SFX.woof();renderHouse();await new Promise(r=>setTimeout(r,600));petSay(`Ой, до нас ${g.female?'прийшла':'прийшов'} ${g.dname}! 🐾`,2400)}
  else if(g&&LIVE){LMISS=0}
  else if(!g&&LIVE&&++LMISS>=2){const gg=++GG;await gWalk(1,13,gg);const e=gEl();e&&e.remove();LIVE=null;GPET=null;petSay('Бувай! Приходь ще 👋',2400)}}catch(e){}},20000);
@@ -2068,6 +2069,9 @@ function hSlot(H,key){const [r,sl]=key.split(':'),room=H.rooms.find(x=>x.id===r)
 // 🎄 «Підготовка до Різдва»
 let XDRAW=false,XMO=null,XMU=0,GXMU=0,TCL=0;
 const XMH=()=>VIS?(VIS.h.xm||{}):(S.house.xmas||{});
+function xmChip(){const X=S&&S.house&&S.house.xmas;document.body.classList.toggle('xmon',!!(X&&X.on&&(X.tree||X.snow)));const e=$('hxsn');if(!e||!X)return;const v=String(X.snow);if(e.textContent!==v){e.textContent=v;const c=$('hxs');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
+// a quiet server call for the tree: updates the state and the header, but doesn't rebuild the doghouse (the pets keep walking)
+async function xmCall(args){try{const r=await call('house',args);if(!r)return null;if(r.error){toast(r.msg||'Помилка','err');return r}if(r.state){S=r.state;xmChip();safe(()=>renderTop())}if(r.toast&&!r.res)toast(r.toast);return r}catch(e){toast('Немає зв’язку з ботом 😕','err');return null}}
 function xmMood(){const H=S.house;if(VIS)return GXMU>Date.now();if(!H||!H.xmas)return false;if(H.xmas!==XMO){XMO=H.xmas;XMU=Date.now()+(H.xmas.mood||0)}return XMU>Date.now()}
 function xmOrn(){const o=XMH().orn||[];return o.map(id=>`<img class="art orn" src="img/house/pet_tree_${id}.png?w21" alt="" onerror="this.remove()">`).join('')}
 function xmRoof(){return !!XMH().roof}
@@ -2076,9 +2080,9 @@ function xmDays(){const n=new Date(Date.now()+OFF),y=n.getMonth()===0?n.getFullY
 function xmNotes(){const el=document.querySelector('#houseview [data-hk="pet:tree"]');if(!el)return;for(let i=0;i<4;i++)setTimeout(()=>{const n=document.createElement('span');n.className='xnote';n.textContent=pick(['🎵','🎶','✨']);n.style.left=(20+Math.random()*60)+'%';el.appendChild(n);setTimeout(()=>n.remove(),2200)},i*450)}
 function xmFloat(el,t){const n=document.createElement('span');n.className='xnote xf';n.textContent=t;n.style.left=(30+Math.random()*40)+'%';el.appendChild(n);setTimeout(()=>n.remove(),1600)}
 async function xmTap(el){if(RM)return;hap('light');el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig');
- if(VIS){const r=await act('house',{op:'charge',uid:VIS.uid});if(r&&r.res){GXMU=0;confetti&&confetti();SFX.done&&SFX.done();xmFloat(el,'❄️+'+r.res.snow);sheet(`<div style="text-align:center"><div style="font-size:60px">✨🎄✨</div><h3>Ялинку заряджено!</h3><p style="font-size:17px;font-weight:900">❄️ +${r.res.snow} · 💎 +${r.res.gems} · 💛 +${r.res.care}</p><p>Ходи заряджати й до інших, поки їхні улюбленці співають 🎶</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`)}return}
+ if(VIS){if(el._busy)return;el._busy=1;const r=await xmCall({op:'charge',uid:VIS.uid});el._busy=0;if(r&&r.res){GXMU=0;el.classList.remove('tglow');const hn=document.querySelector('.xhint');hn&&hn.remove();confetti();SFX.done&&SFX.done();xmFloat(el,'+'+r.res.snow+' ❄️');sheet(`<div style="text-align:center"><div style="font-size:60px">✨🎄✨</div><h3>Ялинку заряджено!</h3><p style="font-size:17px;font-weight:900">❄️ +${r.res.snow} · 💎 +${r.res.gems} · 💛 +${r.res.care}</p><p>Ходи заряджати й до інших, поки їхні улюбленці співають 🎶</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`)}return}
  const X=S.house.xmas;if(!X||!X.on)return;if(X.clicks>=X.clickMax){xmFloat(el,'💤');if(Math.random()<.3)petSay('Ялинка відпочиває — завтра ще ❄️');return}
- TCL++;xmFloat(el,TCL>=X.perClick?'❄️':TCL+'/'+X.perClick);if(TCL>=X.perClick){TCL=0;await act('house',{op:'tclick'})}}
+ TCL++;xmFloat(el,TCL>=X.perClick?'+1 ❄️':TCL+'/'+X.perClick);if(TCL>=X.perClick){TCL=0;await xmCall({op:'tclick'})}}
 function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDRAW=false;let d=$('cdraw');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="cdback"></div><div id="cdraw"></div>');d=$('cdraw');$('cdback').onclick=careClose}
  d.classList.add('wide');const own=X.shop.filter(i=>i.own).length,mood=xmMood(),left=Math.max(0,XMU-Date.now()),mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0'),cl=Math.min(X.clicks,X.clickMax);
  d.innerHTML=`<div class="cdh"><b>🎄 Підготовка до Різдва</b><button id="cdx">✕</button></div>
@@ -2110,7 +2114,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  const cols=need<=3?need:need<=4?2:need<=6?3:4,rows=Math.ceil(need/cols);
  const pz=nx?`<div class="card hpz2"><b>🧩 ${Math.min(H.pc,need)}/${need}</b><div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<H.pc?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim">🎁 Відкрити</button>':'<small style="color:var(--mute);font-weight:800;font-size:11px;white-space:nowrap">сюрприз 🎁</small>'}</div>`
   :`<div class="card" style="padding:10px;text-align:center;font-weight:900;font-size:13px">🎉 Будку заповнено! Далі — скоро</div>`;
- {const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${Math.min(H.pc,need)}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
+ {xmChip();}{const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${Math.min(H.pc,need)}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
  hPreload(H);
  const room=H.rooms[0],HV=VIS?VIS.h:H,V=k=>RM&&k in RM.prev?RM.prev[k]:HV.open[k];
  const scene=`<div class="hroom hasbg${RM?' rm':''}"><img class="bgimg" src="img/house/${room.id}_bg_v1.jpg?w20" alt="" onerror="this.parentNode.classList.remove('hasbg');this.remove()">${['walls','roof','bone','floor','frames'].map(z=>{const v=V(room.id+':'+z)||(z==='bone'?'v1':'');return v&&(v!=='v1'||z==='bone')?`<img class="bgimg" src="img/house/${room.id}_${z}_${v}.png?w20" alt="">`:''}).join('')}${xmRoof()?`<img class="bgimg" src="img/house/pet_snowroof_v1.png?w21" alt="" onerror="this.remove()">`:''}${RM?'':VIS?`<div class="hrname">В гостях:<br>${esc(VIS.name)}${(VIS.h.bst||[]).length?`<small class="hbs">⚡ ${VIS.h.bst.join(' ')}</small>`:''}</div>${xmMood()?'<div class="xhint">🎶 Ялинка співає — тапни, щоб зарядити ✨</div>':''}<button class="rmb" id="hhome">↩️ Додому</button><button class="rmb rmb2" id="hlike">${VIS.liked?'❤️ Сподобалось':'🤍 Подобається'}</button>`:`<div class="hrname">${room.name}</div>${H.pet2&&H.pet2.ask&&!VIS?`<div class="hwalk"><b>🐾 Ти ${S.me.female?'була':'був'} в дару? Це прогулянка!</b><div><button id="hwy">Так! +${H.pet2.walkGems} 💎</button><button id="hwn">Ні</button></div></div>`:''}${H.pet2&&!VIS&&!H.pet2.ask&&H.pet2.walks<H.pet2.walksMax?walkBtn():''}${H.pet2?`<button class="hpchip" id="hpet">🐾 ${esc(H.pet2.name)} · ${H.pet2.lvl} рів.<small>${pawsHTML(H.pet2)} · 🍖 ${H.pet2.fed}%</small>${myBst().length?`<small class="hbs">⚡ ${myBst().join(' ')}</small>`:''}</button>`:''}<button class="rmb" id="hrm">🖌️ Ремонт</button>${(H.friends||[]).length?'<button class="rmb rmb2" id="hvis">🚪 У гості</button>':''}${H.care&&H.dog?`<button class="rmb ${(H.friends||[]).length?'rmb3':'rmb2'}" id="hcare">💛 Турбота${careTodo(H)?`<b class="cdot">${careTodo(H)}</b>`:''}</button>`:''}${H.xmas&&H.xmas.on&&H.xmas.tree&&H.dog?`<button class="rmb rmb4" id="hxm">⏳ Підготовка до Різдва${xmTodo(H)?`<b class="cdot">${xmTodo(H)}</b>`:''}</button>`:''}`}${RM?'':`<button class="hmus" id="hmus">${musicOn()?'🔊':'🔇'}</button>`}<div class="wall"></div><div class="win"></div><div class="floor"></div>
