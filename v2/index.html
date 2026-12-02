@@ -521,7 +521,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .nav{position:fixed}.ver{text-align:center;margin-top:2px;font-size:9.5px;font-weight:800;color:#c8b49c;letter-spacing:.02em;pointer-events:none;font-variant-numeric:tabular-nums}
 
 /* 1 drawer */
-.shx{position:sticky;top:-6px;float:right;margin:-8px -6px 0 8px;width:34px;height:34px;border-radius:50%;border:0;background:#f3e7d6;color:#8a7560;font:900 15px Nunito,sans-serif;z-index:5;cursor:pointer}
+.grab{width:42px;height:5px;border-radius:3px;background:#d9c7b0;margin:-8px auto 12px}
 .sheet{touch-action:pan-y;transition:transform .32s cubic-bezier(.32,.72,0,1)}
 .shade.on .sheet{animation:up .38s cubic-bezier(.32,.72,0,1)}
 body>.hdr,body>.view{transition:transform .38s cubic-bezier(.32,.72,0,1),border-radius .38s,filter .38s;transform-origin:50% 0}
@@ -892,7 +892,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='02.12.1701';
+const APP_VER='02.12.1704';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1335,16 +1335,21 @@ async function useIt(i,btn){if(busy)return;hap('heavy');const r=await act('item'
 // ===================== bottom sheet
 // 📱 Telegram: a downward swipe also closes the whole mini app. While any layer is open (sheet, side panel, repair) the
 // app's own vertical swipes are locked, and Telegram's ◀ Back button closes the top layer instead.
-try{TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){} // the game never closes by an accidental swipe; close with Telegram's ✕
 function tgLayers(){const sheetOn=$('shade').classList.contains('on'),dr=$('cdraw'),drOn=!!(dr&&dr.classList.contains('on'));const any=sheetOn||drOn||!!RM;
+ try{if(any)TG.disableVerticalSwipes&&TG.disableVerticalSwipes();else TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}
  try{if(any)TG.BackButton.show();else TG.BackButton.hide()}catch(e){}}
 function tgBack(){hap('light');if($('shade').classList.contains('on'))return unsheet();const dr=$('cdraw');if(dr&&dr.classList.contains('on'))return careClose();if(RM)return rmClose()}
 try{TG.BackButton.onClick(tgBack)}catch(e){}
-function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on');sh.innerHTML='<button class="shx" onclick="unsheet()" aria-label="Закрити">✕</button>'+html;sh.style.transform='';
+function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on');sh.innerHTML='<div class="grab"></div>'+html;sh.style.transform='';
  if(!was){$('shade').classList.add('on');document.body.classList.add('sheeton')}tgLayers()}
 function unsheet(){const sh=$('sheet');if(!$('shade').classList.contains('on'))return;sh.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';sh.style.transform='translateY(105%)';document.body.classList.remove('sheeton');
  setTimeout(()=>{$('shade').classList.remove('on');sh.style.transition='';sh.style.transform='';tgLayers()},260)}
-// no swipe-to-close: inside Telegram a downward swipe closes the whole game. Close = ✕, a tap outside, or Telegram «◀ Назад»
+(function(){let y0=null,dy=0,t0=0;const sh=()=>$('sheet');
+ document.addEventListener('pointerdown',e=>{const s=sh();if(!s||!s.contains(e.target)||e.target.closest('input,button,.sgrid,.cpick'))return;if(s.scrollTop>0&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=Date.now();s.style.transition='none';document.body.classList.add('drag')},true);
+ document.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>4)sh().style.transform=`translateY(${dy}px)`;$('shade').style.background=`rgba(40,25,10,${.45*(1-Math.min(1,dy/400))})`},true);
+ const end=()=>{document.body.classList.remove('drag');if(y0==null)return;const s=sh(),v=dy/Math.max(1,Date.now()-t0);s.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';$('shade').style.background='';
+  if(dy>110||(dy>30&&v>.6)){hap('light');unsheet()}else s.style.transform='';y0=null};
+ document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true)})();
 $('shade').onclick=e=>{if(e.target.id==='shade')unsheet()};
 // ===================== claim achievements, exchange
 function renderClaim(){const M=S.my,C=M.claim||[],el={style:{},querySelectorAll:()=>[]};
