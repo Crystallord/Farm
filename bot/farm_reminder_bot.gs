@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1403'; // set by bump.sh on every push
+const BOT_VER = '03.12.1407'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3745,16 +3745,18 @@ function routeOf(st, id, now) {
     stops.sort(function (a, b) { return (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0) || rcrop(a.c).min - rcrop(b.c).min; });
     r = pe.route = { day: day, pref: pref, stops: stops, extra: 0, chest: 0 };
   }
+  let gear = r.stops.filter(function (s) { return s.src === 'gear'; }).length;
+  while (gear < routeExtraMax(pe)) { routeLeash(st, id, now, 'gear', r); gear++; } // 👟 extra walks are route stops too
   return r;
 }
 function routeMain(r) { return r.stops.filter(function (s) { return !s.bonus && !s.lsh; }); } // the stops the chest needs
-// 🦮 a leash = one more stop on the route: a random crop (not one already waiting); the chest does not need it
-function routeLeash(st, id, now) {
-  const r = routeOf(st, id, now), wait = r.stops.filter(function (s) { return !s.done; }).map(function (s) { return s.c; });
+// 🦮 a leash (and 👟 boots / 🧣 the set, every day) = one more stop after the chest: a random crop (not one already waiting)
+function routeLeash(st, id, now, src, r0) {
+  const r = r0 || routeOf(st, id, now), wait = r.stops.filter(function (s) { return !s.done; }).map(function (s) { return s.c; });
   let pool = ROUTE_TIERS.s.concat(ROUTE_TIERS.m, ROUTE_TIERS.r, r.pref === 'plots' ? ['worms'] : []).filter(function (c) { return wait.indexOf(c) < 0; });
   if (!pool.length) pool = ROUTE_TIERS.s.slice();
   const c = pool[Math.floor(Math.random() * pool.length)], t = c === 'worms' ? 'r' : Object.keys(ROUTE_TIERS).filter(function (k) { return ROUTE_TIERS[k].indexOf(c) >= 0; })[0];
-  const s = { c: c, t: t, done: 0, lsh: 1, rw: 'care', g: t === 'r' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0 }; r.stops.push(s); return s;
+  const s = { c: c, t: t, done: 0, lsh: 1, src: src || 'leash', rw: 'care', g: t === 'r' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0 }; r.stops.push(s); return s;
 }
 // a Today card's corner: 'todo' (a stop of my route: a walk), 'done' (✓), 'leash' (off the route, an extra walk left), '' (nothing)
 function routeMark(st, id, crops, now) {
@@ -3762,10 +3764,9 @@ function routeMark(st, id, crops, now) {
   xSync(st, id); const r = routeOf(st, id, now), mine = r.stops.filter(function (s) { return crops.indexOf(s.c) >= 0; });
   const open = mine.filter(function (s) { return !s.done; })[0];
   if (open) return { m: 'todo', rw: open.rw || '', g: open.g || 0, bonus: !!open.bonus };
-  if (r.extra < routeExtraMax(pe)) return 'leash';
   return mine.length ? 'done' : '';
 }
-function routeExtraMax(pe) { return petGear(pe).walk + ((pe.x || {}).set ? 1 : 0); } // boots / the Christmas set: a walk from any crop (🦮 leashes are route stops now)
+function routeExtraMax(pe) { return petGear(pe).walk + ((pe.x || {}).set ? 1 : 0); } // 👟 boots / 🧣 the Christmas set: extra stops after the chest, every day
 // which route crops a harvest covers: a Today card = that crop; the seedbeds = the crop(s) growing there; bundles = their crop
 function routeCrops(st, kinds, crop, now) {
   if (crop) return [crop];
@@ -3781,9 +3782,9 @@ function routeWalk(st, id, crops, now) {
   const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return null;
   xSync(st, id); petTick(st, pe, now); const r = routeOf(st, id, now);
   const stop = r.stops.filter(function (s) { return !s.done && crops.indexOf(s.c) >= 0; })[0];
-  if (!stop && r.extra >= routeExtraMax(pe)) return null;
+  if (!stop) return null; // every walk is a route stop now
   if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі, і наступний збір з маршруту буде прогулянкою' };
-  if (stop) stop.done = now; else r.extra++;
+  stop.done = now;
   return petWalk(st, id, now, stop);
 }
 function petAfterHarvest(st, uid, crops, now) { const w = routeWalk(st, uid, crops, now); return w ? { text: w.text, kb: null, ok: w.ok } : null; }
@@ -4745,7 +4746,7 @@ function petGear(pet) { // what is worn → the effects
 function petAutoWear(pet) { // a free item is put on by itself when it opens, if nothing is worn there
   pet.gear = pet.gear || {}; Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items[0]; if (!pet.gear[b] && it.free && (pet.lvl || 1) >= it.lvl && !pet['gearOff_' + b]) pet.gear[b] = it.id; });
 }
-function petWalksMax(pet) { const n = routeLen(pet.lvl || 1); return (pet.route ? pet.route.stops.length : n.s + n.m + n.r) + routeExtraMax(pet); } // the route + 🦮 leashes, boots, 🧣 the set
+function petWalksMax(pet) { const n = routeLen(pet.lvl || 1); return pet.route ? pet.route.stops.length : n.s + n.m + n.r + routeExtraMax(pet); } // every stop of the route: the chest ones, bonus, 🦮 leashes, 👟 boots / 🧣 the set
 function petWalksToday(st, pet, now) { return pet.walkDay === dayKey(now, st.cfg) ? pet.walks || 0 : 0; }
 function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bought) | 'lock' (visible: the next one) | 'hidden'
   const care = (h.care || {}).all || 0, own = pet.tree || {};
@@ -4761,7 +4762,7 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
   return out;
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
-  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, lsh: !!s.lsh, rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
+  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, lsh: !!s.lsh, src: s.src || '', rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
@@ -4784,7 +4785,7 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, care);
   const M = routeMain(r), left = M.filter(function (s) { return !s.done; }).length, n = M.length;
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.lsh ? ' · зупинка з поводка 🦮' : stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.lsh ? (stop.src === 'gear' ? ' · від взуття 👟' : ' · зупинка з поводка 🦮') : stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
   out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 +' + scarf + ')' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
   if (stop && !stop.bonus && !stop.lsh && !left && !r.chest) { // 🎁 the whole route
     r.chest = now; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)); const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2;
