@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0250'; // set by bump.sh on every push
+const BOT_VER = '03.12.0252'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3710,13 +3710,13 @@ const ROUTE_X = { worms: { label: 'Хробаки', min: 90 } }; // route stops 
 const ROUTE_ICON_X = { worms: '🪱' };
 function rcrop(c) { return CROPS[c] || ROUTE_X[c]; }
 function ricon(c) { return ROUTE_ICON[c] || ROUTE_ICON_X[c] || ''; }
-// what the pet likes: set by hand, or from the last 7 days — worms/bundles ≥ 40% of the harvests → 'plots'
+// what the pet likes: from the last 7 days — worms/bundles ≥ 40% of the harvests → 'plots'
 function routePrefAuto(st, id, now) {
   let pl = 0, all = 0; for (let i = 1; i <= 7; i++) { const r = (st.stats['d:' + dayKey(now - i * 86400000, st.cfg)] || {})[id], k = r && r.k || {};
     Object.keys(k).forEach(function (x) { if (x === 'plots') pl += k[x]; if (x === 'plots' || x.indexOf('b_') === 0) all += k[x]; }); }
   return all && pl / all >= 0.4 ? 'plots' : 'beds';
 }
-function routePref(st, id, now) { const pe = petOf(st, id); return pe && pe.routePref || routePrefAuto(st, id, now); }
+function routePref(st, id, now) { return routePrefAuto(st, id, now); } // always automatic
 function routeOf(st, id, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null;
   const day = dayKey(now, st.cfg); let r = pe.route;
@@ -4737,8 +4737,7 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
   return out;
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
-  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest,
-    pref: r.pref || 'beds', prefSet: pe.routePref || '', prefAuto: routePrefAuto(st, id, now) }; }
+  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
@@ -4812,9 +4811,6 @@ function houseState(st, id) {
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
   const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
-  if (op === 'routePref') { const pe = petOf(st, id); if (!petOk(pe)) return; const v = String(a.v || ''); pe.routePref = v === 'beds' || v === 'plots' ? v : '';
-    const fresh = !pe.route || !pe.route.stops.some(function (s) { return s.done; }); if (fresh) delete pe.route; // nothing walked yet: the new route today
-    q.out.push('🗺️ ' + (fresh ? 'Новий маршрут: ' : 'З завтра маршрут: ') + ((pe.routePref || routePrefAuto(st, id, Date.now())) === 'plots' ? '🪱 більше хробаків' : '🌱 грядки')); return; }
   if (op === 'test') { h.pc++; h.n++; h.last = dayKey(Date.now(), st.cfg); q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
   if (op === 'buyPiece') {
     const day = dayKey(Date.now(), st.cfg), nx = houseNext(h), x = inv(st, id);
