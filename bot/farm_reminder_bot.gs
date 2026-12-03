@@ -527,7 +527,7 @@ function contestVal(st, cid, u, day) {
 }
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
-  leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 прогулянка сьогодні: будь-яка культура поза маршрутом. Кожен наступний за день +4 💎' },
+  leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 зупинка на маршруті: випадкова культура. Кожен наступний за день +4 💎' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +2 💛' },
   easy: { icon: '😴', label: 'Узаконити лінощі', price: 12, step: 1, max: 3, desc: '' },
   shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 20, step: 1, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
@@ -581,7 +581,7 @@ function buyBoost(st, user, k, q) {
   const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = e.p, x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
-  if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; q.out.push('🦮 +1 прогулянка сьогодні!'); return; }
+  if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Нова зупинка на маршруті: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
   e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.5), e.p + B.step); // every 2nd purchase today: dearer for everybody
   if (k === 'easy') { const r = e0 || { day: day, n: 0, uah: 0 }; if (e0 && r.n === undefined) r.n = 1; r.n++; r.uah = money((r.uah || 0) + easyUah(st)); b.easy = r; }
   if (k === 'shield') st.shield = { day: day, uid: id };
@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1356'; // set by bump.sh on every push
+const BOT_VER = '03.12.1403'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3747,7 +3747,15 @@ function routeOf(st, id, now) {
   }
   return r;
 }
-function routeMain(r) { return r.stops.filter(function (s) { return !s.bonus; }); }
+function routeMain(r) { return r.stops.filter(function (s) { return !s.bonus && !s.lsh; }); } // the stops the chest needs
+// 🦮 a leash = one more stop on the route: a random crop (not one already waiting); the chest does not need it
+function routeLeash(st, id, now) {
+  const r = routeOf(st, id, now), wait = r.stops.filter(function (s) { return !s.done; }).map(function (s) { return s.c; });
+  let pool = ROUTE_TIERS.s.concat(ROUTE_TIERS.m, ROUTE_TIERS.r, r.pref === 'plots' ? ['worms'] : []).filter(function (c) { return wait.indexOf(c) < 0; });
+  if (!pool.length) pool = ROUTE_TIERS.s.slice();
+  const c = pool[Math.floor(Math.random() * pool.length)], t = c === 'worms' ? 'r' : Object.keys(ROUTE_TIERS).filter(function (k) { return ROUTE_TIERS[k].indexOf(c) >= 0; })[0];
+  const s = { c: c, t: t, done: 0, lsh: 1, rw: 'care', g: t === 'r' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0 }; r.stops.push(s); return s;
+}
 // a Today card's corner: 'todo' (a stop of my route: a walk), 'done' (✓), 'leash' (off the route, an extra walk left), '' (nothing)
 function routeMark(st, id, crops, now) {
   const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return '';
@@ -3757,7 +3765,7 @@ function routeMark(st, id, crops, now) {
   if (r.extra < routeExtraMax(pe)) return 'leash';
   return mine.length ? 'done' : '';
 }
-function routeExtraMax(pe) { return petGear(pe).walk + ((pe.x || {}).set ? 1 : 0) + (pe.leash || 0); }
+function routeExtraMax(pe) { return petGear(pe).walk + ((pe.x || {}).set ? 1 : 0); } // boots / the Christmas set: a walk from any crop (🦮 leashes are route stops now)
 // which route crops a harvest covers: a Today card = that crop; the seedbeds = the crop(s) growing there; bundles = their crop
 function routeCrops(st, kinds, crop, now) {
   if (crop) return [crop];
@@ -4753,7 +4761,7 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
   return out;
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
-  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
+  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, lsh: !!s.lsh, rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
@@ -4776,9 +4784,9 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, care);
   const M = routeMain(r), left = M.filter(function (s) { return !s.done; }).length, n = M.length;
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.lsh ? ' · зупинка з поводка 🦮' : stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
   out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 +' + scarf + ')' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
-  if (stop && !stop.bonus && !left && !r.chest) { // 🎁 the whole route
+  if (stop && !stop.bonus && !stop.lsh && !left && !r.chest) { // 🎁 the whole route
     r.chest = now; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)); const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2;
     x.gems = money(x.gems + cg); if (houseOn()) { h.pc++; h.n++; }
     out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
