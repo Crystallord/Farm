@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.1417';
+const APP_VER='03.12.1418';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1032,7 +1032,7 @@ function tickCrops(){if(!S)return;for(const pre of ['c_','x_'])for(const c of S.
 setInterval(()=>{document.querySelectorAll('.cdn').forEach(e=>e.textContent=cdn());tickCrops();streakWarn();if(S&&S.me.norm&&!previewing)ghostSet(readyUah())},1000);
 function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
  $('once').innerHTML=S.farm.once.map(o=>`<button class="ob" id="o_${o.id}">${rpMark(o.route)}<span class="e">${o.icon}</span><span class="n">${o.name}</span><span class="r">${harvTxt(o)}${o.gem&&!S.me.harvGem?` · +${fmt(o.gem)} 💎`:''}</span><span class="x">${o.min?left(o.min)+' · ':''}↺ «Грядки»</span></button>`).join('');
- for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=()=>harvest(Object.assign({},o,{kind:'beds',crop:o.id}),el,true);
+ for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=async()=>{if(!(await confirmTG(`Зарахувати збір ${o.name}? ${harvTxt(o)} · таймер «Грядки» почнеться заново`)))return;harvest(Object.assign({},o,{kind:'beds',crop:o.id}),el,true)};
   el.onpointerenter=()=>preview(o.uah);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(o.uah)}}
 const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
 async function harvest(c,el,once){
