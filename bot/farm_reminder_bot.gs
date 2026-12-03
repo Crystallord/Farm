@@ -50,7 +50,7 @@ const DEFAULTS = {
   honorPrice: 0.042,   // gold for 1 honor point on the AH (27.11.2026)
   autoGold: 400,       // gold one autofarm run brings (1.12: 400)
   questPct: 50,        // the norm counts this share of all daily quests on all characters
-  gemPerUah: 2,        // a quest / autofarm reward taken in crystals: 1 UAH = 2 💎
+  gemPerUah: 1,        // pay taken in crystals: 1 UAH = 1 💎 (3.12)
   bedCrop: 'tc',       // what grows in the seedbeds (see CROPS)
   bundles: 70,         // seed bundles planted in place of composters (one bundle per composter spot)
   bundleCrop: 'clover',// which bundle (see BUNDLES)
@@ -101,6 +101,11 @@ const CROPS = {
   chili: { label: 'Chili Pepper', min: 240, plan: ['Chili Pepper'], rare: true }, // sold raw
   tc: { label: 'Cactus / Turmeric', min: 120, plan: ['Turmeric', 'Cactus'],
     refine: { Turmeric: 'Ground Spices', Cactus: 'Dried Flowers' } },
+  // one crop at a time (Today cards, «Маршрут дня»); not offered as the seedbed setting
+  mint: { label: 'Mint', min: 90, plan: ['Mint'], grand: true, one: true },
+  rosemary: { label: 'Rosemary', min: 90, plan: ['Rosemary'], grand: true, one: true },
+  cactus: { label: 'Cactus', min: 120, plan: ['Cactus'], refine: { Cactus: 'Dried Flowers' }, one: true },
+  turmeric: { label: 'Turmeric', min: 120, plan: ['Turmeric'], refine: { Turmeric: 'Ground Spices' }, one: true },
 };
 const COMPOSTER_MIN = 90; // a composter is ready in 1.5 h
 // Seed bundles: 10 seeds + 5 Bait Worm (the 5th comes back) -> 24 crops; min = how long it really grows on our land.
@@ -131,6 +136,9 @@ function bedHarvest(cfg) {
     const refined = (PRICES['Ground Spices'] + PRICES['Dried Flowers']) / 2;
     return { gold: 630 * refined * AH_KEEP - 50 * COSTS.rareSeed + 36 * COSTS.badge, labor: 132 };
   }
+  const C = bedCrop(cfg);
+  if (C.refine && C.one) return { gold: 630 * PRICES[C.refine[C.plan[0]]] * AH_KEEP - 50 * COSTS.rareSeed + 36 * COSTS.badge, labor: 132 };
+  if (C.grand) return { gold: 140 * PRICES[C.label] * AH_KEEP - 50 * COSTS.grandSeed + 12 * COSTS.badge, labor: 60 };
   if (cfg.bedCrop === 'mr') { // Grand, sold raw; the two crops take turns, so the average price
     return { gold: 140 * (PRICES.Mint + PRICES.Rosemary) / 2 * AH_KEEP - 50 * COSTS.grandSeed + 12 * COSTS.badge, labor: 60 };
   }
@@ -342,6 +350,8 @@ function loadState() {
       if (back && st.people[u]) inv(st, u).gems = money(inv(st, u).gems + back); });
     st.cfg.bw1201 = true;
   }
+  if (!st.cfg.eco1203) { // 3.12 economy: 1 💎 per 1 UAH of pay; cheaper looks and boosts; the day's goods −30%; boost prices start over
+    st.cfg.gemPerUah = 1; const sp = st.cfg.shopPrices || {}; Object.keys(sp).forEach(function (k) { sp[k] = Math.round(sp[k] * 0.7); }); st.bpx = {}; st.cfg.eco1203 = true; }
   if (!st.cfg.gem1203) { st.cfg.harvestGem = 0; st.cfg.overMax = 0; st.cfg.gem1203 = true; } // 3.12: no more small bonus 💎 for a harvest / over the norm / the norm
   if (!st.cfg.pal1201) { // 1.12: one palette for walls/roof/floor/frames — paid colours back to natural, bought colours refunded (15 💎 each)
     Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; let back = 0;
@@ -438,7 +448,7 @@ function dayAdd(st, u, k, n) {
 const CONTESTS = {
   earn: [
     { id: 'gin', icon: '💎', label: 'Хто заробить більше кристалів', unit: '💎', hint: 'Збирай урожай, роби завдання, забирай нагороди · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
-    { id: 'walk', icon: '🐾', label: 'Хто більше гулятиме з улюбленцем', unit: 'прог.', hint: 'Збирай у дару — і гуляй (або заплати Пану Врожайчику)', go: 'house' },
+    { id: 'walk', icon: '🐾', label: 'Хто більше гулятиме з улюбленцем', unit: 'прог.', hint: 'Збирай культури з 🗺️ маршруту дня — кожна зупинка це прогулянка', go: 'house' },
     { id: 'tasks', icon: '📋', label: 'Хто виконає більше завдань', unit: 'завд.', hint: 'Тисни «Зроблено» в Завданнях — рахується одразу · ⚖️ рахується відносно твоєї норми', go: 'tasks' },
     { id: 'beds', icon: '🌱', label: 'Хто більше разів збере грядки', unit: 'зб.', hint: 'Будь-які грядки: Azalea, Narcissus, Mint… — кожен збір рахується · ⚖️ рахується відносно твоєї норми', go: 'today' },
     { id: 'bones', icon: '🦴', label: 'Хто першим подарує кісточки всім сусідам', unit: '', first: 1, hint: 'Кісточка кожному улюбленцю в сім’ї — хто раніше', go: 'house' },
@@ -515,15 +525,15 @@ function contestVal(st, cid, u, day) {
 }
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
-  leash: { icon: '🦮', label: 'Поводок', price: 20, own: 10, desc: '+1 прогулянка сьогодні. Кожен наступний за день +10 💎' },
-  hunt: { icon: '🐾', label: 'Разом на полювання!', price: 25, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ прогулянки, 💎 і +5 💛' },
-  easy: { icon: '😴', label: 'Узаконити лінощі', price: 30, step: 1, max: 3, desc: '' },
-  shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 50, step: 5, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
-  choco: { icon: '☕', label: 'Гарячий шоколад', price: 30, step: 1, xmas: 1, desc: '24 год: ❄️ ×2 за заряджання ялинок — твоїх і чужих' },
+  leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 прогулянка сьогодні: будь-яка культура поза маршрутом. Кожен наступний за день +4 💎' },
+  hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +5 💛' },
+  easy: { icon: '😴', label: 'Узаконити лінощі', price: 12, step: 1, max: 3, desc: '' },
+  shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 20, step: 1, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
+  choco: { icon: '☕', label: 'Гарячий шоколад', price: 8, step: 1, xmas: 1, desc: '24 год: ❄️ ×2 за заряджання ялинок — твоїх і чужих' },
 };
 function leashN(st, id, day) { const l = ((st.boosts || {})[id] || {}).leash; return l && l.day === day ? l.n : 0; }
 // 💸 dynamic prices, the same for everybody: every 2nd purchase of a boost in a day (all players) → +step at once;
-// a day nobody bought it → −step; one purchase → stays. Within ±30% of the base price.
+// a day nobody bought it → −step; one purchase → stays. Within 70–150% of the base price.
 function boostPx(st, k, now) {
   st.bpx = st.bpx || {}; const B = BOOSTS[k], d = dayIdx(dayKey(now || Date.now(), st.cfg));
   let e = st.bpx[k]; if (!e) e = st.bpx[k] = { d: d, p: B.price, n: 0 };
@@ -549,7 +559,7 @@ function boostState(st, id, now) {
   return Object.keys(BOOSTS).filter(function (k) { return !BOOSTS[k].xmas || XMAS_ON(); }).map(function (k) {
     const B = BOOSTS[k]; let on = 0, canBuy = true, desc = B.desc, note = '';
     if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
-    if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '× · +' + h.gems + ' 💎'; }
+    if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '×'; }
     if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
       desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
     if (k === 'leash') { const n = leashN(st, id, day); on = n ? nextHour(0) : 0; if (n) desc += ' · сьогодні +' + n; if (!petOk(petOf(st, id))) { canBuy = false; note = 'Спершу улюбленець'; } }
@@ -570,7 +580,7 @@ function buyBoost(st, user, k, q) {
   const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
   if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; q.out.push('🦮 +1 прогулянка сьогодні!'); return; }
-  e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.3), e.p + B.step); // every 2nd purchase today: dearer for everybody
+  e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.5), e.p + B.step); // every 2nd purchase today: dearer for everybody
   if (k === 'easy') { const r = e0 || { day: day, n: 0, uah: 0 }; if (e0 && r.n === undefined) r.n = 1; r.n++; r.uah = money((r.uah || 0) + easyUah(st)); b.easy = r; }
   if (k === 'shield') st.shield = { day: day, uid: id };
   if (k === 'choco') b.choco = { until: Math.max(now, (b.choco || {}).until || 0) + 86400000 };
@@ -612,7 +622,7 @@ function settleContests(st, at) {
   return lines.length ? '🏆 ' + b('Змагання дня') + '\n' + lines.join('\n') + '\n🎁 Нагороди — забирай у 📱 застосунку' : '';
 }
 // ✨ temporary looks: st.temp[uid] = { aura: until }; exclusives (one holder for the whole family): st.excl[key] = { uid, until }
-const EXCL = { crown: { icon: '👑', label: 'Корона', price: 100 }, sparkle: { icon: '🌟', label: 'Сяючий фон', price: 60 }, rainbow: { icon: '🌈', label: 'Веселкове ім’я', price: 80 } };
+const EXCL = { crown: { icon: '👑', label: 'Корона', price: 38 }, sparkle: { icon: '🌟', label: 'Сяючий фон', price: 25 }, rainbow: { icon: '🌈', label: 'Веселкове ім’я', price: 32 } };
 function exclHolder(st, k) { const e = (st.excl || {})[k]; return e && e.until > Date.now() ? e : null; }
 function giveExcl(st, u, k, days) {
   const e = exclHolder(st, k); if (e && String(e.uid) !== String(u)) return false;
@@ -1050,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0146'; // set by bump.sh on every push
+const BOT_VER = '03.12.0227'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1723,16 +1733,16 @@ function gemsFor(n) { return 0; } // 3.12: the streak gives no crystals any more
 // Price in crystals (≈ days of saving: ~20 💎 a day are free after the pet). kid: only for the children (not the owner).
 // Each person's shop is sorted by price and opens one item per day of streak: 1st day the cheapest, 2nd the next ...
 const SHOP = [
-  { id: 'freeze', icon: '❄️', label: 'Заморозка стріку', price: 20, hint: 'рятує стрік, якщо день без норми (спрацьовує сама)' },
-  { id: 'food', icon: '🍲', label: 'Насипати мені їсти увесь день', price: 25 },
-  { id: 'dishes', icon: '🍽', label: 'Мий за мною посуд увесь день', price: 25 },
-  { id: 'dogday', icon: '🐕', label: 'Приберай за собакою замість мене увесь день', price: 30, kid: true },
-  { id: 'dogwash', icon: '🛁', label: 'Помий за мене собаку 1 раз', price: 30, kid: true },
-  { id: 'game', icon: '🎮', label: 'Пограти зі мною в будь-яку гру 1 годину', price: 35 },
-  { id: 'lesson', icon: '📚', label: 'Зроби за мене один урок', price: 40, kid: true },
-  { id: 'massage', icon: '💆', label: 'Масаж (мінімум 10 хвилин)', price: 45 },
-  { id: 'watch', icon: '🎬', label: 'Я вибираю, що дивимось разом (до 30 хв)', price: 30 },
-  { id: 'clean', icon: '🧹', label: 'Пропилососити та помити квартиру за мене 1 раз', price: 80, kid: true },
+  { id: 'freeze', icon: '❄️', label: 'Заморозка стріку', price: 14, hint: 'рятує стрік, якщо день без норми (спрацьовує сама)' },
+  { id: 'food', icon: '🍲', label: 'Насипати мені їсти увесь день', price: 18 },
+  { id: 'dishes', icon: '🍽', label: 'Мий за мною посуд увесь день', price: 18 },
+  { id: 'dogday', icon: '🐕', label: 'Приберай за собакою замість мене увесь день', price: 21, kid: true },
+  { id: 'dogwash', icon: '🛁', label: 'Помий за мене собаку 1 раз', price: 21, kid: true },
+  { id: 'game', icon: '🎮', label: 'Пограти зі мною в будь-яку гру 1 годину', price: 25 },
+  { id: 'lesson', icon: '📚', label: 'Зроби за мене один урок', price: 28, kid: true },
+  { id: 'massage', icon: '💆', label: 'Масаж (мінімум 10 хвилин)', price: 32 },
+  { id: 'watch', icon: '🎬', label: 'Я вибираю, що дивимось разом (до 30 хв)', price: 21 },
+  { id: 'clean', icon: '🧹', label: 'Пропилососити та помити квартиру за мене 1 раз', price: 56, kid: true },
 ];
 function shopFor(st, id) { // this person's items, the day of streak each one opens on
   const kid = String(id) !== String(st.owner);
@@ -3646,7 +3656,7 @@ function petCard(st, id) {
     '\n🐾 ' + (v.need ? 'Лапки: ' + pbar(v.laps, v.need) + ' ' + v.laps + '/' + v.need + ' (до ' + (v.lvl + 1) + ' рівня)' : 'Найвищий рівень!') +
     '\n🚶 Прогулянки сьогодні: ' + v.walks + ' з ' + v.walksMax + ' · кожна +' + v.walkGems + ' ' + GEM + ' і +' + v.walkCare + ' 💛' +
     '\n🍖 Ситість: ' + petBar(v.fed) + ' ' + v.fed + '%' + (v.fed < v.min ? ' 🥺 нагодуй, щоб гуляти' : '') +
-    '\n\nПрогулянка = збір хробаків чи бандлів у дару. Одяг, годування й усе інше — у 🧸 Домі застосунку.'
+    '\n\nПрогулянка = зупинка 🗺️ маршруту дня: збери культуру з нього. Маршрут, одяг, годування — у 🧸 Домі застосунку.'
     + '';
 }
 function petKeyboard(st, id) {
@@ -3686,39 +3696,59 @@ function petApprove(st, uid, yes) {
   else sayTo(st, uid, '🌿 ' + esc(ownerName(st)) + ' ще не бачить тебе в дару. Перетворись у грі й натисни ще раз 🐾', petQuestKeyboard(st, uid));
   return true;
 }
-// ---- after a harvest: XP; for composters/bundles the pet asks whether it was in Daru form and on which character
-function petAfterHarvest(st, uid, kinds, normDone, now) {
-  const pet = petOf(st, uid);
-  if (!petOk(pet)) return null;
-  petTick(st, pet, now);
-  const xp = 0; // the pet grows only with you in Daru form (petOnDaru) and from meals: seedbeds or a harvest without Daru give nothing
-  if (kinds.indexOf('plots') < 0) return null;
-  const daru = st.cfg.chars.map(function (c, i) { return c.daru ? i : -1; }).filter(function (i) { return i >= 0; });
-  if (!daru.length) return null;
-  let lost = '';
-  if (pet.find) { // an old find nobody took: gone, the pet is a bit sad
-    lost = '\n😿 Минула знахідка (' + money(pet.find.uah) + ' грн) пропала — ' + esc(pet.name) + ' трохи ' + pv(pet, 'образився', 'образилась') + '.';
-    pet.fed = Math.max(0, pet.fed - 10); delete pet.find;
+// ---- 🗺️ «Маршрут дня» (3.12): every family member has their own random route of crops for the day.
+// Each stop harvested (a Today card or the seedbed timer with that crop) = a walk with the pet: 🐾 +1, 🍖 −hunger,
+// a small find (🥫 1 food or 💛 +3; a rare stop also 💎 +1–2). The whole route = a chest: 🧩 + 💎 by level.
+// 🦮 a leash (and the boots / the Christmas set) = one more walk from any crop off the route.
+const ROUTE_TIERS = { s: ['azalea', 'narcissus', 'clover'], m: ['corn', 'mint', 'rosemary'], r: ['cactus', 'turmeric', 'chili'] };
+const ROUTE_CHEST = [3, 3, 4, 5, 6, 7, 8, 9, 10, 12]; // 💎 in the chest by level
+const ROUTE_ICON = { azalea: '🌺', narcissus: '🌼', clover: '🍀', corn: '🌽', mint: '🌿', rosemary: '🌱', cactus: '🌵', turmeric: '🫚', chili: '🌶️' };
+function routeLen(l) { return l >= 7 ? { s: 2, m: 2, r: 1 } : l >= 3 ? { s: 2, m: 1, r: 1 } : { s: 1, m: 1, r: 1 }; }
+function routeOf(st, id, now) {
+  const pe = petOf(st, id); if (!petOk(pe)) return null;
+  const day = dayKey(now, st.cfg); let r = pe.route;
+  if (!r || r.day !== day) {
+    const n = routeLen(pe.lvl || 1), stops = []; // seeded by person + day: the same route on every read, even unsaved
+    let h = 2166136261; String(id + ':' + day).split('').forEach(function (ch) { h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; });
+    const rnd = function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h = (h ^ (h >>> 16)) >>> 0; return h / 4294967296; };
+    ['s', 'm', 'r'].forEach(function (t) { const a = ROUTE_TIERS[t].slice();
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
+      a.slice(0, n[t]).forEach(function (c) { stops.push({ c: c, t: t, done: 0 }); }); });
+    stops.sort(function (a, b) { return CROPS[a.c].min - CROPS[b.c].min; });
+    r = pe.route = { day: day, stops: stops, extra: 0, chest: 0 };
   }
-  st.petAsk = st.petAsk || {};
-  st.petAsk[uid] = { uah: money(KINDS.plots.full(st.cfg) + investFull(st.cfg, 'plots')), at: now }; // the pet adds to the whole loot: bank share and investor plots too
-  const first = petChar(st, uid), order = [first].concat(daru.filter(function (i) { return i !== first; })).filter(function (i) { return daru.indexOf(i) >= 0; });
-  const p = st.people[uid];
-  if (!pet.meals) return { text: petHungryText(st, uid), kb: petKeyboard(st, uid) }; // never fed: first things first
-  xSync(st, uid); const day0 = dayKey(now, st.cfg), wMax = petWalksMax(pet), wDone = pet.walkDay === day0 ? pet.walks || 0 : 0;
-  if (wDone >= wMax) { delete st.petAsk[uid]; return null; } // all walks done today: no question
-  const v0 = petView(st, uid, houseOf(st, uid), now);
-  if (pet.fed < WALK_MIN) { delete st.petAsk[uid]; return { text: '🥺 ' + esc(pet.name) + ' хоче гуляти, але голодн' + pv(pet, 'ий', 'а') + ' (' + Math.round(pet.fed) + '%). Нагодуй у 🧸 Домі до ' + WALK_MIN + '% — і наступний збір у дару буде прогулянкою: +' + v0.walkGems + ' 💎', kb: null }; }
-  return { text: (xp ? '⭐ ' + esc(pet.name) + ': +' + xp + ' досвіду\n' : '') + petFace(pet) + ' ' + esc(pet.name) + ' крутиться біля тебе. Ти ' + verb(p, 'збирав', 'збирала') + ' хробаків/бандли ' + b('в дару') + '?\nТоді це прогулянка ' + (wDone + 1) + ' з ' + wMax + ': ' + b('+' + v0.walkGems + ' 💎') + ', +' + v0.walkCare + ' 💛 і 🐾 лапка' + (st.cfg.pet.anyChar ? '' : '\nНа якому персонажі в грі?') + lost,
-    kb: { inline_keyboard: (st.cfg.pet.anyChar ? [-1] : order).map(function (i) { return [button(i < 0 ? '🐾 Так, гуляли в дару! +' + v0.walkGems + ' 💎' : '🐾 Так, у дару на ' + st.cfg.chars[i].name, 'pet:dar:' + i)]; }).concat([[button('🙅 Ні, не в дару', 'pet:nodar')]]) } };
+  return r;
 }
-function petOnDaru(st, user, ci, now) { // 🐾 PET2: the Daru harvest = a walk
-  const id = String(user.id), pet = petOf(st, id), ask = (st.petAsk || {})[id];
-  if (!petOk(pet) || !ask || now - ask.at > 6 * 3600 * 1000) { if (st.petAsk) delete st.petAsk[id]; return { text: 'Це вже старе питання 🙂', kb: null }; }
-  delete st.petAsk[id];
-  const r = petWalk(st, id, now);
-  return { text: r.text, kb: withBack({ inline_keyboard: [[button('🐾 До улюбленця', 'menu:pet')]] }, 'pet') };
+// a Today card's corner: 'todo' (a stop of my route: a walk), 'done' (✓), 'leash' (off the route, an extra walk left), '' (nothing)
+function routeMark(st, id, crops, now) {
+  const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return '';
+  xSync(st, id); const r = routeOf(st, id, now), mine = r.stops.filter(function (s) { return crops.indexOf(s.c) >= 0; });
+  if (mine.some(function (s) { return !s.done; })) return 'todo';
+  if (r.extra < routeExtraMax(pe)) return 'leash';
+  return mine.length ? 'done' : '';
 }
+function routeExtraMax(pe) { return petGear(pe).walk + ((pe.x || {}).set ? 1 : 0) + (pe.leash || 0); }
+// which route crops a harvest covers: a Today card = that crop; the seedbeds = the crop(s) growing there; bundles = their crop
+function routeCrops(st, kinds, crop, now) {
+  if (crop) return [crop];
+  let out = [];
+  kinds.forEach(function (k) {
+    if (k === 'beds') { const c = hcfg(st, 'beds', now).bedCrop; out = out.concat(c === 'mr' ? ['mint', 'rosemary'] : c === 'tc' ? ['cactus', 'turmeric'] : [c]); }
+    if (k === 'plots' && farmCalc(st.cfg).bundles > 0) out.push(st.cfg.bundleCrop);
+  });
+  return out;
+}
+// a harvest → a walk, if a crop is on today's route (or there is a 🦮 extra walk). Returns { ok, text } or null.
+function routeWalk(st, id, crops, now) {
+  const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return null;
+  xSync(st, id); petTick(st, pe, now); const r = routeOf(st, id, now);
+  const stop = r.stops.filter(function (s) { return !s.done && crops.indexOf(s.c) >= 0; })[0];
+  if (!stop && r.extra >= routeExtraMax(pe)) return null;
+  if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі, і наступний збір з маршруту буде прогулянкою' };
+  if (stop) stop.done = now; else r.extra++;
+  return petWalk(st, id, now, stop);
+}
+function petAfterHarvest(st, uid, crops, now) { const w = routeWalk(st, uid, crops, now); return w ? { text: w.text, kb: null, ok: w.ok } : null; }
 // running around with you in Daru form makes the pet hungry
 function petRun(st, pet) {
   const before = pet.fed; pet.fed = Math.max(0, pet.fed - st.cfg.pet.run);
@@ -3818,8 +3848,7 @@ function onPetButton(st, user, parts, q, edit, eph) {
   if (what === 'wardrobe') { toast(q, ''); const v = petWardrobe(st, id); show(v.text, v.kb); return; }
   if (what === 'cl') { const why = petCloth(st, id, parts[2], parts[3]); toast(q, why || '👕'); const v = petWardrobe(st, id); show(v.text, v.kb); return; }
   if (what === 'dar' || what === 'nodar') {
-    if (what === 'nodar') { if (st.petAsk) delete st.petAsk[id]; toast(q, ''); show('🐾 Добре! Наступного разу перетворись у дару — ' + esc(pet.name) + ' навчиться і допомагатиме збирати.', null); return; }
-    const r = petOnDaru(st, user, +parts[2], now); toast(q, ''); show(r.text, r.kb); checkAch(st, id); return;
+    if (st.petAsk) delete st.petAsk[id]; toast(q, ''); show('Це вже старе питання 🙂 Тепер прогулянки — це 🗺️ Маршрут дня', null); return; // old buttons in the chat
   }
   if (what === 'take' || what === 'treat') { const r = petTake(st, user, what === 'treat', now); if (r.err) { toast(q, r.err.replace(/<[^>]+>/g, '')); return; } toast(q, '✅'); show(r.text, withBack({ inline_keyboard: [[button('🐾 До улюбленця', 'menu:pet')]] }, 'pet')); return; }
   toast(q, ''); card();
@@ -3848,6 +3877,7 @@ function petHungryText(st, id) {
 }
 // a hint in the composter/bundle reminder: turn into Daru so the pets learn (or help)
 function petRemLine(st) {
+  return ''; // 3.12: walks are the route of the day now, no Daru
   if (!st.cfg.chars.some(function (c) { return c.daru; })) return '';
   const day = dayKey(Date.now(), st.cfg), ids = Object.keys(st.pets || {}).filter(function (id) { return petOk(st.pets[id]); });
   const who = function (list) { return list.map(function (id) { return petFace(st.pets[id]) + ' ' + esc(st.pets[id].name); }).join(', '); };
@@ -3990,7 +4020,7 @@ function settingsKeyboard(st, page) {
   const c = st.cfg, back = [button('◂ Назад', 'set:page:main')];
   const people = Object.keys(st.people);
   page = page || 'main';
-  if (page === 'crop') return { inline_keyboard: Object.keys(CROPS).map(function (k) {
+  if (page === 'crop') return { inline_keyboard: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) {
     return [button((c.bedCrop === k ? '● ' : '') + CROPS[k].label + ' (' + dur(CROPS[k].min) + ')', 'set:bedCrop:' + k)];
   }).concat([back]) };
   if (page === 'norms') return { inline_keyboard: people.map(function (id) {
@@ -4230,7 +4260,7 @@ function appApi(e) {
       else if (body.action === 'gemx') gemExchange(st, user, String(a.n), q, noop, true);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
-      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
+      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now);
       else if (body.action === 'task') { const t = taskDef(String(a.id)); if (!t) q.out.push('Такого завдання немає'); else doTask(st, user, String(a.id), id, q, noop, a); }
       else if (body.action === 'item') { // 🎒 use something from the inventory
         const w = String(a.what || '');
@@ -4288,12 +4318,13 @@ function appApi(e) {
 }
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
-const ONCE_CROPS = { narcissus: '🌼', azalea: '🌺', mr: '🌿', tc: '🌵', chili: '🌶️' };
-function appHarvest(st, user, k, crop, q, now, daru) {
+const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
+function appHarvest(st, user, k, crop, q, now) {
   if (!KINDS[k] || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now);
   st._cut = 0; st._early = 0; st._hgem = 0;
   if (crop) st._crop = crop;
+  const rc = routeCrops(st, [k], crop, now); // before the credit: the first seedbed harvest of the day is the night crop
   let r = 0, gems = 0;
   try { r = KINDS[k].reward(hcfg(st, k, now)); gems = credit(st, user, k, r, now); } finally { delete st._crop; }
   startTimer(st, k, KINDS[k].cycle(st.cfg));
@@ -4313,13 +4344,11 @@ function appHarvest(st, user, k, crop, q, now, daru) {
     (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? '\n🌅 Рання пташка: +' + early + ' ' + GEM + '!' : '') + goalLine(st) + seasonLine(st) +
     '\n\n📊 Сьогодні:\n' + earnedLines(st, today(st, now)));
   checkAch(st, String(user.id));
-  const ask = petAfterHarvest(st, String(user.id), [k], normHit, now);
-  if (ask && daru && (st.petAsk || {})[String(user.id)]) { delete st.petAsk[String(user.id)]; const w = petWalk(st, String(user.id), now); q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); } // from the walk window: in Daru for sure, no question
-  else if (ask) q.view = { text: ask.text, kb: ask.kb }; // asked right in the app
+  const w = petAfterHarvest(st, String(user.id), rc, now); if (w) { q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); }
   const hpay = st._hpay || 0; delete st._hpay;
   if (hpay) q.out.push('+' + hpay + ' 💎 за збір (замість ' + money(r) + ' грн)');
   else q.out.push('+' + reward + ' грн' + (gems + hgem + early ? ' · +' + money(gems + hgem + early) + ' 💎' : '') + (normHit ? ' · 🎯 норму виконано!' : ''));
-  q.res = { walk: q.walk || null, uah: hpay ? 0 : reward, gems: money(gems + hgem + early + hpay), norm: normHit, view: q.view ? appView(q.view) : null };
+  q.res = { walk: q.walk || null, uah: hpay ? 0 : reward, gems: money(gems + hgem + early + hpay), norm: normHit, view: null };
 }
 // 🐾 a bot screen for the app: text + the buttons it has (the app sends pet:* buttons back as action 'pet')
 function appView(v) {
@@ -4342,10 +4371,10 @@ function appFarm(st, id, now) {
     now: now, week: week,
     crops: ['beds', 'plots'].map(function (k) { const t = st.timers[k];
       return { id: k, name: k === 'beds' ? 'Грядки' : 'Хробаки', icon: k === 'beds' ? ({ narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[st.cfg.bedCrop] || '🌱') : '🪱', crop: k === 'beds' ? bedCrop(st.cfg).label : plotType(st.cfg).label,
-        uah: rewardNow(st, k), gem: harvestGemFor(st, k, now), cycle: KINDS[k].cycle(st.cfg), due: t ? t.due : 0, ripe: (st.grown || {})[k] || 0 }; }),
+        uah: rewardNow(st, k), gem: harvestGemFor(st, k, now), route: routeMark(st, id, routeCrops(st, [k], '', now), now), cycle: KINDS[k].cycle(st.cfg), due: t ? t.due : 0, ripe: (st.grown || {})[k] || 0 }; }),
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
-    once: Object.keys(ONCE_CROPS).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
-      return { id: c, icon: ONCE_CROPS[c], name: { narcissus: 'Narcissus', azalea: 'Azalea', mr: 'Mint', tc: 'Cactus', chili: 'Chili' }[c], uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g }; }),
+    once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
+      return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; }),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
@@ -4416,17 +4445,17 @@ function appClaim(st, id, key, q) {
 // ---------------------------------------------------------------- 🎨 looks: avatar, colour, frame, title (for crystals)
 // st.look[uid] = { av, bg, fr, ti } what is worn; st.lookOwn[uid] = { 'av:🦄': day } what is bought. price 0 = free for everyone.
 const LOOKS = { // free: only the plain start; everything else is for crystals
-  av: [['🙂', 0], ['🐱', 5], ['🐶', 5], ['🐰', 5], ['🐥', 5], ['🐹', 5], ['🦊', 8], ['🐻', 8], ['🐼', 8], ['🐸', 8],
-    ['🦋', 15], ['🦄', 15], ['🌸', 15], ['🧚', 20], ['🌈', 20], ['🐲', 25], ['🦖', 25], ['🐙', 25], ['🧜‍♀️', 30], ['👸', 30], ['🤴', 30], ['🐉', 35], ['🦁', 35], ['👑', 40], ['🪐', 45], ['🔮', 50],
-    ['❄️', 20], ['🐧', 25], ['☃️', 30], ['🦌', 35], ['🎅', 40], ['🤶', 40], ['🎄', 45]],
-  bg: [['sand', 0, 'Пісок'], ['sky', 8, 'Небо'], ['mint', 12, 'М’ята'], ['peach', 12, 'Персик'], ['lavender', 18, 'Лаванда'], ['rose', 18, 'Троянда'],
-    ['ocean', 30, 'Океан'], ['sunset', 40, 'Захід сонця'], ['galaxy', 60, 'Галактика'], ['gold', 80, 'Золото'],
-    ['snow', 25, 'Сніжок'], ['xmas', 45, 'Різдво'], ['aurora', 60, 'Північне сяйво']],
-  fr: [['none', 0, 'Без рамки'], ['silver', 30, 'Срібна'], ['gold', 60, 'Золота'], ['rainbow', 120, 'Веселка ✨'], ['fire', 150, 'Вогняна 🔥'], ['stars', 200, 'Зоряна ⭐'],
-    ['frost', 80, 'Іній ❄️'], ['garland', 120, 'Гірлянда 🎄']],
-  ti: [['', 0, 'Без титулу'], ['farmer', 10, 'Фермерка', 'Фермер'], ['worm', 40, 'Майстриня хробаків', 'Майстер хробаків'], ['queen', 50, 'Королева грядок', 'Король грядок'],
-    ['gem', 80, 'Кристальна принцеса', 'Кристальний принц'], ['tycoon', 100, 'Магнатка землі', 'Магнат землі'], ['legend', 150, 'Легенда ферми', 'Легенда ферми'],
-    ['elf', 50, 'Ельфійка Миколая', 'Ельф Миколая'], ['snowq', 80, 'Снігова королева', 'Сніговий король']],
+  av: [['🙂', 0], ['🐱', 5], ['🐶', 5], ['🐰', 5], ['🐥', 5], ['🐹', 5], ['🦊', 5], ['🐻', 5], ['🐼', 5], ['🐸', 5],
+    ['🦋', 8], ['🦄', 8], ['🌸', 8], ['🧚', 10], ['🌈', 10], ['🐲', 12], ['🦖', 12], ['🐙', 12], ['🧜‍♀️', 15], ['👸', 15], ['🤴', 15], ['🐉', 17], ['🦁', 17], ['👑', 18], ['🪐', 20], ['🔮', 22],
+    ['❄️', 10], ['🐧', 12], ['☃️', 15], ['🦌', 17], ['🎅', 18], ['🤶', 18], ['🎄', 20]],
+  bg: [['sand', 0, 'Пісок'], ['sky', 5, 'Небо'], ['mint', 6, 'М’ята'], ['peach', 6, 'Персик'], ['lavender', 9, 'Лаванда'], ['rose', 9, 'Троянда'],
+    ['ocean', 15, 'Океан'], ['sunset', 18, 'Захід сонця'], ['galaxy', 25, 'Галактика'], ['gold', 32, 'Золото'],
+    ['snow', 12, 'Сніжок'], ['xmas', 20, 'Різдво'], ['aurora', 25, 'Північне сяйво']],
+  fr: [['none', 0, 'Без рамки'], ['silver', 15, 'Срібна'], ['gold', 25, 'Золота'], ['rainbow', 45, 'Веселка ✨'], ['fire', 55, 'Вогняна 🔥'], ['stars', 72, 'Зоряна ⭐'],
+    ['frost', 32, 'Іній ❄️'], ['garland', 45, 'Гірлянда 🎄']],
+  ti: [['', 0, 'Без титулу'], ['farmer', 5, 'Фермерка', 'Фермер'], ['worm', 18, 'Майстриня хробаків', 'Майстер хробаків'], ['queen', 22, 'Королева грядок', 'Король грядок'],
+    ['gem', 32, 'Кристальна принцеса', 'Кристальний принц'], ['tycoon', 38, 'Магнатка землі', 'Магнат землі'], ['legend', 55, 'Легенда ферми', 'Легенда ферми'],
+    ['elf', 22, 'Ельфійка Миколая', 'Ельф Миколая'], ['snowq', 32, 'Снігова королева', 'Сніговий король']],
 };
 function lookOf(st, id) {
   const l = (st.look || {})[id] || {}, p = st.people[id] || {}, t = LOOKS.ti.filter(function (x) { return x[0] === (l.ti || ''); })[0];
@@ -4461,7 +4490,7 @@ function appLook(st, id, a, q) {
 // Each slot of a room needs a puzzle (the first one 3 pieces, the rest 7). A full puzzle opens the slot: pick one of its free looks;
 // premium looks cost 💎. For now only in the beta (HOUSE_ON); the art comes from Gemini (img/house/<room>_<slot>_<look>.png).
 // free looks: the calm, natural colours (up to 3); 💎15: the fairy-tale ones (pink, lilac, bright coats); 💎30: rare
-const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "🏠", "slots": [{"id": "walls", "name": "Стіни", "icon": "🎨", "pieces": 0, "looks": [{"id": "v1", "c": "#f3e6cf", "name": "Вершкові", "free": true}, {"id": "v3", "c": "#f3cdd7", "name": "Рожеві", "price": 15}, {"id": "v8", "c": "#f4c4c2", "name": "Червоні", "price": 15}, {"id": "v7", "c": "#f9d4b4", "name": "Помаранчеві", "free": true}, {"id": "v6", "c": "#f3edcd", "name": "Жовті", "price": 15}, {"id": "v9", "c": "#dbc9bd", "name": "Коричневі", "price": 15}, {"id": "v4", "c": "#cde0f3", "name": "Сині", "price": 15}, {"id": "v5", "c": "#ddcdf3", "name": "Фіолетові", "price": 15}, {"id": "v2", "c": "#cdf3e0", "name": "Зелені", "price": 15}, {"id": "v10", "c": "#4a4744", "name": "Чорні", "price": 20}, {"id": "v11", "c": "#f7f7f6", "name": "Білі", "price": 20}]}, {"id": "roof", "name": "Дах", "icon": "🏠", "pieces": 0, "looks": [{"id": "v1", "c": "#d9935a", "name": "Дерев'яний", "free": true}, {"id": "v3", "c": "#d47d93", "name": "Рожевий", "price": 15}, {"id": "v8", "c": "#ce403b", "name": "Червоний", "price": 15}, {"id": "v7", "c": "#e48f44", "name": "Помаранчевий", "free": true}, {"id": "v6", "c": "#d4c57d", "name": "Жовтий", "price": 15}, {"id": "v9", "c": "#7f5539", "name": "Коричневий", "price": 15}, {"id": "v4", "c": "#7da8d4", "name": "Синій", "price": 15}, {"id": "v5", "c": "#a17dd4", "name": "Фіолетовий", "price": 15}, {"id": "v2", "c": "#7dd4a8", "name": "Зелений", "price": 15}, {"id": "v10", "c": "#2d2b29", "name": "Чорний", "price": 20}, {"id": "v11", "c": "#ebeae9", "name": "Білий", "price": 20}]}, {"id": "bone", "name": "Кісточка на даху", "icon": "🦴", "pieces": 0, "looks": [{"id": "v1", "c": "#e8c07a", "name": "Золота", "free": true}, {"id": "v3", "c": "#e28da2", "name": "Рожева", "price": 15}, {"id": "v8", "c": "#dd635f", "name": "Червона", "price": 15}, {"id": "v7", "c": "#f2a35f", "name": "Помаранчева", "free": true}, {"id": "v6", "c": "#e2d48d", "name": "Жовта", "price": 15}, {"id": "v9", "c": "#a16a45", "name": "Коричнева", "price": 15}, {"id": "v4", "c": "#8db8e2", "name": "Синя", "price": 15}, {"id": "v5", "c": "#b08de2", "name": "Фіолетова", "price": 15}, {"id": "v2", "c": "#8de2b8", "name": "Зелена", "price": 15}, {"id": "v10", "c": "#3d3b39", "name": "Чорна", "price": 20}, {"id": "v11", "c": "#f4f2ef", "name": "Біла", "price": 20}]}, {"id": "floor", "name": "Підлога", "icon": "🪵", "pieces": 0, "looks": [{"id": "v1", "c": "#f2b97c", "name": "Світле дерево", "free": true}, {"id": "v3", "c": "#e8b0be", "name": "Рожева", "price": 15}, {"id": "v8", "c": "#e49895", "name": "Червона", "price": 15}, {"id": "v7", "c": "#edb482", "name": "Помаранчева", "free": true}, {"id": "v6", "c": "#e8dfb0", "name": "Жовта", "price": 15}, {"id": "v9", "c": "#b18568", "name": "Коричнева", "price": 15}, {"id": "v4", "c": "#b0cce8", "name": "Синя", "price": 15}, {"id": "v5", "c": "#c7b0e8", "name": "Фіолетова", "price": 15}, {"id": "v2", "c": "#b0e8cc", "name": "Зелена", "price": 15}, {"id": "v10", "c": "#3a3835", "name": "Чорна", "price": 20}, {"id": "v11", "c": "#eeedec", "name": "Біла", "price": 20}]}, {"id": "frames", "name": "Рамки й плінтуси", "icon": "🪟", "pieces": 0, "looks": [{"id": "v1", "c": "#d58c50", "name": "Дерев'яні", "free": true}, {"id": "v3", "c": "#d78ea0", "name": "Рожеві", "price": 15}, {"id": "v8", "c": "#d2504b", "name": "Червоні", "price": 15}, {"id": "v7", "c": "#e09452", "name": "Помаранчеві", "free": true}, {"id": "v6", "c": "#d7cb8e", "name": "Жовті", "price": 15}, {"id": "v9", "c": "#8b5f41", "name": "Коричневі", "price": 15}, {"id": "v4", "c": "#8eb2d7", "name": "Сині", "price": 15}, {"id": "v5", "c": "#ac8ed7", "name": "Фіолетові", "price": 15}, {"id": "v2", "c": "#8ed7b2", "name": "Зелені", "price": 15}, {"id": "v10", "c": "#252322", "name": "Чорні", "price": 20}, {"id": "v11", "c": "#f2f2f1", "name": "Білі", "price": 20}]}, {"id": "dog", "name": "Цуценя", "icon": "🐶", "pieces": 0, "looks": [{"id": "v1", "c": "linear-gradient(135deg,#fbe9d6 50%,#d9a87e 50%)", "name": "Бежеве", "free": true}, {"id": "v2", "c": "linear-gradient(135deg,#fcf0e0 50%,#784b30 50%)", "name": "Шоколадне", "free": true}, {"id": "v3", "c": "linear-gradient(135deg,#fcfbf8 50%,#403a3e 50%)", "name": "Чорно-біле", "free": true}, {"id": "v4", "c": "linear-gradient(135deg,#e8e8ee 50%,#8c8e98 50%)", "name": "Сіре", "price": 15}, {"id": "v5", "c": "linear-gradient(135deg,#ffeed7 50%,#e2803a 50%)", "name": "Руде", "price": 15}, {"id": "v6", "c": "linear-gradient(135deg,#f3d096 50%,#e2aa5c 50%)", "name": "Золоте", "price": 15}, {"id": "v7", "c": "linear-gradient(135deg,#ffeaf0 50%,#ee96b4 50%)", "name": "Рожеве", "price": 30}]}, {"id": "bowl", "name": "Миска", "icon": "🥣", "pieces": 1, "looks": [{"id": "v1", "c": "#f2c56b", "name": "Золота", "free": true}, {"id": "v2", "c": "#eeeeea", "name": "Срібна", "free": true}, {"id": "v4", "c": "#9fe8c2", "name": "М'ятна", "free": true}, {"id": "v3", "c": "#f0a3c0", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#cdb2f2", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#a6cdf5", "name": "Блакитна", "price": 15}, {"id": "w1", "c": "#dceefc", "name": "Зимова", "xmas": 1}]}, {"id": "bed", "name": "Ліжко", "icon": "🛏️", "pieces": 2, "looks": [{"id": "v1", "c": "#8c2a3a", "name": "Бордове", "free": true}, {"id": "v2", "c": "#2e4382", "name": "Синє", "free": true}, {"id": "v3", "c": "#7fcfae", "name": "М'ятне", "free": true}, {"id": "v4", "c": "#f2a2bd", "name": "Рожеве", "price": 15}, {"id": "v5", "c": "#a98fd6", "name": "Бузкове", "price": 15}, {"id": "v6", "c": "#f7d26a", "name": "Сонячне", "price": 15}, {"id": "v7", "c": "#4fb3b0", "name": "Бірюзове", "price": 15}, {"id": "w1", "c": "#d9ecfb", "name": "Зимове", "xmas": 1}]}, {"id": "rug", "name": "Килимок", "icon": "🟢", "pieces": 2, "looks": [{"id": "v1", "c": "#a8dcc4", "name": "М'ятний", "free": true}, {"id": "v3", "c": "#a9c3e6", "name": "Блакитний", "free": true}, {"id": "v2", "c": "#e8a7b5", "name": "Рожевий", "price": 15}, {"id": "v4", "c": "#c7b3e6", "name": "Бузковий", "price": 15}, {"id": "v5", "c": "#f4f0a8", "name": "Лимонний", "price": 15}, {"id": "v6", "c": "#f6c6b6", "name": "Персиковий", "price": 15}, {"id": "w1", "c": "#e3f1fb", "name": "Зимовий", "xmas": 1}]}, {"id": "lamp", "name": "Лампа", "icon": "💡", "pieces": 3, "looks": [{"id": "v1", "c": "#fbe6a0", "name": "Вершкова", "free": true}, {"id": "v3", "c": "#9ff0c8", "name": "М'ятна", "free": true}, {"id": "v4", "c": "#a8cdf8", "name": "Блакитна", "free": true}, {"id": "v2", "c": "#f9a8c8", "name": "Рожева", "price": 15}, {"id": "v5", "c": "#d4a8f8", "name": "Бузкова", "price": 15}, {"id": "v6", "c": "#fbc3a2", "name": "Персикова", "price": 15}, {"id": "w1", "c": "#fff3c9", "name": "Зимова", "xmas": 1}]}, {"id": "toys", "name": "Кошик з іграшками", "icon": "🧸", "pieces": 3, "looks": [{"id": "v1", "c": "#e8b878", "name": "Плетений", "free": true}, {"id": "v3", "c": "#8a5a30", "name": "Горіховий", "free": true}, {"id": "v2", "c": "#f3ece0", "name": "Білий", "free": true}, {"id": "v4", "c": "#f2a8c8", "name": "Рожевий", "price": 15}, {"id": "v5", "c": "#d6c0f2", "name": "Бузковий", "price": 15}, {"id": "v6", "c": "#b9f0d2", "name": "М'ятний", "price": 15}, {"id": "w1", "c": "#e6f2fb", "name": "Зимові", "xmas": 1}]}, {"id": "mail", "name": "Поштова скринька", "icon": "📮", "pieces": 0, "bones": 2, "looks": [{"id": "v1", "c": "#c98a52", "name": "Дерев'яна", "free": true}]}, {"id": "tree", "name": "Ялинка", "icon": "🎄", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#5f9e4f", "name": "Ялинка", "free": true}]}, {"id": "gifts", "name": "Подарунки", "icon": "🎁", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#e05a5a", "name": "Подарунки", "free": true}]}, {"id": "sock", "name": "Шкарпетка", "icon": "🧦", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#d9443f", "name": "Шкарпетка", "free": true}]}, {"id": "fire", "name": "Камін", "icon": "🔥", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#b5653c", "name": "Камін", "free": true}]}, {"id": "snowman", "name": "Сніговик", "icon": "⛄", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#eef6fb", "name": "Сніговик", "free": true}]}]}]; // pieces 0: open from the start (walls: a free choice of colours)
+const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "🏠", "slots": [{"id": "walls", "name": "Стіни", "icon": "🎨", "pieces": 0, "looks": [{"id": "v1", "c": "#f3e6cf", "name": "Вершкові", "free": true}, {"id": "v3", "c": "#f3cdd7", "name": "Рожеві", "price": 8}, {"id": "v8", "c": "#f4c4c2", "name": "Червоні", "price": 8}, {"id": "v7", "c": "#f9d4b4", "name": "Помаранчеві", "free": true}, {"id": "v6", "c": "#f3edcd", "name": "Жовті", "price": 8}, {"id": "v9", "c": "#dbc9bd", "name": "Коричневі", "price": 8}, {"id": "v4", "c": "#cde0f3", "name": "Сині", "price": 8}, {"id": "v5", "c": "#ddcdf3", "name": "Фіолетові", "price": 8}, {"id": "v2", "c": "#cdf3e0", "name": "Зелені", "price": 8}, {"id": "v10", "c": "#4a4744", "name": "Чорні", "price": 10}, {"id": "v11", "c": "#f7f7f6", "name": "Білі", "price": 10}]}, {"id": "roof", "name": "Дах", "icon": "🏠", "pieces": 0, "looks": [{"id": "v1", "c": "#d9935a", "name": "Дерев'яний", "free": true}, {"id": "v3", "c": "#d47d93", "name": "Рожевий", "price": 8}, {"id": "v8", "c": "#ce403b", "name": "Червоний", "price": 8}, {"id": "v7", "c": "#e48f44", "name": "Помаранчевий", "free": true}, {"id": "v6", "c": "#d4c57d", "name": "Жовтий", "price": 8}, {"id": "v9", "c": "#7f5539", "name": "Коричневий", "price": 8}, {"id": "v4", "c": "#7da8d4", "name": "Синій", "price": 8}, {"id": "v5", "c": "#a17dd4", "name": "Фіолетовий", "price": 8}, {"id": "v2", "c": "#7dd4a8", "name": "Зелений", "price": 8}, {"id": "v10", "c": "#2d2b29", "name": "Чорний", "price": 10}, {"id": "v11", "c": "#ebeae9", "name": "Білий", "price": 10}]}, {"id": "bone", "name": "Кісточка на даху", "icon": "🦴", "pieces": 0, "looks": [{"id": "v1", "c": "#e8c07a", "name": "Золота", "free": true}, {"id": "v3", "c": "#e28da2", "name": "Рожева", "price": 8}, {"id": "v8", "c": "#dd635f", "name": "Червона", "price": 8}, {"id": "v7", "c": "#f2a35f", "name": "Помаранчева", "free": true}, {"id": "v6", "c": "#e2d48d", "name": "Жовта", "price": 8}, {"id": "v9", "c": "#a16a45", "name": "Коричнева", "price": 8}, {"id": "v4", "c": "#8db8e2", "name": "Синя", "price": 8}, {"id": "v5", "c": "#b08de2", "name": "Фіолетова", "price": 8}, {"id": "v2", "c": "#8de2b8", "name": "Зелена", "price": 8}, {"id": "v10", "c": "#3d3b39", "name": "Чорна", "price": 10}, {"id": "v11", "c": "#f4f2ef", "name": "Біла", "price": 10}]}, {"id": "floor", "name": "Підлога", "icon": "🪵", "pieces": 0, "looks": [{"id": "v1", "c": "#f2b97c", "name": "Світле дерево", "free": true}, {"id": "v3", "c": "#e8b0be", "name": "Рожева", "price": 8}, {"id": "v8", "c": "#e49895", "name": "Червона", "price": 8}, {"id": "v7", "c": "#edb482", "name": "Помаранчева", "free": true}, {"id": "v6", "c": "#e8dfb0", "name": "Жовта", "price": 8}, {"id": "v9", "c": "#b18568", "name": "Коричнева", "price": 8}, {"id": "v4", "c": "#b0cce8", "name": "Синя", "price": 8}, {"id": "v5", "c": "#c7b0e8", "name": "Фіолетова", "price": 8}, {"id": "v2", "c": "#b0e8cc", "name": "Зелена", "price": 8}, {"id": "v10", "c": "#3a3835", "name": "Чорна", "price": 10}, {"id": "v11", "c": "#eeedec", "name": "Біла", "price": 10}]}, {"id": "frames", "name": "Рамки й плінтуси", "icon": "🪟", "pieces": 0, "looks": [{"id": "v1", "c": "#d58c50", "name": "Дерев'яні", "free": true}, {"id": "v3", "c": "#d78ea0", "name": "Рожеві", "price": 8}, {"id": "v8", "c": "#d2504b", "name": "Червоні", "price": 8}, {"id": "v7", "c": "#e09452", "name": "Помаранчеві", "free": true}, {"id": "v6", "c": "#d7cb8e", "name": "Жовті", "price": 8}, {"id": "v9", "c": "#8b5f41", "name": "Коричневі", "price": 8}, {"id": "v4", "c": "#8eb2d7", "name": "Сині", "price": 8}, {"id": "v5", "c": "#ac8ed7", "name": "Фіолетові", "price": 8}, {"id": "v2", "c": "#8ed7b2", "name": "Зелені", "price": 8}, {"id": "v10", "c": "#252322", "name": "Чорні", "price": 10}, {"id": "v11", "c": "#f2f2f1", "name": "Білі", "price": 10}]}, {"id": "dog", "name": "Цуценя", "icon": "🐶", "pieces": 0, "looks": [{"id": "v1", "c": "linear-gradient(135deg,#fbe9d6 50%,#d9a87e 50%)", "name": "Бежеве", "free": true}, {"id": "v2", "c": "linear-gradient(135deg,#fcf0e0 50%,#784b30 50%)", "name": "Шоколадне", "free": true}, {"id": "v3", "c": "linear-gradient(135deg,#fcfbf8 50%,#403a3e 50%)", "name": "Чорно-біле", "free": true}, {"id": "v4", "c": "linear-gradient(135deg,#e8e8ee 50%,#8c8e98 50%)", "name": "Сіре", "price": 8}, {"id": "v5", "c": "linear-gradient(135deg,#ffeed7 50%,#e2803a 50%)", "name": "Руде", "price": 8}, {"id": "v6", "c": "linear-gradient(135deg,#f3d096 50%,#e2aa5c 50%)", "name": "Золоте", "price": 8}, {"id": "v7", "c": "linear-gradient(135deg,#ffeaf0 50%,#ee96b4 50%)", "name": "Рожеве", "price": 15}]}, {"id": "bowl", "name": "Миска", "icon": "🥣", "pieces": 1, "looks": [{"id": "v1", "c": "#f2c56b", "name": "Золота", "free": true}, {"id": "v2", "c": "#eeeeea", "name": "Срібна", "free": true}, {"id": "v4", "c": "#9fe8c2", "name": "М'ятна", "free": true}, {"id": "v3", "c": "#f0a3c0", "name": "Рожева", "price": 8}, {"id": "v5", "c": "#cdb2f2", "name": "Бузкова", "price": 8}, {"id": "v6", "c": "#a6cdf5", "name": "Блакитна", "price": 8}, {"id": "w1", "c": "#dceefc", "name": "Зимова", "xmas": 1}]}, {"id": "bed", "name": "Ліжко", "icon": "🛏️", "pieces": 2, "looks": [{"id": "v1", "c": "#8c2a3a", "name": "Бордове", "free": true}, {"id": "v2", "c": "#2e4382", "name": "Синє", "free": true}, {"id": "v3", "c": "#7fcfae", "name": "М'ятне", "free": true}, {"id": "v4", "c": "#f2a2bd", "name": "Рожеве", "price": 8}, {"id": "v5", "c": "#a98fd6", "name": "Бузкове", "price": 8}, {"id": "v6", "c": "#f7d26a", "name": "Сонячне", "price": 8}, {"id": "v7", "c": "#4fb3b0", "name": "Бірюзове", "price": 8}, {"id": "w1", "c": "#d9ecfb", "name": "Зимове", "xmas": 1}]}, {"id": "rug", "name": "Килимок", "icon": "🟢", "pieces": 2, "looks": [{"id": "v1", "c": "#a8dcc4", "name": "М'ятний", "free": true}, {"id": "v3", "c": "#a9c3e6", "name": "Блакитний", "free": true}, {"id": "v2", "c": "#e8a7b5", "name": "Рожевий", "price": 8}, {"id": "v4", "c": "#c7b3e6", "name": "Бузковий", "price": 8}, {"id": "v5", "c": "#f4f0a8", "name": "Лимонний", "price": 8}, {"id": "v6", "c": "#f6c6b6", "name": "Персиковий", "price": 8}, {"id": "w1", "c": "#e3f1fb", "name": "Зимовий", "xmas": 1}]}, {"id": "lamp", "name": "Лампа", "icon": "💡", "pieces": 3, "looks": [{"id": "v1", "c": "#fbe6a0", "name": "Вершкова", "free": true}, {"id": "v3", "c": "#9ff0c8", "name": "М'ятна", "free": true}, {"id": "v4", "c": "#a8cdf8", "name": "Блакитна", "free": true}, {"id": "v2", "c": "#f9a8c8", "name": "Рожева", "price": 8}, {"id": "v5", "c": "#d4a8f8", "name": "Бузкова", "price": 8}, {"id": "v6", "c": "#fbc3a2", "name": "Персикова", "price": 8}, {"id": "w1", "c": "#fff3c9", "name": "Зимова", "xmas": 1}]}, {"id": "toys", "name": "Кошик з іграшками", "icon": "🧸", "pieces": 3, "looks": [{"id": "v1", "c": "#e8b878", "name": "Плетений", "free": true}, {"id": "v3", "c": "#8a5a30", "name": "Горіховий", "free": true}, {"id": "v2", "c": "#f3ece0", "name": "Білий", "free": true}, {"id": "v4", "c": "#f2a8c8", "name": "Рожевий", "price": 8}, {"id": "v5", "c": "#d6c0f2", "name": "Бузковий", "price": 8}, {"id": "v6", "c": "#b9f0d2", "name": "М'ятний", "price": 8}, {"id": "w1", "c": "#e6f2fb", "name": "Зимові", "xmas": 1}]}, {"id": "mail", "name": "Поштова скринька", "icon": "📮", "pieces": 0, "bones": 2, "looks": [{"id": "v1", "c": "#c98a52", "name": "Дерев'яна", "free": true}]}, {"id": "tree", "name": "Ялинка", "icon": "🎄", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#5f9e4f", "name": "Ялинка", "free": true}]}, {"id": "gifts", "name": "Подарунки", "icon": "🎁", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#e05a5a", "name": "Подарунки", "free": true}]}, {"id": "sock", "name": "Шкарпетка", "icon": "🧦", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#d9443f", "name": "Шкарпетка", "free": true}]}, {"id": "fire", "name": "Камін", "icon": "🔥", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#b5653c", "name": "Камін", "free": true}]}, {"id": "snowman", "name": "Сніговик", "icon": "⛄", "pieces": 0, "xmas": 1, "looks": [{"id": "v1", "c": "#eef6fb", "name": "Сніговик", "free": true}]}]}]; // pieces 0: open from the start (walls: a free choice of colours)
 const HOUSE_LIVE = true; // kill-switch: false = the doghouse only in the beta
 function houseOn() { return HOUSE_LIVE || SANDBOX; }
 function houseOf(st, u) {
@@ -4519,7 +4548,7 @@ function mailRoll(st, id, h, q) {
 // 🎄 «Підготовка до Різдва» (Dec 1 – Jan 7): a tree for 100 💎 in the doghouse. A care act «святковий настрій» starts a
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
-const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 15, snow: 30, max: 3 };
+const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 3, snow: 10, max: 3 };
 const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
@@ -4635,13 +4664,11 @@ function inboxView(st, uid, h) {
   if (old.length) { inboxApply(st, uid, h, old); h.inbox = L.filter(function (l) { return old.indexOf(l) < 0; }); }
   return h.inbox.map(function (l) { return { id: l.id, at: l.at, ic: l.ic, t: l.t, rw: l.rw }; });
 }
-const HOUSE_PIECE_GEMS = 30; // one extra puzzle piece a day, only after the norm is closed
+const HOUSE_PIECE_GEMS = 15; // one extra puzzle piece a day, only after the norm is closed
 function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, u); if (h.last === day) return; h.last = day; h.pc++; h.n++; }
-// 🐾 PET2: a walk = a harvest of worms/bundles in Daru with a fed pet. Walks give paws (levels), 💎 finds and 💛 care.
-const WALK_LAPS = [2, 3, 4, 6, 24, 30, 36, 44, 50];          // paws from level N to N+1
-const WALK_DAY = [1, 1, 2, 2, 2, 2, 2, 2, 2, 2];             // walks a day by level (+1 from boots of the legs branch)
-const WALK_GEMS = [1, 1, 2, 2, 3, 3, 4, 4, 5, 6];            // 💎 found per walk by level
-const WALK_CARE = 10, WALK_COST = 15, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 10, MEAT_FED = 15;
+// 🐾 a walk = a stop of «Маршрут дня» harvested with a fed pet. Walks give paws (levels) and small finds; the full route — a chest.
+const WALK_LAPS = [4, 6, 8, 12, 40, 50, 60, 72, 84];         // paws from level N to N+1
+const WALK_COST = 8, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 10, MEAT_FED = 15;
 function petHungerDay(pet) { return Math.round((30 + 2 * ((pet.lvl || 1) - 1)) * (1 - 0.05 * ((pet.x || {}).hung || 0)) * 10) / 10; } // 🎄 fireplace, snowman, snow on the roof: −5% each
 // the clothes tree: 3 branches, 4 items each; the next one stays a secret until the previous is bought
 const PET_TREE = {
@@ -4656,10 +4683,10 @@ const PET_TREE = {
     { id: 'vest', icon: '🦺', name: 'Жилет з кишенями', laps: 60, price: 100, bones: 3, plus: 5, dbl: 10 },
     { id: 'backpack', icon: '🎒', name: 'Рюкзак скарбів', lvl: 9, care: 300, price: 150, bones: 4, plus: 5, dbl: 20 }] },
   legs: { title: 'Ніжки', what: 'менше втоми, більше прогулянок', items: [
-    { id: 'socks', icon: '🧦', name: 'Шкарпетки', lvl: 5, free: true, cost: 12 },
-    { id: 'shoes', icon: '👞', name: 'Черевики', laps: 40, price: 60, bones: 2, cost: 8 },
-    { id: 'striders', icon: '👢', name: 'Чоботи-скороходи', care: 300, price: 120, bones: 3, cost: 8, walk: 1 },
-    { id: 'rockets', icon: '🚀', name: 'Ракетні кросівки', lvl: 10, price: 200, bones: 5, cost: 5, walk: 1 }] } };
+    { id: 'socks', icon: '🧦', name: 'Шкарпетки', lvl: 5, free: true, cost: 6 },
+    { id: 'shoes', icon: '👞', name: 'Черевики', laps: 40, price: 60, bones: 2, cost: 5 },
+    { id: 'striders', icon: '👢', name: 'Чоботи-скороходи', care: 300, price: 120, bones: 3, cost: 5, walk: 1 },
+    { id: 'rockets', icon: '🚀', name: 'Ракетні кросівки', lvl: 10, price: 200, bones: 5, cost: 3, walk: 1 }] } };
 function petGear(pet) { // what is worn → the effects
   const g = pet.gear || {}, f = { gem: 0, plus: 0, dbl: 0, cost: WALK_COST, walk: 0 };
   Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items.filter(function (x) { return x.id === g[b]; })[0]; if (!it) return;
@@ -4669,7 +4696,7 @@ function petGear(pet) { // what is worn → the effects
 function petAutoWear(pet) { // a free item is put on by itself when it opens, if nothing is worn there
   pet.gear = pet.gear || {}; Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items[0]; if (!pet.gear[b] && it.free && (pet.lvl || 1) >= it.lvl && !pet['gearOff_' + b]) pet.gear[b] = it.id; });
 }
-function petWalksMax(pet) { return WALK_DAY[(pet.lvl || 1) - 1] + petGear(pet).walk + ((pet.x || {}).set ? 1 : 0) + (pet.leash || 0); } // 🦮 leashes bought today // 🧣 the full Christmas set: +1
+function petWalksMax(pet) { const n = routeLen(pet.lvl || 1); return (pet.route ? pet.route.stops.length : n.s + n.m + n.r) + routeExtraMax(pet); } // the route + 🦮 leashes, boots, 🧣 the set
 function petWalksToday(st, pet, now) { return pet.walkDay === dayKey(now, st.cfg) ? pet.walks || 0 : 0; }
 function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bought) | 'lock' (visible: the next one) | 'hidden'
   const care = (h.care || {}).all || 0, own = pet.tree || {};
@@ -4684,57 +4711,55 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
     }) }; });
   return out;
 }
+function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
+  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, icon: ROUTE_ICON[s.c], label: CROPS[s.c].label, min: CROPS[s.c].min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
     walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
-    walkGems: Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)) + ((pe.x || {}).gem || 0), scarf: !!(pe.x || {}).set, walkCare: WALK_CARE + g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
-    leashPrice: boostPrice(st, 'leash', now, id), payPrice: payWalkPrice(st, now), normDone: !st.people[id].norm || doneToday(st, id, now) >= st.people[id].norm, food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
+    route: routeView(st, id, pe, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
+    leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
-// one walk (called from the Daru harvest): returns lines for the chat
-// 💰 «Заплатити Пану Врожайчику за прогулянку»: only with the norm closed; 25 💎, +10% for each paid walk on the farm today.
-// Counts as a walk (level, daily limit, hunger) and gives care, but no find — nobody harvested in Daru.
-const PAYWALK = 25;
-function payWalkPrice(st, now) { const d = dayKey(now, st.cfg), n = st.payWalk && st.payWalk.day === d ? st.payWalk.n : 0; return Math.round(PAYWALK * Math.pow(1.1, n)); }
-function payWalk(st, id, q) {
-  const now = Date.now(), pe = petOf(st, id), p = st.people[id]; if (!petOk(pe)) { q.out.push('Улюбленця ще немає'); return; }
-  if (p && p.norm && doneToday(st, id, now) < p.norm) { q.out.push('Пан Врожайчик бере плату лише після закритої норми 🎯'); return; }
-  const price = payWalkPrice(st, now), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
-  const w = petWalk(st, id, now, true); if (!w.ok) { q.out.push(w.text.replace(/<[^>]+>/g, '')); return; }
-  x.gems = money(x.gems - price); const d = dayKey(now, st.cfg); if (!st.payWalk || st.payWalk.day !== d) st.payWalk = { day: d, n: 0 }; st.payWalk.n++; dayAdd(st, id, 'home', price);
-  q.res = { walk: '💰 Пан Врожайчик отримав ' + price + ' 💎\n' + w.text }; q.out.push('🐾 Погуляли!');
-}
-function petWalk(st, id, now, paid) {
+function petWalk(st, id, now, stop) { // stop: the route stop, or null for an extra walk (🦮)
   const pe = petOf(st, id), h = houseOf(st, id), day = dayKey(now, st.cfg), out = [];
   xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   if (pe.walkDay !== day) { pe.walkDay = day; pe.walks = 0; }
-  const max = petWalksMax(pe);
-  if (pe.walks >= max) return { ok: false, text: '😴 ' + esc(pe.name) + ' вже ' + pv(pe, 'находився', 'находилась') + ' сьогодні (' + max + ' з ' + max + ') і спить. Завтра — знову гуляти!' };
-  if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі (натисни на миску)' };
-  const g = petGear(pe), l = pe.lvl || 1;
-  const xx = pe.x || {}, scarf = xx.set && !paid ? scarfRoll() : 0; let gems = paid ? 0 : Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100)) + (xx.gem || 0) + scarf; const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = !paid && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
-  pe.walks++; pe.laps = (pe.laps || 0) + 1; pe.lapsAll = (pe.lapsAll || 0) + 1; pe.fed = Math.max(0, pe.fed - (huntOn(st, id, now) ? g.cost / 2 : g.cost)); // 🐾 hunt boost: half the hunger
-  const x = inv(st, id); x.gems = money(x.gems + gems);
-  const hc = huntOn(st, id, now) ? HUNT_CARE : 0; careOf(h, day); careAdd(h, WALK_CARE + g.plus + xmasCare(h, 'walk') + hc);
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + (paid ? ' з Паном Врожайчиком!' : ' з тобою!')) + ' Прогулянка ' + pe.walks + ' з ' + max);
-  out.push((paid ? '💎 знахідки немає — у дару ніхто не збирав' : '💎 +' + gems) + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 шарф +' + scarf + ')' : '') + ' · 💛 +' + (WALK_CARE + g.plus + xmasCare(h, 'walk') + hc) + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
+  const g = petGear(pe), l = pe.lvl || 1, xx = pe.x || {}, hunt = huntOn(st, id, now), r = routeOf(st, id, now), x = inv(st, id);
+  pe.walks++; pe.laps = (pe.laps || 0) + 1; pe.lapsAll = (pe.lapsAll || 0) + 1; pe.fed = Math.max(0, pe.fed - (hunt ? g.cost / 2 : g.cost)); // 🐾 hunt boost: half the hunger
+  let care = g.plus + xmasCare(h, 'walk') + (hunt ? HUNT_CARE : 0), food = 0, gems = 0;
+  if (Math.random() < 0.5) food = 1; else care += 3; // the find: 🥫 or 💛
+  if (stop && stop.t === 'r') gems += 1 + (Math.random() < 0.5 ? 1 : 0); // a rare crop: 💎 +1–2
+  const scarf = xx.set ? scarfRoll() : 0; gems += (xx.gem || 0) + scarf; // 🎄 the Christmas bonuses, every walk
+  const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = gems > 0 && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
+  if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
+  careOf(h, day); careAdd(h, care);
+  const left = r.stops.filter(function (s) { return !s.done; }).length, n = r.stops.length;
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? (ROUTE_ICON[stop.c] || '') + ' ' + CROPS[stop.c].label + ' · маршрут ' + (n - left) + '/' + n : '🦮 позапланова прогулянка'));
+  out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 +' + scarf + ')' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
+  if (stop && !left && !r.chest) { // 🎁 the whole route
+    r.chest = now; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)); const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2;
+    x.gems = money(x.gems + cg); if (houseOn()) { h.pc++; h.n++; }
+    out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
+    if (st.group) sayK(st, 'route:' + id, '🗺️ ' + esc(nameOf(st, id)) + ' і ' + esc(pe.name) + ' пройшли весь маршрут дня! 🎁');
+  }
   const need = WALK_LAPS[l - 1];
-  if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + ' Тепер ' + petWalksMax(pe) + ' ' + plural(petWalksMax(pe), ['прогулянка', 'прогулянки', 'прогулянок']) + ' на день');
+  if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; const nl = routeLen(pe.lvl), ol = routeLen(l);
+    out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + (nl.s + nl.m + nl.r > ol.s + ol.m + ol.r ? ' З завтра маршрут довший: ' + (nl.s + nl.m + nl.r) + ' зупинок' : ''));
     if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
   else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
-  if (!paid) huntAlong(st, id, now, out);
+  huntAlong(st, id, now, out);
   return { ok: true, text: out.join('\n') };
 }
 const HUNT_CARE = 5;
-function huntAlong(st, id, now, out) { // 🐾 «Разом на полювання!»: other pets with the boost join the walk — ½ walk and a find each
+function huntAlong(st, id, now, out) { // 🐾 «Разом на полювання!»: other pets with the boost join the walk — ½ paw and 💛 +5 each
   const day = dayKey(now, st.cfg);
   Object.keys(st.boosts || {}).forEach(function (u) {
     if (u === String(id) || !huntOn(st, u, now)) return; const pe = petOf(st, u); if (!petOk(pe)) return;
-    petTick(st, pe, now); const g = petGear(pe), l = pe.lvl || 1, gems = Math.round(WALK_GEMS[l - 1] * (1 + g.gem / 100));
+    petTick(st, pe, now); const l = pe.lvl || 1;
     pe.laps = (pe.laps || 0) + 0.5; pe.lapsAll = (pe.lapsAll || 0) + 0.5;
-    if (!pe.hunt || pe.hunt.day !== day) pe.hunt = { day: day, n: 0, gems: 0 }; pe.hunt.n++; pe.hunt.gems += gems;
-    const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { gems: gems, care: HUNT_CARE });
+    if (!pe.hunt || pe.hunt.day !== day) pe.hunt = { day: day, n: 0 }; pe.hunt.n++;
+    const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { care: HUNT_CARE });
     out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_CARE);
     const need = WALK_LAPS[l - 1];
     if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
@@ -4843,7 +4868,6 @@ function appHouse(st, user, a, q) {
     h.mailAt = Date.now(); q.res = mailRoll(st, id, h, q); return;
   }
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
-  if (op === 'payWalk') { payWalk(st, id, q); return; }
   if (op === 'mailClaim') { const L = h.inbox || []; if (!L.length) { q.out.push('Листів немає'); return; } const T = inboxApply(st, id, h, L); h.inbox = []; q.res = T; return; }
   if (['buyTree', 'tclick', 'charge', 'xbuy', 'xchg'].indexOf(op) >= 0) { xmasOp(st, id, h, op, a, q); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
@@ -5081,7 +5105,7 @@ function appFarmStats(st, now) {
 function appGrow(st, id) {
   const c = st.cfg, f = farmCalc(c);
   return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, bundles: f.pbundles, comps: f.comps, nbundles: f.nbundles, neutral: f.neutral,
-    crops: Object.keys(CROPS).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
+    crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
     bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min, gold: money(bundleHarvest(Object.assign({}, c, { bundleCrop: k })).gold) }; }),
     compGold: money(composterHarvest().gold), plotMin: plotType(c).min, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
 }
@@ -5131,7 +5155,7 @@ function appRef(st, id, draft) {
   let next = null;
   if (draft) { REF_OVR = Object.assign({}, cur, refPick(draft)); try { next = refNumbers(st, id); } finally { REF_OVR = was; } }
   return { ref: cur, def: REF_DEF, now: now, next: next, edit: String(id) === String(st.owner),
-    crops: Object.keys(CROPS).map(function (k) { return { key: k, label: CROPS[k].label, min: CROPS[k].min }; }),
+    crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { return { key: k, label: CROPS[k].label, min: CROPS[k].min }; }),
     bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min }; }) };
 }
 function appMe(st, id, now) { // 👤 stats, records, the family this week, the next achievements, the inventory
@@ -5181,7 +5205,7 @@ function appState(st, id) {
     pet: ok ? { kind: pet.kind, icon: PET_KINDS[pet.kind].icon, name: pet.name, female: !!pet.female, level: petLevel(pet), xp: pet.xp,
       xpFrom: PET_XP[petLevel(pet) - 1] || 0, xpTo: PET_XP[petLevel(pet)] || null, fed: Math.round(pet.fed), min: P.min, help: petPct(st, pet),
       trainedToday: pet.trainDay === dayKey(now, st.cfg), finds: pet.finds || 0, found: money(pet.found || 0), food: x.food, feedPct: P.feed,
-      find: pet.find ? money(pet.find.uah) : 0, ask: !!((st.petAsk || {})[id] && now - st.petAsk[id].at < 6 * 3600000), miss: !!pet.miss, face: petFace(pet),
+      find: pet.find ? money(pet.find.uah) : 0, ask: false, miss: !!pet.miss, face: petFace(pet),
       slots: PET_SLOTS.map(function (s) { return { id: s.id, title: s.title, lvl: s.lvl, open: petLevel(pet) >= s.lvl, wear: (pet.wear || {})[s.id] || null,
         items: s.items.map(function (it) { return { id: it[0], icon: it[1], label: it[2], own: ((pet.own || {})[s.id] || []).indexOf(it[0]) >= 0 }; }) }; }),
       cloth: priceOf(st, { price: P.cloth }) } : null,
@@ -5612,6 +5636,7 @@ function onButton(q) {
     const before = doneToday(st, user.id, now);
     let reward = 0, gems = 0;
     st._cut = 0; st._early = 0; st._hgem = 0;
+    const rc = routeCrops(st, mine, '', now); // 🗺️ before the credit (the night crop)
     mine.forEach(function (k) {
       const r = KINDS[k].reward(hcfg(st, k, now)); // the first seedbed harvest of the day: the night crop
       gems += credit(st, user, k, r, now); reward += r;
@@ -5631,7 +5656,7 @@ function onButton(q) {
     toast(q, (hpay ? '+' + hpay + ' ' + GEM + ' за збір' : '+' + reward + ' грн') + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
     if (!fromMenu && !eph) react(chat, mid, before < p.norm && n >= p.norm ? '🔥' : '👍'); // 🔥 when this harvest completed the norm
     checkAch(st, String(user.id));
-    const petAsk = petAfterHarvest(st, String(user.id), mine, before < p.norm && n >= p.norm, now); // 🐾 XP; composters/bundles: "in Daru?"
+    const petAsk = petAfterHarvest(st, String(user.id), rc, now); // 🗺️ a route stop = a walk
     const petSay = function (head) { if (petAsk) sayTo(st, user.id, head + petAsk.text, petAsk.kb, q); };
     if (fromMenu) { // "Я вже зібрав(ла)…" in the menu
       mine.forEach(function (k) {
