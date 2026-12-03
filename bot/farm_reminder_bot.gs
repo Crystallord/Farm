@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1407'; // set by bump.sh on every push
+const BOT_VER = '03.12.1414'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4761,6 +4761,14 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
     }) }; });
   return out;
 }
+// 💛 a walk's care for the care panel: [[text, pts, lockPts]] — pts 0 + lockPts = could have it
+function walkParts(st, id, pe, h, now) {
+  const g = pe.gear || {}, body = PET_TREE.body.items.filter(function (x) { return x.id === g.body; })[0], out = [['база', 3]];
+  out.push(body && body.plus ? [body.icon + ' ' + body.name, body.plus] : ['🧥 одяг на тіло', 0, 5]);
+  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === 'walk' && (o[x.id] || XMAS_ON())) out.push(o[x.id] ? [x.icon + ' ' + x.name, 3] : [x.icon + ' ' + x.name, 0, 3]); });
+  out.push(huntOn(st, id, now) ? ['🐾 Разом на полювання', HUNT_CARE] : ['🐾 Разом на полювання', 0, HUNT_CARE]);
+  return out;
+}
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
   return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, lsh: !!s.lsh, src: s.src || '', rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
 function petView(st, id, h, now) {
@@ -4768,7 +4776,7 @@ function petView(st, id, h, now) {
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
     walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
-    route: routeView(st, id, pe, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
+    route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
     leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
 function petWalk(st, id, now, stop) { // stop: the route stop, or null for an extra walk (🦮)
