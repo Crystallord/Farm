@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1419'; // set by bump.sh on every push
+const BOT_VER = '03.12.1423'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4601,7 +4601,7 @@ function mailRoll(st, id, h, q) {
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
 const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 10, max: 3 };
-const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
+const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
   { id: 'gifts', icon: '🎁', name: 'Подарунки під ялинкою', snow: 30, kind: 'dbl', slot: 'gifts' },
@@ -4618,16 +4618,17 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 a walk); look — a winter 
   { id: 'snowman', icon: '⛄', name: 'Сніговик', snow: 90, kind: 'hung', slot: 'snowman' },
   { id: 'roof', icon: '❄️', name: 'Сніг на даху', snow: 95, kind: 'hung' },
 ];
-const XM_FX = { orn: '+1 💎 за кожну прогулянку', look: '+3 💛', hung: '−5% голоду', dbl: '+5% шанс подвійної знахідки' };
+const XM_FX = { orn: '+1 💎 до скрині маршруту', look: '+3 💛', hung: '−5% голоду', dbl: '+10% шанс подвоїти 💎 скрині' }; // 3.12: once a day (the chest), not every walk
+function xmFx(i) { return i.kind === 'look' && i.act === 'walk' ? '+1 💛 за кожну зупинку маршруту' : XM_FX[i.kind]; }
 function XMAS_ON() { if (SANDBOX) return true; const md = Utilities.formatDate(new Date(), 'Europe/Kiev', 'MM-dd'); return md >= '12-01' || md <= '01-07'; }
 function xmAvail(h, i) { return i.kind !== 'look' || !!h.open['pet:' + i.slot]; } // a winter look needs the item itself (puzzles first)
 function xmOf(h) { return h.xmas = h.xmas || { snow: 0, own: {} }; }
-function xmasCare(h, act) { const o = (h.xmas || {}).own || {}; return XMAS.filter(function (x) { return x.kind === 'look' && x.act === act && o[x.id]; }).length * 3; }
+function xmasCare(h, act) { const o = (h.xmas || {}).own || {}; return XMAS.filter(function (x) { return x.kind === 'look' && x.act === act && o[x.id]; }).length * (act === 'walk' ? 1 : 3); } // the winter rug: +1 a stop (walks are many)
 function xmasFx(h) { const o = (h.xmas || {}).own || {}, n = function (k) { return XMAS.filter(function (x) { return x.kind === k && o[x.id]; }).length; };
-  return { gem: n('orn'), dbl: 5 * n('dbl'), hung: n('hung'), set: XMAS.every(function (x) { return o[x.id]; }),
+  return { gem: n('orn'), dbl: 10 * n('dbl'), hung: n('hung'), set: XMAS.every(function (x) { return o[x.id]; }),
     chSnow: 2 * n('orn') + n('look'), chGem: n('dbl') + n('hung') }; } // while charging (the event only): ornaments +2 ❄️, winter looks +1 ❄️, furniture +1 💎
 function xSync(st, id) { const pe = petOf(st, id), h = (st.house || {})[id]; if (petOk(pe)) pe.leash = leashN(st, String(id), dayKey(Date.now(), st.cfg)); if (!petOk(pe) || !h) return; const f = xmasFx(h); pe.x = { gem: f.gem, dbl: f.dbl, hung: f.hung, set: f.set }; }
-function scarfRoll() { const r = Math.random(); return r < 0.7 ? 1 : r < 0.9 ? 2 : 3; } // 🧣 +1–3 💎 a walk (70/20/10, not shown)
+function scarfRoll() { const r = Math.random(); return r < 0.7 ? 1 : r < 0.9 ? 2 : 3; } // 🧣 +1–3 💎 to the chest (70/20/10, not shown)
 function xmMoodLeft(h) { const t = (h.xmas || {}).moodAt || 0; return Math.max(0, t + XM_MIN * 60000 - Date.now()); }
 function xmasMood(st, id, h) { // the pet sings by the tree: 10 minutes for the family to come and charge it
   const x = xmOf(h); x.moodAt = Date.now(); x.chargedBy = {};
@@ -4644,7 +4645,7 @@ function xmasView(st, id, h) {
     chargedToday: x.chDay === day, ex: { gems: XM_EX.gems, snow: XM_EX.snow, n: x.exDay === day ? x.exN || 1 : 0, max: XM_EX.max, done: x.exDay === day && (x.exN || 1) >= XM_EX.max }, choco: chocoOn(st, id),
     orn: XMAS.filter(function (i) { return i.kind === 'orn' && o[i.id]; }).map(function (i) { return i.id; }), roof: !!o.roof,
     fx: f, set: f.set, guests: Object.keys(x.chargedBy || {}).length,
-    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: XM_FX[i.kind], own: !!o[i.id], slot: i.slot || '', avail: xmAvail(h, i) }; }) };
+    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: xmFx(i), own: !!o[i.id], slot: i.slot || '', avail: xmAvail(h, i) }; }) };
 }
 function xmasOp(st, id, h, op, a, q) {
   const x = xmOf(h), day = dayKey(Date.now(), st.cfg), inv0 = inv(st, id);
@@ -4687,8 +4688,8 @@ function xmasOp(st, id, h, op, a, q) {
     x.snow -= it.snow; x.own[it.id] = 1;
     if (it.kind === 'look') h.own['pet:' + it.slot + ':w1'] = 1;
     else if (it.slot) { h.open['pet:' + it.slot] = 'v1'; h.newKey = 'pet:' + it.slot; h.newAt = Date.now(); }
-    xSync(st, id); q.out.push('🎉 ' + it.icon + ' ' + it.name + '! ' + XM_FX[it.kind]);
-    if (xmasFx(h).set) { h.pc++; h.n++; q.out.push('🧣 Уся колекція! Шарф: +1 прогулянка на день і +1–3 💎 за кожну. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + ' прикрас' + ((st.people[id] || {}).female ? 'ила' : 'ив') + ' будку до Різдва повністю! 🎄'); }
+    xSync(st, id); q.out.push('🎉 ' + it.icon + ' ' + it.name + '! ' + xmFx(it));
+    if (xmasFx(h).set) { h.pc++; h.n++; q.out.push('🧣 Уся колекція! Шарф: +1 зупинка на маршруті щодня і +1–3 💎 до скрині. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + ' прикрас' + ((st.people[id] || {}).female ? 'ила' : 'ив') + ' будку до Різдва повністю! 🎄'); }
     return;
   }
 }
@@ -4767,7 +4768,7 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
 function walkParts(st, id, pe, h, now) {
   const g = pe.gear || {}, body = PET_TREE.body.items.filter(function (x) { return x.id === g.body; })[0], out = [['база', 3]];
   out.push(body && body.plus ? [body.icon + ' ' + body.name, body.plus] : ['🧥 одяг на тіло', 0, 5]);
-  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === 'walk' && (o[x.id] || XMAS_ON())) out.push(o[x.id] ? [x.icon + ' ' + x.name, 3] : [x.icon + ' ' + x.name, 0, 3]); });
+  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === 'walk' && (o[x.id] || XMAS_ON())) out.push(o[x.id] ? [x.icon + ' ' + x.name, 1] : [x.icon + ' ' + x.name, 0, 1]); });
   out.push(huntOn(st, id, now) ? ['🐾 Разом на полювання', HUNT_CARE] : ['🐾 Разом на полювання', 0, HUNT_CARE]);
   return out;
 }
@@ -4778,7 +4779,7 @@ function petView(st, id, h, now) {
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
     walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
-    route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
+    route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)) + ((pe.x || {}).gem || 0), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
     leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
 function petWalk(st, id, now, stop) { // stop: the route stop, or null for an extra walk (🦮)
@@ -4790,17 +4791,16 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   let care = g.plus + xmasCare(h, 'walk') + (hunt ? HUNT_CARE : 0), food = 0, gems = 0;
   care += 3; // every walk: 💛 +3 (3.12: no food)
   if (stop && stop.t === 'r') gems += stop.g || 1 + (Math.random() < 0.5 ? 1 : 0); // a rare crop: 💎 +1–2
-  const scarf = xx.set ? scarfRoll() : 0; gems += (xx.gem || 0) + scarf; // 🎄 the Christmas bonuses, every walk
   const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = gems > 0 && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
   if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, care);
   const M = routeMain(r), left = M.filter(function (s) { return !s.done; }).length, n = M.length;
   out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.lsh ? (stop.src === 'gear' ? ' · від взуття 👟' : ' · зупинка з поводка 🦮') : stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
-  out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 +' + scarf + ')' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
+  out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
   if (stop && !stop.bonus && !stop.lsh && !left && !r.chest) { // 🎁 the whole route
-    r.chest = now; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)); const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2;
+    r.chest = now; const scarf = xx.set ? scarfRoll() : 0; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)) + (xx.gem || 0) + scarf; const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2; // 🎄 ornaments +1 each, 🧣 +1–3: once a day, in the chest
     x.gems = money(x.gems + cg); if (houseOn()) { h.pc++; h.n++; }
-    out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
+    out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (xx.gem || scarf ? ' (🎄 +' + ((xx.gem || 0) + scarf) + ')' : '') + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
     if (st.group) sayK(st, 'route:' + id, '🗺️ ' + esc(nameOf(st, id)) + ' і ' + esc(pe.name) + ' пройшли весь маршрут дня! 🎁');
   }
   const need = WALK_LAPS[l - 1];
