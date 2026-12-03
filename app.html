@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0308';
+const APP_VER='03.12.0311';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1941,7 +1941,7 @@ function walkSheet(){const P=S.house.pet2,R=P.route;if(!R)return;const pf2=(m,f)
   ${rMain(R).slice().reverse().map(rstop).join('')}<div class="rt-start">🐾 старт · збирай у будь-якому порядку</div></div>
   ${R.stops.filter(x=>x.bonus).map(rstop).join('')}
   ${R.extraMax?`<p class="cdp" style="text-align:center">🦮 Позапланові прогулянки (будь-яка культура): <b>${R.extra} з ${R.extraMax}</b></p>`:''}
-  ${P.leashPrice?`<button class="wpay" id="wleash" ${S.me.gems<P.leashPrice?'disabled':''}>🦮 Поводок: +1 прогулянка з будь-якої культури · <b>${P.leashPrice} 💎</b></button>`:''}
+  ${P.leashPrice&&d>=n&&R.extra>=R.extraMax?`<button class="wpay" id="wleash" ${S.me.gems<P.leashPrice?'disabled':''}>🦮 Поводок: +1 прогулянка з будь-якої культури · <b>${P.leashPrice} 💎</b></button>`:''}
   <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  if($('wleash'))$('wleash').onclick=async()=>{hap('medium');const r=await act('boost',{key:'leash'});if(r&&r.ok!==false){unsheet();setTimeout(()=>walkSheet(),350)}};
  $('sheet').querySelectorAll('[data-rh]').forEach(b=>b.onclick=async()=>{const k=b.dataset.rh;
