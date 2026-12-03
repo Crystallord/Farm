@@ -486,7 +486,7 @@ function cPrizeText(pz, val) {
   if (pz.t === 'crown') return '👑 Корона на ' + pz.days + ' днів';
   if (pz.t === 'ice') return '🍦 морозиво';
   if (pz.t === 'piece') return '🧩 шматочок пазла';
-  if (pz.t === 'disc') return '🏷 −' + pz.n + ' 💎 на ' + pz.k + ' наступні покупки в крамниці';
+  if (pz.t === 'disc') return '🏷 −' + pz.n + ' 💎 на ' + pz.k + ' покупки в крамниці';
   if (pz.t === 'bone') return '🦴 кісточка з м’ясом';
   if (pz.t === 'care') return '💛 +' + pz.n + ' турботи';
   if (pz.t === 'snow') return '❄️ +' + pz.n + ' сніжинок';
@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0243'; // set by bump.sh on every push
+const BOT_VER = '03.12.0249'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
