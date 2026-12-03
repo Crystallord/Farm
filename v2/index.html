@@ -899,7 +899,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.2136';
+const APP_VER='03.12.2143';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1276,7 +1276,7 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
   <div class="fd-row fd-k"><span>🐷 скарбничка ${F.keep}% · ${fmt(F.today.keep)} ₴</span><span>акціонерам ${fmt(F.today.div)} ₴</span></div>
   <div class="fd-k" style="margin-top:6px">Фонд бере ${F.fee}% з кожного збору на землі ферми</div></div>
  <div class="card"><div class="fd-row"><b>📦 Мої пачки акцій</b><small class="fd-k">${free?`${fmt(free)} можна продати`:''}</small></div>
-  ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>📦</span><div><b>${fmt(l.n)} акцій</b><small>${l.at?'куплено '+D(l.at):'земля засновника'}</small>${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}</div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k">Ще немає — купи перші акції</div>'}
+  ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>📦</span><div><b>${fmt(l.n)} акцій</b><small>${l.at?'куплено '+D(l.at):'земля з самого початку'}</small>${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}</div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k">Ще немає — купи перші акції</div>'}
   <div class="fd-btns"><button class="do" id="fd-buy">📈 Купити акції</button><button class="fd-sell" id="fd-sell">💰 Продати</button></div>
   <div class="fd-k" style="text-align:center;margin-top:6px">Кожна куплена акція — ще й 💎 +1 · працює ${F.lockDays} днів, потім можна продати за 1 ₴</div></div>
  <div class="card"><div class="fd-row"><b>🐷 Скарбничка фонду</b><b>${fmt(F.bank)} ₴</b></div><div class="fd-k">звідси фонд викуповує акції</div>
