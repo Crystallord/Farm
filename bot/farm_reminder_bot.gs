@@ -526,7 +526,7 @@ function contestVal(st, cid, u, day) {
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
   leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 прогулянка сьогодні: будь-яка культура поза маршрутом. Кожен наступний за день +4 💎' },
-  hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +5 💛' },
+  hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +2 💛' },
   easy: { icon: '😴', label: 'Узаконити лінощі', price: 12, step: 1, max: 3, desc: '' },
   shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 20, step: 1, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
   choco: { icon: '☕', label: 'Гарячий шоколад', price: 8, step: 1, xmas: 1, desc: '24 год: ❄️ ×2 за заряджання ялинок — твоїх і чужих' },
@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1029'; // set by bump.sh on every push
+const BOT_VER = '03.12.1342'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4779,7 +4779,7 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   huntAlong(st, id, now, out);
   return { ok: true, text: out.join('\n') };
 }
-const HUNT_CARE = 5;
+const HUNT_CARE = 5, HUNT_ALONG_CARE = 2; // own walk +5 💛; a pet that joins someone else's walk +2 (less than an own walk)
 function huntAlong(st, id, now, out) { // 🐾 «Разом на полювання!»: other pets with the boost join the walk — ½ paw and 💛 +5 each
   const day = dayKey(now, st.cfg);
   Object.keys(st.boosts || {}).forEach(function (u) {
@@ -4787,8 +4787,8 @@ function huntAlong(st, id, now, out) { // 🐾 «Разом на полюван�
     petTick(st, pe, now); const l = pe.lvl || 1;
     pe.laps = (pe.laps || 0) + 0.5; pe.lapsAll = (pe.lapsAll || 0) + 0.5;
     if (!pe.hunt || pe.hunt.day !== day) pe.hunt = { day: day, n: 0 }; pe.hunt.n++;
-    const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { care: HUNT_CARE });
-    out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_CARE);
+    const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { care: HUNT_ALONG_CARE });
+    out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_ALONG_CARE);
     const need = WALK_LAPS[l - 1];
     if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
   });
