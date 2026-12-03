@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1349'; // set by bump.sh on every push
+const BOT_VER = '03.12.1356'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4545,6 +4545,17 @@ function careVal(h, a) {
   const has = A.boost.filter(function (k) { return h.open[k]; }).length;
   return A.base + 5 * has + (A.boost.length && has === A.boost.length ? 5 : 0) + xmasCare(h, a);
 }
+// 💛 where an activity's points come from, for the care panel: [[text, pts], …]; pts 0 = not owned yet (a hint)
+const CARE_NAMES = { 'pet:rug': '🟢 Килимок', 'pet:lamp': '💡 Лампа', 'pet:treats': '🍪 Смаколики', 'pet:stand': '🪵 Підставка' };
+function careParts(h, a, base) {
+  const out = [['база', base]], A = CARE_ACTS[a];
+  if (A) { const real = A.boost.filter(houseHas), has = A.boost.filter(function (k) { return h.open[k]; });
+    real.forEach(function (k) { out.push([CARE_NAMES[k] || k, h.open[k] ? 5 : 0]); }); // 0 = not bought yet
+    if (real.length && real.length === A.boost.length) out.push(['✨ повний набір', has.length === A.boost.length ? 5 : 0]); }
+  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === a && o[x.id]) out.push([x.icon + ' ' + x.name, 3]); });
+  return out;
+}
+function houseHas(k) { return HOUSE.some(function (r) { return (r.slots || []).some(function (sl) { return 'pet:' + sl.id === k; }); }); } // the item exists in the catalog
 function careAdd(h, pts, q) { // returns pieces gained
   const c = h.care; c.xp += pts; c.all = (c.all || 0) + pts; c.pts = (c.pts || 0) + pts; let up = 0;
   while (c.xp >= CARE_NEED) { c.xp -= CARE_NEED; c.lvl++; h.pc++; h.n++; up++; }
@@ -4553,8 +4564,8 @@ function careAdd(h, pts, q) { // returns pieces gained
 }
 function careView(h, day) {
   const c = careOf(h, day), acts = {};
-  Object.keys(CARE_ACTS).forEach(function (a) { const v = careVal(h, a); if (v) acts[a] = { pts: v, done: !!c.done[a] }; });
-  if (h.open['pet:tree'] && XMAS_ON()) acts.mood = { pts: XM_MOOD + xmasCare(h, 'mood'), done: !!c.done.mood };
+  Object.keys(CARE_ACTS).forEach(function (a) { const v = careVal(h, a); if (v) acts[a] = { pts: v, done: !!c.done[a], parts: careParts(h, a, CARE_ACTS[a].base) }; });
+  if (h.open['pet:tree'] && XMAS_ON()) acts.mood = { pts: XM_MOOD + xmasCare(h, 'mood'), done: !!c.done.mood, parts: careParts(h, 'mood', XM_MOOD) };
   return { xp: c.xp, lvl: c.lvl, need: CARE_NEED, pet: { pts: CARE_PET, done: !!c.done.pet }, acts: acts, gave: c.gave, gaveTo: c.gaveTo || {}, giveMax: BONES_DAY, givePts: CARE_GIVE, visited: c.visited, visitPts: CARE_VISIT, bones: h.bones || 0 };
 }
 // 📮 MAILBOX: only for bones from the family; every MAIL_H hours a parcel: 🧩 20% · paid colour 30% · 💎 45% · a real treat 5% (paid from the piggy bank)
