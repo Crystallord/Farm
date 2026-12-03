@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1418'; // set by bump.sh on every push
+const BOT_VER = '03.12.1419'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4337,6 +4337,8 @@ function appApi(e) {
       else if (body.action === 'ivtake') {
         const w = money((st.invWallet || {})[id] || 0);
         if (w <= 0) q.out.push('Поки нічого забирати');
+        else if (a.cur === 'gem') { const g = money(w * (st.cfg.gemPerUah || 1)); st.invWallet[id] = 0; const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g + ' кристалів');
+          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + g + ' 💎! 🌱'); checkAch(st, id); }
         else { st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); q.out.push('💰 +' + w + ' грн на баланс');
           sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + grn(w) + '! 🌱'); checkAch(st, id); }
       }

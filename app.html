@@ -299,7 +299,7 @@ body{padding-bottom:96px}
 .ap{display:flex;align-items:center;gap:8px;padding:7px 0}.ap+.ap{border-top:1px solid #f3e9dc}
 .ap .tx{flex:1;font-size:13px;font-weight:800}.ap .tx small{display:block;color:var(--mute);font-size:11.5px}
 .ap button{border:0;border-radius:11px;width:38px;height:36px;font-size:17px;cursor:pointer;background:#e9ffef}.ap button.no{background:#ffece4}
-.take{margin-top:12px;width:100%;border:0;border-radius:16px;padding:12px;font:900 15px Nunito,sans-serif;color:#0f4a33;background:#b9ffd6;box-shadow:0 4px 0 #6fd59b;cursor:pointer}
+.take.iv-gem{background:#e9e2ff;color:#4b2fb0;box-shadow:0 4px 0 #b6a6f0;margin-top:8px}.take{margin-top:12px;width:100%;border:0;border-radius:16px;padding:12px;font:900 15px Nunito,sans-serif;color:#0f4a33;background:#b9ffd6;box-shadow:0 4px 0 #6fd59b;cursor:pointer}
 .tile{cursor:pointer}.tile .go{font-size:11.5px;font-weight:900;color:#1d8a45;margin-top:2px}
 .shade{position:fixed;inset:0;background:rgba(40,25,10,.45);z-index:90;display:none;align-items:flex-end}
 .shade.on{display:flex;animation:fadein .2s}@keyframes fadein{from{opacity:0}}
@@ -830,7 +830,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
     <div class="ich"><div class="ichh"><span>📈 На місяць, ₴ <small>як росте з кожною ділянкою</small></span><span class="dl" id="idl"></span></div><div id="iline"></div></div>
     <div class="dlab" id="idays"></div>
     <div class="ich" id="ilnw" style="display:none"><div class="ichh"><span>🎯 Інвестиції в нормі, % <small>скільки твоєї норми щодня заробляють інвестиції</small></span></div><div class="bars" id="ilnb"></div></div>
-    <button class="take" id="itake" style="display:none"></button></div>
+    <button class="take" id="itake" style="display:none"></button><button class="take iv-gem" id="itakeg" style="display:none"></button></div>
   <div id="offs"></div>
   <div class="sect"><b>Мої ділянки</b><small id="icnt"></small></div>
   <div class="tiles" id="tiles"></div>
@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.1418';
+const APP_VER='03.12.1419';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1278,7 +1278,8 @@ function renderInvest(){const I=S.invest,mine=I.plots.filter(p=>p.share>0);
   <div class="dd">${fmt(o.raised)} / ${fmt(o.price)} ₴ · ${Math.round(k*100)}%</div><div class="mo">+${fmt(Math.round(o.dayAll*30))} <small>₴/міс усім</small></div>${o.my?`<div class="dd">твій внесок ${fmt(o.my)} ₴</div>`:''}<div class="go" style="color:#b35a00">Вкласти ›</div></div>`}).join('')+'</div>':'';
  $('tiles').querySelectorAll('.tile').forEach((el,i)=>el.onclick=()=>plotSheet(mine[i]));
  $('offs').querySelectorAll('.tile').forEach(el=>el.onclick=()=>offerSheet(I.offers.find(o=>o.id===el.dataset.o)));
- const tk=$('itake');tk.style.display=I.wallet>0?'':'none';tk.textContent=`💰 Забрати ${fmt(I.wallet)} ₴ на баланс`;tk.onclick=ivtake}
+ const tk=$('itake');tk.style.display=I.wallet>0?'':'none';tk.textContent=`💰 Забрати ${fmt(I.wallet)} ₴ на баланс`;tk.onclick=()=>ivtake('uah');
+ const tg=$('itakeg');tg.style.display=I.wallet>0?'':'none';tg.textContent=`💎 Або ${fmt(+(I.wallet*(S.me.gemPerUah||1)).toFixed(2))} кристалів`;tg.onclick=()=>ivtake('gem')}
 function tickInvest(){if(!S||!S.invest||!$('v_inv').classList.contains('on'))return;const n=new Date(),sec=(n-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/1000;
  const v=S.invest.daily*sec/86400,s=v.toFixed(5).split('.');$('ti').textContent=(+s[0]).toLocaleString('uk-UA');$('td').textContent=','+s[1];requestAnimationFrame(tickInvest)}
 // ===================== me: stats + inventory
@@ -1422,7 +1423,7 @@ function offerSheet(o){const I=S.invest,left=Math.max(0,o.price-o.raised),bal=I.
   $('pl').oninput=e=>{v=+e.target.value;sh()};$('pl').onchange=()=>hap('light');
   $('plgo').onclick=async()=>{hap('heavy');const r=await act('pledge',{oid:o.id,amt:String(v)});if(r&&r.ok){confetti();const n=S.invest.offers.find(x=>x.id===o.id);if(n)offerSheet(n);else unsheet()}}}
  if($('back'))$('back').onclick=async()=>{if(!(await confirmTG(`Повернути ${fmt(o.my)} ₴ на баланс?`)))return;const r=await act('pledge',{oid:o.id,amt:'back'});if(r&&r.ok)unsheet()}}
-async function ivtake(){if(busy)return;hap('heavy');fly($('itake'),$('itake'),'₴',5);const r=await act('ivtake');if(r&&r.ok)confetti()}
+async function ivtake(cur){if(busy)return;hap('heavy');const g=cur==='gem',b=$(g?'itakeg':'itake');fly(b,g?$('gem'):b,g?'💎':'₴',5);const r=await act('ivtake',{cur});if(r&&r.ok)confetti()}
 // ===================== 🔁 trades
 function trLine(items){return items.length?items.map(i=>`${i.icon} ${i.pct!=null?i.pct+'% (≈'+fmt(i.worth)+' ₴)':fmt(i.n)}${i.unit==='грн'?' ₴':i.unit==='💎'?' 💎':''}`).join(' + '):'нічого'}
 function renderTrades(){const T=S.trades||[];$('trn').textContent=T.length?T.length+' '+plural(T.length,['угода','угоди','угод']):'';
@@ -2401,7 +2402,7 @@ function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
  if(a==='tree'){const W=D.winter;if(x.op==='up'&&W.snow>=W.up){W.snow-=W.up;W.lvl++;W.up=[0,400,650,900,1150,1400,1700,2000,2300,2600][W.lvl]||0;t='🎄 Рівень '+W.lvl}if(x.op==='snowBuy'){D.me.gems-=x.gems;W.snow+=x.gems*10;t='❄️ +'+x.gems*10}if(x.op==='gift'){W.gifts--;res={gift:Math.random()<.3?{icon:'☃️',text:'Зимовий стиль: аватар ☃️',rare:true}:{icon:'❄️',text:'+120 сніжинок',rare:false}}}if(x.op==='buy'){W.lvl=1;t='🎄'}}
  if(a==='claim'){const n=x.key==='all'?D.my.claim.length:1;D.me.gems+=n;D.my.claim=x.key==='all'?[]:D.my.claim.filter(c=>c.key!==x.key);t='🏅 +'+n+' 💎'}
  if(a==='pledge'){const o=D.invest.offers.find(o=>o.id===x.oid),v=x.amt==='all'?D.invest.balance:+x.amt;o.raised+=v;o.my+=v;D.invest.balance-=v;D.me.balance-=v;t='💼 +'+v+' грн'}
- if(a==='ivtake'){D.me.balance+=D.invest.wallet;t='💰 +'+D.invest.wallet;D.invest.wallet=0}
+ if(a==='ivtake'){if(x.cur==='gem'){D.me.gems+=D.invest.wallet;t='💎 +'+D.invest.wallet}else{D.me.balance+=D.invest.wallet;t='💰 +'+D.invest.wallet}D.invest.wallet=0}
  if(a==='food'){D.me.gems-=x.pack?D.shop.food.pack:D.shop.food.price;D.inv.food+=x.pack?12:1;t='🍖 +'+(x.pack?12:1)}
  return new Promise(r=>setTimeout(()=>r({ok:true,toast:t,res,state:JSON.parse(JSON.stringify(D))}),350))}
 // ===================== start
