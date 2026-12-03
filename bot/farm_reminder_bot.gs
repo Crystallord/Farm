@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1423'; // set by bump.sh on every push
+const BOT_VER = '03.12.1429'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4299,7 +4299,7 @@ function appApi(e) {
       else if (body.action === 'gemx') gemExchange(st, user, String(a.n), q, noop, true);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
-      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now);
+      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
       else if (body.action === 'task') { const t = taskDef(String(a.id)); if (!t) q.out.push('Такого завдання немає'); else doTask(st, user, String(a.id), id, q, noop, a); }
       else if (body.action === 'item') { // 🎒 use something from the inventory
         const w = String(a.what || '');
@@ -4360,14 +4360,15 @@ function appApi(e) {
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
-function appHarvest(st, user, k, crop, q, now) {
+const DARU_PAY = 1.14; // 🪱 a worms harvest done in Daru form pays +14%
+function appHarvest(st, user, k, crop, q, now, daru) {
   if (!KINDS[k] || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now);
   st._cut = 0; st._early = 0; st._hgem = 0;
   if (crop) st._crop = crop;
   const rc = routeCrops(st, [k], crop, now); // before the credit: the first seedbed harvest of the day is the night crop
   let r = 0, gems = 0;
-  try { r = KINDS[k].reward(hcfg(st, k, now)); gems = credit(st, user, k, r, now); } finally { delete st._crop; }
+  try { r = KINDS[k].reward(hcfg(st, k, now)); if (daru && k === 'plots') r = money(r * DARU_PAY); gems = credit(st, user, k, r, now); } finally { delete st._crop; } // 🐾 worms on Oleksa in Daru form: +14%
   startTimer(st, k, KINDS[k].cycle(st.cfg));
   const saved = st._cut || 0, early = st._early || 0, hgem = st._hgem || 0; delete st._cut; delete st._early; delete st._hgem;
   const reward = money(r - saved);
@@ -4378,7 +4379,7 @@ function appHarvest(st, user, k, crop, q, now) {
   closeReminder(st, k);
   if (shared) { const o = k === 'beds' ? 'plots' : 'beds'; delete st.open[o]; postReminder(st, o); }
   armNag(st, st.cfg.nagAfter);
-  const what = crop ? 'грядки (' + CROPS[crop].label + ')' : k === 'beds' ? 'грядки' : KINDS.plots.title(st.cfg).replace(/^\S+ /, '').toLowerCase();
+  const what = crop ? 'грядки (' + CROPS[crop].label + ')' : k === 'beds' ? 'грядки' : KINDS.plots.title(st.cfg).replace(/^\S+ /, '').toLowerCase() + (daru && k === 'plots' ? ' у дару 🐾 (+14%)' : '');
   sayK(st, 'harvest', '✅ ' + esc(p.name) + ' ' + verb(p, 'зібрав', 'зібрала') + ' ' + what + ' о ' + hhmm(now) + ' (+' + (st._hpay ? st._hpay + ' ' + GEM : grn(reward)) + ') 📱' +
     (normHit ? '\n🎯 ' + esc(p.name) + ': норму на сьогодні виконано!' + streakNow(st, user.id, now) : '') +
     (gems ? '\n' + GEM + ' ' + esc(p.name) + ': +' + gems + ' ' + GEM + ' за заробіток понад норму' : '') + (hgem ? '\n' + GEM + ' +' + hgem + ' за збір' : '') +

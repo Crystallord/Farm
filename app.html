@@ -299,7 +299,8 @@ body{padding-bottom:96px}
 .ap{display:flex;align-items:center;gap:8px;padding:7px 0}.ap+.ap{border-top:1px solid #f3e9dc}
 .ap .tx{flex:1;font-size:13px;font-weight:800}.ap .tx small{display:block;color:var(--mute);font-size:11.5px}
 .ap button{border:0;border-radius:11px;width:38px;height:36px;font-size:17px;cursor:pointer;background:#e9ffef}.ap button.no{background:#ffece4}
-.take.iv-gem{background:#e9e2ff;color:#4b2fb0;box-shadow:0 4px 0 #b6a6f0;margin-top:8px}.take{margin-top:12px;width:100%;border:0;border-radius:16px;padding:12px;font:900 15px Nunito,sans-serif;color:#0f4a33;background:#b9ffd6;box-shadow:0 4px 0 #6fd59b;cursor:pointer}
+.take.iv-gem{background:#e9e2ff;color:#4b2fb0;box-shadow:0 4px 0 #b6a6f0;margin-top:8px}.dr-pick{display:flex;gap:8px;margin:12px 0}.dr-pick button{flex:1;border:0;border-radius:16px;padding:14px 8px;font:900 15px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.dr-pick small{font-size:12px;font-weight:800;opacity:.8}.dr-yes{background:#2fb45c;color:#fff;box-shadow:0 4px 0 #1f7a3f}.dr-no{background:#f3ece2;color:var(--ink);box-shadow:0 4px 0 #e0d2bf}
+.take{margin-top:12px;width:100%;border:0;border-radius:16px;padding:12px;font:900 15px Nunito,sans-serif;color:#0f4a33;background:#b9ffd6;box-shadow:0 4px 0 #6fd59b;cursor:pointer}
 .tile{cursor:pointer}.tile .go{font-size:11.5px;font-weight:900;color:#1d8a45;margin-top:2px}
 .shade{position:fixed;inset:0;background:rgba(40,25,10,.45);z-index:90;display:none;align-items:flex-end}
 .shade.on{display:flex;animation:fadein .2s}@keyframes fadein{from{opacity:0}}
@@ -896,7 +897,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.1423';
+const APP_VER='03.12.1429';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1035,15 +1036,22 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
  for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=async()=>{if(!(await confirmTG(`Зарахувати збір ${o.name}? ${harvTxt(o)} · таймер «Грядки» почнеться заново`)))return;harvest(Object.assign({},o,{kind:'beds',crop:o.id}),el,true)};
   el.onpointerenter=()=>preview(o.uah);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(o.uah)}}
 const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
+// 🪱 worms: harvested on Oleksa in Daru form → +14% (just pay honestly, no pet strings)
+function daruAsk(c){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
+ sheet(`<h3 style="text-align:center">🪱 Збирав${S.me.female?'ла':''} на Oleksa у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — платимо +14%</p>
+  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah*1.14).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
+ $('dry').onclick=()=>{fin('yes');unsheet()};$('drn').onclick=()=>{fin('no');unsheet()};$('drx').onclick=()=>{fin(null);unsheet()};
+ const t=setInterval(()=>{if(!$('shade').classList.contains('on')){clearInterval(t);fin(null)}},400)})}
 async function harvest(c,el,once){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
+ let daru=false;if(!once&&c.id==='plots'){const a=await daruAsk(c);if(!a)return;daru=a==='yes';if(daru)c=Object.assign({},c,{uah:+(c.uah*1.14).toFixed(2)})}
  hap('heavy');const before=S.me.done,norm=S.me.norm;
  plus(el,harvTxt(c));
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
    if(resp.state){apply(resp.state);hap('medium');bump($('uah'));if(before<norm&&resp.state.me.done>=norm)celebrate()}};
  fly(el,$('rb'),'🪙',6,finish);if(S.me.harvGem)fly(el,$('gem'),'💎',6);else{fly(el,$('uah'),'₴',4);if(c.gem)fly(el,$('gem'),'💎',3)}
- resp=await act('harvest',once?{kind:'beds',crop:c.crop}:{kind:c.id});
+ resp=await act('harvest',once?{kind:'beds',crop:c.crop}:daru?{kind:c.id,daru:true}:{kind:c.id});
  if(!resp||resp.error){render();return}
  landed++;finish();landed--; // response may come after the coins landed
  if(resp.res&&resp.res.view)setTimeout(()=>botView(resp.res.view),900)
@@ -1945,7 +1953,7 @@ function walkSheet(){const P=S.house.pet2,R=P.route;if(!R)return;const pf2=(m,f)
   <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  if($('wleash'))$('wleash').onclick=async()=>{hap('medium');const r=await act('boost',{key:'leash'});if(r&&r.ok!==false){unsheet();setTimeout(()=>walkSheet(),350)}};
  $('sheet').querySelectorAll('[data-rh]').forEach(b=>b.onclick=async()=>{const k=b.dataset.rh;
-  if(k==='worms'){const c=(S.farm.crops||[]).find(z=>z.id==='plots');if(!c)return;if(!(await confirmTG(`Зарахувати збір хробаків? ${harvTxt(c)}`)))return;unsheet();harvest(c,$('hwalkb')||b,false);return}
+  if(k==='worms'){const c=(S.farm.crops||[]).find(z=>z.id==='plots');if(!c)return;unsheet();setTimeout(()=>harvest(c,$('hwalkb')||b,false),350);return} // the Daru question is the confirmation
   const o=(S.farm.once||[]).find(z=>z.id===k);if(!o)return;if(!(await confirmTG(`Зарахувати збір ${o.name}? ${harvTxt(o)} · таймер «Грядки» почнеться заново`)))return;
   unsheet();harvest(Object.assign({},o,{kind:'beds',crop:o.id}),$('hwalkb')||b,true)})}
 function feedSheet(){const P=S.house.pet2;hap('light');
