@@ -1062,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1414'; // set by bump.sh on every push
+const BOT_VER = '03.12.1417'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4561,7 +4561,7 @@ function careParts(h, a, base) {
   if (A) { const real = A.boost.filter(houseHas), has = A.boost.filter(function (k) { return h.open[k]; });
     real.forEach(function (k) { out.push([CARE_NAMES[k] || k, h.open[k] ? 5 : 0]); }); // 0 = not bought yet
     if (real.length && real.length === A.boost.length) out.push(['✨ повний набір', has.length === A.boost.length ? 5 : 0]); }
-  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === a && o[x.id]) out.push([x.icon + ' ' + x.name, 3]); });
+  const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === a && (o[x.id] || XMAS_ON())) out.push(o[x.id] ? [x.icon + ' ' + x.name, 3] : [x.icon + ' ' + x.name, 0, 3]); }); // ❄️ a winter look: +3 (locked = can buy for ❄️)
   return out;
 }
 function houseHas(k) { return HOUSE.some(function (r) { return (r.slots || []).some(function (sl) { return 'pet:' + sl.id === k; }); }); } // the item exists in the catalog
@@ -4575,7 +4575,7 @@ function careView(h, day) {
   const c = careOf(h, day), acts = {};
   Object.keys(CARE_ACTS).forEach(function (a) { const v = careVal(h, a); if (v) acts[a] = { pts: v, done: !!c.done[a], parts: careParts(h, a, CARE_ACTS[a].base) }; });
   if (h.open['pet:tree'] && XMAS_ON()) acts.mood = { pts: XM_MOOD + xmasCare(h, 'mood'), done: !!c.done.mood, parts: careParts(h, 'mood', XM_MOOD) };
-  return { xp: c.xp, lvl: c.lvl, need: CARE_NEED, pet: { pts: CARE_PET, done: !!c.done.pet }, acts: acts, gave: c.gave, gaveTo: c.gaveTo || {}, giveMax: BONES_DAY, givePts: CARE_GIVE, visited: c.visited, visitPts: CARE_VISIT, bones: h.bones || 0 };
+  return { xp: c.xp, lvl: c.lvl, need: CARE_NEED, pet: { pts: CARE_PET, done: !!c.done.pet, parts: [['база', CARE_PET]] }, giveParts: [['за кісточку', CARE_GIVE]], visitParts: [['база', CARE_VISIT], ['🏠 тобі, коли гості приходять до тебе (до 2×)', CARE_HOSTED]], acts: acts, gave: c.gave, gaveTo: c.gaveTo || {}, giveMax: BONES_DAY, givePts: CARE_GIVE, visited: c.visited, visitPts: CARE_VISIT, bones: h.bones || 0 };
 }
 // 📮 MAILBOX: only for bones from the family; every MAIL_H hours a parcel: 🧩 20% · paid colour 30% · 💎 45% · a real treat 5% (paid from the piggy bank)
 const MAIL_H = 72;
