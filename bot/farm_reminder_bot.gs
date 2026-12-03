@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0227'; // set by bump.sh on every push
+const BOT_VER = '03.12.0235'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3704,21 +3704,44 @@ const ROUTE_TIERS = { s: ['azalea', 'narcissus', 'clover'], m: ['corn', 'mint', 
 const ROUTE_CHEST = [3, 3, 4, 5, 6, 7, 8, 9, 10, 12]; // 💎 in the chest by level
 const ROUTE_ICON = { azalea: '🌺', narcissus: '🌼', clover: '🍀', corn: '🌽', mint: '🌿', rosemary: '🌱', cactus: '🌵', turmeric: '🫚', chili: '🌶️' };
 function routeLen(l) { return l >= 7 ? { s: 2, m: 2, r: 1 } : l >= 3 ? { s: 2, m: 1, r: 1 } : { s: 1, m: 1, r: 1 }; }
+// 🪱 «любить хробаків»: worms + bundles are the big stop; small/medium crops around it (3.12)
+function routeLenW(l) { return l >= 7 ? { sm: 3, big: 2 } : l >= 3 ? { sm: 3, big: 1 } : { sm: 2, big: 1 }; }
+const ROUTE_X = { worms: { label: 'Хробаки', min: 90 } }; // route stops that are not seedbed crops
+const ROUTE_ICON_X = { worms: '🪱' };
+function rcrop(c) { return CROPS[c] || ROUTE_X[c]; }
+function ricon(c) { return ROUTE_ICON[c] || ROUTE_ICON_X[c] || ''; }
+// what the pet likes: set by hand, or from the last 7 days — worms/bundles ≥ 40% of the harvests → 'plots'
+function routePrefAuto(st, id, now) {
+  let pl = 0, all = 0; for (let i = 1; i <= 7; i++) { const r = (st.stats['d:' + dayKey(now - i * 86400000, st.cfg)] || {})[id], k = r && r.k || {};
+    Object.keys(k).forEach(function (x) { if (x === 'plots') pl += k[x]; if (x === 'plots' || x.indexOf('b_') === 0) all += k[x]; }); }
+  return all && pl / all >= 0.4 ? 'plots' : 'beds';
+}
+function routePref(st, id, now) { const pe = petOf(st, id); return pe && pe.routePref || routePrefAuto(st, id, now); }
 function routeOf(st, id, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null;
   const day = dayKey(now, st.cfg); let r = pe.route;
   if (!r || r.day !== day) {
-    const n = routeLen(pe.lvl || 1), stops = []; // seeded by person + day: the same route on every read, even unsaved
+    const stops = []; // seeded by person + day: the same route on every read, even unsaved
     let h = 2166136261; String(id + ':' + day).split('').forEach(function (ch) { h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; });
     const rnd = function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h = (h ^ (h >>> 16)) >>> 0; return h / 4294967296; };
-    ['s', 'm', 'r'].forEach(function (t) { const a = ROUTE_TIERS[t].slice();
-      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; }
-      a.slice(0, n[t]).forEach(function (c) { stops.push({ c: c, t: t, done: 0 }); }); });
-    stops.sort(function (a, b) { return CROPS[a.c].min - CROPS[b.c].min; });
-    r = pe.route = { day: day, stops: stops, extra: 0, chest: 0 };
+    const pick = function (pool, n) { const a = pool.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a.slice(0, n); };
+    const pref = routePref(st, id, now);
+    if (pref === 'plots') {
+      const n = routeLenW(pe.lvl || 1);
+      pick(ROUTE_TIERS.s.concat(ROUTE_TIERS.m), n.sm).forEach(function (c) { stops.push({ c: c, t: ROUTE_TIERS.s.indexOf(c) >= 0 ? 's' : 'm', done: 0 }); });
+      stops.push({ c: 'worms', t: 'r', done: 0 });
+      if (n.big > 1) { const c = pick(['worms', 'cactus', 'turmeric'], 1)[0]; stops.push({ c: c, t: 'r', done: 0 }); }
+    } else {
+      const n = routeLen(pe.lvl || 1);
+      ['s', 'm', 'r'].forEach(function (t) { pick(ROUTE_TIERS[t], n[t]).forEach(function (c) { stops.push({ c: c, t: t, done: 0 }); }); });
+      if (rnd() < 1 / 7) stops.push({ c: 'worms', t: 'r', done: 0, bonus: 1 }); // 🪱 now and then: a bonus, the chest does not need it
+    }
+    stops.sort(function (a, b) { return (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0) || rcrop(a.c).min - rcrop(b.c).min; });
+    r = pe.route = { day: day, pref: pref, stops: stops, extra: 0, chest: 0 };
   }
   return r;
 }
+function routeMain(r) { return r.stops.filter(function (s) { return !s.bonus; }); }
 // a Today card's corner: 'todo' (a stop of my route: a walk), 'done' (✓), 'leash' (off the route, an extra walk left), '' (nothing)
 function routeMark(st, id, crops, now) {
   const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return '';
@@ -3734,7 +3757,7 @@ function routeCrops(st, kinds, crop, now) {
   let out = [];
   kinds.forEach(function (k) {
     if (k === 'beds') { const c = hcfg(st, 'beds', now).bedCrop; out = out.concat(c === 'mr' ? ['mint', 'rosemary'] : c === 'tc' ? ['cactus', 'turmeric'] : [c]); }
-    if (k === 'plots' && farmCalc(st.cfg).bundles > 0) out.push(st.cfg.bundleCrop);
+    if (k === 'plots') { out.push('worms'); if (farmCalc(st.cfg).bundles > 0) out.push(st.cfg.bundleCrop); }
   });
   return out;
 }
@@ -4712,7 +4735,8 @@ function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bo
   return out;
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
-  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, icon: ROUTE_ICON[s.c], label: CROPS[s.c].label, min: CROPS[s.c].min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest }; }
+  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest,
+    pref: r.pref || 'beds', prefSet: pe.routePref || '', prefAuto: routePrefAuto(st, id, now) }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
@@ -4734,10 +4758,10 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = gems > 0 && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
   if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, care);
-  const left = r.stops.filter(function (s) { return !s.done; }).length, n = r.stops.length;
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? (ROUTE_ICON[stop.c] || '') + ' ' + CROPS[stop.c].label + ' · маршрут ' + (n - left) + '/' + n : '🦮 позапланова прогулянка'));
+  const M = routeMain(r), left = M.filter(function (s) { return !s.done; }).length, n = M.length;
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
   out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + (scarf ? ' (🧣 +' + scarf + ')' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
-  if (stop && !left && !r.chest) { // 🎁 the whole route
+  if (stop && !stop.bonus && !left && !r.chest) { // 🎁 the whole route
     r.chest = now; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)); const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2;
     x.gems = money(x.gems + cg); if (houseOn()) { h.pc++; h.n++; }
     out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
@@ -4786,6 +4810,9 @@ function houseState(st, id) {
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
   const id = String(user.id), h = houseOf(st, id), op = String(a.op || '');
+  if (op === 'routePref') { const pe = petOf(st, id); if (!petOk(pe)) return; const v = String(a.v || ''); pe.routePref = v === 'beds' || v === 'plots' ? v : '';
+    const fresh = !pe.route || !pe.route.stops.some(function (s) { return s.done; }); if (fresh) delete pe.route; // nothing walked yet: the new route today
+    q.out.push('🗺️ ' + (fresh ? 'Новий маршрут: ' : 'З завтра маршрут: ') + ((pe.routePref || routePrefAuto(st, id, Date.now())) === 'plots' ? '🪱 більше хробаків' : '🌱 грядки')); return; }
   if (op === 'test') { h.pc++; h.n++; h.last = dayKey(Date.now(), st.cfg); q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
   if (op === 'buyPiece') {
     const day = dayKey(Date.now(), st.cfg), nx = houseNext(h), x = inv(st, id);
