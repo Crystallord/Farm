@@ -83,8 +83,8 @@ const DEFAULTS = {
   races: true,         // the bot starts races by itself
   invWage: 50,         // investor plots: % of a harvest to whoever harvests, the rest to the owners
   iplots: [],          // investor plots (see the investments section)
-  taskGems: { daily: 5, dog: 1, quest: 5, neutral: 5, event: 5, restock: 10, flower: 3, alt: 50, gift: 1, nui: 1 },
-  wowFirst: 30, wowRepeat: 20, // 🐉 WoW Forever: a dungeon the first time / again
+  taskGems: { daily: 2, dog: 1, quest: 5, neutral: 5, event: 2, restock: 5, flower: 1, alt: 25, gift: 1, nui: 1 },
+  wowFirst: 15, wowRepeat: 10, // 🐉 WoW Forever: a dungeon the first time / again
   wowMaxLvl: 35,                // show dungeons that start at this level or lower // 💎 for the tasks in "Заробити кристали" (see TASKS)
   earlyHour: 12,       // 🌅 season: harvests before this hour give +1 💎
   raceMin: 2, raceMax: 4,  // a race lasts this many days (random in the range)
@@ -350,6 +350,8 @@ function loadState() {
       if (back && st.people[u]) inv(st, u).gems = money(inv(st, u).gems + back); });
     st.cfg.bw1201 = true;
   }
+  if (!st.cfg.task1203) { // 3.12: tasks that bring the farm no money — halved with 1 UAH = 1 💎
+    Object.assign(st.cfg.taskGems, { daily: 2, restock: 5, alt: 25, flower: 1, event: 2 }); st.cfg.wowFirst = 15; st.cfg.wowRepeat = 10; st.cfg.task1203 = true; }
   if (!st.cfg.eco1203) { // 3.12 economy: 1 💎 per 1 UAH of pay; cheaper looks and boosts; the day's goods −30%; boost prices start over
     st.cfg.gemPerUah = 1; const sp = st.cfg.shopPrices || {}; Object.keys(sp).forEach(function (k) { sp[k] = Math.round(sp[k] * 0.7); }); st.bpx = {}; st.cfg.eco1203 = true; }
   if (!st.cfg.gem1203) { st.cfg.harvestGem = 0; st.cfg.overMax = 0; st.cfg.gem1203 = true; } // 3.12: no more small bonus 💎 for a harvest / over the norm / the norm
@@ -1060,7 +1062,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.1342'; // set by bump.sh on every push
+const BOT_VER = '03.12.1349'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
