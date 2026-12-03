@@ -300,6 +300,7 @@ body{padding-bottom:96px}
 .ap .tx{flex:1;font-size:13px;font-weight:800}.ap .tx small{display:block;color:var(--mute);font-size:11.5px}
 .ap button{border:0;border-radius:11px;width:38px;height:36px;font-size:17px;cursor:pointer;background:#e9ffef}.ap button.no{background:#ffece4}
 .take.iv-gem{background:#e9e2ff;color:#4b2fb0;box-shadow:0 4px 0 #b6a6f0;margin-top:8px}.dr-pick{display:flex;gap:8px;margin:12px 0}.dr-pick button{flex:1;border:0;border-radius:16px;padding:14px 8px;font:900 15px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.dr-pick small{font-size:12px;font-weight:800;opacity:.8}.dr-yes{background:#2fb45c;color:#fff;box-shadow:0 4px 0 #1f7a3f}.dr-no{background:#f3ece2;color:var(--ink);box-shadow:0 4px 0 #e0d2bf}
+.fd-hero{background:#1f4d3a;color:#fff}.fd-hero .fd-k{color:#bfe6cf}.fd-k{font-size:12.5px;font-weight:800;color:var(--mute)}.fd-big{font-size:30px;font-weight:900;margin:2px 0}.fd-mid{font-size:20px;font-weight:900}.fd-row{display:flex;justify-content:space-between;align-items:center;gap:8px}.fd-pill{background:#e6f7ea;color:#1f7a3f;font-weight:900;font-size:12px;border-radius:10px;padding:3px 8px}.bars.fd-bars{height:46px;margin:10px 0 4px}.fd-bars i{flex:1;background:#7F77DD;border-radius:4px 4px 0 0;min-height:3px}.fd-split{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 4px;gap:2px}.fd-split i:first-child{background:#7F77DD}.fd-split i{background:#1D9E75}.fd-lot{display:flex;align-items:center;gap:10px;background:#f3ece2;border-radius:14px;padding:9px 12px;margin-top:8px}.fd-lot>span{font-size:24px}.fd-lot>div{flex:1;display:flex;flex-direction:column}.fd-lot small{font-size:11.5px;font-weight:800;color:var(--mute)}.fd-lot em{font-style:normal;font-size:11.5px;font-weight:900;color:var(--mute);text-align:right}.fd-lot.ok{background:#e6f7ea}.fd-lot.ok em{color:#2fb45c}.fd-prog{height:5px;border-radius:3px;background:#e2d6c6;margin-top:4px;overflow:hidden}.fd-prog i{display:block;height:100%;background:#7F77DD}.fd-btns{display:flex;gap:8px;margin-top:12px}.fd-btns .do{flex:1.3}.fd-btns .fd-sell{flex:1;margin:0;border:0;border-radius:16px;background:#f3ece2;color:var(--ink);font:900 15px Nunito,sans-serif;box-shadow:0 4px 0 #e0d2bf;cursor:pointer}.fd-row.fd-k span{white-space:nowrap}
 .take{margin-top:12px;width:100%;border:0;border-radius:16px;padding:12px;font:900 15px Nunito,sans-serif;color:#0f4a33;background:#b9ffd6;box-shadow:0 4px 0 #6fd59b;cursor:pointer}
 .tile{cursor:pointer}.tile .go{font-size:11.5px;font-weight:900;color:#1d8a45;margin-top:2px}
 .shade{position:fixed;inset:0;background:rgba(40,25,10,.45);z-index:90;display:none;align-items:flex-end}
@@ -825,6 +826,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 <div class="tcart" id="tcart" style="display:none"><span id="tcn"></span><button id="tcb">Оплатити</button></div>
 <div class="tzoom" id="tzoom" style="display:none"><img id="tzi" alt=""><b id="tzn"></b></div>
 <div class="wrap view" id="v_inv">
+  <div id="fd-root"></div>
   <div class="card ihero">
     <div class="ih"><b>💼 Дохід з землі</b><span id="iwal2"></span></div>
     <div class="ich"><div class="ichh"><span>💰 За день, ₴ <small>реально, після вечірнього підсумку</small></span></div><div class="bars" id="ibars"></div></div>
@@ -897,7 +899,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.1429';
+const APP_VER='03.12.2133';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -965,7 +967,7 @@ function confirmTG(text){return new Promise(res=>{try{TG.showConfirm(text,ok=>re
 // ===================== render: farm
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 function safe(f){try{f()}catch(e){console.error(e);toast('⚠️ '+(e&&e.message||e))}}
-function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});}
+function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderFund()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});}
 function renderFam(){const el=$('famc');if(!el)return;const L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm));
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b></div>${L.map(p=>{const pc=Math.min(100,Math.round(p.done/p.norm*100)),ok=p.done>=p.norm;
   return `<div class="fr${p.id===String(S.me.id)?' me':''}">${ava(p.look,30)}<div class="fn"><b>${esc(p.name)}${p.earned!=null?`<em class="fe">+${Math.round(p.earned)} ₴</em>`:''}</b><div class="fb"><i style="width:${pc}%" class="${ok?'ok':''}"></i></div></div><span class="fp">${ok?'✅':pc+'%'}</span><span class="fs${p.streak?'':' dim'}">🔥${p.streak}</span></div>`}).join('')}`}
@@ -1021,7 +1023,7 @@ const rpMark=r=>r&&r.m==='todo'?`<span class="rt-mark">🐾 ${rwTxt(r)}</span>`:
 function cropRow(c,pre){return `<div class="xr" id="${pre}${c.id}"><div class="xi">${c.icon.split(/(?=[\uD800-\uDBFF])/)[0]}</div>
  <div><b>${c.name}</b><span class="tag">America</span><span class="xs">${c.crop||''}</span><span class="xs ok cm"></span>${pre==='c_'?rpLine(c.route):''}${pre==='c_'?cropBonus().replace('rw bon','xs bon'):''}</div><button class="hbtn"></button></div>`}
 function renderCrops(){const L=[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b));
- $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}<div class="hcur"><span>За збір:</span><button data-hc="0" class="${S.me.harvGem?'':'on'}">₴ гривні</button><button data-hc="1" class="${S.me.harvGem?'on':''}">💎 кристали ×${S.me.gemPerUah||1}</button></div></div>`;
+ $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}${S.me.fundOn?'':`<div class="hcur"><span>За збір:</span><button data-hc="0" class="${S.me.harvGem?'':'on'}">₴ гривні</button><button data-hc="1" class="${S.me.harvGem?'on':''}">💎 кристали ×${S.me.gemPerUah||1}</button></div>`}</div>`;
  $('hv').querySelectorAll('[data-hc]').forEach(b=>b.onclick=async()=>{const g=b.dataset.hc==='1';if(!!S.me.harvGem===g)return;hap('light');const r=await act('harvCur',{gem:g});if(r&&r.ok&&S.me.harvGem===undefined)toast('Бот ще старий — напиши йому /update','err')});
  for(const c of S.farm.crops){const el=$('c_'+c.id),b=el.querySelector('button');b.onclick=e=>{e.stopPropagation();harvest(c,el.querySelector('.xi'))};
   b.onpointerenter=()=>preview(c.uah);b.onpointerleave=()=>preview();b.ontouchstart=()=>preview(c.uah)}
@@ -1259,6 +1261,35 @@ function shopTimer(){const n=new Date(),e=new Date(n);e.setHours(24,0,0,0);const
  $('stm').textContent=[d/3600|0,(d%3600)/60|0,d%60].map(x=>String(x).padStart(2,'0')).join(':')}
 setInterval(shopTimer,1000);shopTimer();
 // ===================== investments
+// 🏦 «Фонд Ферми» (beta): one fund for all the land; 1 акція = 1 ₴; income = dividends; 💎 only by buying shares
+function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old=[...$('v_inv').children].filter(e=>e!==root);
+ if(!F){root.innerHTML='';old.forEach(e=>e.style.display='');return}old.forEach(e=>e.style.display='none');
+ const pct=x=>(F.total?x/F.total*100:0).toFixed(1).replace('.',','),free=F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0),D=d=>new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
+ const COL=['#378ADD','#D4537E','#1D9E75','#BA7517','#7F77DD'],mx=Math.max(1,...F.hist.map(h=>h.mine));
+ root.innerHTML=`<div class="card fd-hero"><div class="fd-k">🏦 Фонд Ферми <span class="betab">БЕТА</span></div><div class="fd-big">${fmt(F.land)} ₴</div><div class="fd-k">уся земля ферми · ${fmt(F.total)} акцій · 1 акція = 1 ₴</div></div>
+ <div class="card"><div class="fd-k">Твої акції</div><div class="fd-row"><b class="fd-mid">${fmt(F.mine)} акцій</b><span class="fd-pill">${pct(F.mine)}% фонду</span></div>
+  <div class="fd-k" style="margin-top:6px">Ти отримуєш ${pct(F.mine)}% від усього, що фонд роздає акціонерам</div>
+  <div class="bars fd-bars">${F.hist.map(h=>`<i style="height:${Math.max(4,h.mine/mx*100)}%" title="${h.mine}"></i>`).join('')}</div><div class="fd-k">дивіденди за 10 днів · сьогодні +${fmt(F.today.mine)} ₴</div>
+  ${F.wallet>0?`<button class="take" id="fd-take">💰 Забрати ${fmt(F.wallet)} ₴ на баланс</button>`:''}</div>
+ <div class="card"><div class="fd-k">Сьогодні фонд отримав</div><div class="fd-mid">${fmt(F.today.in)} ₴</div>
+  <div class="fd-split"><i style="flex:${F.keep}"></i><i style="flex:${100-F.keep}"></i></div>
+  <div class="fd-row fd-k"><span>🐷 скарбничка ${F.keep}% · ${fmt(F.today.keep)} ₴</span><span>акціонерам ${fmt(F.today.div)} ₴</span></div>
+  <div class="fd-k" style="margin-top:6px">Фонд бере ${F.fee}% з кожного збору на землі ферми</div></div>
+ <div class="card"><div class="fd-row"><b>📦 Мої пачки акцій</b><small class="fd-k">${free?`${fmt(free)} можна продати`:''}</small></div>
+  ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>📦</span><div><b>${fmt(l.n)} акцій</b><small>${l.at?'куплено '+D(l.at):'земля засновника'}</small>${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}</div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k">Ще немає — купи перші акції</div>'}
+  <div class="fd-btns"><button class="do" id="fd-buy">📈 Купити акції</button><button class="fd-sell" id="fd-sell">💰 Продати</button></div>
+  <div class="fd-k" style="text-align:center;margin-top:6px">Кожна куплена акція — ще й 💎 +1 · працює ${F.lockDays} днів, потім можна продати за 1 ₴</div></div>
+ <div class="card"><div class="fd-row"><b>🐷 Скарбничка фонду</b><b>${fmt(F.bank)} ₴</b></div><div class="fd-k">звідси фонд викуповує акції</div>
+  <div class="fd-k" style="margin-top:10px">Власники</div><div class="fd-split">${F.holders.map((h,i)=>`<i style="flex:${h.n};background:${COL[i%5]}"></i>`).join('')}</div>
+  <div class="fd-row fd-k" style="flex-wrap:wrap;gap:4px 10px">${F.holders.map((h,i)=>`<span><b style="color:${COL[i%5]}">●</b> ${esc(h.name)} ${pct(h.n)}%</span>`).join('')}</div></div>`;
+ if($('fd-take'))$('fd-take').onclick=()=>ivtake('uah');
+ $('fd-buy').onclick=()=>fundSheet('buy');$('fd-sell').onclick=()=>fundSheet('sell')}
+function fundSheet(k){const F=S.fund,buy=k==='buy',max=buy?Math.floor(S.me.balance||0):Math.min(F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0),Math.floor(F.bank));
+ sheet(`<h3 style="text-align:center">${buy?'📈 Купити акції':'💰 Продати акції фонду'}</h3><p class="cdp" style="text-align:center">${buy?`1 акція = 1 ₴ і 💎 +1. Працює ${F.lockDays} днів, потім можна продати`:`Можна продати до ${fmt(max)} (у скарбничці ${fmt(F.bank)} ₴)`}</p>
+  <div class="fd-row" style="gap:8px;margin:10px 0"><input id="fd-n" type="number" min="1" max="${max}" value="${Math.min(buy?10:max,max)}" style="flex:1;font:900 20px Nunito,sans-serif;padding:10px;border-radius:12px;border:2px solid #e8cfa8;text-align:center"><button class="ghostb" id="fd-max" style="width:auto;padding:10px 14px">усі ${fmt(max)}</button></div>
+  <p class="cdp" style="text-align:center" id="fd-sum"></p><button class="do" id="fd-go" style="width:100%">${buy?'Купити':'Продати'}</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ const upd=()=>{const n=Math.floor(+$('fd-n').value||0);$('fd-sum').textContent=buy?`−${fmt(n)} ₴ · +${fmt(n)} акцій · 💎 +${fmt(n)}`:`−${fmt(n)} акцій · +${fmt(n)} ₴`};upd();$('fd-n').oninput=upd;$('fd-max').onclick=()=>{$('fd-n').value=max;upd()};
+ $('fd-go').onclick=async()=>{const n=Math.floor(+$('fd-n').value||0);if(n<1||n>max){toast(buy?'Не вистачає грошей':'Стільки продати не можна');return}hap('heavy');const r=await act(buy?'fundBuy':'fundSell',{n});if(r&&r.ok!==false){unsheet();if(buy)confetti()}}}
 function renderInvest(){const I=S.invest,mine=I.plots.filter(p=>p.share>0);
  {const L=(I.landNorm||[]).slice(-14),on=mine.length>0;$('ilnw').style.display=on?'block':'none';
   if(on){const mx=Math.max(10,...L.map(r=>r.pct));$('ilnb').innerHTML=L.map((r,i)=>`<div class="bc"><span class="bv">${r.pct?r.pct+'%':'·'}</span><i class="lnb" style="--k:${Math.max(.03,r.pct/mx)};--d:${i*50}ms"></i></div>`).join('')}}
