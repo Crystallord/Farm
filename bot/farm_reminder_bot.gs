@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0249'; // set by bump.sh on every push
+const BOT_VER = '03.12.0250'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3698,7 +3698,7 @@ function petApprove(st, uid, yes) {
 }
 // ---- 🗺️ «Маршрут дня» (3.12): every family member has their own random route of crops for the day.
 // Each stop harvested (a Today card or the seedbed timer with that crop) = a walk with the pet: 🐾 +1, 🍖 −hunger,
-// a small find (🥫 1 food or 💛 +3; a rare stop also 💎 +1–2). The whole route = a chest: 🧩 + 💎 by level.
+// 💛 +3 (a rare stop also 💎 +1–2). The whole route = a chest: 🧩 + 💎 by level.
 // 🦮 a leash (and the boots / the Christmas set) = one more walk from any crop off the route.
 const ROUTE_TIERS = { s: ['azalea', 'narcissus', 'clover'], m: ['corn', 'mint', 'rosemary'], r: ['cactus', 'turmeric', 'chili'] };
 const ROUTE_CHEST = [3, 3, 4, 5, 6, 7, 8, 9, 10, 12]; // 💎 in the chest by level
@@ -3736,7 +3736,7 @@ function routeOf(st, id, now) {
       ['s', 'm', 'r'].forEach(function (t) { pick(ROUTE_TIERS[t], n[t]).forEach(function (c) { stops.push({ c: c, t: t, done: 0 }); }); });
       if (rnd() < 1 / 7) stops.push({ c: 'worms', t: 'r', done: 0, bonus: 1 }); // 🪱 now and then: a bonus, the chest does not need it
     }
-    stops.forEach(function (s) { s.rw = rnd() < 0.5 ? 'food' : 'care'; s.g = s.t === 'r' ? 1 + (rnd() < 0.5 ? 1 : 0) : 0; }); // the find is known ahead: shown on the Today card
+    stops.forEach(function (s) { s.rw = 'care'; s.g = s.t === 'r' ? 1 + (rnd() < 0.5 ? 1 : 0) : 0; }); // the find is known ahead: shown on the Today card
     stops.sort(function (a, b) { return (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0) || rcrop(a.c).min - rcrop(b.c).min; });
     r = pe.route = { day: day, pref: pref, stops: stops, extra: 0, chest: 0 };
   }
@@ -4754,7 +4754,7 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const g = petGear(pe), l = pe.lvl || 1, xx = pe.x || {}, hunt = huntOn(st, id, now), r = routeOf(st, id, now), x = inv(st, id);
   pe.walks++; pe.laps = (pe.laps || 0) + 1; pe.lapsAll = (pe.lapsAll || 0) + 1; pe.fed = Math.max(0, pe.fed - (hunt ? g.cost / 2 : g.cost)); // 🐾 hunt boost: half the hunger
   let care = g.plus + xmasCare(h, 'walk') + (hunt ? HUNT_CARE : 0), food = 0, gems = 0;
-  const rw = stop && stop.rw || (Math.random() < 0.5 ? 'food' : 'care'); if (rw === 'food') food = 1; else care += 3; // the find: 🥫 or 💛 (an extra walk: random)
+  care += 3; // every walk: 💛 +3 (3.12: no food)
   if (stop && stop.t === 'r') gems += stop.g || 1 + (Math.random() < 0.5 ? 1 : 0); // a rare crop: 💎 +1–2
   const scarf = xx.set ? scarfRoll() : 0; gems += (xx.gem || 0) + scarf; // 🎄 the Christmas bonuses, every walk
   const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = gems > 0 && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;

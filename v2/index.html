@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0249';
+const APP_VER='03.12.0250';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1014,7 +1014,7 @@ function ghostSet(add){const g=$('ghost'),p=Math.min(1,(S.me.done+add)/S.me.norm
 function leftMs(c){const at=c.ripe||c.due;return at?Math.max(0,at-(Date.now()+OFF)):0} // ripe: real growth end; due: the reminder (may be moved to the morning)
 // 🌅 early bird: +1 💎 more before the hour; 💎 season: +N% to every crystal (shown on both cards, so they stay the same height)
 function cropBonus(){const B=S.farm.bonus||{},t=[];if(B.early&&new Date().getHours()<B.early)t.push(`🌅 ще +1 💎 до ${B.early}:00`);if(B.boost)t.push(`💎 +${B.boost}% до кристалів`);return t.length?`<div class="rw bon">${t.join(' · ')}</div>`:''}
-const rwTxt=x=>[x.rw==='food'?'🥫+1':x.rw==='care'?'💛+3':'',x.g?'💎+'+x.g:''].filter(Boolean).join(' ');
+const rwTxt=x=>['💛+3',x.g?'💎+'+x.g:''].join(' ').trim();
 const rpLine=r=>r&&r.m==='todo'?`<span class="xs rpl">🐾 прогулянка${r.bonus?' (бонус)':''}: ${rwTxt(r)||'з маршруту'}</span>`:r==='todo'?'<span class="xs rpl">🐾 прогулянка з маршруту</span>':r==='done'?'<span class="xs rpl dn">✓🐾 зупинку пройдено</span>':r==='leash'?'<span class="xs rpl">🦮 можна погуляти з поводком</span>':'';
 const rpMark=r=>r&&r.m==='todo'?`<span class="rp">🐾 ${rwTxt(r)}</span>`:r==='todo'?'<span class="rp">🐾</span>':r==='done'?'<span class="rp dn">✓🐾</span>':r==='leash'?'<span class="rp lsh">🦮 прогулянка</span>':'';
 function cropRow(c,pre){return `<div class="xr" id="${pre}${c.id}"><div class="xi">${c.icon.split(/(?=[\uD800-\uDBFF])/)[0]}</div>
@@ -1934,7 +1934,7 @@ function walkSheet(){const P=S.house.pet2,R=P.route;if(!R)return;const pf2=(m,f)
  const hungry=P.fed<P.min,d=rMain(R).filter(x=>x.done).length,n=rMain(R).length;
  sheet(`<div style="text-align:center"><img src="img/house/dog_stand_${(S.house.open||{})['pet:dog']||'v1'}.png?w20" style="height:80px"></div>
   <h3 style="text-align:center;margin-bottom:4px">🗺️ Маршрут дня · ${esc(P.name)}</h3>
-  <p class="cdp" style="text-align:center;margin-top:0">Збери ці культури в «Сьогодні» — кожна зупинка = прогулянка:<br>🐾 +1 лапка · 🥫 корм або 💛 +3 · 🍖 −${P.walkCost}</p>
+  <p class="cdp" style="text-align:center;margin-top:0">Збери ці культури в «Сьогодні» — кожна зупинка = прогулянка:<br>🐾 +1 лапка · 💛 +3 · 🍖 −${P.walkCost}</p>
   ${hungry?`<p class="wwarn">🥺 Спершу нагодуй — треба ${P.min}% ситості (зараз ${P.fed}%). Натисни на миску 🥣</p>`:''}
   <div class="rpath"><div class="rchest${R.chest?' ok':''}"><span>🎁</span><div><b>Скриня за весь маршрут</b><small>💎 +${P.chest} · 🧩 +1</small></div><em>${R.chest?'✓ є!':d+'/'+n}</em></div>
   ${rMain(R).slice().reverse().map(rstop).join('')}<div class="rstart">🐾 старт · збирай у будь-якому порядку</div></div>
@@ -1964,7 +1964,7 @@ function petSheet(){const P=S.house.pet2;if(!P)return;const T=P.tree;
  sheet(`<div class="ptop"><img src="img/house/dog_sit_${(S.house.open||{})['pet:dog']||'v1'}.png?w20" style="height:${50+P.lvl*5}px"><div><h3 style="margin:0">${esc(P.name)} · ${P.lvl} рівень</h3>
    <div class="plap">${P.need?`🐾 ${P.laps}/${P.need} до ${P.lvl+1} рівня`:'🏆 Найвищий рівень!'}</div><div class="hcb big"><i style="width:${P.need?Math.round(P.laps/P.need*100):100}%"></i></div></div></div>
   <div class="pst"><div><b>${pawsHTML(P)}</b><small>прогулянки сьогодні</small></div><div><b>🎁 +${P.chest} 💎</b><small>скриня за маршрут${P.dbl?` · ${P.dbl}% ×2`:''}</small></div><div><b>🍖 ${P.fed}%</b><small>треба ${P.min}% щоб гуляти</small></div></div>
-  <p class="cdp">Прогулянка = зупинка 🗺️ маршруту дня: зібрана культура з «Сьогодні». Кожна дає 🐾 лапку і 🥫 корм або 💛 +3${P.walkCare?` (+${P.walkCare} 💛 від одягу й свята)`:''}; рідкісна — ще 💎 +1–2. Весь маршрут — 🎁 скриня.</p>
+  <p class="cdp">Прогулянка = зупинка 🗺️ маршруту дня: зібрана культура з «Сьогодні». Кожна дає 🐾 лапку і 💛 +3${P.walkCare?` (+${P.walkCare} 💛 від одягу й свята)`:''}; рідкісна — ще 💎 +1–2. Весь маршрут — 🎁 скриня.</p>
   <h3 style="margin:12px 0 6px">👕 Одяг</h3><div class="tree">${['head','body','legs'].map(col).join('')}</div>
   <p class="cdp">🦴 у тебе: ${S.house.care.bones} · 💎 ${P.gems}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-tb]').forEach(b=>b.onclick=async()=>{const [br,id]=b.dataset.tb.split(':');const it=T[br].items.find(x=>x.id===id);if(it.free)return;if(!(await confirmTG(`Купити ${it.name} за ${it.price} 💎${it.bones?' і '+it.bones+' 🦴':''}?`)))return;const r=await act('house',{op:'treeBuy',b:br,id});if(r&&r.ok){confetti&&confetti();SFX.done();petSheet()}});
@@ -2382,7 +2382,7 @@ function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
  if(a==='harvest'){const c=x.crop?D.farm.once.find(o=>o.id===x.crop):D.farm.crops.find(c=>c.id===x.kind);const k=D.farm.crops.find(c=>c.id===x.kind);
   D.me.done+=c.uah;D.me.balance+=c.uah;D.me.gems+=c.gem;k.due=now+k.cycle*60000;D.farm.now=now;if(D.me.done>=D.me.norm&&!D.farm.week[6].ok){D.farm.week[6].ok=true;D.me.streak++}t='+'+c.uah+' грн · +'+c.gem+' 💎';
   const P=D.house.pet2,st=x.crop&&P.route.stops.find(z=>z.c===x.crop&&!z.done);if(st){st.done=true;P.walks++;P.laps++;P.fed-=8;c.route='done';const L=P.route.stops.filter(z=>!z.done&&!z.bonus).length;
-   if(!L)P.route.chest=true;res={walk:'🐾 '+P.name+' гуляла з тобою! '+st.icon+' '+st.label+' · маршрут '+(P.route.stops.filter(z=>!z.bonus).length-L)+'/'+P.route.stops.filter(z=>!z.bonus).length+'\n🐾 +1 лапка · 🥫 +1 корм · 🍖 ситість '+P.fed+'%'+(st.t==='r'?' · 💎 +2':'')+(L?'':'\n🎁 Маршрут дня пройдено! Скриня: 💎 +'+P.chest+' · 🧩 +1')}}}
+   if(!L)P.route.chest=true;res={walk:'🐾 '+P.name+' гуляла з тобою! '+st.icon+' '+st.label+' · маршрут '+(P.route.stops.filter(z=>!z.bonus).length-L)+'/'+P.route.stops.filter(z=>!z.bonus).length+'\n🐾 +1 лапка · 💛 +3 · 🍖 ситість '+P.fed+'%'+(st.t==='r'?' · 💎 +2':'')+(L?'':'\n🎁 Маршрут дня пройдено! Скриня: 💎 +'+P.chest+' · 🧩 +1')}}}
  if(a==='harvCur'){D.me.harvGem=!!x.gem;return Promise.resolve({ok:true,toast:x.gem?'💎 Збір тепер платить кристалами':'₴ Збір тепер платить гривнями',state:JSON.parse(JSON.stringify(D))})}
  if(a==='houseLive')return Promise.resolve({ok:true,res:{guests:window.DLIVE||[]}});
  if(a==='house'&&x.op==='routePref'){D.house.pet2.route.prefSet=x.v;t='🗺️ Новий маршрут';}
