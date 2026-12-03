@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.2145'; // set by bump.sh on every push
+const BOT_VER = '03.12.2146'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2634,19 +2634,20 @@ function divSoFar(st, p, now) {
 // to shareholders by their shares, at once (the dividend wallet, st.invWallet). Shares are bought for ₴ (+1 💎 each — crystals come only
 // this way now) and sold back to the fund for ₴ from the treasury after fundLock days.
 function FUND_ON(st) { return SANDBOX || !!st.cfg.fundLive; }
-const FUND_GOLD = { 8: 6900, 16: 35000, 24: 80000 }; // 🪙 a plot's price in gold (3.12, Сашко): 8×8 = 600 crystals (1000 = 6.5k gold) + 3k upgrades; 28×28: by area until set
+const FUND_GOLD = { 8: 6900, 16: 35000, 24: 80000 }; // 🪙 a plot's price in gold (3.12, Сашко): 8×8 = 600 crystals (1000 = 6.5k gold) + 3k upgrades. 28×28 and one 24×24 are not ours (used like neutral land): in the income, worth 0
+const FUND_OWN = { 24: 1, 28: 0 }; // how many plots of a size the farm owns; a size not listed = all
 const FUND_8 = { owner: 5, 'Марія': 3, 'Таня': 3 }; // whose 8×8 plots are (each character's own): their shares from the start
-function fundPlotGold(n) { return FUND_GOLD[n] || Math.round(FUND_GOLD[16] * n * n / 256); }
-function fundLandValue(c) { return Math.round([8, 16, 24, 28].reduce(function (a, n) { return a + (c['plots' + n] || 0) * fundPlotGold(n); }, 0) * c.uahPer1000 / 1000); }
+function fundPlotGold(n) { return FUND_GOLD[n] || 0; }
+function fundLandValue(c) { return Math.round([8, 16, 24, 28].reduce(function (a, n) { const k = c['plots' + n] || 0; return a + (n in FUND_OWN ? Math.min(k, FUND_OWN[n]) : k) * fundPlotGold(n); }, 0) * c.uahPer1000 / 1000); }
 function fundOf(st) {
-  if (st.fund && st.fund.v === 3) return st.fund; // v3: 8×8 plots are each character's — the beta fund is built again
+  if (st.fund && st.fund.v === 4) return st.fund; // v4: only our own land is valued — the beta fund is built again
   const c = st.cfg, lots = {}, add = function (id, n, at) { if (n > 0) (lots[id] = lots[id] || []).push({ n: Math.round(n), at: at }); };
   let inv = 0; (c.iplots || []).forEach(function (p) { const at = new Date(p.since + 'T12:00:00').getTime(); Object.keys(p.shares || {}).forEach(function (id) { add(id, p.shares[id], at); inv += p.shares[id]; }); });
   const land = fundLandValue(c), p8 = Math.round(FUND_GOLD[8] * c.uahPer1000 / 1000); let own8 = 0;
   Object.keys(FUND_8).forEach(function (who) { const id = who === 'owner' ? String(st.owner) : Object.keys(st.people).filter(function (u) { return st.people[u].name === who; })[0];
     if (id) { add(id, FUND_8[who] * p8, 0); own8 += FUND_8[who] * p8; } });
   add(String(st.owner), Math.max(0, land - inv - own8), 0); // the rest of the land: the founder's
-  return st.fund = { v: 3, lots: lots, land: land, days: {} };
+  return st.fund = { v: 4, lots: lots, land: land, days: {} };
 }
 function fundShares(st, id) { return ((fundOf(st).lots[id]) || []).reduce(function (a, l) { return a + l.n; }, 0); }
 function fundTotal(st) { const L = fundOf(st).lots; return Object.keys(L).reduce(function (a, id) { return a + fundShares(st, id); }, 0); }
