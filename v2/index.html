@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0253';
+const APP_VER='03.12.0256';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1031,17 +1031,18 @@ function tickCrops(){if(!S)return;for(const pre of ['c_','x_'])for(const c of S.
  if(m){m.className='xs cm '+(l?'':'ok');{const G=S.me.harvGem,v=G?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)+(c.gem||0)))} 💎`:`+${fmt(c.uah)} ₴${c.gem?` · +${fmt(c.gem)} 💎`:''}`;m.textContent=!l?v:`через ${left(l/60000)} · ${G?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`}`}}}}
 setInterval(()=>{document.querySelectorAll('.cdn').forEach(e=>e.textContent=cdn());tickCrops();streakWarn();if(S&&S.me.norm&&!previewing)ghostSet(readyUah())},1000);
 function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
- $('once').innerHTML=S.farm.once.map(o=>`<button class="ob" id="o_${o.id}">${rpMark(o.route)}<span class="e">${o.icon}</span><span class="n">${o.name}</span><span class="r">+${fmt(o.uah)} ₴${o.gem?` · +${fmt(o.gem)} 💎`:''}</span><span class="x">${o.min?left(o.min)+' · ':''}↺ «Грядки»</span></button>`).join('');
+ $('once').innerHTML=S.farm.once.map(o=>`<button class="ob" id="o_${o.id}">${rpMark(o.route)}<span class="e">${o.icon}</span><span class="n">${o.name}</span><span class="r">${harvTxt(o)}${o.gem&&!S.me.harvGem?` · +${fmt(o.gem)} 💎`:''}</span><span class="x">${o.min?left(o.min)+' · ':''}↺ «Грядки»</span></button>`).join('');
  for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=()=>harvest(Object.assign({},o,{kind:'beds',crop:o.id}),el,true);
   el.onpointerenter=()=>preview(o.uah);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(o.uah)}}
+const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
 async function harvest(c,el,once){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
  hap('heavy');const before=S.me.done,norm=S.me.norm;
- plus(el,'+'+fmt(c.uah)+' ₴');
+ plus(el,harvTxt(c));
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
    if(resp.state){apply(resp.state);hap('medium');bump($('uah'));if(before<norm&&resp.state.me.done>=norm)celebrate()}};
- fly(el,$('rb'),'🪙',6,finish);fly(el,$('uah'),'₴',4);fly(el,$('gem'),'💎',3);
+ fly(el,$('rb'),'🪙',6,finish);if(S.me.harvGem)fly(el,$('gem'),'💎',6);else{fly(el,$('uah'),'₴',4);if(c.gem)fly(el,$('gem'),'💎',3)}
  resp=await act('harvest',once?{kind:'beds',crop:c.crop}:{kind:c.id});
  if(!resp||resp.error){render();return}
  landed++;finish();landed--; // response may come after the coins landed
@@ -1944,8 +1945,8 @@ function walkSheet(){const P=S.house.pet2,R=P.route;if(!R)return;const pf2=(m,f)
   <p class="cdp" style="text-align:center">Сьогодні прогулянок: ${pawsHTML(P)} · ${P.walks} з ${P.walksMax}</p><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  if($('wleash'))$('wleash').onclick=async()=>{hap('medium');const r=await act('boost',{key:'leash'});if(r&&r.ok!==false){unsheet();setTimeout(()=>walkSheet(),350)}};
  $('sheet').querySelectorAll('[data-rh]').forEach(b=>b.onclick=async()=>{const k=b.dataset.rh;
-  if(k==='worms'){const c=(S.farm.crops||[]).find(z=>z.id==='plots');if(!c)return;if(!(await confirmTG(`Зарахувати збір хробаків? +${fmt(c.uah)} ₴`)))return;unsheet();harvest(c,$('hwalkb')||b,false);return}
-  const o=(S.farm.once||[]).find(z=>z.id===k);if(!o)return;if(!(await confirmTG(`Зарахувати збір ${o.name}? +${fmt(o.uah)} ₴ · таймер «Грядки» почнеться заново`)))return;
+  if(k==='worms'){const c=(S.farm.crops||[]).find(z=>z.id==='plots');if(!c)return;if(!(await confirmTG(`Зарахувати збір хробаків? ${harvTxt(c)}`)))return;unsheet();harvest(c,$('hwalkb')||b,false);return}
+  const o=(S.farm.once||[]).find(z=>z.id===k);if(!o)return;if(!(await confirmTG(`Зарахувати збір ${o.name}? ${harvTxt(o)} · таймер «Грядки» почнеться заново`)))return;
   unsheet();harvest(Object.assign({},o,{kind:'beds',crop:o.id}),$('hwalkb')||b,true)})}
 function feedSheet(){const P=S.house.pet2;hap('light');
  sheet(`<h3>🥣 Чим нагодувати цуценя?</h3><div class="fbar"><span>🍖 Ситість</span><div class="hcb big"><i style="width:${P.fed}%;background:linear-gradient(90deg,#ffd27a,#ff9a3d)"></i></div><b>${P.fed}%</b></div>
