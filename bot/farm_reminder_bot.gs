@@ -1060,7 +1060,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '03.12.0256'; // set by bump.sh on every push
+const BOT_VER = '03.12.0305'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1211,6 +1211,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (hg) { inv(st, user.id).gems += hg; const g0 = gemLog(st, day, user.id); g0.harv = (g0.harv || 0) + hg; st._hgem = (st._hgem || 0) + hg; }
   }
   const cnt = st.count[day] = st.count[day] || {};
+  if (harvest && kind === 'beds') { const bg = bedHarvest(hcfg(st, 'beds', now)).gold; cnt.bg = (cnt.bg || 0) + bg; cnt.bn = (cnt.bn || 0) + 1; cnt.lastBg = bg; } // 💼 the gold of what was really harvested (one bed): investor plots are paid from it
   if (harvest) cnt[kind] = (cnt[kind] || 0) + 1;
   const pn = (st.people[user.id] || {}).norm || 0, before = pn ? doneToday(st, String(user.id), now) : 0; // ❄️ winter: snowflakes for the harvest and for reaching the norm
   if (harvest) snowAdd(st, String(user.id), SNOW.harvest);
@@ -2607,6 +2608,9 @@ function iplotGold(c, p) { // gold one harvest of this plot gives: { beds, plots
 function investFull(c, kind) { // UAH value of one harvest on all investor plots
   return (c.iplots || []).reduce(function (a, p) { return a + iplotGold(c, p)[kind]; }, 0) * c.uahPer1000 / 1000;
 }
+// 💼 the day's gold of one investor plot: the seedbeds from what was really harvested (cnt.bg, per bed), harvests from before 3.12 at the set crop
+function iplotDayGold(c, p, cnt) { const g = iplotGold(c, p), P = PLOTS[p.type];
+  return P.beds * (cnt.bg || 0) + Math.max(0, (cnt.beds || 0) - (cnt.bn || 0)) * g.beds + (cnt.plots || 0) * g.plots; }
 function iplotTaxDay(c, p) { return (TAX_CERTS[p.type] || 0) * CERT_GOLD / 7 * c.uahPer1000 / 1000; }
 function shareOf(p, id) { return p.shares[id] ? p.shares[id] / p.price : 0; }
 function pct(x) { return Math.round(x * 100) + '%'; }
@@ -2615,8 +2619,8 @@ function plotLabel(p) { return '«' + esc(p.name) + '» ' + typeLabel(p.type).re
 // Evening: pay the owners for today's harvests; returns lines for the summary.
 // What a plot has already earned its owners today (the same sum the evening will pay): to watch it grow during the day.
 function divSoFar(st, p, now) {
-  const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {}, g = iplotGold(c, p);
-  const gross = ((cnt.beds || 0) * g.beds + (cnt.plots || 0) * g.plots) * c.uahPer1000 / 1000 * (100 - c.invWage) / 100;
+  const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {};
+  const gross = iplotDayGold(c, p, cnt) * c.uahPer1000 / 1000 * (100 - c.invWage) / 100;
   return { beds: cnt.beds || 0, plots: cnt.plots || 0, gross: money(gross), net: Math.max(0, gross - iplotTaxDay(c, p)), tax: iplotTaxDay(c, p) };
 }
 // 💼 A harvest on an investor plot counts for its owners' norms at once, whoever harvested ("it was my land").
@@ -2626,7 +2630,7 @@ function investNorm(st, kind, now) {
   (c.iplots || []).forEach(function (p) {
     if (p.since > day) return;
     const g = iplotGold(c, p), k = c.uahPer1000 / 1000 * (100 - c.invWage) / 100, tax = iplotTaxDay(c, p);
-    const after = ((cnt.beds || 0) * g.beds + (cnt.plots || 0) * g.plots) * k, before = after - g[kind] * k;
+    const after = iplotDayGold(c, p, cnt) * k, before = after - (kind === 'beds' && cnt.bn ? PLOTS[p.type].beds * cnt.lastBg : g[kind]) * k;
     const add = Math.max(0, after - tax) - Math.max(0, before - tax);
     if (add <= 0) return;
     Object.keys(p.shares).forEach(function (id) { const amt = money(add * shareOf(p, id)); if (amt > 0 && st.people[id]) credit(st, { id: id }, 'invest', amt, now, false); });
@@ -2636,8 +2640,7 @@ function payDividends(st, now) {
   const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {}, out = [];
   (c.iplots || []).forEach(function (p) {
     if (p.since > day || (p.days && p.days[day])) return; // bought later today's evening, or already paid
-    const g = iplotGold(c, p);
-    const gross = ((cnt.beds || 0) * g.beds + (cnt.plots || 0) * g.plots) * c.uahPer1000 / 1000 * (100 - c.invWage) / 100;
+    const gross = iplotDayGold(c, p, cnt) * c.uahPer1000 / 1000 * (100 - c.invWage) / 100;
     const net = Math.max(0, gross - iplotTaxDay(c, p));
     p.days = p.days || {}; p.got = p.got || {};
     const today = p.days[day] = {};

@@ -582,7 +582,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .lpts span.on{opacity:1;background:#fff}.lpts b{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;white-space:nowrap;color:#fff}
 .dlab{display:flex;gap:4px;margin-top:4px}.dlab span{flex:1;text-align:center;font-size:9.5px;font-weight:900;opacity:.7;line-height:1.2}
 /* passive income on tiles */
-.tile{overflow:hidden}.coins{position:absolute;inset:0;pointer-events:none}
+.tile{overflow:hidden}.tile .stk .bbd,.tile .stk .crw,.tile .stk .shd{display:none}.coins{position:absolute;inset:0;pointer-events:none}
 .coins span{position:absolute;bottom:-18px;left:var(--x);font-size:15px;font-weight:900;color:#2fb45c;animation:float 4.4s var(--d) ease-in infinite;opacity:0}
 @keyframes float{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:.9}70%{opacity:.7}100%{transform:translateY(-150px) scale(1.05) rotate(12deg);opacity:0}}
 .tile .mo{position:relative;animation:pulse2 2.2s ease-in-out infinite}@keyframes pulse2{50%{text-shadow:0 0 12px rgba(47,180,92,.45)}}
@@ -643,9 +643,9 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .ptop{display:flex;gap:12px;align-items:center}.ptop>div{flex:1}.plap{font-weight:900;font-size:13px;margin:4px 0}
 .pst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.pst div{background:#fff7ee;border-radius:14px;padding:8px;text-align:center}.pst b{display:block;font-size:16px;letter-spacing:1px}.pst small{color:var(--mute);font-weight:800;font-size:11px}
 .tree{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tcol{display:flex;flex-direction:column;align-items:stretch}.tcol h4{margin:0 0 6px;text-align:center;font-size:14px}.tcol h4 small{display:block;color:var(--mute);font-size:10.5px;font-weight:800}
-.tn{border:0;border-radius:14px;background:#fff;box-shadow:0 2px 0 #f0dcc0;padding:7px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font-family:Nunito,sans-serif;color:var(--ink);min-height:92px;box-sizing:border-box;cursor:pointer}
-.tn .ti{font-size:26px}.tn b{font-size:11.5px;line-height:1.15}.tn .te{font-size:10px;font-weight:900;color:#2fb45c}.tn .tq{font-size:10px;font-weight:800;color:var(--mute)}.tn em{font-style:normal;font-size:10.5px;font-weight:900;color:#5b3fd6;margin-top:2px}
-.tn.own em{color:#2fb45c}.tn.worn{box-shadow:0 0 0 2.5px #2fb45c}.tn.buy{box-shadow:0 0 0 2.5px #ff8a3d}.tn.lk{opacity:.7;background:#fbf4ea}.tn.hid{background:#f3ece2;box-shadow:none;justify-content:center;color:var(--mute);font-weight:900}.tn.hid span{font-size:26px}
+.tree .tn{border:0;border-radius:14px;background:#fff;box-shadow:0 2px 0 #f0dcc0;padding:7px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center;font-family:Nunito,sans-serif;color:var(--ink);min-height:92px;box-sizing:border-box;cursor:pointer}
+.tree .tn .ti{font-size:26px}.tree .tn b{font-size:11.5px;line-height:1.15}.tree .tn .te{font-size:10px;font-weight:900;color:#2fb45c}.tree .tn .tq{font-size:10px;font-weight:800;color:var(--mute)}.tree .tn em{font-style:normal;font-size:10.5px;font-weight:900;color:#5b3fd6;margin-top:2px}
+.tree .tn.own em{color:#2fb45c}.tree .tn.worn{box-shadow:0 0 0 2.5px #2fb45c}.tree .tn.buy{box-shadow:0 0 0 2.5px #ff8a3d}.tree .tn.lk{opacity:.7;background:#fbf4ea}.tree .tn.hid{background:#f3ece2;box-shadow:none;justify-content:center;color:var(--mute);font-weight:900}.tree .tn.hid span{font-size:26px}
 .tar{text-align:center;font-style:normal;color:#e3c9a6;font-weight:900;font-size:12px;line-height:14px}
 #cdback{position:fixed;inset:0;z-index:96;background:rgba(40,25,10,.25);opacity:0;pointer-events:none;transition:opacity .25s}#cdback.on{opacity:1;pointer-events:auto}
 #cdraw{position:fixed;top:0;right:0;bottom:0;z-index:97;width:min(200px,58vw);background:#fff8ef;box-shadow:-8px 0 30px rgba(60,35,10,.25);padding:16px 14px calc(16px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .28s cubic-bezier(.3,.8,.3,1);overflow-y:auto;box-sizing:border-box}#cdraw.on{transform:none}
@@ -896,7 +896,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='03.12.0256';
+const APP_VER='03.12.0305';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
