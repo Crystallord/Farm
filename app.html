@@ -590,7 +590,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .tile .mo{position:relative;animation:pulse2 2.2s ease-in-out infinite}@keyframes pulse2{50%{text-shadow:0 0 12px rgba(47,180,92,.45)}}
 
 /* 🧸 HOUSE */
-.pz-tabs{display:flex;gap:6px;background:#f3ece2;border-radius:14px;padding:4px;margin-bottom:10px}.pz-tabs button{flex:1;border:0;border-radius:11px;padding:9px;background:transparent;font:900 14px Nunito,sans-serif;color:var(--mute);cursor:pointer}.pz-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e8d9c4}.pz-have{text-align:center;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:4px}.pz-have b{color:var(--ink)}.pz-next{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}.pz-next small{font-weight:900;color:var(--mute);font-size:12px}.pz-next span{display:flex;align-items:center;gap:10px;background:#f7f1e8;border-radius:12px;padding:6px 10px;font-weight:900;font-size:13px;opacity:.75}.pz-next img{width:34px;height:34px;object-fit:contain;filter:grayscale(.6)}.pz-next b{margin-left:auto}.pz-soon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 10px;text-align:center}.pz-soon div{font-size:48px}.pz-soon small{color:var(--mute);font-weight:800}
+.pz-tabs{display:flex;gap:6px;background:#f3ece2;border-radius:14px;padding:4px;margin-bottom:10px}.pz-tabs button{flex:1;border:0;border-radius:11px;padding:9px;background:transparent;font:900 14px Nunito,sans-serif;color:var(--mute);cursor:pointer}.pz-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e8d9c4}.pz-have{text-align:center;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:4px}.pz-have b{color:var(--ink)}.pz-next{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}.pz-next small{font-weight:900;color:var(--mute);font-size:12px}.pz-next span{display:flex;align-items:center;gap:10px;background:#f7f1e8;border-radius:12px;padding:6px 10px;font-weight:900;font-size:13px;opacity:.75}.pz-next .pz-q{font-style:normal;width:34px;text-align:center;font-size:22px}.pz-next b{margin-left:auto}.pz-soon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 10px;text-align:center}.pz-soon div{font-size:48px}.pz-soon small{color:var(--mute);font-weight:800}
 .hpz{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
 .pzb{position:relative;width:96px;height:96px;border-radius:16px;background:#fff4e6;overflow:hidden;display:grid;place-items:center}
 .pzb .art{font-size:64px;line-height:1}.pzb img.art{width:88%;height:88%;object-fit:contain}
@@ -674,8 +674,8 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .hcc button b{color:#e0567f}.hcc button.dn{opacity:.55;box-shadow:none}.hcc small{color:var(--mute)}
 #aname{width:100%;box-sizing:border-box;margin-top:10px;border:2px solid #f0dcc0;border-radius:14px;padding:11px 12px;font:800 15px Nunito,sans-serif;background:#fff}
 .pzbox{display:flex;justify-content:center;margin:6px 0 12px}.pzimg{position:relative;display:inline-block;max-width:100%}
-.pzimg>img{display:block;max-height:240px;max-width:100%}.pzf{position:absolute;inset:0;transition:opacity 2.2s ease,filter 2.2s ease}.pzf img{width:100%;height:100%;filter:blur(9px) saturate(.4) brightness(1.25)}
-.pzf i{position:absolute;inset:-10%;background:radial-gradient(circle at 30% 40%,rgba(255,255,255,.95),rgba(245,240,255,.85) 60%,rgba(255,255,255,.9))}.pzf.clear{opacity:0;filter:blur(10px);transform:scale(1.06)}
+.pzimg>img{display:block;max-height:240px;max-width:100%}.pzf{position:absolute;inset:0;transition:opacity 2.2s ease,filter 2.2s ease}.pzf img{width:100%;height:100%;filter:blur(26px) saturate(.2) brightness(1.4);opacity:.18}
+.pzf i{position:absolute;inset:-10%;background:radial-gradient(circle at 30% 40%,#fff,rgba(245,240,255,.97) 60%,#fff)}.pzf.clear{opacity:0;filter:blur(10px);transform:scale(1.06)}
 .pzimg svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.pzimg polygon{fill:none;stroke:#c9b6e8;stroke-width:.8;stroke-dasharray:2 1.5;vector-effect:non-scaling-stroke}.pzimg polygon.ok{stroke:transparent}
 .pzq{position:absolute;transform:translate(-50%,-50%);font:900 26px Nunito,sans-serif;color:#9b86c9;transition:opacity 2s,transform 2s}.pzq.clear{opacity:0;transform:translate(-50%,-90%) scale(1.6)}
 .pzn{display:block;text-align:center;color:var(--mute);font-weight:800;margin:6px 0}
@@ -900,7 +900,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1400';
+const APP_VER='07.12.1402';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2160,12 +2160,12 @@ function pzOpen(anim){const H=S.house;if(!H||!H.next){toast('Будку зібр
  const queue=[];H.rooms.forEach(r=>r.slots.forEach(sl=>{const k=r.id+':'+sl.id;if(sl.pieces&&!sl.bones&&!sl.xmas&&!(k in H.open))queue.push({k,sl})}));
  sheet(`<div class="pz-tabs"><button class="on">🪑 Меблі</button><button id="pz-art">🖼 Картини</button></div>
   <div class="pz-have">У тебе <b>${H.pc} 🧩</b> пазлів</div>
-  <h3>${full?'🧩 Можна вкласти!':'🧩 '+slot.name}</h3><p>${full?`Вклади ${need} 🧩 — і ${slot.name.toLowerCase()} стане в будці 🎉`:`Потрібно ${need} 🧩, є ${got}. Пазли падають за закриту норму, турботу, маршрут і пошту.`}</p>
+  <h3>${full?'🧩 Можна вкласти!':'🧩 Таємна річ для будки'}</h3><p>${full?`Вклади ${need} 🧩 — і дізнаєшся, що це 🎉`:`Потрібно ${need} 🧩, є ${got}. Пазли падають за закриту норму, турботу, маршрут і пошту.`}</p>
   <div class="pzbox"><div class="pzimg"><img src="${src}" alt="">${fog}${lines}${qs}</div></div>
   ${full?`<button class="do" id="pzclaim" style="width:100%;padding:13px">🧩 Вкласти ${need} пазлів</button>`:
    canBuy?`<button class="do" id="pzbuy" style="width:100%;padding:12px;background:#5b3fd6">🧩 Ще шматочок за ${H.piecePrice} 💎</button><small class="pzn">Можна раз на день, коли норму закрито</small>`:
    `<small class="pzn">${H.boughtToday?'Сьогодні ти вже докупив шматочок 💜':`Після закритої норми можна докупити 1 шматочок за ${H.piecePrice} 💎`}</small>`}
-  ${queue.length>1?`<div class="pz-next"><small>Далі</small>${queue.slice(1).map(q=>`<span><img src="img/house/pet_${q.sl.id}_v1.png?w20" alt="">${q.sl.name}<b>${q.sl.pieces} 🧩</b></span>`).join('')}</div>`:''}
+  ${queue.length>1?`<div class="pz-next"><small>Далі</small>${queue.slice(1).map(q=>`<span><i class="pz-q">❓</i>Таємна річ<b>${q.sl.pieces} 🧩</b></span>`).join('')}</div>`:''}
   ${H.beta&&!full?'<button class="ghostb" id="pztest" style="color:#5b3fd6">🧪 Бета: норма виконана (+1 🧩)</button>':''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('pz-art').onclick=()=>{hap('light');sheet(`<div class="pz-tabs"><button id="pz-fur">🪑 Меблі</button><button class="on">🖼 Картини</button></div><div class="pz-have">У тебе <b>${H.pc} 🧩</b> пазлів</div>
   <div class="pz-soon"><div>🖼</div><b>Картини — у розробці</b><small>Скоро пазли можна буде вкладати й у картини</small></div><button class="ghostb" onclick="unsheet()">Закрити</button>`);$('pz-fur').onclick=()=>pzOpen()};
