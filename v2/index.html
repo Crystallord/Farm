@@ -479,6 +479,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .rgh{display:flex;align-items:center;gap:8px}.rgh .nm{flex:1;font-weight:900;font-size:13.5px}.rv{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:#5b3fd6}.rv .wh{text-align:right}
 .rx{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:2px 4px}
 input[type=range]{touch-action:none}
+.dw-chip{display:none;align-items:center;gap:3px;background:linear-gradient(#ffd25a,#ffb21f);color:#5a3a00;border-radius:999px;padding:2px 9px;font-weight:900;box-shadow:0 2px 0 #d98a00;animation:dwp 1.6s ease-in-out infinite}.dw-chip b{font-size:12px}@keyframes dwp{50%{transform:scale(1.07)}}
 .tr-msg{background:#fff;border:1.5px solid #f1e2cc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:800;line-height:1.35}
 .tr-in{width:100%;box-sizing:border-box;margin:10px 0 4px;border:2px solid #f1e2cc;border-radius:14px;padding:10px 12px;font:800 14px Nunito,sans-serif;background:#fffaf3;resize:none;color:#3a2a18}
 .pm-row{display:flex;align-items:center;gap:8px}.pm-row input[type=range]{flex:1;min-width:0}.pm-b{flex:none;width:38px;height:38px;border-radius:12px;border:2px solid #e6d3b8;background:#fff;font:900 22px Nunito,sans-serif;color:#5b3fd6;box-shadow:0 2px 0 #e6d3b8;touch-action:none;padding:0}.pm-b:active{transform:translateY(2px);box-shadow:none}
@@ -801,7 +802,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
-  <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
+  <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="dw-chip" id="hdw" style="display:none"><i>🎡</i><b>Крути!</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
 <div class="wrap view on" id="v_farm">
   <div class="card fam" id="famc"></div>
   <div class="hv" id="hv"></div>
@@ -920,7 +921,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2318';
+const APP_VER='07.12.2328';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -969,7 +970,7 @@ function actO(action,args){const pred=action==='house'?PRED[args.op]:null;if(DEM
  render();toast(t);OPT++;const back=m=>{toast(m,'err');hap('err');call('state',{}).then(x=>{if(x&&x.state)apply(x.state)}).catch(()=>{})};
  call(action,args).then(r=>{OPT--;if(!r||r.error){back((r&&r.msg)||'Не вийшло — повертаю як було');return}if(r.toast&&r.toast!==t&&/🎉|івень/.test(r.toast))toast(r.toast);if(!OPT&&r.state)apply(r.state)}).catch(()=>{OPT--;back('Немає зв’язку з ботом 😕')});
  return Promise.resolve({ok:true,opt:true,toast:t})}
-function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent='v'+APP_VER+(st.ver?' · бот '+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render()}
+function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent='v'+APP_VER+(st.ver?' · бот '+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render();try{dwAuto()}catch(e){}}
 // ===================== helpers
 function roll(el,v){const s=fmt(+(+v).toFixed(2));if(el.dataset.s===s)return;const first=!el.dataset.s;el.dataset.s=s;el.dataset.v=v;el.classList.add('rolled');
  const H=Math.round((parseFloat(getComputedStyle(el).fontSize)||14)*1.25);el.style.setProperty('--dh',H+'px'); // whole pixels: every digit stops on the same line
@@ -1015,7 +1016,7 @@ function renderFam(){const el=$('famc');if(!el)return;const L=[...(S.people||[])
    <div class="fm-main"><div class="fm-top"><b>${esc(p.name)}</b>${p.earned!=null?`<em>+${Math.round(p.earned)} ₴</em>`:''}<span class="fm-st${p.streak?'':' dim'}">🔥${p.streak}</span></div>
     <div class="fm-mid"><span class="fm-bs">${FM_BST.map(([ic,n])=>`<i class="${B.includes(ic)?'on':''}" title="${n}">${ic}</i>`).join('')}</span><small class="${on?'on':''}"><i class="fm-dot${on?' on':''}"></i>${seenTxt(p)}</small></div>
     <div class="fm-bar${ok?' ok':''}"><i style="width:${Math.max(pc,ok?100:0)}%"></i><span>${ok?'✅ норма':pc+'%'}</span></div></div></div>`}).join('')}`}
-function renderTop(){try{renderFam()}catch(e){}const me=S.me,w=S.farm.week,done=w[w.length-1].ok,mp=P(me.id);
+function renderTop(){try{renderFam()}catch(e){}try{dwChip()}catch(e){}const me=S.me,w=S.farm.week,done=w[w.length-1].ok,mp=P(me.id);
  $('hava').innerHTML=ava(mp.look,40);$('hname').innerHTML=nm(mp);$('httl').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('hava').onclick=styleSheet;$('hst').textContent=me.streak;
  $('flame2').classList.toggle('dim',!done);
  $('sd').textContent=me.streak;$('sdw').textContent=plural(me.streak,['день','дні','днів']);
@@ -2148,9 +2149,14 @@ function wheelSVG(L,rot){const n=L.length;let a0=0;const seg=L.map((o,i)=>{const
   const tx=110+64*Math.cos(rad(mid)),ty=110+64*Math.sin(rad(mid));const r=`<path d="${p}" fill="${WCOL[i%8]}" stroke="#fff" stroke-width="2"/><text x="${tx}" y="${ty}" font-size="${o.p>.12?13:10}" font-weight="900" text-anchor="middle" dominant-baseline="middle" fill="#3a2a10" transform="rotate(${mid} ${tx} ${ty})">${esc(o.name.length>9?o.name.slice(0,8)+'…':o.name)}</text>`;o.mid=mid;a0=a1;return r}).join('');
  return `<div class="wh-wrap"><div class="wh-pin">▼</div><svg viewBox="0 0 220 220" class="wh-svg" id="wh-svg" style="transform:rotate(${rot}deg)"><circle cx="110" cy="110" r="106" fill="#5b3fd6"/>${seg}<circle cx="110" cy="110" r="16" fill="#fff" stroke="#5b3fd6" stroke-width="4"/></svg></div>`}
 function wheelList(R,ban,want){const C=R.candies,base=R.odds,L=C.filter(c=>c.id!==ban).map(c=>{const o=base.find(x=>x.id===c.id)||{p:0};return {id:c.id,name:c.name,w:o.p*(c.id===want?2:1)}}),t=L.reduce((a,x)=>a+x.w,0);return L.map(x=>({id:x.id,name:x.name,p:t?x.w/t:0}))}
-function wheelSheet(i){const P=S.house.pet2,R=P.route,w=R.wheels[i],C=R.cost;let ban=w.ban||'',want=w.want||'',mode='';
+// 🎁 the daily free spin: a chip in the header while it waits; opens by itself once a day
+function dwOn(){const D=S&&S.dwheel;return !!(D&&D.w&&(D.w.st==='ready'||D.w.st==='spun'))}
+function dwChip(){const c=$('hdw');if(!c)return;const on=dwOn();c.style.display=on?'inline-flex':'none';c.onclick=on?()=>{hap('light');wheelSheet('d')}:null}
+function dwAuto(){if(!dwOn()||DEMO&&!/dw=1/.test(location.search))return;const k='dw:'+S.me.id+':'+(S.today||new Date().toDateString());if(ls(k))return;
+ const go=()=>{if($('shade').classList.contains('on')||busy){setTimeout(go,1500);return}ls(k,'1');wheelSheet('d')};setTimeout(go,1800)}
+function wheelSheet(i){const dly=i==='d',P=S.house&&S.house.pet2,R=dly?S.dwheel:P.route,w=dly?S.dwheel.w:R.wheels[i],C=R.cost;let ban=w.ban||'',want=w.want||'',mode='';
  const draw=()=>{const L=wheelList(R,ban,want),spun=w.st==='spun',c=R.candies.find(x=>x.id===w.res),cost=(ban?C.ban:0)+(want?C.want:0),reCost=C.re+C.reStep*(w.tries||0);
-  sheet(`<h3 style="text-align:center">🎡 Колесо фортуни</h3>${wheelSVG(L,WROT)}
+  sheet(`<h3 style="text-align:center">🎡 Колесо фортуни</h3>${dly?'<p class="cdp" style="text-align:center;margin:-4px 0 6px">🎁 Щоденне безкоштовне! Раз на день для кожного</p>':''}${wheelSVG(L,WROT)}
    ${spun&&c?`<div class="wh-res">${candyEl(c,'wh-ri')}<b>${esc(c.name)}!</b><small>${c.price} ₴ · тато видасть</small></div>
     <button class="do" id="wh-take" style="width:100%">🍬 Забрати</button>${(w.tries||0)<C.reMax?`<button class="wh-alt" id="wh-re">🔄 Перекрутити · ${reCost} 💎 <small>(ще ${C.reMax-(w.tries||0)})</small></button>`:''}`
    :`<div class="wh-cands">${R.candies.map(x=>`<button data-wc="${x.id}" class="${x.id===ban?'ban':x.id===want?'want':''}">${candyEl(x,'wh-ci')}<b>${esc(x.name)}</b><small>${x.id===ban?'🚫':Math.round((L.find(o=>o.id===x.id)||{p:0}).p*100)+'%'}${x.id===want?' ❤️':''}</small></button>`).join('')}</div>
@@ -2162,10 +2168,10 @@ function wheelSheet(i){const P=S.house.pet2,R=P.route,w=R.wheels[i],C=R.cost;let
   if($('wh-ban'))$('wh-ban').onclick=()=>{mode=mode==='ban'?'':'ban';draw()};if($('wh-want'))$('wh-want').onclick=()=>{mode=mode==='want'?'':'want';draw()};
   if($('wh-go'))$('wh-go').onclick=()=>spin('wheelSpin',{i,ban,want});
   if($('wh-re'))$('wh-re').onclick=()=>{if(S.me.gems<reCost){toast('Не вистачає 💎');return}spin('wheelRe',{i})};
-  if($('wh-take'))$('wh-take').onclick=async()=>{hap('heavy');const r=await act('house',{op:'wheelTake',i});if(r&&r.ok!==false){w.st='taken';SFX.done();unsheet();setTimeout(walkSheet,400)}}};
+  if($('wh-take'))$('wh-take').onclick=async()=>{hap('heavy');const r=await act('house',{op:'wheelTake',i});if(r&&r.ok!==false){w.st='taken';SFX.done();unsheet();if(!dly)setTimeout(walkSheet,400);else dwChip()}}};
  const spin=async(op,args)=>{if(busy)return;const btn=$('wh-go')||$('wh-re');if(btn)btn.disabled=true;hap('medium');wheelDrum(true);
   const r=await act('house',Object.assign({op},args));const res=r&&r.res&&r.res.res;if(!res){wheelDrum(false);draw();return}
-  const W=((S.house||{}).pet2||{}).route;if(W&&W.wheels&&W.wheels[i]&&W.wheels[i].res===res)Object.assign(w,W.wheels[i]);else{if(op==='wheelRe')w.tries=(w.tries||0)+1;else{w.ban=args.ban;w.want=args.want;w.tries=0}w.st='spun';w.res=res}const L=wheelList(R,w.ban,w.want);wheelSVG(L,0);const o=L.find(x=>x.id===res)||{mid:0};
+  const W=((S.house||{}).pet2||{}).route,NW=dly?(S.dwheel||{}).w:W&&W.wheels&&W.wheels[i];if(NW&&NW.res===res&&NW!==w)Object.assign(w,NW);else if(NW===w&&w.res===res){}else{if(op==='wheelRe')w.tries=(w.tries||0)+1;else{w.ban=args.ban;w.want=args.want;w.tries=0}w.st='spun';w.res=res}const L=wheelList(R,w.ban,w.want);wheelSVG(L,0);const o=L.find(x=>x.id===res)||{mid:0};
   const target=WROT-WROT%360+360*6+(360-o.mid);const svg=$('wh-svg');svg.style.transition='transform 5.2s cubic-bezier(.12,.6,.1,1)';requestAnimationFrame(()=>{svg.style.transform=`rotate(${target}deg)`});WROT=target;
   wheelTicks(5200);setTimeout(()=>{wheelDrum(false);SFX.reveal();hap('heavy');confetti&&confetti();setTimeout(()=>confetti&&confetti(),350);draw()},5400)};
  draw()}

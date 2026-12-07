@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2318'; // set by bump.sh on every push
+const BOT_VER = '07.12.2328'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5149,8 +5149,14 @@ function candyOn(st) { return candies(st).filter(function (c) { return c.on; });
 function wheelOdds(st, ban, want) { const L = candyOn(st).filter(function (c) { return c.id !== ban; }), w = L.map(function (c) { return (1 / c.price) * (c.id === want ? 2 : 1); }), t = w.reduce(function (a, x) { return a + x; }, 0);
   return L.map(function (c, i) { return { id: c.id, p: t ? w[i] / t : 0 }; }); }
 function wheelPick(st, ban, want) { const O = wheelOdds(st, ban, want); let r = Math.random(), acc = 0; for (let i = 0; i < O.length; i++) { acc += O[i].p; if (r < acc) return O[i].id; } return O.length ? O[O.length - 1].id : ''; }
-function wheelTake(st, id, r, i) { // the prize is final: an order for the owner, the fund's safe pays
-  const w = r.wheels[i]; if (!w || w.st !== 'spun') return null; w.st = 'taken'; const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; if (!c) return null;
+function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
+// 🎁 7.12 loyalty: one free spin a day for everyone, right when the app opens (the safe pays, like the route's wheels)
+function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
+  if (!w || w.day !== d) { if (w && w.st === 'spun') wheelTakeW(st, id, w); w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
+function wheelData(st) { return { candies: candyOn(st).map(function (c) { return { id: c.id, name: c.name, price: c.price, img: c.img ? 1 : 0, v: c.v || 0 }; }), odds: wheelOdds(st, '', ''),
+  cost: { ban: WHEEL_BAN, want: WHEEL_WANT, re: WHEEL_RE, reStep: WHEEL_RE_STEP, reMax: WHEEL_RE_MAX } }; }
+function wheelTakeW(st, id, w) { // the prize is final: an order for the owner, the fund's safe pays
+  if (!w || w.st !== 'spun') return null; w.st = 'taken'; const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; if (!c) return null;
   const was = st.bank || 0; st.bank = money(Math.max(0, was - c.price)); led(st, 'bank', 'dad', was - st.bank, 'wheel');
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: 'candy_' + c.id, name: c.name, w: '1 шт', n: 1, price: c.price }], total: 0, at: Date.now(), done: false, gift: 'wheel' };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
@@ -5187,7 +5193,8 @@ function goodsOp(st, id, op, a, q) {
     q.out.push('🧺 ' + it.name + '! Тато видасть'); return; }
 }
 function wheelOp(st, id, op, a, q) {
-  const pe = petOf(st, id); if (!petOk(pe)) return; const r = routeOf(st, id, Date.now()), i = +a.i, w = r.wheels && r.wheels[i], x = inv(st, id); if (!w) return;
+  const x = inv(st, id), daily = a.i === 'd'; let w = null;
+  if (daily) { if (!candyOn(st).length) return; w = dWheel(st, id); } else { const pe = petOf(st, id); if (!petOk(pe)) return; const r = routeOf(st, id, Date.now()); w = r.wheels && r.wheels[+a.i]; } if (!w) return;
   if (op === 'wheelSpin') { if (w.st !== 'ready') { q.out.push(w.st === 'lock' ? 'Спершу пройди кроки до колеса' : 'Колесо вже прокручено'); return; }
     const ban = candyOn(st).some(function (c) { return c.id === a.ban; }) ? String(a.ban) : '', want = candyOn(st).some(function (c) { return c.id === a.want && c.id !== ban; }) ? String(a.want) : '';
     const cost = (ban ? WHEEL_BAN : 0) + (want ? WHEEL_WANT : 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
@@ -5196,7 +5203,7 @@ function wheelOp(st, id, op, a, q) {
   if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
     const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
-  if (op === 'wheelTake') { const c = wheelTake(st, id, r, i); if (c) { q.out.push('🍬 ' + c.name + '! Тато скоро видасть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ' виграє на колесі фортуни: ' + esc(c.name) + '! 🍬'); } return; }
+  if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Тато скоро видасть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ' виграє на колесі фортуни: ' + esc(c.name) + '! 🍬'); } return; }
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);
   return { v: 2, allow: lim, base: routeBase(pe.lvl || 1), lvl: pe.lvl || 1, leash: leashN(st, id, r.day), wheelsFor: routeWheelsFor(pe.lvl || 1),
@@ -5695,7 +5702,10 @@ function appState(st, id) {
   const now = Date.now(), p = st.people[id], x = inv(st, id), n = streakOf(st, id, now), today = shopToday(st, id);
   const pet = petOf(st, id), ok = petOk(pet), P = st.cfg.pet;
   const shop = shopFor(st, id);
+  const dw = candyOn(st).length && houseOn() ? (function () { const w = st.dwheel && st.dwheel[id] && st.dwheel[id].day === dayKey(Date.now(), st.cfg) ? st.dwheel[id] : { st: 'ready' }; // 🎁 the daily free spin
+    return Object.assign(wheelData(st), { w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
   return {
+    dwheel: dw,
     goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length,
       by: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).map(function (k) { const pp = g.parts[k]; return { id: k, name: nameOf(st, k), v: money(g.price ? pp.uah || 0 : pp.n || 0) }; }).filter(function (x) { return x.v > 0; }).sort(function (a2, b2) { return b2.v - a2.v; }) }; }),
     me: { id: id, name: p.name, female: !!p.female, harvGem: false, fundOn: FUND_ON(st), fundCan: !FUND_ON(st), gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
