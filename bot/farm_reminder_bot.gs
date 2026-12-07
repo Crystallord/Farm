@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1456'; // set by bump.sh on every push
+const BOT_VER = '07.12.1459'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2064,7 +2064,10 @@ function appCtask(st, id, a, q) { // the owner adds or removes his own tasks
   const amt = Math.max(0, +a.amt || 0), price = Math.max(0, +a.price || 0), uah = money(amt * price / 1000);
   if (!uah) { q.out.push('Вкажи, скільки приносить'); return; }
   const chars = (Array.isArray(a.chars) ? a.chars : []).map(String).filter(function (n) { return charOf(st.cfg, n); });
-  L.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: String(a.icon || '⭐').slice(0, 4), name: name, game: game, per: per, chars: chars, gs: Math.max(0, Math.round(+a.gs || 0)), amt: amt, price: price, uah: uah });
+  const old = a.edit ? L.filter(function (t) { return t.id === String(a.edit); })[0] : null; // ✏️ edit in place: the id (and the history) stays
+  const T = { icon: String(a.icon || '⭐').slice(0, 4), name: name, game: game, per: per, chars: chars, gs: Math.max(0, Math.round(+a.gs || 0)), amt: amt, price: price, uah: uah };
+  if (old) { Object.assign(old, T); q.out.push('✏️ Збережено: ' + name); return; }
+  L.push(Object.assign({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)) }, T));
   q.out.push('➕ Нове завдання: ' + name);
 }
 function dailyDone(st, day) { // ☀️ characters with today's chores done (or waiting for approval)
@@ -2097,7 +2100,7 @@ function treatBuy(st, user, cart, q) {
   dayAdd(st, id, 'shop', total);
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: lines, total: total, at: Date.now(), done: false };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-  if (st.owner) { const r = say(st.owner, treatText(st, o), { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] }); o.msg = r && r.result ? r.result.message_id : null; }
+  if (st.owner) { const r = say(st.owner, treatText(st, o), { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = r && r.result ? r.result.message_id : null; }
   toast(q, '🍬 Оплачено ' + total + ' грн! ' + esc(ownerName(st)) + ' скоро видасть 🙂');
 }
 function treatText(st, o) {
@@ -2237,7 +2240,7 @@ const STREAK_WARN = [
   '🌱 {name}, ферма в тебе вірить. {left} до норми, стрік {streak}.',
   '🎯 {name}, лишилось зовсім трохи: {left}. Не дай стріку {streak} піти.',
   '🦉 {name}… Ти ж не хочеш почати з нуля? Ще {left}.',
-  '💪 {name}, ти вже зробив(ла) стільки днів поспіль ({streak}). Сьогодні ще {left}!',
+  '💪 {name}, ти вже {зробив} стільки днів поспіль ({streak}). Сьогодні ще {left}!',
 ];
 function extraGems(st, day, id) {
   const g = (st.gemLog[day] || {})[id];
@@ -2252,7 +2255,7 @@ function wallet(x) { return ' (всього ' + x.gems + ' ' + GEM + (x.freeze ?
 function streakWarnText(st, id, now) {
   const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
   const t = STREAK_WARN[Math.floor(Math.random() * STREAK_WARN.length)];
-  return t.replace('{name}', mention(st, id)).replace('{streak}', b(n + ' ' + plural(n, ['день', 'дні', 'днів'])))
+  return t.replace('{name}', mention(st, id)).replace('{зробив}', verb(st.people[id] || {}, 'зробив', 'зробила')).replace('{streak}', b(n + ' ' + plural(n, ['день', 'дні', 'днів'])))
     .replace('{left}', b(Math.ceil(left) + ' грн')).replace('зробив(ла)', st.people[id].female ? 'зробила' : 'зробив');
 }
 function atRisk(st, now) {
@@ -2969,7 +2972,7 @@ function onGoalButton(st, user, parts, q, edit, eph) {
   if (a === 'gj') {
     const x = g.parts[id];
     if (!x) { toast(q, 'Тебе не кликали в цю ціль 🙂'); return; }
-    if (x.s !== 'wait') { toast(q, x.s === 'ok' ? 'Ти вже в цілі ✅' : 'Ти вже відповів(ла)'); return; }
+    if (x.s !== 'wait') { toast(q, x.s === 'ok' ? 'Ти вже в цілі ✅' : 'Ти вже ' + verb(st.people[id] || {}, 'відповів', 'відповіла')); return; }
     if (parts[2] === '1' && g.price && cutOf(st, id) + g.pct > GOAL_MAX_CUT) { toast(q, 'Не можна: разом з іншими цілями вийде більше ' + GOAL_MAX_CUT + '% відкладань'); return; }
     x.s = parts[2] === '1' ? 'ok' : 'no';
     toast(q, x.s === 'ok' ? '🤝 Ти в цілі!' + (g.price ? ' З твоїх зборів відкладатиметься ' + g.pct + '%' : '') : 'Добре, без тебе цього разу');
@@ -2992,13 +2995,13 @@ function onGoalButton(st, user, parts, q, edit, eph) {
     if (!gIn(g, id)) { toast(q, 'Тебе в цій цілі немає'); return; }
     if (String(id) === String(g.by)) { toast(q, 'Ти автор — можна лише скасувати ціль'); return; }
     if (!parts[2]) { toast(q, ''); const put = g.price ? money(x.uah || 0) : 0;
-      edit('🚪 Вийти з «' + esc(g.name) + '»?\nБільше нічого не відкладатиметься з твоїх зборів.' + (put ? '\n\nТи вже вклав(ла) ' + put + ' грн. Що з ними зробити?' : ''),
+      edit('🚪 Вийти з «' + esc(g.name) + '»?\nБільше нічого не відкладатиметься з твоїх зборів.' + (put ? '\n\nТи вже ' + verb(st.people[id] || {}, 'вклав', 'вклала') + ' ' + put + ' грн. Що з ними зробити?' : ''),
         { inline_keyboard: (put ? [[button('🎁 Лишити в цілі', 'gq:' + g.id + ':keep')], [button('💰 Повернути ' + put + ' грн собі', 'gq:' + g.id + ':back')]] : [[button('Так, вийти', 'gq:' + g.id + ':keep')]]).concat([[button('⬅️ Назад', 'gv:' + g.id)]]) }); return; }
     let back = 0;
     if (parts[2] === 'back' && g.price && x.uah) { back = money(x.uah); g.fund = Math.max(0, money(g.fund - back)); st.balance[id] = money((st.balance[id] || 0) + back); gstat(st, id).saved = Math.max(0, money(gstat(st, id).saved - back)); x.uah = 0; }
     x.s = 'no'; refreshGoal(st, g);
-    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі «' + esc(g.name) + '»' + (back ? ' і забрав(ла) свої ' + back + ' грн' : '') + '.');
-    toast(q, back ? '💰 ' + back + ' грн повернулось на баланс' : 'Ти вийшов(ла) з цілі'); show(goalsView(st, id)); return;
+    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі «' + esc(g.name) + '»' + (back ? ' і ' + verb(st.people[id] || {}, 'забрав', 'забрала') + ' свої ' + back + ' грн' : '') + '.');
+    toast(q, back ? '💰 ' + back + ' грн повернулось на баланс' : 'Ти ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі'); show(goalsView(st, id)); return;
   }
   if (a === 'gx') {
     if (parts[2] !== 'ok') { toast(q, ''); edit('❌ Точно скасувати «' + esc(g.name) + '»?' + (g.fund ? '\nВідкладені ' + money(g.fund) + ' грн повернуться кожному на баланс.' : ''), { inline_keyboard: [[button('Так, скасувати', 'gx:' + g.id + ':ok'), button('Ні', 'gv:' + g.id)]] }); return; }
@@ -4689,7 +4692,7 @@ function mailRoll(st, id, h, q) {
     const t = TREATS[Math.floor(Math.random() * TREATS.length)];
     const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: [{ id: t.id, name: t.name, w: t.w, n: 1, price: t.price }], total: 0, at: Date.now(), done: false, gift: 'mail' };
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-    if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + ' дістає з поштової скриньки смаколик — видай, будь ласка (зі скарбнички):\n• ' + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
+    if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + ' дістає з поштової скриньки смаколик — видай, будь ласка (зі скарбнички):\n• ' + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
     return { kind: 'treat', icon: '🍬', text: t.name + '! ' + ownerName(st) + ' скоро видасть 🙂', img: t.img };
   }
   const g = 5 + Math.floor(Math.random() * 11); x.gems = money(x.gems + g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' };
@@ -4762,7 +4765,7 @@ function xmasOp(st, id, h, op, a, q) {
   if (op === 'charge') { // ⚡ a guest charges the host's tree while it sings
     const u = String(a.uid || ''), h2 = (st.house || {})[u]; if (!h2 || u === id || !h2.open['pet:tree']) { q.out.push('Тут немає ялинки'); return; }
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
-    x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже зарядив(ла) цю ялинку ✨'); return; }
+    x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже ' + verb(st.people[id] || {}, 'зарядив', 'зарядила') + ' цю ялинку ✨'); return; }
     x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
     x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
     firstMark(st, id, 'trees', Object.keys(st.house || {}).filter(function (k) { return k !== String(id) && (st.house[k].open || {})['pet:tree']; }).every(function (k) { return x.chTo[k]; }));
@@ -4895,7 +4898,7 @@ function wheelTake(st, id, r, i) { // the prize is final: an order for the owner
   st.bank = money(Math.max(0, (st.bank || 0) - c.price));
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: 'candy_' + c.id, name: c.name, w: '1 шт', n: 1, price: c.price }], total: 0, at: Date.now(), done: false, gift: 'wheel' };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-  if (st.owner) say(st.owner, '🎡 ' + b(esc(nameOf(st, id))) + ' виграє на колесі фортуни: ' + b(esc(c.name)) + ' — видай, будь ласка (оплачено з сейфа фонду, ' + c.price + ' грн)', { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] });
+  if (st.owner) say(st.owner, '🎡 ' + b(esc(nameOf(st, id))) + ' виграє на колесі фортуни: ' + b(esc(c.name)) + ' — видай, будь ласка (оплачено з сейфа фонду, ' + c.price + ' грн)', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
   return c;
 }
 function candyText(st) { const L = candies(st), on = candyOn(st), t = on.reduce(function (a, c) { return a + 1 / c.price; }, 0);
@@ -4924,7 +4927,7 @@ function goodsOp(st, id, op, a, q) {
     st.balance[id] = money(st.balance[id] - sum); st.balance[st.owner] = money((st.balance[st.owner] || 0) + sum); st.goods[k] -= n; if (!st.goods[k]) delete st.goods[k];
     const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: k, name: it.name, w: '', n: n, price: it.price }], total: sum, at: Date.now(), done: false, gift: 'stock' };
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + ' тобі на баланс. Видай, будь ласка', { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] });
+    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + ' тобі на баланс. Видай, будь ласка', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
     q.out.push('🧺 ' + it.name + '! Тато видасть'); return; }
 }
 function wheelOp(st, id, op, a, q) {
@@ -5775,7 +5778,7 @@ function onButton(q) {
     else if (kind === 'close') { if (eph) tg('deleteEphemeralMessage', { chat_id: chat, receiver_user_id: user.id, ephemeral_message_id: eph }); }
     else if (kind === 'go') startDay(st);
     else if (kind === 'next') sayTo(st, user.id, nextText(st, now), null, q, 'next');
-    else if (kind === 'early') sayTo(st, user.id, '🌾 Меню: що ти вже зібрав(ла)?', earlyKeyboard(st), q, 'early');
+    else if (kind === 'early') sayTo(st, user.id, '🌾 Меню: що ти вже ' + verb(st.people[String(user.id)] || {}, 'зібрав', 'зібрала') + '?', earlyKeyboard(st), q, 'early');
     else if (kind === 'back') { if (eph) edit('🌾 Меню: закрито', null); else edit(old, menuKeyboard(st)); }
     else if (kind === 'stats') sayTo(st, user.id, statsText(st, now), withBack(MONEY_BUTTON, 'stats'), q, 'stats');
     else if (kind === 'farm') sayTo(st, user.id, farmText(st) + '\n\n' + landText(st) + goalList(st).map(function (g) { return '\n\n' + goalCard(st, g); }).join(''), withBack(null, 'farm'), q, 'farm');

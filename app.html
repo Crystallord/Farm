@@ -907,7 +907,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1456';
+const APP_VER='07.12.1459';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1096,19 +1096,20 @@ function ctSheet(t){const I=S.tasks.inc,R=I?I.rate:2,now=Date.now();hap('light')
  sheet(`<h3>${t.icon} ${t.label}</h3><p>${(CTG[t.game]||CTG.am)[0]} · ${ctPer(t)}${t.norm?'':' · гроші на баланс, але норму не закриває (повторюється рідше, ніж раз на добу)'}</p>${chs}
  <div class="gsec ${units?'':'off'}" id="ipay"><h5>У чому нагорода?</h5><div class="paypick"><button data-cur="uah" ${units?'':'disabled'}><span>${fmt(v)} ₴</span><small>гривні на баланс</small></button><button data-cur="gem" ${units?'':'disabled'}><span>${fmt(+(v*R).toFixed(2))} 💎</span><small>кристали</small></button></div></div>
  ${units?'':`<p class="hint">⏳ Знову можна ${ctWhen(t)?'о '+hm(ctWhen(t)):'пізніше'}</p>`}
- ${S.me.owner?`<button class="ghostb" id="ctdel" style="color:#d33">🗑 Прибрати це завдання</button>`:''}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ ${S.me.owner?`<button class="ghostb" id="ctedit">✏️ Редагувати завдання</button><button class="ghostb" id="ctdel" style="color:#d33">🗑 Прибрати це завдання</button>`:''}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=b.dataset.ch;CQ.chars.has(ch)?CQ.chars.delete(ch):CQ.chars.add(ch);hap('light');ctSheet(t)});
  $('sheet').querySelectorAll('[data-cur]').forEach(b=>b.onclick=async()=>{if(busy)return;hap('heavy');const cur=b.dataset.cur,a={id:t.id,chars:[...CQ.chars],cur};unsheet();CQ=null;
   const el=$('t_'+t.id),chip=el&&el.querySelector('.xa');if(chip)plus(chip,cur==='uah'?'+'+fmt(v)+' ₴':'+'+fmt(+(v*R).toFixed(2))+' 💎',cur==='uah'?'#2fb45c':'#6a48f0');await act('task',a)});
+ if($('ctedit'))$('ctedit').onclick=()=>{unsheet();setTimeout(()=>newTask(t),300)};
  if($('ctdel'))$('ctdel').onclick=async()=>{if(!(await confirmTG('Прибрати «'+t.label+'»?')))return;unsheet();CQ=null;await act('ctask',{del:t.id.slice(2)})}}
 // ➕ the wizard: game → what & how often → who → what it brings
 let NW=null;const nnum=v=>+String(v??'').replace(/[\s\u00a0\u202f']/g,'').replace(',','.')||0; // "4 905" or "12,5" from the keyboard
-function newTask(){hap('light');NW={game:'am',name:'',icon:'⭐',per:0,hours:3,days:2,chars:new Set(),gs:0,amt:'',price:'16'};nwDraw()}
+function newTask(t){hap('light');NW=t?{edit:t.id.slice(2),game:t.game,name:t.label,icon:t.icon,per:t.per==='day'||!t.per?t.per||0:t.per%24===0&&t.per>24?'days':'timer',hours:t.per&&t.per!=='day'?t.per:3,days:t.per&&t.per!=='day'?Math.round(t.per/24)||2:2,chars:new Set(t.chars||[]),gs:t.gs||0,amt:String(t.amt||''),price:String(t.price||'16')}:{game:'am',name:'',icon:'⭐',per:0,hours:3,days:2,chars:new Set(),gs:0,amt:'',price:'16'};nwDraw()}
 function nwDraw(){const I=S.tasks.inc,R=I?I.rate:2,sc=$('sheet').scrollTop,srv=NW.game==='other'?null:NW.game;
  const chars=(I.info||[]).filter(c=>srv&&(c.srv||'am')===srv);
  const per=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per,uah=+(nnum(NW.amt)*nnum(NW.price)/1000).toFixed(2),out=per!=='day'&&per>24;
  const chip=(k,v,l)=>`<button data-k="${k}" data-v="${v}" class="${String(NW[k])===String(v)?'on':''}">${l}</button>`;
- sheet(`<h3>➕ Нове завдання</h3>
+ sheet(`<h3>${NW.edit?'✏️ Редагувати завдання':'➕ Нове завдання'}</h3>
  <div class="gsec"><h5>1. Гра і сервер</h5><div class="nwc">${chip('game','am','AR · America')}${chip('game','asia','AR · Asia')}${chip('game','wow','WoW')}${chip('game','other','＋ інша')}</div></div>
  <div class="gsec"><h5>2. Що робимо і як часто</h5><div class="nwc ic">${['⭐','🐃','⚔️','⚗️','🐉','🎣','📦','🧪','💰'].map(e=>chip('icon',e,e)).join('')}</div>
   <input class="nwi" id="nwname" placeholder="Напр.: Трансмутація" maxlength="40" value="${NW.name.replace(/"/g,'&quot;')}">
@@ -1119,7 +1120,7 @@ function nwDraw(){const I=S.tasks.inc,R=I?I.rate:2,sc=$('sheet').scrollTop,srv=N
  <div class="gsec"><h5>4. Скільки приносить</h5><label class="nwf"><small>валюта гри за раз${NW.chars.size?' (на персонажа)':''}</small><input id="nwamt" inputmode="decimal" placeholder="напр. 1200" value="${NW.amt}"></label>
   <label class="nwf"><small>ціна продажу, ₴ за 1000</small><input id="nwpr" inputmode="decimal" value="${NW.price}"></label></div>
  <div class="nwres"><small>${out?'на баланс · поза нормою (рідше, ніж раз на добу)':'у норму і на баланс'}</small><b id="nwuah">+${fmt(uah)} ₴</b><small>або ${fmt(+(uah*R).toFixed(2))} 💎 на вибір</small></div>
- <button class="do" id="nwsave" style="width:100%;margin-top:14px;padding:14px;font-size:16px">Додати на біржу</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ <button class="do" id="nwsave" style="width:100%;margin-top:14px;padding:14px;font-size:16px">${NW.edit?'Зберегти зміни':'Додати на біржу'}</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  const sh=$('sheet');sh.scrollTop=sc;
  const keep=()=>{const v=id=>$(id)?$(id).value:null;NW.name=v('nwname')??NW.name;NW.amt=v('nwamt')??NW.amt;NW.price=v('nwpr')??NW.price;if($('nwh'))NW.hours=v('nwh');if($('nwd'))NW.days=v('nwd');if($('nwgs'))NW.gs=nnum(v('nwgs'))};
  sh.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.k,v=b.dataset.v;NW[k]=k==='per'&&v==='0'?0:v;if(k==='game')NW.chars=new Set();hap('light');nwDraw()});
@@ -1127,7 +1128,7 @@ function nwDraw(){const I=S.tasks.inc,R=I?I.rate:2,sc=$('sheet').scrollTop,srv=N
  ['nwamt','nwpr','nwh','nwd'].forEach(id=>{if($(id))$(id).oninput=()=>{keep();const per2=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per,u=+(nnum(NW.amt)*nnum(NW.price)/1000).toFixed(2);$('nwuah').textContent='+'+fmt(u)+' ₴';
    sh.querySelector('.nwres').innerHTML=`<small>${per2!=='day'&&per2>24?'на баланс · поза нормою (рідше, ніж раз на добу)':'у норму і на баланс'}</small><b id="nwuah">+${fmt(u)} ₴</b><small>або ${fmt(+(u*R).toFixed(2))} 💎 на вибір</small>`}});
  $('nwsave').onclick=async()=>{keep();const p2=NW.per==='timer'?nnum(NW.hours):NW.per==='days'?(nnum(NW.days)||2)*24:NW.per;if(!NW.name.trim()){toast('Напиши, що робимо');return}
-  hap('heavy');unsheet();await act('ctask',{name:NW.name,icon:NW.icon,game:NW.game,per:p2,chars:[...NW.chars],gs:NW.gs,amt:nnum(NW.amt),price:nnum(NW.price)})}}
+  hap('heavy');unsheet();await act('ctask',{edit:NW.edit||'',name:NW.name,icon:NW.icon,game:NW.game,per:p2,chars:[...NW.chars],gs:NW.gs,amt:nnum(NW.amt),price:nnum(NW.price)})}}
 function renderTasks(){const T=S.tasks,I=T.inc;
  const p=$('tpend');p.style.display=T.waitN?'inline-flex':'none';p.textContent=`⏳ +${fmt(T.waitGems)} 💎 чекають підтвердження`;
  document.querySelectorAll('#gseg button').forEach(x=>x.classList.toggle('on',x.dataset.g===game));
@@ -1237,8 +1238,8 @@ function incDraw(){const I=S.tasks.inc,t=IQ.t,isQ=t.id==='quest',q=incQ(),step=i
   return `<button data-q="${x.id}" class="${x.id===IQ.quest?'on':''}" ${lock?'disabled':''}><b>${x.label}${x.gs?' <small style="display:inline;color:#5b3fd6">'+(x.gs/1000)+'к+</small>':''}</b><small>${lock?(allDone?'✓ усі зробили':'🔒 ГС '+x.gs+'+'):qFirst(x)?`перша ${up(x.first)} ₴ · ${up(x.first*R)} 💎<br>далі ${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`:`${up(x.uah)} ₴ · ${up(x.uah*R)} 💎`}</small></button>`}).join('')}</div></div>`:'';
  const chs=!isQ||q?`<div class="gsec"><h5>${step}. На яких персонажах?</h5><small>Можна обрати кілька${q&&q.first?' · 🎁 перша Halcyona за день дає ще скриню':''}</small><div class="chpick">${I.chars.filter(ch=>chInfo(ch).srv!=='wow').map(ch=>{const n=((I.done[ch]||{})[q?q.id:'auto'])||0,full=incFull(ch),ok=chOk(ch,t.id,q),ci=chInfo(ch);
    return `<button data-ch="${ch}" class="${IQ.chars.has(ch)?'on':''}" ${full||!ok?'disabled':''}><b>${ch}${ci.srv==='asia'?' 🌏':''}</b><small>${!ok?(t.id==='dog'?'🔒 вимкнено':'🔒 ГС '+q.gs+'+'):full?'✓ уже сьогодні':q&&q.first&&!n?'🎁 + скриня':n?'✓ ×'+n+' сьогодні':'&nbsp;'}</small></button>`}).join('')}</div></div>`:'';
- const pay=!isQ||q?`<div class="gsec" id="ipay"><h5>${step+1}. У чому нагорода?</h5><div class="paypick"><button data-cur="uah"><span><span id="ipu">0</span> ₴</span><small>гривні на баланс</small></button><button data-cur="gem"><span><span id="ipg">0</span> 💎</span><small>кристали</small></button></div><p class="hint">У норму дня зараховується <span id="ipn">0</span> ₴ — що б ти не обрав(ла).</p></div>`:'';
- sheet(`<h3>${t.icon} ${t.label}</h3><p>${isQ?'Квести приносять фермі золото, тому за них можна обрати гривні. Обери квест, персонажів і нагороду.':'Автоферма приносить фермі золото, тому за неї можна обрати гривні. Познач персонажів, де запустив(ла) автоферму.'}</p>${!isQ&&t.list?`<div class="gsec"><h5>На кожному персонажі</h5><div class="dlist">${t.list.join('<br>')}</div></div>`:''}${qs}${chs}${pay}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ const pay=!isQ||q?`<div class="gsec" id="ipay"><h5>${step+1}. У чому нагорода?</h5><div class="paypick"><button data-cur="uah"><span><span id="ipu">0</span> ₴</span><small>гривні на баланс</small></button><button data-cur="gem"><span><span id="ipg">0</span> 💎</span><small>кристали</small></button></div><p class="hint">У норму дня зараховується <span id="ipn">0</span> ₴ — що б ти не обра${S.me.female?'ла':'в'}.</p></div>`:'';
+ sheet(`<h3>${t.icon} ${t.label}</h3><p>${isQ?'Квести приносять фермі золото, тому за них можна обрати гривні. Обери квест, персонажів і нагороду.':'Автоферма приносить фермі золото, тому за неї можна обрати гривні. Познач персонажів, де запусти'+(S.me.female?'ла':'в')+' автоферму.'}</p>${!isQ&&t.list?`<div class="gsec"><h5>На кожному персонажі</h5><div class="dlist">${t.list.join('<br>')}</div></div>`:''}${qs}${chs}${pay}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
  $('sheet').scrollTop=sc;incPay(true);
  $('sheet').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{IQ.quest=b.dataset.q;incMine();hap('light');incDraw()});
  $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=b.dataset.ch;IQ.chars.has(ch)?IQ.chars.delete(ch):IQ.chars.add(ch);b.classList.toggle('on',IQ.chars.has(ch));hap('light');incPay()});
@@ -2256,7 +2257,7 @@ function pzOpen(anim){const H=S.house;if(!H||!H.next){toast('Будку зібр
   <div class="pzbox"><div class="pzimg"><img src="${src}" alt="">${fog}${lines}${qs}</div></div>
   ${full?`<button class="do" id="pzclaim" style="width:100%;padding:13px">🧩 Вкласти ${need} пазлів</button>`:
    canBuy?`<button class="do" id="pzbuy" style="width:100%;padding:12px;background:#5b3fd6">🧩 Ще шматочок за ${H.piecePrice} 💎</button><small class="pzn">Можна раз на день, коли норму закрито</small>`:
-   `<small class="pzn">${H.boughtToday?'Сьогодні ти вже докупив шматочок 💜':`Після закритої норми можна докупити 1 шматочок за ${H.piecePrice} 💎`}</small>`}
+   `<small class="pzn">${H.boughtToday?'Сьогодні ти вже докупи'+(S.me.female?'ла':'в')+' шматочок 💜':`Після закритої норми можна докупити 1 шматочок за ${H.piecePrice} 💎`}</small>`}
   ${queue.length>1?`<div class="pz-next"><small>Далі</small>${queue.slice(1).map(q=>`<span><i class="pz-q">❓</i>Таємна річ<b>${q.sl.pieces} 🧩</b></span>`).join('')}</div>`:''}
   ${H.beta&&!full?'<button class="ghostb" id="pztest" style="color:#5b3fd6">🧪 Бета: норма виконана (+1 🧩)</button>':''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('pz-art').onclick=()=>{hap('light');sheet(`<div class="pz-tabs"><button id="pz-fur">🪑 Меблі</button><button class="on">🖼 Картини</button></div><div class="pz-have">У тебе <b>${H.pc} 🧩</b> пазлів</div>
