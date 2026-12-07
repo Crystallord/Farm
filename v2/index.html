@@ -624,7 +624,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 .pbub:after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#fff}.pbub.on{opacity:1;transform:translateX(-50%) scale(1)}
 .pheart{position:absolute;left:40%;top:-10%;font-size:16px;animation:pheart 1.2s forwards;pointer-events:none}@keyframes pheart{to{transform:translateY(-40px);opacity:0}}
 .pball{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,#e23b3b);border:1.5px solid #a33;z-index:40;animation:pball .7s 3 ease-in-out}@keyframes pball{0%,100%{translate:0 0}50%{translate:0 -120%}}
-.slot.swing img{animation:lsw 1s 3 ease-in-out;transform-origin:50% 0}@keyframes lsw{0%,100%{rotate:0deg}25%{rotate:6deg}75%{rotate:-6deg}}
+.slot.swing img,.slot.swing img.art{animation:lsw 1s 3 ease-in-out;transform-origin:50% 0}@keyframes lsw{0%,100%{rotate:0deg}25%{rotate:6deg}75%{rotate:-6deg}}
 .rmb2{top:58px}.hpet.gst{pointer-events:none}
 .adopt h3{margin:0 0 4px}.adopt small{display:block;color:var(--mute);font-weight:800}
 .aseg{display:flex;gap:8px;margin:12px 0 10px}.aseg button,.acol button{flex:1;border:0;border-radius:14px;background:#fff7ee;box-shadow:0 2px 0 #f0dcc0;padding:10px;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}.aseg button.on,.acol button.on{box-shadow:0 0 0 3px #2fb45c}
@@ -906,7 +906,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1450';
+const APP_VER='07.12.1451';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
