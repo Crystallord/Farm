@@ -916,7 +916,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2250';
+const APP_VER='07.12.2251';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -930,12 +930,12 @@ document.querySelectorAll('.dm').forEach(e=>e.textContent=DEMO?'демо-реж�
 async function call(action,args){
   if(DEMO) return demoCall(action,args||{});
   const body=JSON.stringify({initData:TG.initData,action,args:args||{},beta:BETA,rid:action==='state'?undefined:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
-  for(let k=0;k<3;k++){ // 🔁 no answer in 12 s → the same request again (the bot will not do it twice), up to 3 tries
-   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),12000);
+  for(let k=0;k<4;k++){ // 🔁 no answer in 5 s → the same request again (the bot will not do it twice), up to 4 tries
+   const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
    try{const r=await fetch(API+(API.indexOf('?')<0?'?':'&')+'app=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ac.signal});
     const t=await r.text();try{return JSON.parse(t)}catch(e){return {error:'server',msg:'Бот відповів не так ('+r.status+'): '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120)}}}
-   catch(e){if(!(e&&e.name==='AbortError')){if(k===2)return {error:'net',msg:'Немає зв’язку з ботом 😕'};await new Promise(r=>setTimeout(r,700))}}finally{clearTimeout(to)}}
-  return {error:'net',msg:'Бот не відповів за 35 с 😕 Спробуй ще раз'}
+   catch(e){if(!(e&&e.name==='AbortError')){if(k===3)return {error:'net',msg:'Немає зв’язку з ботом 😕'};await new Promise(r=>setTimeout(r,700))}}finally{clearTimeout(to)}}
+  return {error:'net',msg:'Бот не відповів за 20 с 😕 Спробуй ще раз'}
 }
 // ⏳ pending: the tapped button shows a spinner, everything else waits (no double taps)
 let lastTap=null;
@@ -947,7 +947,7 @@ function pend(on){const b=lastTap;document.body.classList.toggle('busy',on);
 async function act(action,args){
   if(busy) return null; busy=true;pend(true);const pt=PEND[action]?pendToast(PEND[action]):null;
   try{const r=await call(action,args);
-    if(r.error==='net'&&/35/.test(r.msg||'')){toast('Бот довго думав — перевіряю, чи зараховано…',null,pt);const s2=await call('state',{});if(s2&&s2.state){apply(s2.state);toast('🔄 Оновив — глянь, чи зараховано')}else toast(r.msg,'err');return r} // the action may have gone through: show the real state
+    if(r.error==='net'&&/20 с/.test(r.msg||'')){toast('Бот довго думав — перевіряю, чи зараховано…',null,pt);const s2=await call('state',{});if(s2&&s2.state){apply(s2.state);toast('🔄 Оновив — глянь, чи зараховано')}else toast(r.msg,'err');return r} // the action may have gone through: show the real state
     if(r.error){toast(r.msg||'Помилка','err',pt);hap('err');return r}
     if(r.state) apply(r.state);
     if(r.toast) toast(r.toast,null,pt);else drop(pt);
