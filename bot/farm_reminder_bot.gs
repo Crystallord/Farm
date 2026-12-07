@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1626'; // set by bump.sh on every push
+const BOT_VER = '07.12.1907'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5194,8 +5194,9 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const lim = routeAllow(st, id, pe), n = Math.min(lim, r.stops.length), left = r.stops.filter(function (s, i) { return i < n && !s.done; }).length;
   out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + ' · маршрут ' + (n - left) + '/' + n : '🦮 позапланова прогулянка'));
   out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
-  if (stop && r.wheels && r.wheels[stop.seg] && r.wheels[stop.seg].st === 'lock' && r.stops.every(function (s) { return s.seg !== stop.seg || s.done; })) { // 🎡 the segment is walked
-    r.wheels[stop.seg].st = 'ready'; out.push('🎡 ' + b('Колесо фортуни чекає!') + ' Крути його на маршруті в 🧸 Домі');
+  const opened = stop && r.wheels ? r.wheels.filter(function (w, i) { // 🎡 a wheel opens when every step before it is walked (steps count in any order)
+    if (w.st !== 'lock' || !r.stops.every(function (s) { return s.seg > i || s.done; })) return false; w.st = 'ready'; return true; }).length : 0;
+  if (opened) { out.push('🎡 ' + b(opened > 1 ? opened + ' колеса фортуни чекають!' : 'Колесо фортуни чекає!') + ' Крути на маршруті в 🧸 Домі');
     if (!r.xmasGot && (xx.gem || xx.set)) { r.xmasGot = 1; const scarf = xx.set ? scarfRoll() : 0, xg = (xx.gem || 0) + scarf; if (xg) { x.gems = money(x.gems + xg); out.push('🎄 Святкові прикраси: 💎 +' + xg); } } // once a day, at the first wheel
   }
   const need = WALK_LAPS[l - 1];
