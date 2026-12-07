@@ -479,6 +479,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .rgh{display:flex;align-items:center;gap:8px}.rgh .nm{flex:1;font-weight:900;font-size:13.5px}.rv{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:#5b3fd6}.rv .wh{text-align:right}
 .rx{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:2px 4px}
 input[type=range]{touch-action:none}
+.pm-row{display:flex;align-items:center;gap:8px}.pm-row input[type=range]{flex:1;min-width:0}.pm-b{flex:none;width:38px;height:38px;border-radius:12px;border:2px solid #e6d3b8;background:#fff;font:900 22px Nunito,sans-serif;color:#5b3fd6;box-shadow:0 2px 0 #e6d3b8;touch-action:none;padding:0}.pm-b:active{transform:translateY(2px);box-shadow:none}
 .rg input[type=range]{width:100%;margin:10px 0 2px;accent-color:#7b5cff;height:28px}
 .rgl{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--mute)}
 .adds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chipadd{border:2px dashed #e6d3b8;background:none;border-radius:12px;padding:6px 9px;font:900 12.5px Nunito,sans-serif;color:#b35a00;cursor:pointer}
@@ -917,7 +918,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2307';
+const APP_VER='07.12.2312';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1564,15 +1565,19 @@ function renderTrades(){const T=S.trades||[];$('trn').textContent=T.length?T.len
   sheet(`<h3>🔁 Нова угода</h3><p>З ким міняємось?${S.my&&S.my.gemRec?`<br><small style="color:var(--mute)">💡 Рекомендована ціна: 1 💎 ≈ ${fmt(S.my.gemRec.uah)} ₴</small>`:''}</p><div class="pick">${others.map(p=>`<button data-u="${p.id}">${ava(p.look,52)}${p.name}</button>`).join('')}</div><button class="ghostb" onclick="unsheet()">Закрити</button>`);
   $('sheet').querySelectorAll('.pick button[data-u]').forEach(b=>b.onclick=()=>{TD={tid:null,to:b.dataset.u,mine:{},theirs:{}};tradeEdit()})}}
 // a slider row: native range, no server calls while you drag
-const unitOf=i=>i.pct!=null?'%':i.unit==='грн'?' ₴':i.unit==='💎'?' 💎':' шт';
+const unitOf=i=>i.pct!=null?'%':i.unit==='грн'?' ₴':i.unit==='💎'?' 💎':i.unit==='акцій'?' акцій':' шт';
 function rngRow(it,val,side){const isPlot=it.pct!=null,price=isPlot?it.n/(it.pct/100):0,step=isPlot?price/100:(it.unit==='шт'?1:it.unit==='💎'?1:1);
  const max=isPlot?Math.floor(it.n/step)*step:it.n,show=v=>isPlot?`${fmt(+(v/price*100).toFixed(1))}%<small class="wh">≈ ${fmt(Math.round(v))} ₴ · +${fmt(Math.round(it.month*v/it.n))} ₴/міс</small>`:fmt(v)+unitOf(it);
  return `<div class="rg" data-side="${side}" data-k="${it.key}"><div class="rgh"><span class="nm">${it.icon} ${it.label}</span><span class="rv">${show(val)}</span><button class="rx" title="прибрати">✕</button></div>
-  <input type="range" min="0" max="${max}" step="${step}" value="${Math.min(val,max)}"><div class="rgl"><span>0</span><span>${isPlot?'уся частка':'усе'} · ${show(max).replace(/<small.*$/,'')}</span></div></div>`}
+  <div class="pm-row"><button class="pm-b" data-pm="-1">−</button><input type="range" min="0" max="${max}" step="${step}" value="${Math.min(val,max)}"><button class="pm-b" data-pm="1">+</button></div><div class="rgl"><span>0</span><span>${isPlot?'уся частка':'усе'} · ${show(max).replace(/<small.*$/,'')}</span></div></div>`}
 function bindRanges(root,onChange){root.querySelectorAll('.rg').forEach(r=>{const inp=r.querySelector('input'),it=r._it;
  inp.oninput=()=>{const v=+inp.value;onChange(r.dataset.side,r.dataset.k,v);const isPlot=it&&it.pct!=null;
   r.querySelector('.rv').innerHTML=isPlot?`${fmt(+(v/(it.n/(it.pct/100))*100).toFixed(1))}%<small class="wh">≈ ${fmt(Math.round(v))} ₴ · +${fmt(Math.round(it.month*v/it.n))} ₴/міс</small>`:fmt(v)+unitOf(it)};
- inp.onchange=()=>hap('light')})}
+ inp.onchange=()=>hap('light');pmBind(r,inp)})}
+// ➖➕ next to a slider: a tap = one step, holding runs faster (the slider's own input event does the rest)
+function pmBind(root,inp){root.querySelectorAll('.pm-b').forEach(b=>{let tm=null;const d=+b.dataset.pm,stp=k=>{const st=+inp.step||1,v=Math.min(+inp.max,Math.max(+inp.min||0,+(+inp.value+d*st*k).toFixed(4)));if(v!==+inp.value){inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));hap('light')}};
+ const stop=()=>{clearTimeout(tm);tm=null};b.onpointerdown=e=>{e.preventDefault();stp(1);let i=0;const rep=()=>{i++;stp(i>15?10:1);tm=setTimeout(rep,i>5?60:140)};tm=setTimeout(rep,400)};
+ b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.onclick=e=>e.preventDefault()})}
 let TD=null;
 function tradeSheet(tid){const x=(S.trades||[]).find(t=>t.id===tid);if(!x){unsheet();return}
  if(x.mine){const m={},th={};x.give.forEach(i=>m[i.key]=i.n);x.get.forEach(i=>th[i.key]=i.n);TD={tid,to:x.other,mine:m,theirs:th};tradeEdit();return}
