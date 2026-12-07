@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1548';
+const APP_VER='07.12.1559';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -949,7 +949,7 @@ async function act(action,args){
 }
 // ⚡ optimistic: small pet actions change the screen at once; the server confirms in the background (the last answer wins),
 // a refusal brings the real state back. Money and harvests always wait for the server.
-let OPT=0;
+let OPT=0;const FDT={};
 const PRED={
  care:(S,x)=>{const C=S.house&&S.house.care;if(!C)return null;const v=x.a==='pet'?C.pet:(C.acts||{})[x.a];if(!v||v.done||C.xp+(v.pts||0)>=C.need)return null;v.done=true;C.xp+=v.pts||0;if(x.a==='mood'&&S.house.xmas)S.house.xmas.moodDone=true;return '+'+(v.pts||0)+' 💛'},
  feed:(S,x)=>{const P=S.house&&S.house.pet2;if(!P)return null;if(x.kind==='meat'){if(!P.meat)return null;P.meat--;P.fed=Math.min(100,P.fed+(P.meatFed||15))}else{if(!(P.food>0))return null;P.food--;P.fed=Math.min(100,P.fed+(P.foodFed||10))}return '🍖 Ситість '+Math.round(P.fed)+'%'}};
@@ -1331,7 +1331,8 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
  if($('fd-gw'))$('fd-gw').onclick=async()=>{hap('heavy');fly($('fd-gw'),$('gem'),'💎',6);await act('fundGems')};
  $('fd-re').onclick=async()=>{hap('medium');await act('fundRe')};
  if($('fd-renow'))$('fd-renow').onclick=async()=>{hap('heavy');fly($('fd-renow'),$('gem'),'💎',6);const r=await act('fundReNow');if(r&&r.ok!==false)confetti()};
- root.querySelectorAll('[data-fc]').forEach(b=>b.onclick=async()=>{hap('light');const k=b.dataset.fc;await act('fundCfg',{k,v:F[k]+ +b.dataset.d})});
+ root.querySelectorAll('[data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();hap('light');const k=b.dataset.fc,mx=k==='fee'?40:100; // every tap counts at once; one save 0.8 s after the last tap
+  F[k]=Math.max(0,Math.min(mx,F[k]+ +b.dataset.d));b.parentNode.querySelector('b').textContent=F[k]+'%';clearTimeout(FDT[k]);const go=()=>{if(busy){FDT[k]=setTimeout(go,400);return}act('fundCfg',{k,v:F[k]})};FDT[k]=setTimeout(go,800)});
  $('fd-buy').onclick=()=>fundSheet('buy');$('fd-sell').onclick=()=>fundSheet('sell')}
 function fundSheet(k){const F=S.fund,buy=k==='buy',max=buy?Math.floor(S.me.balance||0):Math.floor(Math.min(F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0),F.bank));
  if(max<1){toast(buy?'На балансі немає гривень':'Поки нічого продати');return}

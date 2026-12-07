@@ -76,7 +76,7 @@ const DEFAULTS = {
   together: 20,        // seedbeds and composters/bundles due within this many minutes come as one reminder (0 = never)
   fundKeep: 40,        // 🏦 the farm fund (beta): % of its income it keeps in the treasury (the bank); the rest goes to shareholders
   fundLock: 30,        // days a lot of shares works before it can be sold back
-  bankPct: 15,         // % of every harvest that goes to the farm bank (0-20); people see the rest as their reward
+  bankPct: 15,         // % of every harvest that goes to the farm bank (0-40); people see the rest as their reward
   shopDaily: 3,        // 🛒 how many of the unlocked items are on sale each day (they rotate)
   shopRise: 30,        // 🛒 +% to an item's price for each time this person bought it this week
   gemUah: 0.5,         // 💱 one crystal is worth this many UAH when exchanged (inventory)
@@ -1253,7 +1253,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1548'; // set by bump.sh on every push
+const BOT_VER = '07.12.1559'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4464,7 +4464,7 @@ function applySetting(st, parts) {
   if (what === 'task' && c.taskGems[parts[2]] !== undefined) { c.taskGems[parts[2]] = clamp(c.taskGems[parts[2]] + +parts[3], 0, 100); return 'gems'; }
   if (what === 'earlyHour') { c.earlyHour = clamp(c.earlyHour + +parts[2], c.dayStart + 1, c.dayEnd); return 'season'; }
   if (what === 'invWage') { c.invWage = clamp(c.invWage + +parts[2], 0, 100); return 'invest'; }
-  if (what === 'bankPct') { c.bankPct = clamp(c.bankPct + +parts[2], 0, 20); return 'race'; }
+  if (what === 'bankPct') { c.bankPct = clamp(c.bankPct + +parts[2], 0, 40); return 'race'; }
   if (what === 'sp') { const it = shopItem(parts[2]); if (!it) return 'shop'; c.shopPrices = c.shopPrices || {}; c.shopPrices[it.id] = clamp((c.shopPrices[it.id] || it.price) + +parts[3], 1, 999); if (c.shopPrices[it.id] === it.price) delete c.shopPrices[it.id]; return 'shop'; }
   if (what === 'shopDaily') { c.shopDaily = clamp(c.shopDaily + +parts[2], 1, 20); return 'shop'; }
   if (what === 'shopRise') { c.shopRise = clamp(c.shopRise + +parts[2], 0, 200); return 'shop'; }
