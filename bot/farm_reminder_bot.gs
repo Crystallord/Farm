@@ -281,7 +281,7 @@ function betaSeed(all) { // the first beta run: a light copy of the real farm (n
 }
 function loadState() {
   const s = readState();
-  const st = s ? JSON.parse(s) : {}; LED_PEND = {};
+  const st = s ? JSON.parse(s) : {}; LED_PEND = {}; LED_GVAL = {}; LED_GL = null;
   st.cfg = Object.assign({}, DEFAULTS, st.cfg || {});
   REF_OVR = st.cfg.ref || null;
   if (!st.cfg.mig16 && st.cfg.plots16 === 10) st.cfg.plots16 = 12; // bought 2 more 16×16 on 9.11
@@ -452,7 +452,7 @@ function dayAdd(st, u, k, n) {
 // External accounts: farm (gold from the game), tax:<id> (the fund's share of a harvest), gem:<id> (₴ turned into 💎 — that gold
 // is the owner's now), dad (the owner's pocket: payouts, treats, chores), prize (race prizes), land (plots bought in the game), adm.
 // Every save checks the stored accounts against the last snapshot: a move without a led() line is booked as '?' with the action.
-let LED_PEND = {}, LED_WHY = null;
+let LED_PEND = {}, LED_WHY = null, LED_GVAL = {};
 const LED_DAYS = 21;
 function ledOf(st) { return st.ledger = st.ledger || { days: {}, snap: null, plan: null }; }
 function ledDay(st) { const L = ledOf(st), day = dayKey(Date.now(), st.cfg); return L.days[day] = L.days[day] || { m: {}, g: {} }; }
@@ -461,6 +461,9 @@ function led(st, from, to, uah, why) {
   uah = money(+uah || 0); if (uah < 0) { const t = from; from = to; to = t; uah = -uah; } if (uah < 0.01 || from === to) return;
   LED_PEND[from] = money((LED_PEND[from] || 0) - uah); LED_PEND[to] = money((LED_PEND[to] || 0) + uah); ledRaw(st, from, to, uah, why);
 }
+// 📱 ₴ a person took as 💎 instead of ₴: the owner's money for the app (kept apart, its own gold); the 💎 count as 'valuable'
+function ledGem(st, from, id, uah, why) { uah = money(+uah || 0); if (uah < 0.01) return; led(st, from, 'gem:' + id, uah, why); st.appBank = money((st.appBank || 0) + uah); led(st, 'gem', 'app', uah, why);
+  LED_GVAL[id] = money((LED_GVAL[id] || 0) + uah * (st.cfg.gemPerUah || 1)); }
 function ledGold(st, who, srv, gold) { gold = Math.round(+gold || 0); if (!gold) return; const D = ledDay(st), g = D.g[who] = D.g[who] || {}; g[srv || 'am'] = (g[srv || 'am'] || 0) + gold; }
 function uahGold(c, uah, srv) { return uah * 1000 / (srv === 'asia' ? (c.uahPer1000Asia || c.uahPer1000) : c.uahPer1000); }
 function ledAccts(st) {
@@ -470,7 +473,7 @@ function ledAccts(st) {
   Object.keys(st.inv || {}).forEach(function (id) { put('cash:' + id, (st.inv[id] || {}).cash); });
   (st.goals2 || []).forEach(function (g) { if (g.price) Object.keys(g.parts || {}).forEach(function (id) { put('goal:' + id, (g.parts[id] || {}).uah); }); });
   (st.offers || []).forEach(function (o) { Object.keys(o.pledges || {}).forEach(function (id) { put('pl:' + id, o.pledges[id]); }); });
-  put('bank', st.bank);
+  put('bank', st.bank); put('app', st.appBank);
   return A;
 }
 function ledCheck(st) {
@@ -481,6 +484,12 @@ function ledCheck(st) {
     Object.keys(keys).forEach(function (k) { const d = money((now[k] || 0) - (was[k] || 0) - (LED_PEND[k] || 0));
       if (Math.abs(d) >= 0.01) { ledRaw(st, d > 0 ? '?' : k, d > 0 ? k : '?', Math.abs(d), (ACT && ACT.label) || LED_WHY || 'sys'); console.warn('ledger: ' + k + ' ' + d + ' without a line (' + ((ACT && ACT.label) || LED_WHY || 'sys') + ')'); } });
   }
+  const G = {}; Object.keys(st.inv || {}).forEach(function (id) { G[id] = money(+(st.inv[id] || {}).gems || 0); }); // 💎: every change booked under the action that made it
+  if (L.gsnap) { const D = ledDay(st), lab = String(LED_GL || (ACT && ACT.label) || LED_WHY || 'sys').replace(/[|]/g, ' ').slice(0, 30); D.gm = D.gm || {};
+    Object.keys(Object.assign({}, G, LED_GVAL)).forEach(function (id) { if (!(id in G)) G[id] = 0; const val = LED_GVAL[id] || 0, d = money(G[id] - (L.gsnap[id] || 0) - val);
+      if (val >= 0.01) D.gm['val|' + id] = money((D.gm['val|' + id] || 0) + val);
+      if (Math.abs(d) >= 0.01) { const k = (d > 0 ? 'in|' : 'out|') + id + '|' + lab; D.gm[k] = money((D.gm[k] || 0) + Math.abs(d)); } }); }
+  L.gsnap = G; LED_GVAL = {}; LED_GL = null;
   L.snap = now; LED_PEND = {};
   Object.keys(L.days).sort().slice(0, -LED_DAYS).forEach(function (k) { delete L.days[k]; });
 }
@@ -489,13 +498,14 @@ const LED_USE = { gem: ['💎', 'Отримав алмазами', 'Отрима
   goods: ['🛒', 'Купив з запасів', 'Купила з запасів'], out: ['💸', 'Вивів', 'Вивела'], goal: ['🎯', 'Відклав у ціль', 'Відклала в ціль'], plot: ['🏡', 'Вклав у ділянку', 'Вклала в ділянку'],
   give: ['🔁', 'Передав іншим', 'Передала іншим'], back: ['↩️', 'Повернулось на баланс', 'Повернулось на баланс'], other: ['❓', 'Інше', 'Інше'] };
 const LED_SAFE = { wheel: '🎡 Цукерки з колеса', sell: '🔐 Викуп акцій', race: '🏁 Призи перегонів', split: '🎁 Розділили між усіма', adm: '⚙️ Зміна вручну', '?': '❓ Без опису' };
+const LED_APP = { mail: '🍬 Смаколики з пошти' };
 const LED_SRC = { beds: '🌾 Грядки', plots: '🪱 Ділянки', quest: '⚔️ Квести', auto: '🤖 Автоферма', task: '📋 Завдання', extra: '📋 Завдання', land: '🏡 Земля фонду', pet: '🐶 Улюбленець', vacation: '🏖 Відпустка', race: '🏁 Приз', sell: '🔐 Продаж акцій', split: '🎁 Банк' };
 function ledAcc(a) { const i = a.indexOf(':'); return i < 0 ? [a, ''] : [a.slice(0, i), a.slice(i + 1)]; }
 // One day of the journal, put together for people: earned (gold + ₴), what each did with it, the tax, the fund and the safe
 function ledReport(st, day) {
   const c = st.cfg, D = ((ledOf(st).days || {})[day]) || { m: {}, g: {} }, P = {}, own = String(st.owner);
   const per = function (id) { return P[id] = P[id] || { id: id, name: nameOf(st, id), female: !!(st.people[id] || {}).female, earn: 0, gold: 0, src: {}, use: {}, tax: 0, div: 0, other: 0 }; };
-  const R = { day: day, gold: { am: 0, asia: 0, other: 0 }, earn: 0, tax: 0, keep: 0, div: 0, safeIn: {}, safeOut: {}, safeOutSum: 0, unk: 0, unkList: [], land: 0 };
+  const R = { day: day, gold: { am: 0, asia: 0, other: 0 }, earn: 0, tax: 0, keep: 0, div: 0, safeIn: {}, safeOut: {}, safeOutSum: 0, unk: 0, unkList: [], land: 0, appIn: 0, appOut: {} };
   Object.keys(D.m).forEach(function (k) {
     const v = D.m[k], m = k.match(/^(.*?)>(.*?)\|(.*)$/); if (!m) return; const f = ledAcc(m[1]), t = ledAcc(m[2]), why = m[3];
     if (f[0] === 'farm') {
@@ -504,6 +514,8 @@ function ledReport(st, day) {
       const p = per(t[1]); p.earn = money(p.earn + v); R.earn = money(R.earn + v); p.src[why] = money((p.src[why] || 0) + v);
       if (t[0] === 'gem') p.use.gem = money((p.use.gem || 0) + v); return;
     }
+    if (f[0] === 'gem' && t[0] === 'app') { R.appIn = money(R.appIn + v); return; }
+    if (f[0] === 'app') { R.appOut[why] = money((R.appOut[why] || 0) + v); return; }
     if (f[0] === 'tax') { if (t[0] === 'bank') { R.keep = money(R.keep + v); R.safeIn.tax = money((R.safeIn.tax || 0) + v); } else { const p = per(t[1]); p.div = money(p.div + v); R.div = money(R.div + v); } return; }
     if (f[0] === 'dad' || f[0] === 'prize') { if (t[1]) { const p = per(t[1]); p.other = money(p.other + v); p.src[why] = money((p.src[why] || 0) + v); } return; }
     if (f[0] === '?' || t[0] === '?') { R.unk = money(R.unk + v); const ac = ledAcc(f[0] === '?' ? m[2] : m[1]); R.unkList.push({ acct: ac[0], who: ac[1] ? nameOf(st, ac[1]) : '', uah: f[0] === '?' ? v : -v, why: why }); }
@@ -523,19 +535,26 @@ function ledReport(st, day) {
   R.people.forEach(function (p) { p.useList = Object.keys(p.use).map(function (u) { const L = LED_USE[u] || LED_USE.other; return { k: u, icon: L[0], t: p.female ? L[2] : L[1], uah: p.use[u] }; }).sort(function (a, b) { return b.uah - a.uah; });
     p.srcList = Object.keys(p.src).map(function (s) { return { k: s, t: LED_SRC[s] || s, uah: p.src[s] }; }).sort(function (a, b) { return b.uah - a.uah; }); p.owner = p.id === own; });
   R.safeOutList = Object.keys(R.safeOut).map(function (k) { return { k: k, t: LED_SAFE[k] || k, uah: R.safeOut[k] }; });
-  R.bank = money(st.bank || 0); R.rate = c.uahPer1000;
+  R.bank = money(st.bank || 0); R.rate = c.uahPer1000; R.app = money(st.appBank || 0); R.appOutList = Object.keys(R.appOut).map(function (k) { return { k: k, t: LED_APP[k] || k, uah: R.appOut[k] }; });
+  const GM = D.gm || {}, GP = {}; R.gems = { all: 0, val: 0, out: 0 }; // 💎 of the day: where from, where to, how much was bought with ₴
+  Object.keys(GM).forEach(function (k) { const a = k.split('|'), id = a[1], v = GM[k], p = GP[id] = GP[id] || { id: id, name: nameOf(st, id), val: 0, inn: {}, out: {} };
+    if (a[0] === 'val') { p.val = money(p.val + v); R.gems.val = money(R.gems.val + v); R.gems.all = money(R.gems.all + v); }
+    else if (a[0] === 'in') { p.inn[a[2]] = money((p.inn[a[2]] || 0) + v); R.gems.all = money(R.gems.all + v); }
+    else { p.out[a[2]] = money((p.out[a[2]] || 0) + v); R.gems.out = money(R.gems.out + v); } });
+  const lst = function (o) { return Object.keys(o).map(function (k) { return { t: k === 'sys' ? '⏰ Сам бот (вечір, пошта, конкурси)' : k, n: o[k] }; }).sort(function (a, b) { return b.n - a.n; }); };
+  R.gems.people = Object.keys(GP).filter(function (id) { return st.people[id]; }).map(function (id) { const p = GP[id]; return { id: id, name: p.name, val: p.val, inn: lst(p.inn), out: lst(p.out) }; });
   return R;
 }
 // 📦 What must lie apart in the game (America gold): the safe and everyone's ₴ except the owner's — the rest is the owner's
 function ledTargets(st) {
   const A = ledAccts(st), c = st.cfg, gold = function (u) { return Math.round(u * 1000 / c.uahPer1000 / 100) * 100; }, own = String(st.owner), P = {};
   Object.keys(A).forEach(function (k) { const a = ledAcc(k); if (!a[1] || a[1] === own || !st.people[a[1]]) return; const p = P[a[1]] = P[a[1]] || { uah: 0, parts: {} }; p.uah = money(p.uah + A[k]); p.parts[a[0]] = A[k]; });
-  const T = { bank: { uah: money(A.bank || 0), gold: gold(A.bank || 0) }, people: {} };
+  const T = { bank: { uah: money(A.bank || 0), gold: gold(A.bank || 0) }, app: { uah: money(A.app || 0), gold: gold(Math.max(0, A.app || 0)) }, people: {} };
   Object.keys(P).forEach(function (id) { T.people[id] = { uah: P[id].uah, gold: gold(Math.max(0, P[id].uah)), parts: P[id].parts }; });
   return T;
 }
 function ledPlanRows(st) { // [key, name, now gold, delta vs the last confirmed]
-  const T = ledTargets(st), plan = (ledOf(st).plan || {}), rows = [['bank', '🔐 Сейф фонду', T.bank.gold, T.bank.gold - (plan.bank || 0), !('bank' in plan)]];
+  const T = ledTargets(st), plan = (ledOf(st).plan || {}), rows = [['bank', '🔐 Сейф фонду', T.bank.gold, T.bank.gold - (plan.bank || 0), !('bank' in plan)], ['app', '📱 Додаток (твоє, окремо)', T.app.gold, T.app.gold - (plan.app || 0), !('app' in plan)]];
   Object.keys(st.people).filter(function (id) { return id !== String(st.owner); }).forEach(function (id) { const g = (T.people[id] || { gold: 0 }).gold;
     if (g || plan[id]) rows.push([id, colorOf(st, id) + ' ' + nameOf(st, id), g, g - (plan[id] || 0), !(id in plan)]); });
   return { rows: rows, T: T, first: !ledOf(st).plan, at: (ledOf(st).plan || {})._at || 0 };
@@ -548,6 +567,8 @@ function ledDM(st, day) {
   let t = '💰 ' + b('Гроші за ' + d) + '\n🌾 Ферма заробила: ' + b(fmtG(goldAll)) + ' = ' + grn(R.earn) + (R.gold.asia ? ' (з них Asia ' + fmtG(R.gold.asia) + ')' : '');
   if (R.people.length) t += '\n' + R.people.filter(function (p) { return p.earn || p.div || p.useList.length; }).map(function (p) { return '  ' + colorOf(st, p.id) + ' ' + esc(p.name) + ': ' + money(p.earn) + ' ₴' + (p.div ? ' + ' + money(p.div) + ' ₴ дивіденди' : '') + p.useList.map(function (u) { return ' · ' + u.icon + ' ' + money(u.uah); }).join(''); }).join('\n');
   if (R.tax || R.land) t += '\n🏦 Податок ' + grn(R.tax) + (R.land ? ' + земля ' + grn(R.land) : '') + ' → сейф ' + money(R.keep) + ' ₴, власникам акцій ' + money(R.div) + ' ₴';
+  if (R.appIn || R.appOutList.length) t += '\n📱 Додаток: +' + grn(R.appIn) + ' (взяли алмазами)' + R.appOutList.map(function (x) { return ', ' + x.t + ' −' + money(x.uah) + ' ₴'; }).join('');
+  if (R.gems.all) t += '\n💎 Нових алмазів: ' + Math.round(R.gems.all) + ', з них вартісних ' + Math.round(R.gems.val) + ' (' + Math.round(R.gems.val / R.gems.all * 100) + '%)';
   if (R.safeOutSum) t += '\n🔐 Сейф витратив ' + grn(R.safeOutSum) + ': ' + R.safeOutList.map(function (x) { return x.t + ' ' + money(x.uah) + ' ₴'; }).join(', ');
   t += '\n\n📦 ' + b(PR.first ? 'Відклади в грі (America):' : 'Переклади в грі (America):');
   PR.rows.forEach(function (r) {
@@ -555,7 +576,7 @@ function ledDM(st, day) {
     t += '\n' + esc(r[1]) + ': ' + (PR.first || r[4] ? 'поклади ' + b(fmtG(r[2])) : dd > 0 ? 'доклади ' + b(fmtG(dd)) + ' → ' + fmtG(r[2]) : dd < 0 ? 'забери ' + b(fmtG(dd)) + ' → ' + fmtG(r[2]) : 'без змін · ' + fmtG(r[2]));
   });
   t += '\n🧔 Твоє: усе інше золото' + (R.unk ? '\n\n⚠️ Є рух без опису: ' + grn(R.unk) + ' — глянь «💰 Рух грошей» у застосунку' : '');
-  ledOf(st).offer = (function () { const o = { _at: Date.now(), _day: day, bank: PR.T.bank.gold }; Object.keys(PR.T.people).forEach(function (id) { o[id] = PR.T.people[id].gold; }); return o; })();
+  ledOf(st).offer = (function () { const o = { _at: Date.now(), _day: day, bank: PR.T.bank.gold, app: PR.T.app.gold }; Object.keys(PR.T.people).forEach(function (id) { o[id] = PR.T.people[id].gold; }); return o; })();
   say(st.owner, t, { inline_keyboard: [[button('✅ Переклав', 'led:ok:' + day)]] });
 }
 // ---------------------------------------------------------------- 🏆 daily contests
@@ -843,6 +864,15 @@ function appHistory(st) {
   return (st.hist || []).slice().reverse().map(function (e) { return { id: e.id, at: e.at, uid: e.uid, who: nameOf(st, e.uid), label: e.label, undone: !!e.u, sum: histSum(e), n: e.d.length }; });
 }
 const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
+// 💎 a coarse label for the crystals view: where crystals came from / went to
+const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
+  buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
+  charge: '🎄 Свято', xbuy: '🎄 Свято', xchg: '🎄 Свято', snowBuy: '🎄 Свято', wheelSpin: '🎡 Колесо', wheelRe: '🎡 Колесо', wheelTake: '🎡 Колесо', adopt: '🐶 Цуценя', claim: '🏅 Нагороди', visit: '🚪 Гості', like: '🚪 Гості' };
+const GEM_ACT = { fundBuy: '📈 Бонус за акції', fundReNow: '🔁 Бонус за реінвест', fundRe: '🔁 Бонус за реінвест', fundGems: '📈 Бонус фонду', task: '📋 Завдання й квести', harvest: '🌾 Збори й маршрут', decide: '📋 Завдання й квести',
+  claim: '🏅 Нагороди', prize: '🏆 Призи', boost: '⚡ Бусти', excl: '🎨 Стиль', look: '🎨 Стиль', wear: '🎨 Стиль', buy: '🛍 Магазин', food: '🍖 Корм', feed: '🍖 Корм', pet: '🐶 Улюбленець', tree: '🎄 Ялинка', tr: '🤝 Торгівля',
+  item: '🎒 Предмети', use: '🎒 Предмети', goodsBuy: '🛒 Запаси', treats: '🍬 Смаколики', ivtake: '💼 Дохід з інвестицій', undo: '↩️ Скасування' };
+function gemLabel(action, a) { return action === 'house' ? GEM_HOUSE[(a || {}).op] || '🧸 Будиночок' : GEM_ACT[action] || ACT_LABELS[action] || action; }
+let LED_GL = null;
 function actLabel(st, action, a) {
   a = a || {};
   if (action === 'harvest') { const k = KINDS[a.kind]; return '🌾 Збір: ' + (a.crop ? (CROPS[a.crop] || {}).label || a.crop : k ? k.title(st.cfg).replace(/^\S+\s/, '') : a.kind); }
@@ -1177,7 +1207,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1515'; // set by bump.sh on every push
+const BOT_VER = '07.12.1524'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1343,7 +1373,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   const lsrc = kind === 'pet' ? 'dad' : kind === 'vacation' ? 'prize' : kind === 'invest' ? null : 'farm'; // 💰 the ledger: invest income is booked by the fund
   if (lsrc === 'farm') { const gm = (kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && st._gm ? st._gm : [['am', kind, uahAmount]], gs = gm.reduce(function (a, e) { return a + (+e[2] || 0); }, 0) || 1;
     gm.forEach(function (e) { ledGold(st, String(user.id), e[0], uahGold(st.cfg, uahAmount * (+e[2] || 0) / gs, e[0])); }); }
-  if (pay === false && lsrc) led(st, lsrc, 'gem:' + user.id, uahAmount, kind);
+  if (pay === false && lsrc) ledGem(st, lsrc, String(user.id), uahAmount, kind);
   if (pay === false) uahAmount = 0; // a quest / autofarm taken in crystals: counts for the norm, pays no UAH
   if (harvest && st._gcut) delete st._gcut;
   else if (harvest) { const cut = goalsTake(st, String(user.id), uahAmount); uahAmount = money(uahAmount - cut); st._cut = money((st._cut || 0) + cut); if (cut) led(st, 'farm', 'goal:' + user.id, cut, kind); }
@@ -4479,7 +4509,7 @@ function appApi(e) {
       if (!st.people[id]) return { error: 'member', msg: 'Тебе ще немає на фермі. Натисни ▶️ Почати день у групі.' };
       const q = { app: true, out: [] }, noop = function () {}, a = body.args || {}, now = Date.now();
       st.seen = st.seen || {}; if (now - (st.seen[id] || 0) > 600000) { st.seen[id] = now; if (body.action === 'state') saveState(st); } // 👀 last time in the app (saved at most every 10 min)
-      HSNAP = histPick(st); ACT = /^(state|history|undo)$/.test(body.action) ? null : { uid: id, req: now + ':' + id, label: actLabel(st, body.action, a) };
+      HSNAP = histPick(st); ACT = /^(state|history|undo)$/.test(body.action) ? null : { uid: id, req: now + ':' + id, label: actLabel(st, body.action, a) }; LED_GL = gemLabel(body.action, a);
       if (body.action === 'money') { if (String(id) !== String(st.owner)) return { error: 'owner', msg: 'Лише для власника ферми' };
         const L = ledOf(st), days = Object.keys(L.days).sort().reverse(), day = days.indexOf(String(a.day)) >= 0 ? String(a.day) : days[0] || dayKey(Date.now(), st.cfg), PR = ledPlanRows(st);
         return { ok: true, res: { days: days, r: ledReport(st, day), plan: PR.rows.map(function (r) { return { k: r[0], name: r[1], gold: r[2], d: Math.round(r[3] / 100) * 100, nw: !!r[4] }; }), first: PR.first, at: PR.at, T: PR.T,
@@ -4549,7 +4579,7 @@ function appApi(e) {
       else if (body.action === 'ivtake') {
         const w = money((st.invWallet || {})[id] || 0);
         if (w <= 0) q.out.push('Поки нічого забирати');
-        else if (a.cur === 'gem') { const g = money(w * (st.cfg.gemPerUah || 1)); st.invWallet[id] = 0; led(st, 'wal:' + id, 'gem:' + id, w, 'wallet'); const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g + ' кристалів');
+        else if (a.cur === 'gem') { const g = money(w * (st.cfg.gemPerUah || 1)); st.invWallet[id] = 0; ledGem(st, 'wal:' + id, id, w, 'wallet'); const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g + ' кристалів');
           sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + g + ' 💎! 🌱'); checkAch(st, id); }
         else { st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); led(st, 'wal:' + id, 'bal:' + id, w, 'wallet'); q.out.push('💰 +' + w + ' грн на баланс');
           sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + grn(w) + '! 🌱'); checkAch(st, id); }
@@ -4814,7 +4844,7 @@ function mailRoll(st, id, h, q) {
   }
   if (r >= 0.95) {
     const t = TREATS[Math.floor(Math.random() * TREATS.length)];
-    const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: [{ id: t.id, name: t.name, w: t.w, n: 1, price: t.price }], total: 0, at: Date.now(), done: false, gift: 'mail' };
+    const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: [{ id: t.id, name: t.name, w: t.w, n: 1, price: t.price }], total: 0, at: Date.now(), done: false, gift: 'mail' }; st.appBank = money((st.appBank || 0) - (+t.price || 0)); led(st, 'app', 'dad', +t.price || 0, 'mail');
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
     if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + ' дістає з поштової скриньки смаколик — видай, будь ласка (зі скарбнички):\n• ' + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
     return { kind: 'treat', icon: '🍬', text: t.name + '! ' + ownerName(st) + ' скоро видасть 🙂', img: t.img };

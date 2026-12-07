@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1515';
+const APP_VER='07.12.1524';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1640,12 +1640,13 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
 // 💰 Рух грошей (owner): the ledger of one day + the gold that must lie apart in the game
 let MO=null;
 const MO_DEMO=()=>({days:['2026-12-07','2026-12-06','2026-12-05'],first:false,at:Date.now()-864e5,r:{day:'2026-12-07',gold:{am:17200,asia:1200},earn:276,tax:41,keep:20.5,div:20.5,land:5,unk:0,unkList:[],bank:380,rate:15,
- safeIn:{tax:20.5,buy:20,re:4},safeOutSum:12,safeOutList:[{k:'wheel',t:'🎡 Цукерки з колеса',uah:6},{k:'sell',t:'🔐 Викуп акцій',uah:6}],
+ safeIn:{tax:20.5,buy:20,re:4},app:310,appIn:62,appOutList:[{k:'mail',t:'🍬 Смаколики з пошти',uah:6}],
+ gems:{all:96,val:62,out:70,people:[{id:'2',name:'Марія',val:50,inn:[{t:'🌾 Збори й маршрут',n:12},{t:'💛 Турбота',n:6},{t:'📈 Бонус за акції',n:10}],out:[{t:'🧸 Меблі й пазли',n:30},{t:'🎡 Колесо',n:13},{t:'🎄 Свято',n:15}]},{id:'3',name:'Таня',val:12,inn:[{t:'📋 Завдання й квести',n:6}],out:[{t:'🥣 Корм',n:12}]}]},safeOutSum:12,safeOutList:[{k:'wheel',t:'🎡 Цукерки з колеса',uah:6},{k:'sell',t:'🔐 Викуп акцій',uah:6}],
  people:[{id:'1',name:'Сашко',owner:true,earn:136,gold:9100,tax:20,div:14,srcList:[{t:'🪱 Ділянки',uah:96},{t:'⚔️ Квести',uah:40}],useList:[]},
   {id:'2',name:'Марія',female:true,earn:120,gold:8000,tax:16,div:5,srcList:[{t:'🌾 Грядки',uah:100},{t:'📋 Завдання',uah:20}],useList:[{icon:'💎',t:'Отримала алмазами',uah:50},{icon:'📈',t:'Вклала у фонд',uah:20},{icon:'🍬',t:'Купила смаколиків',uah:12}]},
   {id:'3',name:'Таня',female:true,earn:20,gold:1300,tax:5,div:1.5,srcList:[{t:'🌾 Грядки',uah:20}],useList:[{icon:'💸',t:'Вивела',uah:30}]}]},
- plan:[{k:'bank',name:'🔐 Сейф фонду',gold:25300,d:500,nw:false},{k:'2',name:'🟨 Марія',gold:8700,d:1200,nw:false},{k:'3',name:'🟦 Таня',gold:2100,d:-300,nw:false}],
- T:{bank:{uah:380,gold:25300},people:{'2':{uah:130,gold:8700,parts:{bal:90,wal:10,goal:30}},'3':{uah:31,gold:2100,parts:{bal:31}}}}});
+ plan:[{k:'bank',name:'🔐 Сейф фонду',gold:25300,d:500,nw:false},{k:'app',name:'📱 Додаток (твоє, окремо)',gold:20700,d:3700,nw:false},{k:'2',name:'🟨 Марія',gold:8700,d:1200,nw:false},{k:'3',name:'🟦 Таня',gold:2100,d:-300,nw:false}],
+ T:{bank:{uah:380,gold:25300},app:{uah:310,gold:20700},people:{'2':{uah:130,gold:8700,parts:{bal:90,wal:10,goal:30}},'3':{uah:31,gold:2100,parts:{bal:31}}}}});
 async function monSheet(day){hap('light');const r=DEMO?{res:MO_DEMO()}:await call('money',day?{day}:{});if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}MO=r.res;monDraw()}
 function monDraw(){const M=MO,R=M.r,g=n=>Math.round(n).toLocaleString('uk-UA')+' 🪙',u=n=>fmt(Math.round(n*100)/100)+' ₴',dd=d=>d.slice(8)+'.'+d.slice(5,7);
  const SI={tax:'🏦 Податок зі зборів',land:'🏡 Земля фонду',buy:'📈 Купили акції',re:'🔁 Реінвест дивідендів',adm:'⚙️ Вручну','?':'❓ Без опису'},PT={bal:'баланс',wal:'дохід з інвестицій',goal:'у цілях',pl:'внески в ділянки',cash:'призові'};
@@ -1662,12 +1663,17 @@ function monDraw(){const M=MO,R=M.r,g=n=>Math.round(n).toLocaleString('uk-UA')+'
  const c4=`<div class="mo-card"><h4>🔐 Сейф фонду</h4><div class="mo-flow"><div><b>+${u(sumIn)}</b>зайшло</div><div><b>−${u(R.safeOutSum)}</b>витратив</div><div><b>${u(R.bank)}</b>зараз</div></div>
   ${Object.keys(R.safeIn||{}).length?'<div class="mo-who">Зайшло</div>'+Object.entries(R.safeIn).map(([k,v])=>`<div class="mo-li"><span>${SI[k]||k}</span><em>+${u(v)}</em></div>`).join(''):''}
   ${(R.safeOutList||[]).length?'<div class="mo-who">Витратив</div>'+R.safeOutList.map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join(''):'<div class="mo-none" style="margin-top:6px">Сьогодні нічого не витрачав</div>'}</div>`;
+ const GM=R.gems||{all:0,val:0,out:0,people:[]};
+ const cA=`<div class="mo-card"><h4>📱 Додаток · твій окремий рахунок</h4><div class="mo-flow"><div><b>+${u(R.appIn||0)}</b>взяли алмазами</div><div><b>−${u((R.appOutList||[]).reduce((a,x)=>a+x.uah,0))}</b>твої видатки</div><div><b>${u(R.app||0)}</b>зараз</div></div>
+  ${(R.appOutList||[]).map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join('')}<div class="mo-note">Коли людина бере зарплату алмазами замість гривень, ці гривні йдуть сюди. Бонусні алмази не рахуються.</div></div>`;
+ const cG=`<div class="mo-card"><h4>💎 Алмази</h4><div class="mo-flow"><div><b>+${Math.round(GM.all)}</b>нових</div><div><b>${Math.round(GM.val)}</b>вартісних${GM.all?' · '+Math.round(GM.val/GM.all*100)+'%':''}</div><div><b>−${Math.round(GM.out)}</b>витратили</div></div>
+  ${(GM.people||[]).map(p=>`<div class="mo-who">${p.name}</div>${p.val?`<div class="mo-li"><span>💰 Зарплата алмазами</span><em>+${Math.round(p.val)}</em></div>`:''}${p.inn.map(x=>`<div class="mo-li"><span>${x.t}</span><em>+${Math.round(x.n)}</em></div>`).join('')}${p.out.map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${Math.round(x.n)}</em></div>`).join('')}`).join('')||'<div class="mo-none">Сьогодні алмази не рухались</div>'}</div>`;
  const T=M.T||{people:{}},c5=`<div class="mo-card"><h4>📦 Має лежати в грі · America</h4>${(M.plan||[]).map(x=>{const d=x.nw||M.first?null:x.d,pt=x.k==='bank'?'':Object.entries((T.people[x.k]||{}).parts||{}).map(([k,v])=>PT[k]+' '+u(v)).join(' · ');
-   return `<div class="mo-row"><div class="mo-nm"><b>${x.name}</b><small>${x.k==='bank'?u(T.bank.uah):pt||'0 ₴'}</small></div><div class="mo-v">${g(x.gold)}<br>${d===null?'<span class="mo-d mo-up">поклади</span>':d>0?`<span class="mo-d mo-up">доклади ${g(d)}</span>`:d<0?`<span class="mo-d mo-dn">забери ${g(-d)}</span>`:'<span class="mo-d mo-eq">без змін</span>'}</div></div>`}).join('')}
+   return `<div class="mo-row"><div class="mo-nm"><b>${x.name}</b><small>${x.k==='bank'?u(T.bank.uah):x.k==='app'?u((T.app||{}).uah||0)+' · гривні, взяті алмазами':pt||'0 ₴'}</small></div><div class="mo-v">${g(x.gold)}<br>${d===null?'<span class="mo-d mo-up">поклади</span>':d>0?`<span class="mo-d mo-up">доклади ${g(d)}</span>`:d<0?`<span class="mo-d mo-dn">забери ${g(-d)}</span>`:'<span class="mo-d mo-eq">без змін</span>'}</div></div>`}).join('')}
   <div class="mo-row"><div class="mo-nm"><b>🧔 Твоє</b><small>усе інше золото</small></div></div>
   <div class="mo-note">${M.first?'Ще не було «✅ Переклав» — показую повні суми.':'Зміни — від останнього «✅ Переклав»'+(M.at?' ('+new Date(M.at).toLocaleDateString('uk-UA')+')':'')+'.'} Щовечора бот шле це в особисті.</div></div>`;
  const c6=R.unk?`<div class="mo-card mo-warn"><h4>⚠️ Рух без опису · ${u(R.unk)}</h4>${R.unkList.map(x=>`<div class="mo-li"><span>${x.who?x.who+' · ':''}${PT[x.acct]||x.acct} · ${x.why}</span><em>${x.uah>0?'+':'−'}${u(Math.abs(x.uah))}</em></div>`).join('')}<div class="mo-note">Гроші змінились без запису в журналі. Скинь мені — допишу.</div></div>`:'';
- sheet(`<h3>💰 Рух грошей</h3><div class="mo-days">${(M.days.length?M.days:[R.day]).map(d=>`<button data-md="${d}" class="${d===R.day?'mo-on':''}">${dd(d)}</button>`).join('')}</div>${c6}${c1}${c2}${c3}${c4}${c5}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
+ sheet(`<h3>💰 Рух грошей</h3><div class="mo-days">${(M.days.length?M.days:[R.day]).map(d=>`<button data-md="${d}" class="${d===R.day?'mo-on':''}">${dd(d)}</button>`).join('')}</div>${c6}${c1}${c2}${c3}${c4}${cA}${cG}${c5}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{if(DEMO)return;monSheet(b.dataset.md)})}
 async function histSheet(){const r=DEMO?{res:[{id:3,at:Date.now()-6e5,uid:'2',who:'Марія',label:'🌾 Збір: Грядки',undone:false,sum:{'2':{uah:14,gems:1,n:1,norm:14}}},{id:2,at:Date.now()-36e5,uid:'2',who:'Марія',label:'📋 Halcyona · Maria',undone:false,sum:{'2':{gems:20.84,norm:10.42}}},{id:1,at:Date.now()-72e5,uid:'1',who:'Тато',label:'🛍 Покупка',undone:true,sum:{'1':{gems:-40}}}]}:await call('history',{});
  if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}HI=r.res;histDraw()}
