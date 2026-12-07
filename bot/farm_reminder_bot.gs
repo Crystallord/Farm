@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1402'; // set by bump.sh on every push
+const BOT_VER = '07.12.1404'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3708,6 +3708,7 @@ function petTick(st, pet, now) { // satiety goes down all the time: 30 a day on 
   if (!petOk(pet)) return;
   const dt = now - (pet.fedAt || now); if (dt <= 0) return;
   pet.fed = Math.max(0, pet.fed - dt / 864e5 * petHungerDay(pet)); pet.fedAt = now;
+  const id = Object.keys(st.pets || {}).filter(function (k) { return st.pets[k] === pet; })[0]; if (id) feederEat(st, id, pet, now); // 🥣 the auto-feeder
 }
 function petChar(st, id) { // the character a person usually harvests on: the first button
   const p = st.people[id], cs = st.cfg.chars;
@@ -4812,6 +4813,17 @@ function housePiece(st, u, day) { if (!houseOn()) return; const h = houseOf(st, 
 // 🐾 a walk = a stop of «Маршрут дня» harvested with a fed pet. Walks give paws (levels) and small finds; the full route — a chest.
 const WALK_LAPS = [4, 6, 8, 12, 40, 50, 60, 72, 84];         // paws from level N to N+1
 const WALK_COST = 8, WALK_MIN = 50, CARE_COST = 10, FOOD_GEMS = 2, FOOD_FED = 10, MEAT_FED = 15;
+// 🥣 the feeder (7.12): level 2+ feeds the pet by itself from its stock. Capacity 10 on level 2, +5 a level, up to level 10.
+// Level L costs 🦴 (L+2) and 🧩 L (level 2: 4 🦴 + 2 🧩, level 3: 5 🦴 + 3 🧩 …). «Закупити корм» fills it, 1 💎 a portion.
+const FEEDER_MAX = 10, FEEDER_GEM = 1;
+function feederOf(h) { return h.feeder = h.feeder || { lvl: 1, stock: 0 }; }
+function feederCap(l) { return l >= 2 ? 10 + (l - 2) * 5 : 0; }
+function feederCost(l) { return { bones: l + 2, pc: l }; } // to reach level l
+function feederEat(st, id, pe, now) { // the feeder tops the bowl up: a portion whenever there is room for it
+  const h = (st.house || {})[id]; if (!h || !h.feeder || h.feeder.lvl < 2) return; const F = h.feeder, x = inv(st, id); let n = 0;
+  while (pe.fed <= 100 - FOOD_FED && (F.stock > 0 || x.food > 0)) { if (F.stock > 0) F.stock--; else x.food--; pe.fed += FOOD_FED; pe.meals = (pe.meals || 0) + 1; n++; }
+  if (n) { const c = careOf(h, dayKey(now, st.cfg)); if (!c.done.feed && careVal(h, 'feed')) { c.done.feed = 1; careAdd(h, careVal(h, 'feed')); } }
+}
 function petHungerDay(pet) { return Math.round((30 + 2 * ((pet.lvl || 1) - 1)) * (1 - 0.05 * ((pet.x || {}).hung || 0)) * 10) / 10; } // 🎄 fireplace, snowman, snow on the roof: −5% each
 // the clothes tree: 3 branches, 4 items each; the next one stays a secret until the previous is bought
 const PET_TREE = {
@@ -4870,7 +4882,7 @@ function petView(st, id, h, now) {
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
     walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
     route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)) + ((pe.x || {}).gem || 0), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
-    leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
+    leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, feeder: (function () { const F = feederOf(h), nx = F.lvl < FEEDER_MAX ? feederCost(F.lvl + 1) : null; return { lvl: F.lvl, stock: F.stock, cap: feederCap(F.lvl), next: nx, nextCap: feederCap(F.lvl + 1), max: FEEDER_MAX, gem: FEEDER_GEM, bones: h.bones || 0, pc: h.pc || 0 }; })(), foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
 function petWalk(st, id, now, stop) { // stop: the route stop, or null for an extra walk (🦮)
   const pe = petOf(st, id), h = houseOf(st, id), day = dayKey(now, st.cfg), out = [];
@@ -4975,6 +4987,12 @@ function appHouse(st, user, a, q) {
     const pts = a2 === 'pet' ? CARE_PET : careVal(h, a2); if (!pts) { q.out.push('Ще нема чим'); return; }
     c.done[a2] = 1; careAdd(h, pts, q); if (a2 !== 'feed' && petOk(pe)) pe.fed = Math.max(0, pe.fed - CARE_COST); return;
   }
+  if (op === 'feederUp') { const F = feederOf(h), l = F.lvl + 1; if (l > FEEDER_MAX) { q.out.push('Годівничка вже найкраща 🏆'); return; }
+    const c = feederCost(l); if ((h.bones || 0) < c.bones || (h.pc || 0) < c.pc) { q.out.push('Потрібно ' + c.bones + ' 🦴 і ' + c.pc + ' 🧩'); return; }
+    h.bones -= c.bones; h.pc -= c.pc; F.lvl = l; q.out.push(l === 2 ? '🥣 Годівничка-автомат! Тепер корм насипається сам' : '🥣 Годівничка ' + l + ' рівня: місткість ' + feederCap(l)); return; }
+  if (op === 'feederBuy') { const F = feederOf(h), x = inv(st, id), n = feederCap(F.lvl) - F.stock; if (F.lvl < 2) return; if (n <= 0) { q.out.push('Годівничка повна'); return; }
+    const cost = n * FEEDER_GEM; if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
+    x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); F.stock += n; const pe = petOf(st, id); if (petOk(pe)) feederEat(st, id, pe, Date.now()); q.out.push('🥣 +' + n + ' корму в годівничку'); return; }
   if (op === 'feed') { // tap on the bowl → meat or food
     const pe = petOf(st, id); if (!petOk(pe)) { q.out.push('Цуценя ще не живе в боті'); return; }
     const why = petFeedKind(st, id, a.kind === 'meat' ? 'meat' : 'food', Date.now()); if (why) { q.out.push(why); return; }
