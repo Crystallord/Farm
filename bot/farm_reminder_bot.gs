@@ -265,14 +265,38 @@ function props() { return PropertiesService.getScriptProperties(); }
 let SANDBOX = false;
 function betaMode(v) { SANDBOX = !!v; } // tests
 function stateKey() { return SANDBOX ? 'BETA' : 'STATE'; }
-function readState() {
-  const all = props().getProperties(), K = stateKey(), n = +(all[K + '_N'] || 0);
-  if (!n) { if (SANDBOX) return betaSeed(all); return all.STATE || ''; }
-  let s = ''; for (let i = 0; i < n; i++) s += all[K + '_' + i] || '';
-  return s;
+// ⚡ 7.12 storage v2: every top-level key of the state is stored on its own (K.<key>.0, K.<key>.1…, index in K_I), and the
+// action history in small buckets of HIST_B entries (K.hist~<n>.0). A save writes only what changed since the load —
+// before, every request (even just opening the app) rewrote the whole ~120 KB.
+const ST_CH = 2500, HIST_B = 4; // 2500 chars ≤ 9 KB even if every char takes 3 bytes
+let ST_OLD = {}; // stateKey -> { name: the stored string } as loaded / last saved
+function stNames(st) { // the state as named strings
+  const out = {};
+  Object.keys(st).forEach(function (k) { if (st[k] === undefined) return;
+    if (k === 'hist' && Array.isArray(st.hist)) { const B = {}; st.hist.forEach(function (e) { const n = Math.floor((+e.id || 0) / HIST_B); (B[n] = B[n] || []).push(e); });
+      Object.keys(B).forEach(function (n) { out['hist~' + n] = JSON.stringify(B[n]); }); return; }
+    out[k] = JSON.stringify(st[k]); });
+  return out;
 }
+function stRead(all, K) { // -> { names: {name: string}, json: the whole state as a JSON string } or null
+  if (all[K + '_V'] === '2') {
+    const I = JSON.parse(all[K + '_I'] || '{}'), names = {};
+    Object.keys(I).forEach(function (nm) { let v = ''; for (let i = 0; i < I[nm]; i++) v += all[K + '.' + nm + '.' + i] || ''; names[nm] = v; });
+    const parts = [], hist = []; Object.keys(names).forEach(function (nm) { if (nm.indexOf('hist~') === 0) hist.push([+nm.slice(5), names[nm]]); else parts.push(JSON.stringify(nm) + ':' + names[nm]); });
+    if (hist.length) parts.push('"hist":[' + hist.sort(function (a, b) { return a[0] - b[0]; }).map(function (h) { return h[1].slice(1, -1); }).filter(Boolean).join(',') + ']');
+    return { names: names, json: '{' + parts.join(',') + '}' };
+  }
+  const n = +(all[K + '_N'] || 0); if (!n) return all[K] ? { names: null, json: all[K] } : null;
+  let s = ''; for (let i = 0; i < n; i++) s += all[K + '_' + i] || ''; return { names: null, json: s };
+}
+function readState() {
+  const all = props().getProperties(), K = stateKey(), r = stRead(all, K);
+  if (!r) { ST_OLD[K] = null; if (SANDBOX) return betaSeed(all); return ''; }
+  ST_OLD[K] = r.names; return r.json;
+}
+function stClear(K) { const p = props(), all = p.getProperties(); Object.keys(all).forEach(function (k) { if (k === K || k.indexOf(K + '_') === 0 || k.indexOf(K + '.') === 0) p.deleteProperty(k); }); ST_OLD[K] = null; }
 function betaSeed(all) { // the first beta run: a light copy of the real farm (no logs, no messages)
-  const n = +(all.STATE_N || 0); let s = ''; for (let i = 0; i < n; i++) s += all['STATE_' + i] || ''; if (!n) s = all.STATE || '{}';
+  const r0 = stRead(all, 'STATE'), s = r0 ? r0.json : '{}';
   const st = JSON.parse(s || '{}');
   ['msgs', 'eph', 'gemLog', 'dayLog', 'trackSnap', 'contestLog', 'normLog', 'pend', 'trades', 'gifs'].forEach(function (k) { delete st[k]; });
   Object.keys(st.stats || {}).filter(function (k) { return k[0] === 'd'; }).sort().slice(0, -14).forEach(function (k) { delete st.stats[k]; });
@@ -342,7 +366,7 @@ function loadState() {
     st.cfg.fixExtra1130 = true;
   }
   if (!st.cfg.noBeta1201 && !SANDBOX) { // 1.12: the beta copy is dropped — free its properties
-    try { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); } catch (e) {}
+    try { stClear('BETA'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
   if (!st.cfg.bw1201) { // 1.12: black & white colours removed — back to natural, bought ones refunded (15 💎 each)
@@ -883,13 +907,20 @@ function saveState(st) {
   dayTrack(st);
   try { ledCheck(st); } catch (e) { console.error(e); }
   try { histLog(st); } catch (e) { console.error(e); }
-  const s = JSON.stringify(st), CH = 2500, out = {}, K = stateKey(); // 2500 chars ≤ 9 KB even if every char takes 3 bytes
-  let n = 0; for (let i = 0; i < s.length; i += CH) out[K + '_' + n++] = s.slice(i, i + CH);
-  out[K + '_N'] = String(n);
-  const p = props(), old = +(p.getProperty(K + '_N') || 0);
-  p.setProperties(out);
-  for (let i = n; i < old; i++) p.deleteProperty(K + '_' + i);
-  if (!SANDBOX && p.getProperty('STATE')) p.deleteProperty('STATE');
+  try { tgFlush(); } catch (e) { console.error(e); } // ⚡ the request's Telegram calls, all at once (message ids land in st first)
+  const K = stateKey(), now = stNames(st), old = ST_OLD[K], fresh = !old, out = {}, I = {}, gone = [];
+  let oldI = null; if (!fresh) { oldI = {}; Object.keys(old).forEach(function (nm) { oldI[nm] = Math.max(1, Math.ceil(old[nm].length / ST_CH)); }); }
+  Object.keys(now).forEach(function (nm) { const v = now[nm], n = Math.max(1, Math.ceil(v.length / ST_CH)); I[nm] = n;
+    if (!fresh && old[nm] === v) return;
+    for (let i = 0; i < n; i++) out[K + '.' + nm + '.' + i] = v.slice(i * ST_CH, (i + 1) * ST_CH);
+    if (oldI && oldI[nm] > n) for (let i = n; i < oldI[nm]; i++) gone.push(K + '.' + nm + '.' + i); });
+  if (oldI) Object.keys(oldI).forEach(function (nm) { if (!(nm in now)) for (let i = 0; i < oldI[nm]; i++) gone.push(K + '.' + nm + '.' + i); });
+  if (fresh || JSON.stringify(I) !== JSON.stringify(oldI)) { out[K + '_I'] = JSON.stringify(I); out[K + '_V'] = '2'; }
+  const p = props();
+  if (Object.keys(out).length) p.setProperties(out);
+  gone.forEach(function (k) { p.deleteProperty(k); });
+  if (fresh) { const all = p.getProperties(); Object.keys(all).forEach(function (k) { if (k === K || /^(STATE|BETA)_(N|\d+)$/.test(k) && k.indexOf(K + '_') === 0) p.deleteProperty(k); }); } // the old format is gone
+  ST_OLD[K] = now;
 }
 function withLock(fn) {
   const lock = LockService.getScriptLock();
@@ -930,9 +961,21 @@ function backupToOwner(st) {
       payload: { chat_id: String(st.owner), disable_notification: 'true', caption: '💾 Резервна копія ферми', document: Utilities.newBlob(readState(), 'application/json', name) } });
   } catch (err) { console.error(err); }
 }
-function tg(method, payload) {
-  if (SANDBOX) return { ok: true, result: { message_id: 0 } }; // beta: nothing goes to Telegram
-  const url = 'https://api.telegram.org/bot' + props().getProperty('BOT_TOKEN') + '/' + method;
+// ⚡ 7.12: inside an app request or a button press, calls whose answer nobody waits for (deletes, edits, reactions,
+// keyed group messages) are queued and sent together in parallel right before the state is saved.
+let TG_Q = null, TG_TOKEN = null;
+const TG_LATER = { deleteMessage: 1, deleteEphemeralMessage: 1, setMessageReaction: 1, editMessageText: 1, editMessageReplyMarkup: 1, editMessageCaption: 1 };
+function tgUrl(method) { if (!TG_TOKEN) TG_TOKEN = props().getProperty('BOT_TOKEN'); return 'https://api.telegram.org/bot' + TG_TOKEN + '/' + method; }
+function tgFlush() {
+  if (!TG_Q || !TG_Q.length) return; const Q = TG_Q; TG_Q = [];
+  let rs = []; try { rs = UrlFetchApp.fetchAll(Q.map(function (x) { return { url: tgUrl(x.m), method: 'post', contentType: 'application/json', payload: JSON.stringify(x.p), muteHttpExceptions: true }; })); } catch (e) { console.error(e); }
+  Q.forEach(function (x, i) { let out = { ok: false }; try { out = JSON.parse(rs[i].getContentText()); } catch (e) {} if (!out.ok) console.error('Telegram ' + x.m + ' failed: ' + JSON.stringify(out).slice(0, 300));
+    if (x.cb) try { x.cb(out); } catch (e) { console.error(e); } });
+}
+function tg(method, payload, cb) {
+  if (SANDBOX) { const r0 = { ok: true, result: { message_id: 0 } }; if (cb) cb(r0); return r0; } // beta: nothing goes to Telegram
+  if (TG_Q && (TG_LATER[method] || cb)) { TG_Q.push({ m: method, p: payload, cb: cb }); return { ok: true, result: {}, later: true }; }
+  const url = tgUrl(method);
   const res = UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true,
   });
@@ -962,7 +1005,10 @@ function dropK(st, key) {
   delete st.msgs[key];
 }
 function keepK(st, key, r) { st.msgs = st.msgs || {}; if (r && r.ok && r.result && r.result.message_id) st.msgs[key] = r.result.message_id; return r; }
-function sayK(st, key, text, markup) { dropK(st, key); return keepK(st, key, say(st.group, text, markup)); }
+function sayK(st, key, text, markup) { dropK(st, key); // ⚡ queued inside a request: the message id is kept once it is sent
+  if (TG_Q && !SANDBOX) { const p = { chat_id: st.group, text: text, parse_mode: 'HTML' }; if (markup) p.reply_markup = markup; return tg('sendMessage', p, function (r) { keepK(st, key, r); }); }
+  return keepK(st, key, say(st.group, text, markup)); }
+function sayKS(st, key, text, markup) { dropK(st, key); return keepK(st, key, say(st.group, text, markup)); } // when the caller needs the id right away
 // Personal messages: one per person at a time; the older one is deleted.
 function dropEph(st, uid, key) {
   st.eph = st.eph || {}; const m = (st.eph[uid] || {})[key];
@@ -1207,7 +1253,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1524'; // set by bump.sh on every push
+const BOT_VER = '07.12.1537'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1434,7 +1480,7 @@ function closeReminder(st, kind) {
 function postReminder(st, kind) {
   const c = st.cfg, K = KINDS[kind], now = Date.now(), k = ((st.count[dayKey(now, c)] || {})[kind] || 0) + 1;
   closeReminder(st, kind);
-  const r = sayK(st, 'rem:' + kind, K.title(c) + ' готові! (збір ' + k + ' сьогодні)' +
+  const r = sayKS(st, 'rem:' + kind, K.title(c) + ' готові! (збір ' + k + ' сьогодні)' +
     '\n👉 ' + K.todo(c, k) +
     '\n💰 Нагорода за збір: ' + grn(K.reward(hcfg(st, kind, now))) + (nightFirst(st, kind, now) ? ' (нічний урожай — як Cactus/Turmeric)' : '') +
     (normLine(st, now) ? '\n' + normLine(st, now) : '') + raceLine(st, now) + (kind === 'plots' ? petRemLine(st) : ''), harvestButtons(kind, st));
@@ -1446,7 +1492,7 @@ function postBoth(st) {
   const c = st.cfg, now = Date.now(), cnt = st.count[dayKey(now, c)] || {};
   closeReminder(st, 'beds'); closeReminder(st, 'plots');
   const kb = (cnt.beds || 0) + 1, kp = (cnt.plots || 0) + 1;
-  const r = sayK(st, 'rem:both', '🧺 Усе готово разом! (🌱 збір ' + kb + ', ' + plotType(c).icon + ' збір ' + kp + ' сьогодні)' +
+  const r = sayKS(st, 'rem:both', '🧺 Усе готово разом! (🌱 збір ' + kb + ', ' + plotType(c).icon + ' збір ' + kp + ' сьогодні)' +
     '\n👉 🌱 ' + KINDS.beds.todo(c, kb) +
     '\n👉 ' + plotType(c).icon + ' ' + KINDS.plots.todo(c, kp) +
     '\n💰 Нагорода: ' + KINDS.beds.reward(hcfg(st, 'beds', now)) + ' + ' + KINDS.plots.reward(c) + ' = ' + grn(rewardNow(st, 'both')) + (nightFirst(st, 'beds', now) ? ' (грядки: нічний урожай — як Cactus/Turmeric)' : '') +
@@ -2602,7 +2648,7 @@ function refreshSeason(st) {
   hit.forEach(function (m) { s.ms[m] = 1; });
   hit.slice(-1).forEach(function (m) { // a big jump celebrates only the highest milestone
     {
-      const r = sayK(st, 'season-ms', (m === 100 ? '🎉🎉🎉 ' : '🎉 ') + SEASONS[s.type].icon + ' ' + b(m + '%!') + ' ' +
+      const r = sayKS(st, 'season-ms', (m === 100 ? '🎉🎉🎉 ' : '🎉 ') + SEASONS[s.type].icon + ' ' + b(m + '%!') + ' ' +
         ({ 25: 'Чверть шляху позаду, так тримати! 💪', 50: 'Половина! Ми вже на півдорозі! 🔥', 75: 'Три чверті! Зовсім трохи лишилось! 🚀', 100: 'Ми це зробили! 🏆' })[m]);
       react(st.group, r && r.result && r.result.message_id, '🎉');
     }
@@ -2615,7 +2661,7 @@ function startSeason(st, type, days, goalId, start) {
   delete st.seasonNext;
   if (!st.group) return;
   const S = SEASONS[type];
-  const r = sayK(st, 'season', '🎪🎪🎪 ' + b('НОВИЙ СЕЗОН: ' + S.icon + ' ' + S.name.toUpperCase() + '!') + '\n\n' + seasonCard(st).split('\n').slice(1).join('\n') +
+  const r = sayKS(st, 'season', '🎪🎪🎪 ' + b('НОВИЙ СЕЗОН: ' + S.icon + ' ' + S.name.toUpperCase() + '!') + '\n\n' + seasonCard(st).split('\n').slice(1).join('\n') +
     '\n\n🎖 Хто виконає умову сезону — отримає сезонний значок у 🏅 Досягненнях!');
   st.season.mid = r && r.result ? r.result.message_id : null;
   if (st.season.mid) tg('pinChatMessage', { chat_id: st.group, message_id: st.season.mid, disable_notification: true });
@@ -3102,7 +3148,7 @@ function onGoalButton(st, user, parts, q, edit, eph) {
       const g = wizGoal(st, id); g.id = st.goalSeq = (st.goalSeq || 0) + 1; g.at = Date.now();
       goalList(st).push(g); delete st.wiz[id];
       const p = st.people[id];
-      const r = sayK(st, 'goal:' + g.id, '🎯 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'придумав', 'придумала') + ' нову ціль!\n\n' + goalCard(st, g, true) +
+      const r = sayKS(st, 'goal:' + g.id, '🎯 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'придумав', 'придумала') + ' нову ціль!\n\n' + goalCard(st, g, true) +
         (Object.keys(g.parts).length > 1 ? '\n\n' + Object.keys(g.parts).filter(function (k) { return k !== id; }).map(function (k) { return mention(st, k); }).join(', ') + ', ви з нами? 👇' : ''), goalKeyboard(st, g));
       g.mid = r && r.result ? r.result.message_id : null;
       toast(q, '🎉 Ціль створено!'); show(goalsView(st, id));
@@ -3264,7 +3310,7 @@ function openOffer(st, type, price, name, gold) {
   const o = { id: 'o' + st.offerSeq, type: type, price: price, name: name, pledges: {}, gold: gold || null };
   st.offers.push(o); showOffer(st, o); return o;
 }
-function showOffer(st, o) { const r = sayK(st, 'offer:' + o.id, offerText(st, o), offerKeyboard(st, o)); o.mid = r && r.result ? r.result.message_id : null; }
+function showOffer(st, o) { const r = sayKS(st, 'offer:' + o.id, offerText(st, o), offerKeyboard(st, o)); o.mid = r && r.result ? r.result.message_id : null; }
 function refreshOffer(st, o) { // one fundraising, or all of them
   (o ? [o] : st.offers).forEach(function (o) {
     if (o.mid) tg('editMessageText', { chat_id: st.group, message_id: o.mid, text: offerText(st, o), parse_mode: 'HTML', reply_markup: offerKeyboard(st, o) });
@@ -3595,7 +3641,7 @@ function checkAch(st, id) {
   });
   if (fresh.length && st.group) {
     const p = st.people[id];
-    const m = sayK(st, 'ach:' + id, fresh.map(function (s) { return '🏅 ' + esc(p.name) + ' ' + verb(p, 'отримав', 'отримала') + ' досягнення ' + s[1] + ' ' + b('«' + achName(st, id, s) + '»') + '!'; }).join('\n') +
+    const m = sayKS(st, 'ach:' + id, fresh.map(function (s) { return '🏅 ' + esc(p.name) + ' ' + verb(p, 'отримав', 'отримала') + ' досягнення ' + s[1] + ' ' + b('«' + achName(st, id, s) + '»') + '!'; }).join('\n') +
       '\n💎 Нагорода +' + (st.cfg.achGem || 1) + ' за кожне — забирай у 📱 застосунку (вкладка «Я»)');
     react(st.group, m && m.result && m.result.message_id, '🎉');
   }
@@ -4504,7 +4550,8 @@ function appApi(e) {
     if (!user) return appJson({ error: 'auth', msg: 'Не вдалося перевірити вхід. Відкрий застосунок ще раз з Telegram.' });
     SANDBOX = false;
     if (body.beta) { const real = JSON.parse(readState() || '{}'); if (String(user.id) !== String(real.owner)) return appJson({ error: 'beta', msg: 'Бета поки лише для власника ферми' }); SANDBOX = true; }
-    return appJson(withLock(function () {
+    return appJson(withLock(function () { TG_Q = []; try { return appRun(); } finally { try { tgFlush(); } catch (e) { console.error(e); } TG_Q = null; }
+      function appRun() {
       const st = loadState(), id = String(user.id);
       if (!st.people[id]) return { error: 'member', msg: 'Тебе ще немає на фермі. Натисни ▶️ Почати день у групі.' };
       const q = { app: true, out: [] }, noop = function () {}, a = body.args || {}, now = Date.now();
@@ -4561,7 +4608,7 @@ function appApi(e) {
       }
       else if (body.action === 'tree') appTree(st, user, a, q);
       else if (body.action === 'house') appHouse(st, user, a, q);
-      else if (body.action === 'betaReset') { if (SANDBOX) { const pr = props(), n = +(pr.getProperty('BETA_N') || 0); for (let i = 0; i < n; i++) pr.deleteProperty('BETA_' + i); pr.deleteProperty('BETA_N'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
+      else if (body.action === 'betaReset') { if (SANDBOX) { stClear('BETA'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
       else if (body.action === 'grow') appSetGrow(st, user, a, q);
       else if (body.action === 'pet') appPet(st, user, String(a.data || 'pet:card'), q);
       else if (body.action === 'boost') buyBoost(st, user, String(a.key), q);
@@ -4593,6 +4640,7 @@ function appApi(e) {
       if (hourOf(now) >= 8) schedLoad(st); // ⏰ the day's quest timetable, once, from 08:00
       saveState(st);
       return { ok: true, toast: q.out.join(' · '), changed: changed, res: q.res || null, state: appState(st, id) };
+      }
     }));
   } catch (err) {
     console.error(err); reportError(err);
@@ -5842,7 +5890,8 @@ function reportError(err) {
   } catch (e) { console.error(e); }
 }
 function handleUpdate(u) {
-  withLock(function () {
+  withLock(function () { TG_Q = []; try { return updRun(); } finally { try { tgFlush(); } catch (e) { console.error(e); } TG_Q = null; }
+  function updRun() {
     const last = +(props().getProperty('LAST_UPDATE') || 0); // every update is handled once
     if (u.update_id && u.update_id <= last) { console.log('duplicate update ' + u.update_id + ', skipped'); return; }
     if (u.update_id) props().setProperty('LAST_UPDATE', String(u.update_id));
@@ -5850,6 +5899,7 @@ function handleUpdate(u) {
     else if (u.message && (u.message.animation || u.message.sticker || u.message.photo)) onMedia(u.message);
     else if (u.message && u.message.text) onMessage(u.message);
     else if (u.message && (u.message.migrate_to_chat_id || u.message.migrate_from_chat_id)) onMessage(Object.assign({ text: '' }, u.message));
+  }
   });
 }
 // HtmlService answers 200 directly; ContentService makes Apps Script answer with a 302 redirect, which Telegram
@@ -6260,7 +6310,7 @@ function checkWebhook() {
   delete info.url;
   Logger.log(JSON.stringify(info));
   const s = readState();
-  Logger.log('STATE: ' + s.length + ' chars in ' + (props().getProperty('STATE_N') || '1 (old format)') + ' pieces');
+  Logger.log('STATE: ' + s.length + ' chars, format v' + (props().getProperty('STATE_V') || '1'));
   Logger.log(s);
 }
 // Instant mode (default): Telegram calls this web app. Needs the Web app deployment, WEBAPP_URL and SECRET.
