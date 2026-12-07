@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1907';
+const APP_VER='07.12.1913';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1937,7 +1937,7 @@ async function buySheet(o){sheet(`<h3>🏡 «${o.name}»</h3><p>Рахую, що
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
-const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:24,b:22,w:10}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
+const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:24,b:22,w:10},'pet:xbone':{l:40,t:23,w:15,wall:1},'pet:shelf':{l:13,t:31,w:23,wall:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w20" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
 let VIS=null,GPET=null,GG=0,LIVE=null,GSNIFF=false;
@@ -2395,13 +2395,15 @@ function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDR
   <button class="crow${X.ex.done?' dn':''}" id="xex"><span class="ci">💱</span><span class="ct"><b>${X.ex.gems} 💎 → ${X.ex.snow} ❄️</b><small>${X.ex.done?'Сьогодні вже всі':'Обмін'} · ${X.ex.n||0}/${X.ex.max||3} сьогодні</small></span></button>
   <div class="xsec">Святкова крамниця <small>${own}/${X.shop.length}</small></div>
   <p class="cdp" style="margin:0 0 8px">Бонус діє назавжди — навіть якщо не ставиш вигляд</p>
-  ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow||H.pc<(X.pc||0)?'disabled':''}>${i.snow} ❄️${X.pc?` + ${X.pc} 🧩`:''}</button>`}</div>`).join('')}
-  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${own}/${X.shop.length}</small></div>`;
+  ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow||H.pc<(i.pc||X.pc||0)?'disabled':''}>${i.snow} ❄️${(i.pc||X.pc)?` + ${i.pc||X.pc} 🧩`:''}</button>`}</div>`).join('')}
+  ${X.pcSnow?`<div class="xit"><span class="ci">🧩</span><span class="ct"><b>Пазл за сніжинки</b><small>1 на день · у тебе ${H.pc||0} 🧩</small></span>${X.pcToday?'<span class="cp">✓</span>':`<button class="xb" id="xpcb" ${X.snow<X.pcSnow?'disabled':''}>${X.pcSnow} ❄️</button>`}</div>`:''}
+  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${X.setOwn!=null?X.setOwn+'/'+X.setN:own+'/'+X.shop.length}</small></div>`;
  requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
+ if($('xpcb'))$('xpcb').onclick=async()=>{hap('medium');await act('house',{op:'xpc'})};
  $('xmood').onclick=()=>{if(X.moodDone)return;careClose();careDo('mood')};
  $('xex').onclick=async()=>{if(X.ex.done)return;hap('medium');await act('house',{op:'xchg'})};
- d.querySelectorAll('[data-xb]').forEach(b=>b.onclick=async()=>{const it=X.shop.find(i=>i.id===b.dataset.xb);if(!(await confirmTG(`${it.icon} ${it.name} за ${it.snow} ❄️${X.pc?` і ${X.pc} 🧩`:''}?`)))return;hap('heavy');const r=await act('house',{op:'xbuy',id:it.id});if(r&&r.ok!==false){confetti&&confetti()}});
+ d.querySelectorAll('[data-xb]').forEach(b=>b.onclick=async()=>{const it=X.shop.find(i=>i.id===b.dataset.xb);if(!(await confirmTG(`${it.icon} ${it.name} за ${it.snow} ❄️${(it.pc||X.pc)?` і ${it.pc||X.pc} 🧩`:''}?`)))return;hap('heavy');const r=await act('house',{op:'xbuy',id:it.id});if(r&&r.ok!==false){confetti&&confetti()}});
  if(mood&&!refresh)clearInterval(xmOpen.t),xmOpen.t=setInterval(()=>{if(XDRAW&&$('cdraw')&&$('cdraw').classList.contains('on')){const sm=$('xmood');if(sm&&xmMood()){const l=Math.max(0,XMU-Date.now());sm.querySelector('small').textContent=`Співає ще ${Math.floor(l/60000)}:${String(Math.floor(l%60000/1000)).padStart(2,'0')} · зарядили: ${X.guests}`}}else clearInterval(xmOpen.t)},1000)}
 function myBst(){const p=(S.people||[]).find(x=>String(x.id)===String(S.me.id));return (p&&p.look&&p.look.bst)||[]}
 // re-rendering the doghouse (any state update) must not restart the pet: move its live nodes into the new scene
@@ -2424,7 +2426,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
    return `<div class="slot${RM?' drag':''}${RM&&RM.key===k?' sel':''}${k==='pet:mail'&&!VIS&&!RM&&mailReady()?' ready':''}${k==='pet:tree'&&!RM&&xmMood()?' tglow':''}" data-hk="${k}" style="${st}">${hArt(room.id,sl.id,V(k),sl.icon)}${k==='pet:tree'?xmOrn():''}</div>`}).join('')}</div>`;
  if(RM){rmPanel(room,scene);{const sc=document.querySelector('#rmp .hroom');if(sc){const s=PSPR.stand;sc.insertAdjacentHTML('beforeend',`<div class="hpet" style="left:${PET.x}%;bottom:${Math.min(PET.y,20)}%;width:${PW}%;z-index:45;pointer-events:none"><img src="${petSrc('stand')}" style="transform:scaleX(${PET.dir})"></div>`)}}{const w=document.querySelector('#rmp .rmw'),s=w.querySelector('.hroom'),k=Math.min(w.clientWidth/765,w.clientHeight/1024);s.style.width=765*k+'px';s.style.height=1024*k+'px'}document.querySelectorAll('#rmp [data-hk]').forEach(hDrag);return}rmClose(true);
  if(!VIS&&!H.dog){adoptView(H,room);return}
- petSave();$('houseview').innerHTML=`<div class="hsw">${scene}${!VIS&&mailN()?`<button class="hmail${mailN()?' ready':''}" id="hmail" aria-label="Поштова скринька"><img src="img/house/pet_mail_v1.png?w21" alt="">${mailN()?`<b class="mbn">${mailN()}</b>`:''}</button>`:''}</div>
+ petSave();$('houseview').innerHTML=`<div class="hsw">${scene}${!VIS&&mailN()?`<button class="hmail${mailN()?' ready':''}" id="hmail" aria-label="Поштова скринька"><img src="img/house/pet_mail_${(S.house.open||{})['pet:mail']==='w1'?'w1':'v1'}.png?w21" alt="">${mailN()?`<b class="mbn">${mailN()}</b>`:''}</button>`:''}</div>
   ${H.beta&&!VIS?`<div class="hbeta2"><button id="hnorm">🧩 Норма виконана</button><button id="htest">🎁 Декор</button><button id="hreset" style="flex:0 0 auto;background:#fdecec;color:#d33">Скинути</button></div><small style="color:var(--mute);font-weight:800;text-align:center">Лише в беті: «Норма виконана» — +1 шматочок, ніби новий день; «Декор» — одразу наступний предмет</small>`:''}`;
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
