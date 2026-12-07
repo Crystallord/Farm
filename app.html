@@ -921,7 +921,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2328';
+const APP_VER='07.12.2329';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2173,11 +2173,12 @@ function wheelSheet(i){const dly=i==='d',P=S.house&&S.house.pet2,R=dly?S.dwheel:
   const r=await act('house',Object.assign({op},args));const res=r&&r.res&&r.res.res;if(!res){wheelDrum(false);draw();return}
   const W=((S.house||{}).pet2||{}).route,NW=dly?(S.dwheel||{}).w:W&&W.wheels&&W.wheels[i];if(NW&&NW.res===res&&NW!==w)Object.assign(w,NW);else if(NW===w&&w.res===res){}else{if(op==='wheelRe')w.tries=(w.tries||0)+1;else{w.ban=args.ban;w.want=args.want;w.tries=0}w.st='spun';w.res=res}const L=wheelList(R,w.ban,w.want);wheelSVG(L,0);const o=L.find(x=>x.id===res)||{mid:0};
   const target=WROT-WROT%360+360*6+(360-o.mid);const svg=$('wh-svg');svg.style.transition='transform 5.2s cubic-bezier(.12,.6,.1,1)';requestAnimationFrame(()=>{svg.style.transform=`rotate(${target}deg)`});WROT=target;
-  wheelTicks(5200);setTimeout(()=>{wheelDrum(false);SFX.reveal();hap('heavy');confetti&&confetti();setTimeout(()=>confetti&&confetti(),350);draw()},5400)};
+  wheelTicks(5200);setTimeout(()=>{wheelDrum(false);sfx([[784,.15,.1],[784,.15,.1],[784,.15,.12],[1047,.6,.2],[1319,.3,.12],[1568,.9]],.18,1);hap('heavy');confetti&&confetti();setTimeout(()=>confetti&&confetti(),350);draw()},5400)};
  draw()}
 let WDR=null;
-function wheelDrum(on){if(WDR){clearInterval(WDR);WDR=null}if(!on)return;let k=0;WDR=setInterval(()=>{sfx([[k++%2?196:147,.05,.04]],.05)},110)}
-function wheelTicks(ms){const t0=Date.now();const step=()=>{const e=(Date.now()-t0)/ms;if(e>=1)return;sfx([[880+Math.random()*80,.03,.02]],.06);hap('light');setTimeout(step,40+e*e*420)};step()}
+function wheelDrum(on){if(WDR){clearTimeout(WDR);WDR=null}if(!on)return;let k=0;const t0=Date.now(); // 🥁 a drum roll that speeds up, with a rising tune over it
+ const M=[523,587,659,698,784,880,988,1047];const beat=()=>{const e=Math.min(1,(Date.now()-t0)/5200);sfx([[k%2?110:82,.09,.05]],.22,1);if(k%4===0)sfx([[M[Math.min(M.length-1,Math.floor(e*M.length))],.18]],.1,1);k++;WDR=setTimeout(beat,Math.max(70,180-e*110))};beat()}
+function wheelTicks(ms){const t0=Date.now();const step=()=>{const e=(Date.now()-t0)/ms;if(e>=1)return;sfx([[1400+Math.random()*200,.025,.02]],.14,1);hap('light');setTimeout(step,40+e*e*420)};step()}
 // 🥣 the auto-feeder: level 2+ feeds by itself from its stock; «Закупити корм» fills it at once
 function feederHTML(P){const F=P.feeder;if(!F)return '';const nx=F.next,can=nx&&F.bones>=nx.bones&&F.pc>=nx.pc,miss=F.cap-F.stock;
  const up=nx?`<button class="fe-up${can?' ok':''}" id="fe-up"><span>${F.lvl<2?'⚙️ Зробити автомат':'⬆️ Рівень '+(F.lvl+1)+' · місткість '+F.nextCap}</span><b class="${F.bones>=nx.bones?'':'no'}">${nx.bones} 🦴</b><b class="${F.pc>=nx.pc?'':'no'}">${nx.pc} 🧩</b></button><small class="fe-have">є ${F.bones} 🦴 і ${F.pc} 🧩</small>`:'<small class="fe-have">🏆 Найкраща годівничка</small>';
@@ -2596,7 +2597,7 @@ function musicStart(){try{AC=AC||new (window.AudioContext||window.webkitAudioCon
 function musicStop(){clearInterval(musT);musT=null;try{AC&&AC.suspend()}catch(e){}}
 let armed=false;function musicArm(){if(musT||armed)return;armed=true;const go=()=>{document.removeEventListener('pointerdown',go,true);armed=false;if(musicOn()&&S&&S.winter&&S.winter.design&&!musT)musicStart()};document.addEventListener('pointerdown',go,true)}
 // 🔊 house sounds: Jingle Bells while the house tab is open (Dec–Jan), little effects; one mute button for all
-function sfx(notes,vol=.12){if(!musicOn())return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();let t=AC.currentTime+.03;
+function sfx(notes,vol=.12,force){if(!force&&!musicOn())return; /* the wheel plays even with the music off */try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume();let t=AC.currentTime+.03;
  for(const [f,d,gap] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05);t+=gap==null?d*.6:gap}}catch(e){}}
 const SFX={reveal:()=>sfx([[1046.5,.5,.09],[1318.5,.5,.09],[1568,.5,.09],[2093,.9,.12],[2637,.7,.1],[3136,1.2]],.08),
  done:()=>sfx([[523.25,.25,.15],[659.25,.25,.15],[783.99,.25,.15],[1046.5,.9]],.13),
