@@ -529,7 +529,7 @@ function contestVal(st, cid, u, day) {
 }
 // ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
-  leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 зупинка на маршруті: випадкова культура. Кожен наступний за день +4 💎' },
+  leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 крок маршруту понад силу собаки — так можна дійти до наступного колеса. Кожен наступний за день +4 💎' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +2 💛' },
   easy: { icon: '😴', label: 'Узаконити лінощі', price: 12, step: 1, max: 3, desc: '' },
   shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 20, step: 1, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
@@ -583,7 +583,7 @@ function buyBoost(st, user, k, q) {
   const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = e.p, x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
-  if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Нова зупинка на маршруті: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
+  if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Ще один крок маршруту відкрито: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
   e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.5), e.p + B.step); // every 2nd purchase today: dearer for everybody
   if (k === 'easy') { const r = e0 || { day: day, n: 0, uah: 0 }; if (e0 && r.n === undefined) r.n = 1; r.n++; r.uah = money((r.uah || 0) + easyUah(st)); b.easy = r; }
   if (k === 'shield') st.shield = { day: day, uid: id };
@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1412'; // set by bump.sh on every push
+const BOT_VER = '07.12.1425'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3804,46 +3804,38 @@ function routePrefAuto(st, id, now) {
   return all && pl / all >= 0.4 ? 'plots' : 'beds';
 }
 function routePref(st, id, now) { return routePrefAuto(st, id, now); } // always automatic
+// 🎡 7.12: the route is segments of steps, each ends with a fortune wheel. Steps by length: short (S), medium (M), long (L).
+// [L,S] 🎡 [M,S] 🎡 [S|M] 🎡 [M|L] 🎡 [S|M] 🎡. The dog reaches +1 wheel every 2 levels; a 🦮 leash (and boots / the set) = +1 step beyond.
+const ROUTE_SEGS = [['L', 'S'], ['M', 'S'], ['SM'], ['ML'], ['SM']];
+const STEP_TIER = { S: 's', M: 'm', L: 'r' };
+function routeWheelsFor(l) { return Math.min(ROUTE_SEGS.length, Math.ceil((l || 1) / 2)); }
+function routeBase(l) { let n = 0; for (let i = 0; i < routeWheelsFor(l); i++) n += ROUTE_SEGS[i].length; return n; } // steps the dog walks by itself
+function routeLevelFor(seg) { return seg * 2 + 1; } // the dog level that reaches this segment
 function routeOf(st, id, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null;
   const day = dayKey(now, st.cfg); let r = pe.route;
-  if (!r || r.day !== day) {
+  if (!r || r.day !== day || r.v !== 2) {
+    if (r && r.wheels) r.wheels.forEach(function (w, i) { if (w.st === 'spun') wheelTake(st, id, r, i); }); // a prize left untaken yesterday
     const stops = []; // seeded by person + day: the same route on every read, even unsaved
     let h = 2166136261; String(id + ':' + day).split('').forEach(function (ch) { h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0; });
     const rnd = function () { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h = (h ^ (h >>> 16)) >>> 0; return h / 4294967296; };
-    const pick = function (pool, n) { const a = pool.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a.slice(0, n); };
-    const pref = routePref(st, id, now);
-    if (pref === 'plots') {
-      const n = routeLenW(pe.lvl || 1);
-      pick(ROUTE_TIERS.s.concat(ROUTE_TIERS.m), n.sm).forEach(function (c) { stops.push({ c: c, t: ROUTE_TIERS.s.indexOf(c) >= 0 ? 's' : 'm', done: 0 }); });
-      stops.push({ c: 'worms', t: 'r', done: 0 });
-      if (n.big > 1) { const c = pick(['worms', 'cactus', 'turmeric'], 1)[0]; stops.push({ c: c, t: 'r', done: 0 }); }
-    } else {
-      const n = routeLen(pe.lvl || 1);
-      ['s', 'm', 'r'].forEach(function (t) { pick(ROUTE_TIERS[t], n[t]).forEach(function (c) { stops.push({ c: c, t: t, done: 0 }); }); });
-      if (rnd() < 1 / 7) stops.push({ c: 'worms', t: 'r', done: 0, bonus: 1 }); // 🪱 now and then: a bonus, the chest does not need it
-    }
-    stops.forEach(function (s) { s.rw = 'care'; s.g = s.t === 'r' ? 1 + (rnd() < 0.5 ? 1 : 0) : 0; }); // the find is known ahead: shown on the Today card
-    stops.sort(function (a, b) { return (a.bonus ? 1 : 0) - (b.bonus ? 1 : 0) || rcrop(a.c).min - rcrop(b.c).min; });
-    r = pe.route = { day: day, pref: pref, stops: stops, extra: 0, chest: 0 };
+    const pref = routePref(st, id, now), used = {};
+    const pick1 = function (tier) { let pool = tier === 'r' && pref === 'plots' ? ['worms'].concat(ROUTE_TIERS.r) : ROUTE_TIERS[tier];
+      const free = pool.filter(function (c) { return !used[c]; }); if (free.length) pool = free;
+      const c = tier === 'r' && pref === 'plots' && !used.worms ? 'worms' : pool[Math.floor(rnd() * pool.length)]; used[c] = 1; return c; };
+    ROUTE_SEGS.forEach(function (seg, si) { seg.forEach(function (k) { const kk = k.length > 1 ? k.charAt(rnd() < 0.5 ? 0 : 1) : k, t = STEP_TIER[kk];
+      const c = pick1(t); stops.push({ c: c, t: c === 'worms' ? 'r' : t, seg: si, done: 0, rw: 'care', g: t === 'r' ? 1 + (rnd() < 0.5 ? 1 : 0) : 0 }); }); });
+    r = pe.route = { v: 2, day: day, pref: pref, stops: stops, wheels: ROUTE_SEGS.map(function () { return { st: 'lock' }; }), extra: 0 };
   }
-  let gear = r.stops.filter(function (s) { return s.src === 'gear'; }).length;
-  while (gear < routeExtraMax(pe)) { routeLeash(st, id, now, 'gear', r); gear++; } // 👟 extra walks are route stops too
   return r;
 }
-function routeMain(r) { return r.stops.filter(function (s) { return !s.bonus && !s.lsh; }); } // the stops the chest needs
-// 🦮 a leash (and 👟 boots / 🧣 the set, every day) = one more stop after the chest: a random crop (not one already waiting)
-function routeLeash(st, id, now, src, r0) {
-  const r = r0 || routeOf(st, id, now), wait = r.stops.filter(function (s) { return !s.done; }).map(function (s) { return s.c; });
-  let pool = ROUTE_TIERS.s.concat(ROUTE_TIERS.m, ROUTE_TIERS.r, r.pref === 'plots' ? ['worms'] : []).filter(function (c) { return wait.indexOf(c) < 0; });
-  if (!pool.length) pool = ROUTE_TIERS.s.slice();
-  const c = pool[Math.floor(Math.random() * pool.length)], t = c === 'worms' ? 'r' : Object.keys(ROUTE_TIERS).filter(function (k) { return ROUTE_TIERS[k].indexOf(c) >= 0; })[0];
-  const s = { c: c, t: t, done: 0, lsh: 1, src: src || 'leash', rw: 'care', g: t === 'r' ? 1 + (Math.random() < 0.5 ? 1 : 0) : 0 }; r.stops.push(s); return s;
-}
+function routeAllow(st, id, pe) { const day = pe.route ? pe.route.day : ''; return routeBase(pe.lvl || 1) + routeExtraMax(pe) + leashN(st, id, day); } // steps open today
+function routeMain(r) { return r.stops; }
+function routeLeash(st, id, now) { const r = routeOf(st, id, now), pe = petOf(st, id), n = routeAllow(st, id, pe), s0 = r.stops[n - 1]; return s0 || r.stops[r.stops.length - 1]; } // the step a new leash opened
 // a Today card's corner: 'todo' (a stop of my route: a walk), 'done' (✓), 'leash' (off the route, an extra walk left), '' (nothing)
 function routeMark(st, id, crops, now) {
   const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return '';
-  xSync(st, id); const r = routeOf(st, id, now), mine = r.stops.filter(function (s) { return crops.indexOf(s.c) >= 0; });
+  xSync(st, id); const r = routeOf(st, id, now), lim = routeAllow(st, id, pe), mine = r.stops.filter(function (s, i) { return i < lim && crops.indexOf(s.c) >= 0; });
   const open = mine.filter(function (s) { return !s.done; })[0];
   if (open) return { m: 'todo', rw: open.rw || '', g: open.g || 0, bonus: !!open.bonus };
   return mine.length ? 'done' : '';
@@ -3863,8 +3855,8 @@ function routeCrops(st, kinds, crop, now) {
 function routeWalk(st, id, crops, now) {
   const pe = petOf(st, id); if (!petOk(pe) || !pe.meals || !crops.length) return null;
   xSync(st, id); petTick(st, pe, now); const r = routeOf(st, id, now);
-  const stop = r.stops.filter(function (s) { return !s.done && crops.indexOf(s.c) >= 0; })[0];
-  if (!stop) return null; // every walk is a route stop now
+  const lim = routeAllow(st, id, pe), stop = r.stops.filter(function (s, i) { return i < lim && !s.done && crops.indexOf(s.c) >= 0; })[0];
+  if (!stop) return null; // every walk is an open step of the route
   if (pe.fed < WALK_MIN) return { ok: false, text: '🥺 ' + esc(pe.name) + ' голодн' + pv(pe, 'ий', 'а') + ' (' + Math.round(pe.fed) + '%) і не ' + pv(pe, 'пішов', 'пішла') + ' гуляти — треба ' + WALK_MIN + '%. Нагодуй у 🧸 Домі, і наступний збір з маршруту буде прогулянкою' };
   stop.done = now;
   return petWalk(st, id, now, stop);
@@ -4376,6 +4368,7 @@ function appApi(e) {
       if (body.action === 'refPreview') return { ok: true, res: appRef(st, id, a && Object.keys(a).length ? a : null) }; // nothing saved, no full state
       let changed = true;
       if (body.action === 'buy') buy(st, user, String(a.item), id, q, noop);
+      else if (body.action === 'candyImg') { q.res = { img: candyImg(st, String(a.id)) }; }
       else if (body.action === 'treats') treatBuy(st, user, a.cart, q);
       else if (body.action === 'treatStock') { if (String(id) === String(st.owner)) { st.treatStock = st.treatStock || {}; const k = String(a.id); if (st.treatStock[k]) delete st.treatStock[k]; else st.treatStock[k] = 1; q.out.push(st.treatStock[k] ? '✅ В наявності' : '🕐 Немає вдома'); } } // 🍬 what is really at home (7.12)
       else if (body.action === 'food') buyFood(st, user, a.pack ? 'pack' : 'one', q, noop);
@@ -4864,7 +4857,7 @@ function petGear(pet) { // what is worn → the effects
 function petAutoWear(pet) { // a free item is put on by itself when it opens, if nothing is worn there
   pet.gear = pet.gear || {}; Object.keys(PET_TREE).forEach(function (b) { const it = PET_TREE[b].items[0]; if (!pet.gear[b] && it.free && (pet.lvl || 1) >= it.lvl && !pet['gearOff_' + b]) pet.gear[b] = it.id; });
 }
-function petWalksMax(pet) { const n = routeLen(pet.lvl || 1); return pet.route ? pet.route.stops.length : n.s + n.m + n.r + routeExtraMax(pet); } // every stop of the route: the chest ones, bonus, 🦮 leashes, 👟 boots / 🧣 the set
+function petWalksMax(pet, st, id) { return Math.min(ROUTE_SEGS.reduce(function (a, s) { return a + s.length; }, 0), routeBase(pet.lvl || 1) + routeExtraMax(pet) + (st ? leashN(st, id, pet.route ? pet.route.day : '') : 0)); } // every stop of the route: the chest ones, bonus, 🦮 leashes, 👟 boots / 🧣 the set
 function petWalksToday(st, pet, now) { return pet.walkDay === dayKey(now, st.cfg) ? pet.walks || 0 : 0; }
 function treeState(st, id, pet, h) { // per item: 'own' | 'buy' (open, can be bought) | 'lock' (visible: the next one) | 'hidden'
   const care = (h.care || {}).all || 0, own = pet.tree || {};
@@ -4887,14 +4880,58 @@ function walkParts(st, id, pe, h, now) {
   out.push(huntOn(st, id, now) ? ['🐾 Разом на полювання', HUNT_CARE] : ['🐾 Разом на полювання', 0, HUNT_CARE]);
   return out;
 }
-function routeView(st, id, pe, now) { const r = routeOf(st, id, now);
-  return { stops: r.stops.map(function (s) { return { c: s.c, t: s.t, done: !!s.done, bonus: !!s.bonus, lsh: !!s.lsh, src: s.src || '', rw: s.rw || '', g: s.g || 0, icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min }; }), extra: r.extra, extraMax: routeExtraMax(pe), chest: !!r.chest, pref: r.pref || 'beds' }; }
+// 🍬 the fortune wheel: candies, the chance is the inverse of the price; the fund's safe pays, the owner hands them out
+const CANDY_DEF = [['bimbom', 'BIM BOM', 2], ['yummis', 'YUMMIS', 3], ['bee', 'Бджілка', 3], ['mak', 'Мак', 10], ['romashka', 'Ромашка', 6], ['milk', 'Стакан молока', 3], ['tofelini', 'Тофеліні', 4], ['lolli', 'LolliPops', 6]];
+const WHEEL_BAN = 3, WHEEL_WANT = 5, WHEEL_RE = 10, WHEEL_RE_STEP = 5, WHEEL_RE_MAX = 3;
+function candies(st) { if (!st.candies) st.candies = CANDY_DEF.map(function (c) { return { id: c[0], name: c[1], price: c[2], on: 1 }; }); return st.candies; }
+function candyOn(st) { return candies(st).filter(function (c) { return c.on; }); }
+function wheelOdds(st, ban, want) { const L = candyOn(st).filter(function (c) { return c.id !== ban; }), w = L.map(function (c) { return (1 / c.price) * (c.id === want ? 2 : 1); }), t = w.reduce(function (a, x) { return a + x; }, 0);
+  return L.map(function (c, i) { return { id: c.id, p: t ? w[i] / t : 0 }; }); }
+function wheelPick(st, ban, want) { const O = wheelOdds(st, ban, want); let r = Math.random(), acc = 0; for (let i = 0; i < O.length; i++) { acc += O[i].p; if (r < acc) return O[i].id; } return O.length ? O[O.length - 1].id : ''; }
+function wheelTake(st, id, r, i) { // the prize is final: an order for the owner, the fund's safe pays
+  const w = r.wheels[i]; if (!w || w.st !== 'spun') return null; w.st = 'taken'; const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; if (!c) return null;
+  st.bank = money(Math.max(0, (st.bank || 0) - c.price));
+  const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: 'candy_' + c.id, name: c.name, w: '1 шт', n: 1, price: c.price }], total: 0, at: Date.now(), done: false, gift: 'wheel' };
+  st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
+  if (st.owner) say(st.owner, '🎡 ' + b(esc(nameOf(st, id))) + ' виграє на колесі фортуни: ' + b(esc(c.name)) + ' — видай, будь ласка (оплачено з сейфа фонду, ' + c.price + ' грн)', { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] });
+  return c;
+}
+function candyText(st) { const L = candies(st), on = candyOn(st), t = on.reduce(function (a, c) { return a + 1 / c.price; }, 0);
+  return '🍬 ' + b('Цукерки колеса фортуни') + '\nШанс — навпаки до ціни: дешевші випадають частіше. Платить сейф фонду.\n\n' +
+    L.map(function (c) { return (c.on ? '✅ ' : '⏸ ') + esc(c.name) + ' — ' + c.price + ' грн' + (c.on ? ' · ' + Math.round(100 / c.price / t) + '%' : '') + (c.img ? ' 🖼' : ''); }).join('\n') +
+    '\n\n➕ ' + b('Додати:') + ' надішли сюди фото з підписом «Назва — ціна», напр. «Корівка — 4».\nТак само можна замінити картинку чи ціну.'; }
+function candyKb(st) { return { inline_keyboard: candies(st).map(function (c) { return [button((c.on ? '⏸ Вимкнути ' : '▶️ Увімкнути ') + c.name, 'cdy:tog:' + c.id), button('🗑', 'cdy:del:' + c.id)]; }) }; }
+function candyImg(st, cid) { // the picture for the app, through the bot (the token stays on the server); cached for 6 h
+  const c = candies(st).filter(function (x) { return x.id === cid; })[0]; if (!c || !c.img || SANDBOX && !c.img) return '';
+  const key = 'cimg:' + cid + ':' + (c.v || 0), cache = CacheService.getScriptCache(), hit = cache.get(key); if (hit) return hit;
+  const f = tg('getFile', { file_id: c.img }); if (!f || !f.ok) return '';
+  const blob = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + props().getProperty('BOT_TOKEN') + '/' + f.result.file_path).getBlob();
+  const url = 'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes()); if (url.length < 99000) cache.put(key, url, 21600); return url;
+}
+function wheelOp(st, id, op, a, q) {
+  const pe = petOf(st, id); if (!petOk(pe)) return; const r = routeOf(st, id, Date.now()), i = +a.i, w = r.wheels && r.wheels[i], x = inv(st, id); if (!w) return;
+  if (op === 'wheelSpin') { if (w.st !== 'ready') { q.out.push(w.st === 'lock' ? 'Спершу пройди кроки до колеса' : 'Колесо вже прокручено'); return; }
+    const ban = candyOn(st).some(function (c) { return c.id === a.ban; }) ? String(a.ban) : '', want = candyOn(st).some(function (c) { return c.id === a.want && c.id !== ban; }) ? String(a.want) : '';
+    const cost = (ban ? WHEEL_BAN : 0) + (want ? WHEEL_WANT : 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
+    if (cost) { x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); }
+    w.ban = ban; w.want = want; w.tries = 0; w.res = wheelPick(st, ban, want); w.st = 'spun'; q.res = { res: w.res }; return; }
+  if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
+    const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
+    x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
+  if (op === 'wheelTake') { const c = wheelTake(st, id, r, i); if (c) { q.out.push('🍬 ' + c.name + '! Тато скоро видасть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ' виграє на колесі фортуни: ' + esc(c.name) + '! 🍬'); } return; }
+}
+function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);
+  return { v: 2, allow: lim, base: routeBase(pe.lvl || 1), lvl: pe.lvl || 1, leash: leashN(st, id, r.day), wheelsFor: routeWheelsFor(pe.lvl || 1),
+    stops: r.stops.map(function (s, i) { return { c: s.c, t: s.t, seg: s.seg, done: !!s.done, open: i < lim, need: routeLevelFor(s.seg), icon: ricon(s.c), label: rcrop(s.c).label, min: rcrop(s.c).min, g: s.g || 0 }; }),
+    wheels: r.wheels.map(function (w, i) { return { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '', need: routeLevelFor(i) }; }),
+    candies: candyOn(st).map(function (c) { return { id: c.id, name: c.name, price: c.price, img: c.img ? 1 : 0, v: c.v || 0 }; }), odds: wheelOdds(st, '', ''),
+    cost: { ban: WHEEL_BAN, want: WHEEL_WANT, re: WHEEL_RE, reStep: WHEEL_RE_STEP, reMax: WHEEL_RE_MAX }, pref: r.pref || 'beds' }; }
 function petView(st, id, h, now) {
   const pe = petOf(st, id); if (!petOk(pe)) return null; xSync(st, id); petTick(st, pe, now); petAutoWear(pe);
   const l = pe.lvl || 1, g = petGear(pe), x = inv(st, id);
   return { name: pe.name, female: !!pe.female, lvl: l, laps: pe.laps || 0, need: WALK_LAPS[l - 1] || 0, lapsAll: pe.lapsAll || 0,
-    walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
-    route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), chest: Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)) + ((pe.x || {}).gem || 0), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
+    walks: petWalksToday(st, pe, now), walksMax: petWalksMax(pe, st, id), fed: Math.round(pe.fed), min: WALK_MIN, hunger: petHungerDay(pe),
+    route: routeView(st, id, pe, now), walkParts: walkParts(st, id, pe, h, now), xgem: (pe.x || {}).gem || 0, scarf: !!(pe.x || {}).set, walkCare: g.plus + xmasCare(h, 'walk'), walkCost: huntOn(st, id, now) ? g.cost / 2 : g.cost, hunt: huntOn(st, id, now), dbl: g.dbl,
     leashPrice: boostPrice(st, 'leash', now, id), food: x.food || 0, feeder: (function () { const F = feederOf(h), nx = F.lvl < FEEDER_MAX ? feederCost(F.lvl + 1) : null; return { lvl: F.lvl, stock: F.stock, cap: feederCap(F.lvl), next: nx, nextCap: feederCap(F.lvl + 1), max: FEEDER_MAX, gem: FEEDER_GEM, bones: h.bones || 0, pc: h.pc || 0 }; })(), foodGems: FOOD_GEMS, foodFed: FOOD_FED, meat: h.meat || 0, meatFed: MEAT_FED, careCost: CARE_COST, tree: treeState(st, id, pe, h), gems: x.gems };
 }
 function petWalk(st, id, now, stop) { // stop: the route stop, or null for an extra walk (🦮)
@@ -4909,18 +4946,16 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const dch = (g.dbl || 0) + (xx.dbl || 0), dbl = gems > 0 && dch && Math.random() * 100 < dch; if (dbl) gems *= 2;
   if (food) x.food = (x.food || 0) + 1; x.gems = money(x.gems + gems);
   careOf(h, day); careAdd(h, care);
-  const M = routeMain(r), left = M.filter(function (s) { return !s.done; }).length, n = M.length;
-  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + (stop.lsh ? (stop.src === 'gear' ? ' · від взуття 👟' : ' · зупинка з поводка 🦮') : stop.bonus ? ' · бонусна зупинка!' : ' · маршрут ' + (n - left) + '/' + n) : '🦮 позапланова прогулянка'));
+  const lim = routeAllow(st, id, pe), n = Math.min(lim, r.stops.length), left = r.stops.filter(function (s, i) { return i < n && !s.done; }).length;
+  out.push('🐾 ' + b(esc(pe.name) + ' ' + pv(pe, 'гуляв', 'гуляла') + ' з тобою!') + ' ' + (stop ? ricon(stop.c) + ' ' + rcrop(stop.c).label + ' · маршрут ' + (n - left) + '/' + n : '🦮 позапланова прогулянка'));
   out.push('🐾 +1 лапка · ' + (food ? '🥫 +1 корм' : '') + (food && care ? ' · ' : '') + (care ? '💛 +' + care : '') + (gems ? ' · 💎 +' + gems : '') + (dbl ? ' (подвійна знахідка! 🎒)' : '') + ' · 🍖 ситість ' + Math.round(pe.fed) + '%');
-  if (stop && !stop.bonus && !stop.lsh && !left && !r.chest) { // 🎁 the whole route
-    r.chest = now; const scarf = xx.set ? scarfRoll() : 0; let cg = Math.round(ROUTE_CHEST[l - 1] * (1 + g.gem / 100)) + (xx.gem || 0) + scarf; const cd = dch && Math.random() * 100 < dch; if (cd) cg *= 2; // 🎄 ornaments +1 each, 🧣 +1–3: once a day, in the chest
-    x.gems = money(x.gems + cg); if (houseOn()) { h.pc++; h.n++; }
-    out.push('🎁 ' + b('Маршрут дня пройдено!') + ' Скриня: 💎 +' + cg + (xx.gem || scarf ? ' (🎄 +' + ((xx.gem || 0) + scarf) + ')' : '') + (cd ? ' (×2 🎒)' : '') + (houseOn() ? ' · 🧩 +1' : ''));
-    if (st.group) sayK(st, 'route:' + id, '🗺️ ' + esc(nameOf(st, id)) + ' і ' + esc(pe.name) + ' пройшли весь маршрут дня! 🎁');
+  if (stop && r.wheels && r.wheels[stop.seg] && r.wheels[stop.seg].st === 'lock' && r.stops.every(function (s) { return s.seg !== stop.seg || s.done; })) { // 🎡 the segment is walked
+    r.wheels[stop.seg].st = 'ready'; out.push('🎡 ' + b('Колесо фортуни чекає!') + ' Крути його на маршруті в 🧸 Домі');
+    if (!r.xmasGot && (xx.gem || xx.set)) { r.xmasGot = 1; const scarf = xx.set ? scarfRoll() : 0, xg = (xx.gem || 0) + scarf; if (xg) { x.gems = money(x.gems + xg); out.push('🎄 Святкові прикраси: 💎 +' + xg); } } // once a day, at the first wheel
   }
   const need = WALK_LAPS[l - 1];
-  if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; const nl = routeLen(pe.lvl), ol = routeLen(l);
-    out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + (nl.s + nl.m + nl.r > ol.s + ol.m + ol.r ? ' З завтра маршрут довший: ' + (nl.s + nl.m + nl.r) + ' зупинок' : ''));
+  if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0;
+    out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + (routeWheelsFor(pe.lvl) > routeWheelsFor(l) ? ' Тепер маршрут доходить до ' + routeWheelsFor(pe.lvl) + '-го колеса 🎡' : ''));
     if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
   else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
   huntAlong(st, id, now, out);
@@ -5000,6 +5035,7 @@ function appHouse(st, user, a, q) {
     const pts = a2 === 'pet' ? CARE_PET : careVal(h, a2); if (!pts) { q.out.push('Ще нема чим'); return; }
     c.done[a2] = 1; careAdd(h, pts, q); if (a2 !== 'feed' && petOk(pe)) pe.fed = Math.max(0, pe.fed - CARE_COST); return;
   }
+  if (op === 'wheelSpin' || op === 'wheelRe' || op === 'wheelTake') { wheelOp(st, id, op, a, q); return; }
   if (op === 'feederUp') { const F = feederOf(h), l = F.lvl + 1; if (l > FEEDER_MAX) { q.out.push('Годівничка вже найкраща 🏆'); return; }
     const c = feederCost(l); if ((h.bones || 0) < c.bones || (h.pc || 0) < c.pc) { q.out.push('Потрібно ' + c.bones + ' 🦴 і ' + c.pc + ' 🧩'); return; }
     h.bones -= c.bones; h.pc -= c.pc; F.lvl = l; q.out.push(l === 2 ? '🥣 Годівничка-автомат! Тепер корм насипається сам' : '🥣 Годівничка ' + l + ' рівня: місткість ' + feederCap(l)); return; }
@@ -5685,6 +5721,10 @@ function onButton(q) {
     toast(q, done ? (action === 'petok' ? '🐾 Підтверджено' : 'Ок') : 'Вже вирішено');
     edit(old + '\n' + (done ? (action === 'petok' ? '✅ Підтверджено' : '❌ Ще ні') : '—')); saveState(st); return;
   }
+  if (action === 'cdy') { // 🍬 the owner switches candies on/off or removes them
+    if (!isOwner) { toast(q, 'Лише власник'); return; } const L = candies(st), c = L.filter(function (x) { return x.id === parts[2]; })[0];
+    if (c && parts[1] === 'tog') c.on = c.on ? 0 : 1; if (c && parts[1] === 'del') st.candies = L.filter(function (x) { return x !== c; });
+    saveState(st); toast(q, 'Збережено'); edit(candyText(st), candyKb(st)); return; }
   if (action === 'news') { // the owner publishes the announcement
     if (!isOwner || !st.group) { toast(q, 'Лише власник'); return; }
     postPetNews(st); toast(q, '📣 Надіслано'); edit('📣 Анонс надіслано в сімейний чат ✅'); return;
@@ -5887,6 +5927,13 @@ function onButton(q) {
 function onMedia(msg) {
   const st = loadState();
   if (msg.chat.type !== 'private' || String(msg.from.id) !== String(st.owner)) return;
+  const cm = msg.photo && String(msg.caption || '').match(/^\s*(.+?)\s*[—–-]\s*(\d+(?:[.,]\d+)?)\s*(?:грн|₴)?\s*$/);
+  if (cm) { // 🍬 a photo «Назва — ціна»: a candy for the fortune wheel (or a new picture/price for one with this name)
+    const ph = msg.photo.filter(function (x) { return x.width >= 200; })[0] || msg.photo[msg.photo.length - 1], name = cm[1].trim(), price = +cm[2].replace(',', '.'), L = candies(st);
+    let c = L.filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
+    if (!c) { c = { id: 'c' + Date.now().toString(36), name: name, price: price, on: 1 }; L.push(c); }
+    c.price = price; c.img = ph.file_id; c.v = Date.now(); c.on = 1; saveState(st);
+    say(msg.chat.id, '🍬 ' + b(esc(name)) + ' — ' + price + ' грн, на колесі фортуни ✅\nУсі цукерки: /candy'); return; }
   if (msg.photo) { st.newsPhoto = msg.photo[msg.photo.length - 1].file_id; newsPrompt(st); saveState(st); return; } // a poster for the announcement
   st.gifs = st.gifs || [];
   const item = msg.animation ? { type: 'animation', id: msg.animation.file_id } : { type: 'sticker', id: msg.sticker.file_id };
@@ -5923,6 +5970,7 @@ function onMessage(msg) {
         '\nГрупа: ' + st.group); return;
     }
     if (cmd === 'news') { newsPrompt(st); return; }
+    if (cmd === 'candy') { say(msg.chat.id, candyText(st), candyKb(st)); return; } // 🍬 the fortune wheel's candies
     if (cmd === 'update') { // /update: take the bot's code from GitHub and publish it as a new version
       try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); }
       return;
