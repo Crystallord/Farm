@@ -546,7 +546,7 @@ function boostPx(st, k, now) {
   return e;
 }
 function boostPrice(st, k, now, id) { if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), dayKey(now || Date.now(), st.cfg)); return boostPx(st, k, now).p; } // 🦮 personal price, the others shared
-function easyUah(st) { return Math.max(1, Math.round(farmMax(st.cfg) * 5 / 100)); } // 😴 5% of the farm's reference day
+function easyUah(st) { return normFor(st.cfg, 5); } // 😴 a norm of 5% of the reference (rounded the same way, so it covers such a norm)
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
 function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
 function boostIcons(st, id) { // ⚡ active boosts, visible to everybody (avatar badge, doghouse)
@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1409'; // set by bump.sh on every push
+const BOT_VER = '07.12.1410'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1221,7 +1221,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   if (harvest) snowAdd(st, String(user.id), SNOW.harvest);
   if (harvest) { st.grown = st.grown || {}; st.grown[kind] = now + KINDS[kind].cycle(st.cfg) * 60000; st.grownMin = st.grownMin || {}; st.grownMin[kind] = KINDS[kind].cycle(st.cfg); } // when it is really ripe (the reminder may wait for the morning)
   Object.keys(st.count).sort().slice(0, -3).forEach(function (k) { delete st.count[k]; });
-  const gross = uahAmount, counts = harvest || kind === 'pet' || kind === 'quest' || kind === 'auto' || kind === 'invest' || kind === 'task'; // counts for the norm
+  const gross = uahAmount, counts = harvest || kind === 'pet' || kind === 'quest' || kind === 'auto' || kind === 'task'; // counts for the norm (7.12: investments don't — the norm is work)
   if (false && harvest && (st.people[user.id] || {}).harvGem && pay !== false) { // 7.12: harvests pay only UAH (the switch is gone) // 💎 the person takes harvests in crystals: counts for the norm, pays crystals instead of UAH
     pay = false; const gcut = goalsTake(st, String(user.id), gross); st._cut = money((st._cut || 0) + gcut); st._gcut = 1; // goals take their share first, crystals come from the rest
     let hg2 = money((gross - gcut) * st.cfg.gemPerUah); hg2 = money(hg2 + gemBoost(st, String(user.id), hg2));
@@ -1235,6 +1235,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     const b = st.stats[key] = st.stats[key] || {};
     const r = b[user.id] = b[user.id] || { n: 0, uah: 0 };
     if (harvest) { r.n += 1; r.k = r.k || {}; const what = kind === 'beds' ? 'b_' + (st._crop || (nightFirst(st, kind, now) ? 'tc' : st.cfg.bedCrop)) : kind; r.k[what] = (r.k[what] || 0) + 1; } // what was harvested: who likes what
+    if (!counts && r.g === undefined) r.g = r.uah; // the norm part is set before money that doesn't count (investments) comes in
     if (counts) r.g = money((r.g !== undefined ? r.g : r.uah) + gross);
     if (kind === 'quest') r.q = money((r.q || 0) + gross); if (kind === 'auto') r.a = money((r.a || 0) + gross); if (kind === 'invest') r.i = money((r.i || 0) + gross); if (kind === 'pet') r.p = money((r.p || 0) + gross); if (kind === 'task') r.t = money((r.t || 0) + gross); if (kind === 'extra') { r.x = money((r.x || 0) + gross); if (r.g === undefined) r.g = r.uah; } // where the money came from ('extra': earned, but outside the norm — r.g, the norm, stays apart from r.uah)
     r.uah += uahAmount;
