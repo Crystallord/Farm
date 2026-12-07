@@ -849,8 +849,8 @@ function histLog(st) {
       const H = st.hist = st.hist || [], last = H[H.length - 1];
       if (last && last.req === ACT.req) last.d = mergeDiff(last.d, d);
       else H.push({ id: (st.histSeq = (st.histSeq || 0) + 1), req: ACT.req, at: Date.now(), uid: String(ACT.uid), label: ACT.label, d: d });
-      while (H.length > 150) H.shift();
-      const cut = Date.now() - 4 * 86400000; while (H.length && H[0].at < cut) H.shift();
+      while (H.length > 30) H.shift(); // 7.12: 30 actions of the last day (it was 150 of 4 days: ⅔ of the whole state)
+      const cut = Date.now() - 86400000; while (H.length && H[0].at < cut) H.shift();
     }
   }
   HSNAP = histPick(st);
@@ -909,17 +909,24 @@ function saveState(st) {
   try { ledCheck(st); } catch (e) { console.error(e); }
   try { histLog(st); } catch (e) { console.error(e); }
   try { tgFlush(); } catch (e) { console.error(e); } // ⚡ the request's Telegram calls, all at once (message ids land in st first)
-  try { saveV2(st); } catch (e) { // the safe way back: the whole state in the old format (always worked), reads switch to it
-    console.error('saveV2 failed, old format: ' + (e && e.stack || e)); saveV1(st); try { reportError(e); } catch (e2) {} }
+  saveV1(st); // 7.12 evening: back to the old, proven format (v2 hung the live bot)
 }
 function saveV1(st) {
-  const s = JSON.stringify(st), out = {}, K = stateKey(), p = props(), all = p.getProperties();
-  Object.keys(all).forEach(function (k) { if (k.indexOf(K + '.') === 0 || k === K + '_I' || k === K + '_V') p.deleteProperty(k); }); // free the room v2 took
+  const s = JSON.stringify(st), out = {}, K = stateKey(), p = props();
   let n = 0; for (let i = 0; i < s.length; i += ST_CH) out[K + '_' + n++] = s.slice(i, i + ST_CH);
-  out[K + '_N'] = String(n); p.setProperties(out);
-  for (let i = n; i < +(all[K + '_N'] || 0); i++) p.deleteProperty(K + '_' + i);
+  out[K + '_N'] = String(n);
+  if (V2_LEFT !== false) { // leftovers of v2 (or the beta copy while moving back): one call rewrites the store without them
+    const all = p.getProperties(), junk = Object.keys(all).filter(function (k) { return k.indexOf(K + '.') === 0 || k === K + '_I' || k === K + '_V' || (!SANDBOX && k.indexOf('BETA') === 0); });
+    if (junk.length) { const keep = {}, mine = new RegExp('^' + K + '_(\\d+|N)$'); Object.keys(all).forEach(function (k) { if (junk.indexOf(k) < 0 && !mine.test(k)) keep[k] = all[k]; });
+      Object.keys(out).forEach(function (k) { keep[k] = out[k]; }); p.setProperties(keep, true); V2_LEFT = false; ST_OLD[K] = null; return; }
+    V2_LEFT = false;
+  }
+  const old = +(p.getProperty(K + '_N') || 0);
+  p.setProperties(out);
+  for (let i = n; i < old; i++) p.deleteProperty(K + '_' + i);
   ST_OLD[K] = null;
 }
+let V2_LEFT = null;
 function saveV2(st) {
   const K = stateKey(), now = stNames(st), old = ST_OLD[K], fresh = !old, out = {}, I = {}, gone = [];
   let oldI = null; if (!fresh) { oldI = {}; Object.keys(old).forEach(function (nm) { oldI[nm] = Math.max(1, Math.ceil(old[nm].length / ST_CH)); }); }
@@ -977,7 +984,7 @@ function backupToOwner(st) {
 }
 // ⚡ 7.12: inside an app request or a button press, calls whose answer nobody waits for (deletes, edits, reactions,
 // keyed group messages) are queued and sent together in parallel right before the state is saved.
-let TG_Q = null, TG_TOKEN = null;
+let TG_Q = null, TG_TOKEN = null; const TG_DEFER = false; // 7.12 evening: off — every call is sent at once, as before
 const TG_LATER = { deleteMessage: 1, deleteEphemeralMessage: 1, setMessageReaction: 1, editMessageText: 1, editMessageReplyMarkup: 1, editMessageCaption: 1 };
 function tgUrl(method) { if (!TG_TOKEN) TG_TOKEN = props().getProperty('BOT_TOKEN'); return 'https://api.telegram.org/bot' + TG_TOKEN + '/' + method; }
 function tgFlush() {
@@ -988,7 +995,7 @@ function tgFlush() {
 }
 function tg(method, payload, cb) {
   if (SANDBOX) { const r0 = { ok: true, result: { message_id: 0 } }; if (cb) cb(r0); return r0; } // beta: nothing goes to Telegram
-  if (TG_Q && (TG_LATER[method] || cb)) { TG_Q.push({ m: method, p: payload, cb: cb }); return { ok: true, result: {}, later: true }; }
+  if (TG_Q && TG_DEFER && (TG_LATER[method] || cb)) { TG_Q.push({ m: method, p: payload, cb: cb }); return { ok: true, result: {}, later: true }; }
   const url = tgUrl(method);
   const res = UrlFetchApp.fetch(url, {
     method: 'post', contentType: 'application/json', payload: JSON.stringify(payload), muteHttpExceptions: true,
@@ -1020,7 +1027,7 @@ function dropK(st, key) {
 }
 function keepK(st, key, r) { st.msgs = st.msgs || {}; if (r && r.ok && r.result && r.result.message_id) st.msgs[key] = r.result.message_id; return r; }
 function sayK(st, key, text, markup) { dropK(st, key); // ⚡ queued inside a request: the message id is kept once it is sent
-  if (TG_Q && !SANDBOX) { const p = { chat_id: st.group, text: text, parse_mode: 'HTML' }; if (markup) p.reply_markup = markup; return tg('sendMessage', p, function (r) { keepK(st, key, r); }); }
+  if (TG_Q && TG_DEFER && !SANDBOX) { const p = { chat_id: st.group, text: text, parse_mode: 'HTML' }; if (markup) p.reply_markup = markup; return tg('sendMessage', p, function (r) { keepK(st, key, r); }); }
   return keepK(st, key, say(st.group, text, markup)); }
 function sayKS(st, key, text, markup) { dropK(st, key); return keepK(st, key, say(st.group, text, markup)); } // when the caller needs the id right away
 // Personal messages: one per person at a time; the older one is deleted.
@@ -1267,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1618'; // set by bump.sh on every push
+const BOT_VER = '07.12.1626'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4681,8 +4688,7 @@ function appHarvest(st, user, k, crop, q, now, daru) {
   try { r = KINDS[k].reward(hcfg(st, k, now)); if (daru && k === 'plots') r = money(r * DARU_PAY); gems = credit(st, user, k, r, now); } finally { delete st._crop; } // 🐾 worms on Oleksa in Daru form: +14%
   startTimer(st, k, KINDS[k].cycle(st.cfg));
   const saved = st._cut || 0, early = st._early || 0, hgem = st._hgem || 0; delete st._cut; delete st._early; delete st._hgem;
-  const reward = money(r - saved);
-  refreshSeason(st);
+  const reward = money(r - saved); // 7.12: no group messages about app harvests (each one cost ~1 s of waiting)
   const n = doneToday(st, user.id, now), normHit = before < p.norm && n >= p.norm;
   stopNag(st);
   const shared = st.open && st.open[k] && st.open[k] === st.open[k === 'beds' ? 'plots' : 'beds'];
@@ -4690,11 +4696,6 @@ function appHarvest(st, user, k, crop, q, now, daru) {
   if (shared) { const o = k === 'beds' ? 'plots' : 'beds'; delete st.open[o]; postReminder(st, o); }
   armNag(st, st.cfg.nagAfter);
   const what = crop ? 'грядки (' + CROPS[crop].label + ')' : k === 'beds' ? 'грядки' : KINDS.plots.title(st.cfg).replace(/^\S+ /, '').toLowerCase() + (daru && k === 'plots' ? ' у дару 🐾 (+14%)' : '');
-  sayK(st, 'harvest', '✅ ' + esc(p.name) + ' ' + verb(p, 'зібрав', 'зібрала') + ' ' + what + ' о ' + hhmm(now) + ' (+' + (st._hpay ? st._hpay + ' ' + GEM : grn(reward)) + ') 📱' +
-    (normHit ? '\n🎯 ' + esc(p.name) + ': норму на сьогодні виконано!' + streakNow(st, user.id, now) : '') +
-    (gems ? '\n' + GEM + ' ' + esc(p.name) + ': +' + gems + ' ' + GEM + ' за заробіток понад норму' : '') + (hgem ? '\n' + GEM + ' +' + hgem + ' за збір' : '') +
-    (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? '\n🌅 Рання пташка: +' + early + ' ' + GEM + '!' : '') + goalLine(st) + seasonLine(st) +
-    '\n\n📊 Сьогодні:\n' + earnedLines(st, today(st, now)));
   checkAch(st, String(user.id));
   const w = petAfterHarvest(st, String(user.id), rc, now); if (w) { q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); }
   const hpay = st._hpay || 0; delete st._hpay;

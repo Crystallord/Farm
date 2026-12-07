@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1618';
+const APP_VER='07.12.1626';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1693,7 +1693,7 @@ async function histSheet(){const r=DEMO?{res:[{id:3,at:Date.now()-6e5,uid:'2',wh
  if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}HI=r.res;histDraw()}
 function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDateString()===n.toDateString()?'':d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')+' ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const sum=o=>Object.keys(o).map(u=>{const v=o[u],p=[v.uah?(v.uah>0?'+':'')+fmt(v.uah)+' ₴':'',v.gems?(v.gems>0?'+':'')+fmt(v.gems)+' 💎':'',v.n?(v.n>0?'+':'')+v.n+' збір':'',v.norm&&!v.uah?'норма '+(v.norm>0?'+':'')+fmt(v.norm)+' ₴':''].filter(Boolean).join(' · ');return p?(Object.keys(o).length>1?P(u).name+': ':'')+p:''}).filter(Boolean).join('<br>');
- sheet(`<h3>🛠 Історія дій</h3><p>Усе, що змінювало гроші, кристали й норму за останні 4 дні. «Відкотити» поверне цифри як були. Нагадування й повідомлення в чаті не повертаються.</p>
+ sheet(`<h3>🛠 Історія дій</h3><p>Останні 30 дій за добу, що змінювали гроші, кристали й норму. «Відкотити» поверне цифри як були. Нагадування й повідомлення в чаті не повертаються.</p>
  <div class="hlist">${HI.length?HI.map(e=>`<div class="hrow ${e.undone?'und':''}"><div class="hw">${ava(P(e.uid).look,28)}</div><div class="ht"><b>${e.label}</b><small>${t(e.at)} · ${e.who}</small><span>${sum(e.sum)||'без змін у грошах'}</span></div>${e.undone?'<em>↩️ скасовано</em>':`<button data-u="${e.id}">Відкотити</button>`}</div>`).join(''):'<div class="rbox small"><span>Поки порожньо</span></div>'}</div>
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const e=HI.find(x=>x.id===+b.dataset.u);if(!(await confirmTG(`Відкотити «${e.label.replace(/<[^>]+>/g,'')}» (${e.who})?`)))return;hap('heavy');
