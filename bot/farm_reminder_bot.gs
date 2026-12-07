@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2312'; // set by bump.sh on every push
+const BOT_VER = '07.12.2315'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6019,6 +6019,10 @@ function onButton(q) {
   }
   if (action === 'icebought') { toast(q, '😋'); edit(old + '\n✅ Куплено ' + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + ', морозиво вже чекає! 😋'); return; }
   if (action === 'pet') { onPetButton(st, user, parts, q, edit, eph); saveState(st); return; } // the pet works in the private chat too
+  if (action === 'led') { if (String(user.id) !== String(st.owner)) { toast(q, ''); return; } const L = ledOf(st); // ✅ the owner moved the gold as the last report said
+    if (parts[1] === 'ok' && L.offer && L.offer._day === parts[2]) { L.plan = L.offer; toast(q, '✅ Записав'); if (q.message) tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[button('✅ Переклав · записано', 'led:noop')]] } }); }
+    else toast(q, parts[1] === 'ok' ? 'Це стара довідка — дивись найновішу' : ''); saveState(st); return; }
+  if (action === 'trt') { if (String(user.id) === String(st.owner)) treatGiven(st, parts[1], q, edit); saveState(st); return; } // ✅ these buttons live in the owner's private chat
   if (String(chat) !== String(st.group)) { toast(q, 'Цей чат не прив\'язаний'); return; }
   if (/^g[wvjpxq]$/.test(action)) { onGoalButton(st, user, parts, q, edit, eph); saveState(st); return; }
   const p = person(st, user);
@@ -6083,10 +6087,8 @@ function onButton(q) {
   if (action === 'food') { buyFood(st, user, parts[1], q, edit); saveState(st); return; }
   if (action === 'gemx') { gemExchange(st, user, parts[1], q, edit, eph); saveState(st); return; }
   if (action === 'buy') { buy(st, user, parts[1], parts[2], q, edit); saveState(st); return; }
-  if (action === 'led') { if (String(user.id) !== String(st.owner)) { toast(q, ''); return; } const L = ledOf(st); // ✅ the owner moved the gold as the last report said
-    if (parts[1] === 'ok' && L.offer && L.offer._day === parts[2]) { L.plan = L.offer; toast(q, '✅ Записав'); if (q.message) tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[button('✅ Переклав · записано', 'led:noop')]] } }); }
-    else toast(q, parts[1] === 'ok' ? 'Це стара довідка — дивись найновішу' : ''); saveState(st); return; }
-  if (action === 'trt') { if (String(user.id) === String(st.owner)) treatGiven(st, parts[1], q, edit); saveState(st); return; }
+
+
   if (action === 'earng') { // ArcheRage or WoW tasks; remembered so a task press shows the same game again
     const g = GAMES[parts[1]] ? parts[1] : 'ar'; st.earnGame = st.earnGame || {}; st.earnGame[String(user.id)] = g; toast(q, '');
     if (eph) edit(earnText(st, user.id, g), earnKeyboard(st, user.id, g)); else sayTo(st, user.id, earnText(st, user.id, g), earnKeyboard(st, user.id, g), q, 'earn');
@@ -6392,8 +6394,8 @@ function selfUpdate(sha) {
   const c = CacheService.getScriptCache();
   try {
     const head = UrlFetchApp.fetch('https://api.github.com/repos/Crystallord/farm/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, muteHttpExceptions: true });
-    const ref = head.getResponseCode() === 200 ? head.getContentText().trim() : (sha || '');
-    if (!/^[0-9a-f]{40}$/.test(ref)) throw new Error('GitHub: ' + head.getResponseCode());
+    let ref = head.getResponseCode() === 200 ? head.getContentText().trim() : (sha || '');
+    if (!/^[0-9a-f]{40}$/.test(ref)) ref = 'main'; // GitHub's API limit (403, shared Google IPs): take the branch itself (its cache can lag ~5 min)
     const r = UrlFetchApp.fetch('https://raw.githubusercontent.com/Crystallord/farm/' + ref + '/bot/farm_reminder_bot.gs', { muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) throw new Error('GitHub: ' + r.getResponseCode());
     const src = r.getContentText();
@@ -6402,7 +6404,7 @@ function selfUpdate(sha) {
     for (let i = 0; i < N; i++) parts['botsrc_' + i] = src.slice(i * 40000, (i + 1) * 40000);
     parts.botsrc_n = String(N);
     c.putAll(parts, 900);
-    return '🔄 ' + b('Готово!') + ' Код із GitHub (' + ref.slice(0, 7) + ') уже працює.';
+    return '🔄 ' + b('Готово!') + ' Код із GitHub (' + (ref === 'main' ? 'main, може бути на ~5 хв старіший' : ref.slice(0, 7)) + ') уже працює.';
   } catch (err) {
     c.remove('botsrc_n');
     return '🔄 Кеш скинуто, свіжий код підтягнеться за кілька хвилин (' + esc(String(err.message || err)).slice(0, 120) + ').';
