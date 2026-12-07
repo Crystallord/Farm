@@ -365,6 +365,7 @@ function loadState() {
     });
     st.cfg.fixExtra1130 = true;
   }
+  if (!st.cfg.ref1208 && !SANDBOX) { st.cfg.ref = Object.assign({}, st.cfg.ref || {}, { bedCrop: 'narcissus' }); st.cfg.ref1208 = true; } // 8.12: the reference day plants what pays best per labor
   if (!st.cfg.fee1207 && !SANDBOX) { st.cfg.bankPct = 25; st.cfg.fee1207 = true; } // 7.12: the owner's 25% tax
   if (!st.cfg.noBeta1201 && !SANDBOX) { // 1.12: the beta copy is dropped — free its properties
     try { stClear('BETA'); } catch (e) {}
@@ -1274,8 +1275,8 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.0048'; // set by bump.sh on every push
-const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
+const BOT_VER = '08.12.0116'; // set by bump.sh on every push
+const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
   get bedCrop() { return (REF_OVR || {}).bedCrop || REF_DEF.bedCrop; }, get bundleCrop() { return (REF_OVR || {}).bundleCrop || REF_DEF.bundleCrop; },
