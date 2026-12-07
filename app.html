@@ -480,6 +480,7 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .rx{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:2px 4px}
 input[type=range]{touch-action:none}
 .dw-chip{display:none;align-items:center;gap:3px;background:linear-gradient(#ffd25a,#ffb21f);color:#5a3a00;border-radius:999px;padding:2px 9px;font-weight:900;box-shadow:0 2px 0 #d98a00;animation:dwp 1.6s ease-in-out infinite}.dw-chip b{font-size:12px}@keyframes dwp{50%{transform:scale(1.07)}}
+.fd-close{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#fff6e0;border:1.5px solid #f3dca8;font-size:13.5px;font-weight:800;line-height:1.35}
 .tr-msg{background:#fff;border:1.5px solid #f1e2cc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:800;line-height:1.35}
 .tr-in{width:100%;box-sizing:border-box;margin:10px 0 4px;border:2px solid #f1e2cc;border-radius:14px;padding:10px 12px;font:800 14px Nunito,sans-serif;background:#fffaf3;resize:none;color:#3a2a18}
 .pm-row{display:flex;align-items:center;gap:8px}.pm-row input[type=range]{flex:1;min-width:0}.pm-b{flex:none;width:38px;height:38px;border-radius:12px;border:2px solid #e6d3b8;background:#fff;font:900 22px Nunito,sans-serif;color:#5b3fd6;box-shadow:0 2px 0 #e6d3b8;touch-action:none;padding:0}.pm-b:active{transform:translateY(2px);box-shadow:none}
@@ -922,7 +923,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='08.12.0122';
+const APP_VER='08.12.0156';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1315,30 +1316,27 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
  old.forEach(e=>e.style.display='none');
  const pct=x=>(F.total?x/F.total*100:0).toFixed(1).replace('.',','),free=F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0),D=d=>new Date(d).toLocaleDateString('uk-UA',{day:'numeric',month:'short'});
  const COL=['#378ADD','#D4537E','#1D9E75','#BA7517','#7F77DD'],mx=Math.max(0.01,...F.hist.map(h=>h.mine)),per=F.per?F.per.toLocaleString('uk-UA',{maximumFractionDigits:4}):'—';
- root.innerHTML=`<div class="card fd-c fd-hero"><div class="fd-k">🏦 Фонд Ферми${F.beta?' <span class="betab">БЕТА</span>':''}</div><div class="fd-big">${fmt(F.land)} ₴</div><div class="fd-k">уся земля ферми · ${fmt(F.total)} акцій · 1 акція = 1 ₴</div>
-  ${F.per?`<div class="fd-yield">💸 100 акцій приносять <b>~${fmt(+(F.per*100*30).toFixed(2))} ₴</b> на місяць</div>`:''}</div>
- <div class="card fd-c"><div class="fd-k">Твої акції</div><div class="fd-row"><b class="fd-mid">${fmt(F.mine)} акцій</b><span class="fd-pill">${pct(F.mine)}% фонду</span></div>${F.per?`<div class="fd-k">приносять ~${fmt(+(F.per*F.mine*30).toFixed(2))} ₴ на місяць</div>`:''}
-  <div class="fd-k fd-gap">Ти отримуєш ${pct(F.mine)}% від усього, що фонд виплачує власникам акцій</div>
-  <div class="bars fd-bars">${F.hist.map(h=>`<i style="height:${Math.max(4,h.mine/mx*100)}%"><s>${h.mine?(h.mine<10?h.mine.toLocaleString('uk-UA',{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(h.mine)):''}</s></i>`).join('')}</div><div class="fd-k">дивіденди за 10 днів · сьогодні +${fmt(F.today.mine)} ₴</div>
-  ${F.wallet>0?`<div class="fd-div"><div class="fd-row"><b>Дивіденди: ${fmt(F.wallet)} ₴</b><small class="fd-k">що з ними зробити?</small></div>
-   <button class="fd-best" id="fd-renow"><span class="fd-tag">вигідніше</span><b>🔁 Реінвестувати</b><span class="fd-gets"><i class="fd-ch pos">+${fmt(F.wallet)} акцій</i><i class="fd-ch gem">+${fmt(+(F.wallet*F.gemRe).toFixed(2))} 💎</i></span><small>гроші лишаються твоїми й далі заробляють</small></button>
+ root.innerHTML=`<div class="card fd-c fd-hero"><div class="fd-k">🏡 Земля ферми${F.beta?' <span class="betab">БЕТА</span>':''}</div><div class="fd-big">${fmt(F.land)} ₴</div><div class="fd-k">усі ділянки за оцінкою · ${fmt(F.total)} паїв · 1 пай = 1 ₴ землі</div>
+  ${F.per?`<div class="fd-yield">💸 100 паїв приносять <b>~${fmt(+(F.per*100*30).toFixed(2))} ₴</b> оренди на місяць</div>`:''}</div>
+ <div class="card fd-c"><div class="fd-k">Твої паї</div><div class="fd-row"><b class="fd-mid">${fmt(F.mine)} паїв</b><span class="fd-pill">${pct(F.mine)}% землі</span></div>
+  <div class="fd-close">💰 Якщо ферму закрити й землю продати — ти отримаєш <b>${fmt(Math.round(F.mine))} ₴</b></div>${F.per?`<div class="fd-k">приносять ~${fmt(+(F.per*F.mine*30).toFixed(2))} ₴ оренди на місяць</div>`:''}
+  <div class="fd-k fd-gap">Хто збирає на землі — платить ${F.fee}% оренди за чужу частку. За свою частку ти не платиш, а від інших отримуєш оренду за свої паї</div>
+  <div class="bars fd-bars">${F.hist.map(h=>`<i style="height:${Math.max(4,h.mine/mx*100)}%"><s>${h.mine?(h.mine<10?h.mine.toLocaleString('uk-UA',{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(h.mine)):''}</s></i>`).join('')}</div><div class="fd-k">оренда за 10 днів · сьогодні +${fmt(F.today.mine)} ₴</div>
+  ${F.wallet>0?`<div class="fd-div"><div class="fd-row"><b>Оренда: ${fmt(F.wallet)} ₴</b><small class="fd-k">що з ними зробити?</small></div>
+   <button class="fd-best" id="fd-renow"><span class="fd-tag">вигідніше</span><b>🔁 Реінвестувати</b><span class="fd-gets"><i class="fd-ch pos">+${fmt(F.wallet)} паїв</i><i class="fd-ch gem">+${fmt(+(F.wallet*F.gemRe).toFixed(2))} 💎</i></span><small>більше землі — менше платиш і більше отримуєш</small></button>
    <div class="fd-btns"><button class="fd-alt" id="fd-take">Забрати ${fmt(F.wallet)} ₴</button><button class="fd-alt" id="fd-takeg">Забрати ${fmt(+(F.wallet*F.gemUah).toFixed(2))} 💎</button></div></div>`:''}
   ${F.gw>0?`<button class="fd-alt" id="fd-gw" style="width:100%;margin-top:8px">💎 Забрати ${fmt(F.gw)} кристалів за реінвест</button>`:''}
-  ${F.last?`<div class="fd-k fd-gap">🔁 Останній реінвест: ${fmt(F.last.amt)} ₴ → акції · 💎 +${fmt(F.last.g)}</div>`:''}
-  <button class="fd-re${F.re?' on':''}" id="fd-re"><span class="fd-sw"><i></i></span><span><b>Автоматично реінвестувати відсотки</b><small>щовечора сам купує акції · 💎 ×${fmt(F.gemRe)} одразу</small></span></button></div>
- <div class="card fd-c"><div class="fd-k">Сьогодні фонд заробив</div><div class="fd-mid">${fmt(F.today.in)} ₴</div>
-  <div class="fd-split"><i style="flex:${F.keep||0.01}"></i><i style="flex:${(100-F.keep)||0.01}"></i></div>
-  <div class="fd-leg"><span><b class="fd-dot" style="background:#7F77DD"></b>Відклав у сейф · ${fmt(F.today.keep)} ₴</span><span><b class="fd-dot" style="background:#1D9E75"></b>Виплатив власникам акцій · ${fmt(F.today.div)} ₴</span></div>
-  <div class="fd-k fd-gap">Фонд бере ${F.fee}% з кожного збору на землі ферми: ${F.keep}% у сейф, ${100-F.keep}% власникам акцій</div>
-  ${F.owner?`<div class="fd-own"><div class="fd-row"><span>Податок зі збору</span><span class="fd-st"><button data-fc="fee" data-d="-1">−</button><b>${F.fee}%</b><button data-fc="fee" data-d="1">+</button></span></div><div class="fd-row"><span>У сейф з податку</span><span class="fd-st"><button data-fc="keep" data-d="-5">−</button><b>${F.keep}%</b><button data-fc="keep" data-d="5">+</button></span></div></div>`:''}</div>
- <div class="card fd-c"><div class="fd-row"><b>📦 Мої пачки акцій</b><small class="fd-k">${free?`${fmt(free)} можна продати`:''}</small></div>
-  ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>${l.re?'🔁':'📦'}</span><div><b>${fmt(l.n)} акцій</b><small>${l.re?'реінвест з '+D(l.at):l.at?'куплено '+D(l.at):'земля з самого початку'}</small>
-   ${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}<span class="fd-earn">💰 Заробили ${fmt(l.e)} ₴</span></div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k fd-gap">Ще немає — купи перші акції</div>'}
-  <div class="fd-btns"><button class="do" id="fd-buy">📈 Купити акції</button><button class="fd-sell" id="fd-sell">💰 Продати</button></div>
-  <div class="fd-k fd-gap" style="text-align:center">За кожну вкладену гривню — 💎 ${fmt(F.gemBuy)} · пачка працює ${F.lockDays} днів, потім можна продати за 1 ₴</div></div>
- <div class="card fd-c fd-safe"><div class="fd-row"><b>🔐 Сейф фонду</b><b class="fd-mid">${fmt(F.bank)} ₴</b></div>
-  <div class="fd-use">🔁 Викуповує акції, якщо хтось хоче продати</div><div class="fd-use">🏁 Оплачує нагороди з перегонів, колеса фортуни та іншого</div></div>
- <div class="card fd-c"><b>👥 Власники акцій</b><div class="fd-split fd-gap">${F.holders.map((h,i)=>`<i style="flex:${h.n};background:${COL[i%5]}"></i>`).join('')}</div>
+  ${F.last?`<div class="fd-k fd-gap">🔁 Останній реінвест: ${fmt(F.last.amt)} ₴ → паї · 💎 +${fmt(F.last.g)}</div>`:''}
+  <button class="fd-re${F.re?' on':''}" id="fd-re"><span class="fd-sw"><i></i></span><span><b>Автоматично купувати паї за оренду</b><small>щовечора сам купує паї · 💎 ×${fmt(F.gemRe)} одразу</small></span></button></div>
+ <div class="card fd-c"><div class="fd-k">Сьогодні оренди за землю</div><div class="fd-mid">${fmt(F.today.in)} ₴</div>
+  <div class="fd-k fd-gap">Платять усі, хто збирав, лише за чужу частку землі. Ділиться між власниками паїв</div>
+  ${F.owner?`<div class="fd-own"><div class="fd-row"><span>Оренда зі збору</span><span class="fd-st"><button data-fc="fee" data-d="-1">−</button><b>${F.fee}%</b><button data-fc="fee" data-d="1">+</button></span></div></div>`:''}</div>
+ <div class="card fd-c"><div class="fd-row"><b>📦 Мої пачки паїв</b><small class="fd-k">${free?`${fmt(free)} можна продати`:''}</small></div>
+  ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>${l.re?'🔁':'📦'}</span><div><b>${fmt(l.n)} паїв</b><small>${l.re?'реінвест з '+D(l.at):l.at?'куплено '+D(l.at):'земля з самого початку'}</small>
+   ${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}<span class="fd-earn">💰 Заробили ${fmt(l.e)} ₴</span></div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k fd-gap">Ще немає — купи перші паї</div>'}
+  <div class="fd-btns"><button class="do" id="fd-buy">🏡 Купити паї</button><button class="fd-sell" id="fd-sell">💰 Продати</button></div>
+  <div class="fd-k fd-gap" style="text-align:center">За кожну вкладену гривню — 💎 ${fmt(F.gemBuy)} · пачка працює ${F.lockDays} днів, потім тато викупить по 1 ₴</div></div>
+ <div class="card fd-c"><b>👥 Пайовики</b><div class="fd-split fd-gap">${F.holders.map((h,i)=>`<i style="flex:${h.n};background:${COL[i%5]}"></i>`).join('')}</div>
   <div class="fd-leg">${F.holders.map((h,i)=>`<span><b class="fd-dot" style="background:${COL[i%5]}"></b>${esc(h.name)} · ${fmt(Math.round(h.n))} · ${pct(h.n)}%</span>`).join('')}</div></div>`;
  if($('fd-take'))$('fd-take').onclick=()=>ivtake('uah');if($('fd-takeg'))$('fd-takeg').onclick=()=>ivtake('gem');
  if($('fd-gw'))$('fd-gw').onclick=async()=>{hap('heavy');fly($('fd-gw'),$('gem'),'💎',6);await act('fundGems')};
@@ -1347,9 +1345,9 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
  root.querySelectorAll('[data-fc]').forEach(b=>b.onclick=e=>{e.stopPropagation();hap('light');const k=b.dataset.fc,mx=k==='fee'?40:100; // every tap counts at once; one save 0.8 s after the last tap
   F[k]=Math.max(0,Math.min(mx,F[k]+ +b.dataset.d));b.parentNode.querySelector('b').textContent=F[k]+'%';clearTimeout(FDT[k]);const go=()=>{if(busy){FDT[k]=setTimeout(go,400);return}act('fundCfg',{k,v:F[k]})};FDT[k]=setTimeout(go,800)});
  $('fd-buy').onclick=()=>fundSheet('buy');$('fd-sell').onclick=()=>fundSheet('sell')}
-function fundSheet(k){const F=S.fund,buy=k==='buy',max=buy?Math.floor(S.me.balance||0):Math.floor(Math.min(F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0),F.bank));
+function fundSheet(k){const F=S.fund,buy=k==='buy',max=buy?Math.floor(S.me.balance||0):Math.floor(F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0));
  if(max<1){toast(buy?'На балансі немає гривень':'Поки нічого продати');return}
- sheet(`<h3 style="text-align:center">${buy?'📈 Купити акції':'💰 Продати акції фонду'}</h3><p class="cdp" style="text-align:center">${buy?`1 акція = 1 ₴. Пачка працює ${F.lockDays} днів, потім можна продати`:`Фонд викупить за 1 ₴ кожну · у сейфі ${fmt(F.bank)} ₴`}</p>
+ sheet(`<h3 style="text-align:center">${buy?'🏡 Купити паї землі':'💰 Продати паї'}</h3><p class="cdp" style="text-align:center">${buy?`1 пай = 1 ₴ землі (купуєш у тата). Пачка працює ${F.lockDays} днів, потім можна продати`:`Тато викупить по 1 ₴ за пай`}</p>
   <div class="fd-big fd-n" id="fd-nv"></div><div class="fd-rw"><button class="fd-pm" data-pm="-1">−</button><input type="range" id="fd-n" min="1" max="${max}" step="1" value="${Math.max(1,Math.min(buy?Math.round(max/4):max,max))}" class="fd-range"><button class="fd-pm" data-pm="1">+</button></div>
   <div class="fd-row fd-k"><span>1</span><span>${fmt(max)}</span></div>
   <div class="fd-chips" id="fd-sum"></div><button class="do" id="fd-go" style="width:100%">${buy?'Інвестувати':'Продати'}</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
@@ -1694,23 +1692,23 @@ const MO_DEMO=()=>({days:['2026-12-07','2026-12-06','2026-12-05'],first:false,at
  T:{bank:{uah:380,gold:25300},app:{uah:310,gold:20700},people:{'2':{uah:130,gold:8700,parts:{bal:90,wal:10,goal:30}},'3':{uah:31,gold:2100,parts:{bal:31}}}}});
 async function monSheet(day){hap('light');const r=DEMO?{res:MO_DEMO()}:await call('money',day?{day}:{});if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}MO=r.res;monDraw()}
 function monDraw(){const M=MO,R=M.r,g=n=>Math.round(n).toLocaleString('uk-UA')+' 🪙',u=n=>fmt(Math.round(n*100)/100)+' ₴',dd=d=>d.slice(8)+'.'+d.slice(5,7);
- const SI={tax:'🏦 Податок зі зборів',land:'🏡 Земля фонду',buy:'📈 Купили акції',re:'🔁 Реінвест дивідендів',adm:'⚙️ Вручну','?':'❓ Без опису'},PT={bal:'баланс',wal:'дохід з інвестицій',goal:'у цілях',pl:'внески в ділянки',cash:'призові'};
+ const SI={tax:'🏡 Оренда землі',land:'🏡 Земля фонду',buy:'📈 Купили акції',re:'🔁 Реінвест дивідендів',adm:'⚙️ Вручну','?':'❓ Без опису'},PT={bal:'баланс',wal:'дохід з інвестицій',goal:'у цілях',pl:'внески в ділянки',cash:'призові'};
  const ppl=R.people||[],earners=ppl.filter(p=>p.earn||p.div),sumIn=Object.values(R.safeIn||{}).reduce((a,b)=>a+b,0);
  const c1=`<div class="mo-card"><h4>🌾 Ферма заробила</h4><div class="mo-big"><b>${g(R.gold.am+R.gold.asia)}</b><span>= ${u(R.earn)}</span></div>
   <div class="mo-sub">${R.gold.asia?'з них Asia '+g(R.gold.asia)+' · ':''}курс 1000 🪙 = ${R.rate} ₴${R.land?' · земля фонду '+u(R.land):''}</div>
   ${earners.length?earners.map(p=>`<div class="mo-row">${ava(P(p.id).look,30)}<div class="mo-nm"><b>${p.name}</b><small>${(p.srcList||[]).map(x=>x.t+' '+u(x.uah)).join(' · ')||'—'}</small></div><div class="mo-v">${u(p.earn)}<small>${g(p.gold)}</small></div></div>`).join(''):'<div class="mo-none">Сьогодні ще нічого не зібрали</div>'}</div>`;
  const c2=`<div class="mo-card"><h4>🧾 Що зробили із заробітком</h4>${ppl.filter(p=>!p.owner).map(p=>`<div class="mo-who">${p.name}</div>${(p.useList||[]).length?p.useList.map(x=>`<div class="mo-li"><span>${x.icon} ${x.t}</span><em>${u(x.uah)}</em></div>`).join(''):`<div class="mo-none">Нічого не ${p.female?'витрачала':'витрачав'} — усе лишилось на балансі</div>`}`).join('')||'<div class="mo-none">Немає руху</div>'}
   <div class="mo-note">💎 алмазами — це гривні, які стали кристалами: їхнє золото тепер твоє. Так само зі смаколиками, товарами й виведеним.</div></div>`;
- const c3=`<div class="mo-card"><h4>🏦 Податок</h4><div class="mo-big"><b>${u(R.tax)}</b></div>
+ const c3=`<div class="mo-card"><h4>🏡 Оренда землі</h4><div class="mo-big"><b>${u(R.tax)}</b></div>
   ${ppl.filter(p=>p.tax).map(p=>`<div class="mo-li"><span>${p.name}</span><em>${u(p.tax)}</em></div>`).join('')}
-  <div class="mo-flow"><div><b>${u(R.keep)}</b>🔐 у сейф</div><div><b>${u(R.div)}</b>💸 власникам акцій</div></div>
-  ${ppl.filter(p=>p.div).length?'<div class="mo-who">Дивіденди</div>'+ppl.filter(p=>p.div).map(p=>`<div class="mo-li"><span>${p.name}</span><em>${u(p.div)}</em></div>`).join(''):''}</div>`;
- const c4=`<div class="mo-card"><h4>🔐 Сейф фонду</h4><div class="mo-flow"><div><b>+${u(sumIn)}</b>зайшло</div><div><b>−${u(R.safeOutSum)}</b>витратив</div><div><b>${u(R.bank)}</b>зараз</div></div>
+  ${R.keep?`<div class="mo-flow"><div><b>${u(R.keep)}</b>🔐 у сейф</div><div><b>${u(R.div)}</b>💸 пайовикам</div></div>`:''}
+  ${ppl.filter(p=>p.div).length?'<div class="mo-who">Отримали оренду</div>'+ppl.filter(p=>p.div).map(p=>`<div class="mo-li"><span>${p.name}</span><em>${u(p.div)}</em></div>`).join(''):''}</div>`;
+ const c4=!(R.bank||sumIn||R.safeOutSum)?'':`<div class="mo-card"><h4>🔐 Сейф фонду</h4><div class="mo-flow"><div><b>+${u(sumIn)}</b>зайшло</div><div><b>−${u(R.safeOutSum)}</b>витратив</div><div><b>${u(R.bank)}</b>зараз</div></div>
   ${Object.keys(R.safeIn||{}).length?'<div class="mo-who">Зайшло</div>'+Object.entries(R.safeIn).map(([k,v])=>`<div class="mo-li"><span>${SI[k]||k}</span><em>+${u(v)}</em></div>`).join(''):''}
   ${(R.safeOutList||[]).length?'<div class="mo-who">Витратив</div>'+R.safeOutList.map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join(''):'<div class="mo-none" style="margin-top:6px">Сьогодні нічого не витрачав</div>'}</div>`;
  const GM=R.gems||{all:0,val:0,out:0,people:[]};
- const cA=`<div class="mo-card"><h4>📱 Додаток · твій окремий рахунок</h4><div class="mo-flow"><div><b>+${u(R.appIn||0)}</b>взяли алмазами</div><div><b>−${u((R.appOutList||[]).reduce((a,x)=>a+x.uah,0))}</b>твої видатки</div><div><b>${u(R.app||0)}</b>зараз</div></div>
-  ${(R.appOutList||[]).map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join('')}<div class="mo-note">Коли людина бере зарплату алмазами замість гривень, ці гривні йдуть сюди. Бонусні алмази не рахуються.</div></div>`;
+ const cA=`<div class="mo-card"><h4>📱 Додаток · платить за всі смаколики й призи</h4><div class="mo-flow"><div><b>+${u(R.appIn||0)}</b>взяли алмазами</div><div><b>−${u((R.appOutList||[]).reduce((a,x)=>a+x.uah,0))}</b>призи й смаколики</div><div><b>${u(R.app||0)}</b>зараз</div></div>
+  ${(R.appOutList||[]).map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join('')}<div class="mo-note">Коли людина бере зарплату алмазами замість гривень, ці гривні йдуть сюди. З них оплачуються колесо, перегони й смаколики з пошти. Бонусні алмази не рахуються.</div></div>`;
  const cG=`<div class="mo-card"><h4>💎 Алмази</h4><div class="mo-flow"><div><b>+${Math.round(GM.all)}</b>нових</div><div><b>${Math.round(GM.val)}</b>вартісних${GM.all?' · '+Math.round(GM.val/GM.all*100)+'%':''}</div><div><b>−${Math.round(GM.out)}</b>витратили</div></div>
   ${(GM.people||[]).map(p=>`<div class="mo-who">${p.name}</div>${p.val?`<div class="mo-li"><span>💰 Зарплата алмазами</span><em>+${Math.round(p.val)}</em></div>`:''}${p.inn.map(x=>`<div class="mo-li"><span>${x.t}</span><em>+${Math.round(x.n)}</em></div>`).join('')}${p.out.map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${Math.round(x.n)}</em></div>`).join('')}`).join('')||'<div class="mo-none">Сьогодні алмази не рухались</div>'}</div>`;
  const T=M.T||{people:{}},c5=`<div class="mo-card"><h4>📦 Має лежати в грі · America</h4>${(M.plan||[]).map(x=>{const d=x.nw||M.first?null:x.d,pt=x.k==='bank'?'':Object.entries((T.people[x.k]||{}).parts||{}).map(([k,v])=>PT[k]+' '+u(v)).join(' · ');
