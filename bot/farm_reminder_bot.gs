@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1410'; // set by bump.sh on every push
+const BOT_VER = '07.12.1412'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4377,6 +4377,7 @@ function appApi(e) {
       let changed = true;
       if (body.action === 'buy') buy(st, user, String(a.item), id, q, noop);
       else if (body.action === 'treats') treatBuy(st, user, a.cart, q);
+      else if (body.action === 'treatStock') { if (String(id) === String(st.owner)) { st.treatStock = st.treatStock || {}; const k = String(a.id); if (st.treatStock[k]) delete st.treatStock[k]; else st.treatStock[k] = 1; q.out.push(st.treatStock[k] ? '✅ В наявності' : '🕐 Немає вдома'); } } // 🍬 what is really at home (7.12)
       else if (body.action === 'food') buyFood(st, user, a.pack ? 'pack' : 'one', q, noop);
       else if (body.action === 'gemx') gemExchange(st, user, String(a.n), q, noop, true);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
@@ -5395,7 +5396,7 @@ function appState(st, id) {
       slots: PET_SLOTS.map(function (s) { return { id: s.id, title: s.title, lvl: s.lvl, open: petLevel(pet) >= s.lvl, wear: (pet.wear || {})[s.id] || null,
         items: s.items.map(function (it) { return { id: it[0], icon: it[1], label: it[2], own: ((pet.own || {})[s.id] || []).indexOf(it[0]) >= 0 }; }) }; }),
       cloth: priceOf(st, { price: P.cloth }) } : null,
-    treats: { items: TREATS, orders: (st.treatOrders || []).filter(function (o) { return o.uid === String(id) && !o.done; }).map(function (o) { return { id: o.id, at: o.at, total: o.total, items: o.items }; }) },
+    treats: { stock: st.treatStock || {}, owner: String(id) === String(st.owner), items: TREATS, orders: (st.treatOrders || []).filter(function (o) { return o.uid === String(id) && !o.done; }).map(function (o) { return { id: o.id, at: o.at, total: o.total, items: o.items }; }) },
     shop: { season: seasonOn(st, 'gems'), boost: SEASON_BOOST, daily: st.cfg.shopDaily, rise: st.cfg.shopRise,
       items: shop.map(function (it) { const open = n >= it.need, on = today.indexOf(it.id) >= 0;
         return open && !on ? null : { id: open ? it.id : null, icon: open ? it.icon : '🔒', label: open ? it.label : null, hint: open ? it.hint || '' : '',
