@@ -922,7 +922,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2333';
+const APP_VER='07.12.2334';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2117,8 +2117,8 @@ const CANDY_IMG={};
 async function candyPic(c){if(!c.img)return '';const k='cimg:'+c.id+':'+c.v;if(CANDY_IMG[k])return CANDY_IMG[k];const l=ls(k);if(l){CANDY_IMG[k]=l;return l}
  try{const r=await call('candyImg',{id:c.id});const u=r&&r.res&&r.res.img;if(u){CANDY_IMG[k]=u;try{ls(k,u)}catch(e){}}return u||''}catch(e){return ''}}
 const CANDY_PICS=['bee','mak','romashka','milk','tofelini','truffle','bimbom','lolli','yummis']; // 🍬 built-in pictures; a photo sent to the bot wins
-function candyEl(c,cls){const k='cimg:'+c.id+':'+c.v,u=CANDY_IMG[k]||(CANDY_PICS.includes(c.id)?IMGB+'img/candy/'+c.id+'.webp?v2':'');return u?`<img class="${cls||''}" src="${u}" alt="">`:`<span class="${cls||''} rt-ce">🍬</span>`}
-async function candyLoad(R,then){const need=R.candies.filter(c=>c.img&&!CANDY_IMG['cimg:'+c.id+':'+c.v]);if(!need.length)return;await Promise.all(need.map(candyPic));then&&then()}
+function candyEl(c,cls){const k='cimg:'+c.id+':'+c.v,u=CANDY_PICS.includes(c.id)?IMGB+'img/candy/'+c.id+'.webp?v2':CANDY_IMG[k]||''; /* the built-in cut-out pictures win over a photo */return u?`<img class="${cls||''}" src="${u}" alt="">`:`<span class="${cls||''} rt-ce">🍬</span>`}
+async function candyLoad(R,then){const need=R.candies.filter(c=>c.img&&!CANDY_PICS.includes(c.id)&&!CANDY_IMG['cimg:'+c.id+':'+c.v]);if(!need.length)return;await Promise.all(need.map(candyPic));then&&then()}
 function walkSheet(){const P=S.house.pet2,R=P.route;if(!R||!R.wheels)return;
  const hungry=P.fed<P.min,cand=R.candies||[],nodes=[];let k=0;
  R.wheels.forEach((w,si)=>{R.stops.forEach((s,i)=>{if(s.seg===si)nodes.push({type:'s',s,i,side:(k++)%2})});nodes.push({type:'w',w,si})});
@@ -2150,7 +2150,7 @@ function wheelSVG(L,rot){const n=L.length;let a0=0;const seg=L.map((o,i)=>{const
   const sz=Math.min(40,2*74*Math.sin(Math.min(Math.PI/2,(a1-a0)*Math.PI/360))*.92),u=candyUrl(o),ix=110+74*Math.cos(rad(mid)),iy=110+74*Math.sin(rad(mid)),tx=110+(u?40:64)*Math.cos(rad(mid)),ty=110+(u?40:64)*Math.sin(rad(mid));
   const r=`<path d="${p}" fill="${WCOL[i%8]}" stroke="#fff" stroke-width="2"/>${u?`<image href="${u}" x="${ix-sz/2}" y="${iy-sz/2}" width="${sz}" height="${sz}" preserveAspectRatio="xMidYMid meet" transform="rotate(${mid} ${ix} ${iy})"/>`:''}<text x="${tx}" y="${ty}" font-size="${u?(o.p>.12?9:7):(o.p>.12?13:10)}" font-weight="900" text-anchor="middle" dominant-baseline="middle" fill="#3a2a10" transform="rotate(${mid+(u?90:0)} ${tx} ${ty})">${esc(o.name.length>9?o.name.slice(0,8)+'…':o.name)}</text>`;o.mid=mid;a0=a1;return r}).join('');
  return `<div class="wh-wrap"><div class="wh-pin">▼</div><svg viewBox="0 0 220 220" class="wh-svg" id="wh-svg" style="transform:rotate(${rot}deg)"><circle cx="110" cy="110" r="106" fill="#5b3fd6"/>${seg}<circle cx="110" cy="110" r="16" fill="#fff" stroke="#5b3fd6" stroke-width="4"/></svg></div>`}
-function candyUrl(c){const k='cimg:'+c.id+':'+(c.v||0);return CANDY_IMG[k]||(CANDY_PICS.includes(c.id)?IMGB+'img/candy/'+c.id+'.webp?v2':'')}
+function candyUrl(c){const k='cimg:'+c.id+':'+(c.v||0);return CANDY_PICS.includes(c.id)?IMGB+'img/candy/'+c.id+'.webp?v2':CANDY_IMG[k]||''}
 function wheelList(R,ban,want){const C=R.candies,base=R.odds,L=C.filter(c=>c.id!==ban).map(c=>{const o=base.find(x=>x.id===c.id)||{p:0};return {id:c.id,name:c.name,v:c.v,w:o.p*(c.id===want?2:1)}}),t=L.reduce((a,x)=>a+x.w,0);return L.map(x=>({id:x.id,name:x.name,v:x.v,p:t?x.w/t:0}))}
 // 🎁 the daily free spin: a chip in the header while it waits; opens by itself once a day
 function dwOn(){const D=S&&S.dwheel;return !!(D&&D.w&&(D.w.st==='ready'||D.w.st==='spun'))}
