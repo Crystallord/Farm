@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1559';
+const APP_VER='07.12.1618';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -928,8 +928,10 @@ document.querySelectorAll('.dm').forEach(e=>e.textContent=DEMO?'демо-реж�
 // ===================== server
 async function call(action,args){
   if(DEMO) return demoCall(action,args||{});
-  const r=await fetch(API+(API.indexOf('?')<0?'?':'&')+'app=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({initData:TG.initData,action,args:args||{},beta:BETA})});
-  return r.json();
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),35000); // never hang forever: after 35 s the button is free again
+  try{const r=await fetch(API+(API.indexOf('?')<0?'?':'&')+'app=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({initData:TG.initData,action,args:args||{},beta:BETA}),signal:ac.signal});
+  const t=await r.text();try{return JSON.parse(t)}catch(e){return {error:'server',msg:'Бот відповів не так ('+r.status+'): '+t.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120)}}}
+  catch(e){return {error:'net',msg:e&&e.name==='AbortError'?'Бот не відповів за 35 с 😕 Спробуй ще раз':'Немає зв’язку з ботом 😕'}}finally{clearTimeout(to)}
 }
 // ⏳ pending: the tapped button shows a spinner, everything else waits (no double taps)
 let lastTap=null;
