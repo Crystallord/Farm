@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1537';
+const APP_VER='07.12.1539';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1975,7 +1975,9 @@ async function gSniff(gg){if(PET.pose==='sleep'||PET.out)return;PG++;clearTimeou
  petHeart();gHeart();gSay('Друзі! 💛',1800);await wait(2000,g);if(g!==PG)return;PBUSY=false;PT=setTimeout(()=>{if(g===PG)petLoop()},800)}
 let SNIFF_AT=0,VPING=null;
 async function gItem(k,gg){const f=petFront(k);if(!await gWalk(f.x+(Math.random()<.5?-4:4),f.y,gg))return;GPET.pose='sit';gPlace();const id=k.split(':')[1];
- gSay({bowl:'Ням-ням, смачно в гостях! 🍖',toys:'Можна погратися? ⚽',rug:'Ой, який м\'якенький килимок!',lamp:'Яка гарна лампа ✨'}[id]||'Ого!',2600);await gwait(3000,gg)}
+ gSay({bowl:'Ням-ням, смачно в гостях! 🍖',toys:'Можна погратися? ⚽',rug:'Ой, який м\'якенький килимок!',lamp:'Яка гарна лампа ✨',mail:'Тут пошта! 📮',frames:'Які гарні картини! 🖼'}[id]||'Ого, як тут гарно! ✨',2600);await gwait(3000,gg)}
+function gGo(k){const gg=++GG;hap('light'); // 🚪 visiting: a tap on the decor sends MY dog there, not the host's
+ (async()=>{if(k==='pet:bed')await gBed(gg);else await gItem(k,gg);if(gg===GG)setTimeout(()=>gLoop(gg),1200)})()}
 async function gLoop(gg){if(gg!==GG||!(VIS||LIVE))return;const el=gEl();if(!el)return;const env=envyNow(),items=['pet:bowl','pet:toys','pet:rug','pet:lamp'].filter(k=>HH().open[k]);
  const w=[['walk',4],['talk',1.5],['nap',1.5],['bed',HH().open['pet:bed']?1.5:0],['item',items.length?2:0],['envy',env.length?1.2:0],['sniff',Date.now()-SNIFF_AT>60000?.8:0]];
  let r=Math.random()*w.reduce((s,x)=>s+x[1],0),a='walk';for(const x of w){r-=x[1];if(r<=0){a=x[0];break}}
@@ -2435,7 +2437,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hhome'))$('hhome').onclick=()=>{hap('light');clearInterval(VPING);envySave();ls('henvyd','');VIS=null;GPET=null;renderHouse()};
  if($('hlike'))$('hlike').onclick=async()=>{if(VIS.liked)return;hap('heavy');const v=VIS;await act('house',{op:'like',uid:v.uid});VIS=v;v.liked=true;renderHouse();petHeart();petSay('Дякую! 💛')};
  hFit();if(!petKeep())petMount();setTimeout(pzAuto,400);
- document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>{const k=el.dataset.hk;if(k==='pet:tree')return xmTap(el);if(!VIS&&!S.house.open[k])return hPick(k);if(k==='pet:mail'&&!VIS)return mailTap();if(k==='pet:bowl'&&!VIS&&H.pet2)return feedSheet();if(!VIS&&H.care){const ca={'pet:bowl':'feed','pet:bed':'rest','pet:toys':'play'}[k];if(ca&&(ca==='feed'||!(H.care.acts[ca]||{}).done))return careDo(ca)}petGo(k.split(':')[1])});
+ document.querySelectorAll('#houseview [data-hk]').forEach(el=>el.onclick=()=>{const k=el.dataset.hk;if(k==='pet:tree')return xmTap(el);if(!VIS&&!S.house.open[k])return hPick(k);if(VIS&&gEl()&&GPET)return gGo(k);if(k==='pet:mail'&&!VIS)return mailTap();if(k==='pet:bowl'&&!VIS&&H.pet2)return feedSheet();if(!VIS&&H.care){const ca={'pet:bowl':'feed','pet:bed':'rest','pet:toys':'play'}[k];if(ca&&(ca==='feed'||!(H.care.acts[ca]||{}).done))return careDo(ca)}petGo(k.split(':')[1])});
  if($('hnorm'))$('hnorm').onclick=async()=>{hap('medium');await act('house',{op:'test'})};
  if($('htest'))$('htest').onclick=async()=>{hap('heavy');const k=H.next&&H.next.key;await act('house',{op:'next'});if(k&&S.house.open[k]==='')setTimeout(()=>hPick(k),600)};
  if($('hreset'))$('hreset').onclick=async()=>{if(await confirmTG('Скинути будку, цуценя й пазли в беті? Почнеш із нуля'))(['hask','hnew','henvy','henvyd','hintro'].forEach(k=>ls(k,'')),PET={x:40,y:10,dir:1,pose:'stand',out:false},await act('house',{op:'reset'}))}}
