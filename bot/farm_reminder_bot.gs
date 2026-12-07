@@ -5499,7 +5499,7 @@ function appTrades(st, id) {
   const has = function (u) { return trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0] }); }); };
   return (st.trades || []).filter(function (t) { return String(t.a) === id || String(t.b) === id; }).map(function (t) {
     const o = trOther(t, id), side = function (u) { const g = t.give[u] || {}; return Object.keys(g).filter(function (k) { return g[k] > 0; }).map(function (k) { return trItem(st, k, g[k]); }); };
-    return { id: t.id, other: o, sent: !!t.sent, mine: String(t.turn) === id, theyAgreed: !!(t.agreed || {})[o], give: side(id), get: side(o), myHave: has(id), theirHave: has(o) };
+    return { id: t.id, other: o, msg: t.msg && t.msg.t ? { mine: String(t.msg.from) === id, t: t.msg.t } : null, sent: !!t.sent, mine: String(t.turn) === id, theyAgreed: !!(t.agreed || {})[o], give: side(id), get: side(o), myHave: has(id), theirHave: has(o) };
   });
 }
 function appTrade(st, user, a, q) {
@@ -5526,6 +5526,7 @@ function appTrade(st, user, a, q) {
     const o = trOther(t, id), fill = function (u, want) {
       const g = {}; Object.keys(want || {}).forEach(function (k) { if (trKeys(st, u).indexOf(k) < 0) return; const n = money(Math.max(0, Math.min(trHave(st, u, k), +want[k] || 0))); if (n > 0) g[k] = n; }); return g; };
     t.give[id] = fill(id, a.mine); t.give[o] = fill(o, a.theirs); t.agreed = {};
+    t.msg = a.msg ? { from: id, t: String(a.msg).replace(/\s+/g, ' ').trim().slice(0, 200) } : null; // 💬 a note to the deal
     if (!Object.keys(t.give[id]).length && !Object.keys(t.give[o]).length) { q.out.push('Додай, що міняєте'); q.res = { tid: t.id }; return; }
     q.message = { text: '' }; onTrade(st, user, ['tr', 'send', t.id], q, noop, true); q.res = { tid: t.id }; return;
   }
@@ -5894,7 +5895,7 @@ function onTrade(st, user, parts, q, edit, eph) {
     t.sent = true; t.agreed = {}; t.agreed[id] = true; t.turn = o; t.at = Date.now();
     toast(q, '📨 Надіслано ' + nameOf(st, o));
     trNotice(st, t, '🔁 ' + esc(pe.name) + (first ? ' пропонує угоду ' : ' ' + verb(pe, 'змінив', 'змінила') + ' угоду з ') + esc(nameOf(st, o)) + ':\n📤 ' + esc(trShort(st, t, id)) + '\n📥 ' + esc(trShort(st, t, o)) +
-      '\n\n' + esc(nameOf(st, o)) + ', твоя черга: прийняти, змінити або відмовитись.');
+      (t.msg && t.msg.t && String(t.msg.from) === id ? '\n💬 «' + esc(t.msg.t) + '»' : '') + '\n\n' + esc(nameOf(st, o)) + ', твоя черга: прийняти, змінити або відмовитись.');
     show(tradeView(st, t, id)); return;
   }
   if (act === 'ok') {

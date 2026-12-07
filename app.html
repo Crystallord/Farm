@@ -479,6 +479,8 @@ body.busy button:not(.pending),body.busy .tile,body.busy .ob{opacity:.6;transiti
 .rgh{display:flex;align-items:center;gap:8px}.rgh .nm{flex:1;font-weight:900;font-size:13.5px}.rv{font-weight:900;font-variant-numeric:tabular-nums;text-align:right;color:#5b3fd6}.rv .wh{text-align:right}
 .rx{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;padding:2px 4px}
 input[type=range]{touch-action:none}
+.tr-msg{background:#fff;border:1.5px solid #f1e2cc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:800;line-height:1.35}
+.tr-in{width:100%;box-sizing:border-box;margin:10px 0 4px;border:2px solid #f1e2cc;border-radius:14px;padding:10px 12px;font:800 14px Nunito,sans-serif;background:#fffaf3;resize:none;color:#3a2a18}
 .pm-row{display:flex;align-items:center;gap:8px}.pm-row input[type=range]{flex:1;min-width:0}.pm-b{flex:none;width:38px;height:38px;border-radius:12px;border:2px solid #e6d3b8;background:#fff;font:900 22px Nunito,sans-serif;color:#5b3fd6;box-shadow:0 2px 0 #e6d3b8;touch-action:none;padding:0}.pm-b:active{transform:translateY(2px);box-shadow:none}
 .rg input[type=range]{width:100%;margin:10px 0 2px;accent-color:#7b5cff;height:28px}
 .rgl{display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:var(--mute)}
@@ -1582,7 +1584,7 @@ let TD=null;
 function tradeSheet(tid){const x=(S.trades||[]).find(t=>t.id===tid);if(!x){unsheet();return}
  if(x.mine){const m={},th={};x.give.forEach(i=>m[i.key]=i.n);x.get.forEach(i=>th[i.key]=i.n);TD={tid,to:x.other,mine:m,theirs:th};tradeEdit();return}
  const o=x.other,me=S.me.id;
- sheet(`<div class="vs">${ava(P(me).look,52)}<span class="x">⇄</span>${ava(P(o).look,52)}</div><h3 style="text-align:center">Угода з ${P(o).name}</h3><p style="text-align:center">⏳ Чекаємо відповідь ${P(o).name}.</p>
+ sheet(`<div class="vs">${ava(P(me).look,52)}<span class="x">⇄</span>${ava(P(o).look,52)}</div><h3 style="text-align:center">Угода з ${P(o).name}</h3><p style="text-align:center">⏳ Чекаємо відповідь ${P(o).name}.</p>${x.msg?`<div class="tr-msg">💬 <b>${x.msg.mine?'Ти':P(o).name}:</b> ${esc(x.msg.t)}</div>`:''}
  <div class="sides"><div class="sidec"><h5>📤 Ти віддаєш</h5><div class="ti2"><span class="nm">${trLine(x.give)}</span></div></div><div class="sidec"><h5>📥 Ти отримуєш</h5><div class="ti2"><span class="nm">${trLine(x.get)}</span></div></div></div>
  <button class="ghostb" id="trno" style="color:#e2552b">❌ Скасувати угоду</button><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('trno').onclick=async()=>{if(!(await confirmTG('Скасувати угоду?')))return;const r=await act('tr',{op:'no',tid});if(r&&r.ok)unsheet()}}
@@ -1594,18 +1596,20 @@ function tradeEdit(){const D=TD,me=String(S.me.id),o=D.to,x=D.tid?(S.trades||[])
  <p style="text-align:center">${agreed?`${P(o).name} згоджується на це. Приймеш — і все переміститься одразу. Змінив повзунок — це вже нова пропозиція.`:'Тягни повзунки — нічого не відправиться, поки не натиснеш «Надіслати».'}</p>
  <div class="sides"><div class="sidec" id="sm"><h5>📤 Ти віддаєш</h5>${rows('m',myInv,D.mine)}<div class="adds">${addable(myInv,D.mine).map(i=>`<button class="chipadd" data-side="m" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}</div></div>
  <div class="sidec" id="so"><h5>📥 Ти отримуєш від ${who(o,22)}</h5>${rows('o',thInv,D.theirs)}<div class="adds">${addable(thInv,D.theirs).map(i=>`<button class="chipadd" data-side="o" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}</div></div></div>
+  ${x&&x.msg&&!x.msg.mine?`<div class="tr-msg">💬 <b>${P(o).name}:</b> ${esc(x.msg.t)}</div>`:''}
+ <textarea class="tr-in" id="trmsg" maxlength="200" rows="2" placeholder="💬 Повідомлення до угоди (необов’язково)">${esc(D.msg!=null?D.msg:x&&x.msg&&x.msg.mine?x.msg.t:'')}</textarea>
  <button class="buy big" id="trgo" ${agreed?'style="background:linear-gradient(#53d97f,#2fb45c);box-shadow:0 4px 0 #23914a"':''}>${agreed?'🤝 Прийняти угоду':'📨 Надіслати '+P(o).name}</button>
  ${D.tid?`<button class="ghostb" id="trno" style="color:#e2552b">${x&&x.sent?'❌ Відмовитись від угоди':'🗑 Видалити чернетку'}</button>`:''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  const sel=s=>s==='m'?D.mine:D.theirs,invOf=s=>s==='m'?myInv:thInv;
  $('sheet').querySelectorAll('.rg').forEach(r=>{r._it=invOf(r.dataset.side).find(i=>i.key===r.dataset.k);r.querySelector('.rx').onclick=()=>{delete sel(r.dataset.side)[r.dataset.k];tradeEdit()}});
  const dirty=()=>JSON.stringify([Object.entries(D.mine).filter(e=>e[1]>0),Object.entries(D.theirs).filter(e=>e[1]>0)])!==orig;
  const upd=()=>{const g=$('trgo');if(!agreed)return;const d=dirty();g.textContent=d?'📨 Надіслати нову пропозицію':'🤝 Прийняти угоду';g.style.background=d?'':'linear-gradient(#53d97f,#2fb45c)'};
- bindRanges($('sheet'),(s,k,v)=>{sel(s)[k]=v;upd()});
+ bindRanges($('sheet'),(s,k,v)=>{sel(s)[k]=v;upd()});$('trmsg').oninput=()=>{D.msg=$('trmsg').value};
  $('sheet').querySelectorAll('.chipadd').forEach(b=>b.onclick=()=>{const it=invOf(b.dataset.side).find(i=>i.key===b.dataset.k);sel(b.dataset.side)[b.dataset.k]=it.pct!=null?Math.min(it.n,it.n/(it.pct/100)/10):Math.min(it.n,it.step||1);hap('light');tradeEdit()});
  $('trgo').onclick=async()=>{const clean=o=>Object.fromEntries(Object.entries(o).filter(e=>e[1]>0));
   if(agreed&&!dirty()){hap('heavy');const r=await act('tr',{op:'ok',tid:D.tid});if(r&&r.ok){unsheet();confetti()}return}
   if(!Object.keys(clean(D.mine)).length&&!Object.keys(clean(D.theirs)).length){toast('Додай, що міняєте');hap('err');return}
-  hap('heavy');const r=await act('tr',{op:'offer',tid:D.tid,to:D.to,mine:clean(D.mine),theirs:clean(D.theirs)});if(r&&r.ok&&!/Додай/.test(r.toast||''))unsheet()};
+  hap('heavy');const r=await act('tr',{op:'offer',tid:D.tid,to:D.to,mine:clean(D.mine),theirs:clean(D.theirs),msg:$('trmsg').value.trim()});if(r&&r.ok&&!/Додай/.test(r.toast||''))unsheet()};
  if($('trno'))$('trno').onclick=async()=>{if(!(await confirmTG(x&&x.sent?'Відмовитись від угоди?':'Видалити чернетку?')))return;const r=await act('tr',{op:'no',tid:D.tid});if(r&&r.ok)unsheet()}}
 function bankSheet(){const g=Math.floor(S.me.gems),r=S.my.gemUah,me=S.me.id;let n=Math.min(g,10);
  sheet(`<div class="vs">${ava(P(me).look,52)}<span class="x">⇄</span><span class="ava bg-gold" style="--s:52px"><i>🏦</i></span></div><h3 style="text-align:center">Обмін із ботом</h3>
