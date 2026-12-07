@@ -916,7 +916,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2235';
+const APP_VER='07.12.2248';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -944,6 +944,7 @@ function pend(on){const b=lastTap;document.body.classList.toggle('busy',on);
 async function act(action,args){
   if(busy) return null; busy=true;pend(true);const pt=PEND[action]?pendToast(PEND[action]):null;
   try{const r=await call(action,args);
+    if(r.error==='net'&&/35/.test(r.msg||'')){toast('Бот довго думав — перевіряю, чи зараховано…',null,pt);const s2=await call('state',{});if(s2&&s2.state){apply(s2.state);toast('🔄 Оновив — глянь, чи зараховано')}else toast(r.msg,'err');return r} // the action may have gone through: show the real state
     if(r.error){toast(r.msg||'Помилка','err',pt);hap('err');return r}
     if(r.state) apply(r.state);
     if(r.toast) toast(r.toast,null,pt);else drop(pt);
