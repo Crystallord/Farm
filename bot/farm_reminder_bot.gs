@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2258'; // set by bump.sh on every push
+const BOT_VER = '07.12.2307'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5491,8 +5491,8 @@ function appLooks(st, id) {
     return { key: x[0], price: x[1], label: k === 'ti' && p.female === false && x[3] ? x[3] : x[2] || '', own: own, winter: win }; }).filter(function (x) { return !x.winter || w || x.own; }); return o; }, {});
 }
 // 🔁 trades for the app: the same deals as in the bot (st.trades)
-function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
-function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖' }[key] || (it ? it.icon : '🏡'); }
+function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key === 'fund' ? 'акцій' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
+function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈' }[key] || (it ? it.icon : '🏡'); }
 function trItem(st, key, n) { const pl = trPlot(st, key); return { key: key, n: n, icon: trIcon(st, key), label: trName(st, key).replace(/^\S+\s/, ''), unit: trUnit(key), pct: pl ? money(n / pl.price * 100) : null,
   worth: pl ? money(n) : null, month: pl ? Math.round(n / pl.price * offerDaily(st, pl) * 30) : null }; }
 function appTrades(st, id) {
@@ -5737,6 +5737,7 @@ function appState(st, id) {
 const TRADE_MAX = 10; // open deals at once
 function trById(st, tid) { return st.trades.filter(function (t) { return t.id === tid; })[0]; }
 function trOther(t, id) { return String(t.a) === String(id) ? String(t.b) : String(t.a); }
+function fundFree(st, id) { const L = fundOf(st).lots[id] || [], lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now(); return L.filter(function (l) { return now - l.at >= lock; }).reduce(function (a, l) { return a + l.n; }, 0); }
 function trPlot(st, key) { return key.indexOf('s_') === 0 ? (st.cfg.iplots || []).filter(function (p) { return p.id === key.slice(2); })[0] : null; }
 function trHave(st, id, key) {
   const x = inv(st, id);
@@ -5748,22 +5749,24 @@ function trHave(st, id, key) {
   if (key === 'frz') return x.freeze;
   if (key === 'food') return x.food;
   if (key.indexOf('c_') === 0) return x.coupons[key.slice(2)] || 0;
+  if (key === 'fund') return FUND_ON(st) ? fundFree(st, id) : 0; // 📈 shares that have done their month
   const p = trPlot(st, key); return p ? money(p.shares[id] || 0) : 0;
 }
 function trKeys(st, id) { // what this person could give now
   const x = inv(st, id), keys = ['uah', 'gem', 'food', 'ice', 'vac', 'cash', 'frz'].concat(Object.keys(x.coupons).map(function (k) { return 'c_' + k; }))
-    .concat((st.cfg.iplots || []).map(function (p) { return 's_' + p.id; }));
+    .concat(FUND_ON(st) ? ['fund'] : (st.cfg.iplots || []).map(function (p) { return 's_' + p.id; })); // 7.12: the fund's shares replace the old plot parts
   return keys.filter(function (k) { return trHave(st, id, k) > 0; });
 }
 function trName(st, key) {
   const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null, p = trPlot(st, key);
-  return { uah: '💰 Гривні', gem: GEM + ' Кристали', ice: '🍦 Морозиво', vac: '🏖 Відпустка', cash: '💵 Грошовий приз', frz: '❄️ Заморозка стріку', food: '🍖 Корм' }[key] ||
+  return { uah: '💰 Гривні', gem: GEM + ' Кристали', ice: '🍦 Морозиво', vac: '🏖 Відпустка', cash: '💵 Грошовий приз', frz: '❄️ Заморозка стріку', food: '🍖 Корм', fund: '📈 Акції фонду' }[key] ||
     (it ? it.icon + ' ' + it.label : p ? '🏡 Частка «' + p.name + '»' : key);
 }
 function trLabel(st, key, n) { // one line of a deal
   const p = trPlot(st, key);
   if (key === 'uah' || key === 'cash') return trName(st, key) + ': ' + b(money(n) + ' грн');
   if (key === 'gem') return GEM + ' ' + b(n) + ' ' + plural(n, ['кристал', 'кристали', 'кристалів']);
+  if (key === 'fund') return '📈 ' + b(n) + ' ' + plural(n, ['акція', 'акції', 'акцій']) + ' фонду';
   if (p) return '🏡 ' + b(pct1(n / p.price)) + ' «' + esc(p.name) + '» (' + money(n) + ' грн, ≈ +' + mon(offerDaily(st, p) * n / p.price) + ' грн/міс)';
   return trName(st, key) + ' × ' + b(n);
 }
@@ -5812,7 +5815,7 @@ function trSteps(st, key) {
   const p = trPlot(st, key);
   if (p) return [[-0.1, '−10%'], [-0.05, '−5%'], [-0.01, '−1%'], [0.01, '+1%'], [0.05, '+5%'], [0.1, '+10%']].map(function (x) { return [money(x[0] * p.price), x[1]]; });
   if (key === 'uah' || key === 'cash') return [[-50, '−50'], [-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10'], [50, '+50']];
-  if (key === 'gem') return [[-10, '−10'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [10, '+10']];
+  if (key === 'gem' || key === 'fund') return [[-10, '−10'], [-5, '−5'], [-1, '−1'], [1, '+1'], [5, '+5'], [10, '+10']];
   return [[-1, '−1'], [1, '+1']];
 }
 function tradeAmtView(st, t, id, side, key) {
@@ -5837,6 +5840,9 @@ function trMove(st, from, to, key, n) {
   else if (key === 'frz') { x.freeze -= n; y.freeze += n; }
   else if (key === 'food') { x.food -= n; y.food += n; }
   else if (key.indexOf('c_') === 0) { const k = key.slice(2); x.coupons[k] -= n; if (!x.coupons[k]) delete x.coupons[k]; y.coupons[k] = (y.coupons[k] || 0) + n; }
+  else if (key === 'fund') { const F = fundOf(st), lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now(), L = F.lots[from] || []; let left = n, at = now; // oldest free shares go; the new owner keeps their date (no new lock)
+    L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); if (t > 0) { l.n -= t; left -= t; at = Math.min(at, l.at); } });
+    F.lots[from] = L.filter(function (l) { return l.n > 0; }); (F.lots[to] = F.lots[to] || []).push({ n: n - left, at: at }); }
   else if (p) { p.shares[from] = money(p.shares[from] - n); if (p.shares[from] <= 0.004) delete p.shares[from]; p.shares[to] = money((p.shares[to] || 0) + n); }
 }
 function trClose(st, t) { st.trades = st.trades.filter(function (x) { return x !== t; }); }
