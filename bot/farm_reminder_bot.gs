@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2315'; // set by bump.sh on every push
+const BOT_VER = '07.12.2317'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6394,8 +6394,8 @@ function selfUpdate(sha) {
   // The address with the exact commit is never stale: take the newest commit, fetch that file and put it into the loader's cache.
   const c = CacheService.getScriptCache();
   try {
-    const head = UrlFetchApp.fetch('https://api.github.com/repos/Crystallord/farm/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, muteHttpExceptions: true });
-    let ref = head.getResponseCode() === 200 ? head.getContentText().trim() : (sha || '');
+    let head = null; try { head = UrlFetchApp.fetch('https://api.github.com/repos/Crystallord/farm/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, muteHttpExceptions: true }); } catch (e) { console.warn('GitHub API: ' + e); } // «Address unavailable» happens
+    let ref = head && head.getResponseCode() === 200 ? head.getContentText().trim() : (sha || '');
     if (!/^[0-9a-f]{40}$/.test(ref)) ref = 'main'; // GitHub's API limit (403, shared Google IPs): take the branch itself (its cache can lag ~5 min)
     const r = UrlFetchApp.fetch('https://raw.githubusercontent.com/Crystallord/farm/' + ref + '/bot/farm_reminder_bot.gs', { muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) throw new Error('GitHub: ' + r.getResponseCode());
