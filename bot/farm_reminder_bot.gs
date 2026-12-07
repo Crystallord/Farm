@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1351'; // set by bump.sh on every push
+const BOT_VER = '07.12.1357'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2681,14 +2681,18 @@ function fundSell(st, id, n, q) {
 // 🔁 auto-reinvest: at the evening the day's dividends buy shares (one lot a week, from Monday; the lock counts from Monday)
 // and the player gets FUND_GEM_RE 💎 for every UAH (to take from the dividend card)
 function fundMonday(now, c) { const d = new Date(dayKey(now, c) + 'T00:00:00'), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d; }
+function fundReinto(st, id, amt, now) { // amt UAH of dividends → shares in this week's lot (from Monday) + FUND_GEM_RE 💎 at once
+  const F = fundOf(st), mon = fundMonday(now, st.cfg), wk = dayKey(mon.getTime(), st.cfg); amt = money(Math.min(amt, (st.invWallet || {})[id] || 0)); if (amt <= 0) return 0;
+  st.invWallet[id] = money(st.invWallet[id] - amt); st.bank = money(st.bank + amt);
+  const L = F.lots[id] = F.lots[id] || []; let lot = L.filter(function (l) { return l.wk === wk; })[0];
+  if (!lot) { lot = { n: 0, at: mon.getTime(), wk: wk, re: 1 }; L.push(lot); } lot.n = money(lot.n + amt);
+  const g = money(amt * FUND_GEM_RE), x = inv(st, id); x.gems = money(x.gems + g);
+  F.last = F.last || {}; F.last[id] = { day: dayKey(now, st.cfg), amt: amt, g: g }; return g;
+}
 function fundReinvest(st, now) {
   const F = fundOf(st), day = dayKey(now, st.cfg); if (F.riDay === day) return; F.riDay = day; F.re = F.re || {}; F.gw = F.gw || {};
   const d = F.days[day] || { by: {} }, mon = fundMonday(now, st.cfg), wk = dayKey(mon.getTime(), st.cfg);
-  Object.keys(F.re).forEach(function (id) { if (!F.re[id]) return; const amt = money(Math.min(d.by[id] || 0, (st.invWallet || {})[id] || 0)); if (amt <= 0) return;
-    st.invWallet[id] = money(st.invWallet[id] - amt); st.bank = money(st.bank + amt);
-    const L = F.lots[id] = F.lots[id] || []; let lot = L.filter(function (l) { return l.wk === wk; })[0];
-    if (!lot) { lot = { n: 0, at: mon.getTime(), wk: wk, re: 1 }; L.push(lot); } lot.n = money(lot.n + amt);
-    F.gw[id] = money((F.gw[id] || 0) + amt * FUND_GEM_RE); });
+  Object.keys(F.re).forEach(function (id) { if (F.re[id]) fundReinto(st, id, d.by[id] || 0, now); }); // the day's dividends
 }
 function fundView(st, id, now) {
   const F = fundOf(st), tot = fundTotal(st), lock = (st.cfg.fundLock || 30) * 86400000, day = dayKey(now, st.cfg), d = F.days[day] || { in: 0, keep: 0, div: 0, by: {} };
@@ -2696,7 +2700,7 @@ function fundView(st, id, now) {
   let ds = 0, dn = 0; for (let i = 1; i <= 10; i++) { const x = F.days[addDays(day, -i)]; if (x) { ds += x.div || 0; dn++; } }
   const per = dn && tot ? ds / dn / tot : 0; // ₴ a share earns a day (the last 10 finished days)
   return { total: tot, mine: fundShares(st, id), land: F.land, bank: money(st.bank), fee: st.cfg.bankPct, keep: st.cfg.fundKeep, lockDays: st.cfg.fundLock || 30, per: Math.round(per * 100000) / 100000,
-    re: !!(F.re || {})[id], gw: money((F.gw || {})[id] || 0), gemBuy: FUND_GEM_BUY, gemRe: FUND_GEM_RE, gemUah: st.cfg.gemPerUah || 1, owner: String(id) === String(st.owner), live: !!st.cfg.fundLive, beta: SANDBOX,
+    re: !!(F.re || {})[id], last: (F.last || {})[id] || null, gw: money((F.gw || {})[id] || 0), gemBuy: FUND_GEM_BUY, gemRe: FUND_GEM_RE, gemUah: st.cfg.gemPerUah || 1, owner: String(id) === String(st.owner), live: !!st.cfg.fundLive, beta: SANDBOX,
     lots: (F.lots[id] || []).map(function (l) { const left = Math.max(0, l.at + lock - now); return { n: l.n, at: l.at, left: left, days: Math.ceil(left / 86400000), e: money(l.e || 0), re: !!l.re }; }).sort(function (a, b) { return a.left - b.left; }),
     today: { in: money(d.in), keep: money(d.keep), div: money(d.div), mine: money(d.by[id] || 0) }, hist: hist, wallet: money((st.invWallet || {})[id] || 0),
     holders: Object.keys(F.lots).map(function (u) { return { id: u, name: nameOf(st, u), n: fundShares(st, u) }; }).filter(function (h) { return h.n > 0; }).sort(function (a, b) { return b.n - a.n; }) };
@@ -4413,6 +4417,7 @@ function appApi(e) {
       else if (body.action === 'fundBuy') { if (FUND_ON(st)) fundBuy(st, id, a.n, q); }
       else if (body.action === 'fundSell') { if (FUND_ON(st)) fundSell(st, id, a.n, q); }
       else if (body.action === 'fundRe') { if (FUND_ON(st)) { const F = fundOf(st); F.re = F.re || {}; F.re[id] = !F.re[id]; q.out.push(F.re[id] ? '🔁 Дивіденди щовечора купуватимуть акції · 💎 ×' + FUND_GEM_RE : 'Автореінвест вимкнено'); } }
+      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? '🔁 +' + w + ' акцій · 💎 +' + g : 'Поки нічого реінвестувати'); } }
       else if (body.action === 'fundGems') { if (FUND_ON(st)) { const F = fundOf(st), g = money((F.gw || {})[id] || 0); if (g > 0) { F.gw[id] = 0; const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g); } } }
       else if (body.action === 'fundCfg') { if (String(id) === String(st.owner)) { const k = String(a.k), v = Math.round(+a.v);
           if (k === 'fee') st.cfg.bankPct = Math.max(0, Math.min(40, v)); if (k === 'keep') st.cfg.fundKeep = Math.max(0, Math.min(100, v)); if (k === 'live' && !SANDBOX) st.cfg.fundLive = !!a.v; q.out.push('✅ Збережено'); } }
