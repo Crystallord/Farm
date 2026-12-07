@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2248'; // set by bump.sh on every push
+const BOT_VER = '07.12.2250'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4582,6 +4582,9 @@ function appApi(e) {
       const st = loadState(), id = String(user.id);
       if (!st.people[id]) return { error: 'member', msg: 'Тебе ще немає на фермі. Натисни ▶️ Почати день у групі.' };
       const q = { app: true, out: [] }, noop = function () {}, a = body.args || {}, now = Date.now();
+      // 🔁 a repeated request (the app did not get the answer and sent the same one again) is not done twice
+      const rid = body.rid && body.action !== 'state' ? 'rid:' + id + ':' + String(body.rid).slice(0, 40) : null, RC = rid ? CacheService.getScriptCache() : null;
+      if (rid) { const done = RC.get(rid); if (done !== null) return { ok: true, toast: done, again: true, state: appState(st, id) }; }
       st.seen = st.seen || {}; if (now - (st.seen[id] || 0) > 600000) { st.seen[id] = now; if (body.action === 'state') saveState(st); } // 👀 last time in the app (saved at most every 10 min)
       HSNAP = histPick(st); ACT = /^(state|history|undo)$/.test(body.action) ? null : { uid: id, req: now + ':' + id, label: actLabel(st, body.action, a) }; LED_GL = gemLabel(body.action, a);
       if (body.action === 'money') { if (String(id) !== String(st.owner)) return { error: 'owner', msg: 'Лише для власника ферми' };
@@ -4668,6 +4671,7 @@ function appApi(e) {
       const pet = petOf(st, id); if (petOk(pet)) petTick(st, pet, now);
       if (hourOf(now) >= 8) schedLoad(st); // ⏰ the day's quest timetable, once, from 08:00
       saveState(st);
+      if (rid) try { RC.put(rid, q.out.join(' · ').slice(0, 2000), 900); } catch (e) {}
       return { ok: true, toast: q.out.join(' · '), changed: changed, res: q.res || null, state: appState(st, id) };
       }
     }));
