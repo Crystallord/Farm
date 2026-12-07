@@ -365,7 +365,11 @@ function loadState() {
     });
     st.cfg.fixExtra1130 = true;
   }
-  if (!st.cfg.ref1208 && !SANDBOX) { st.cfg.ref = Object.assign({}, st.cfg.ref || {}, { bedCrop: 'narcissus' }); st.cfg.ref1208 = true; } // 8.12: the reference day plants what pays best per labor
+  if (!st.cfg.iplots1208) { // 8.12: one fund, one tax. The old investor plots become ordinary farm land (their shares are already in the fund);
+    const c = st.cfg; (c.iplots || []).forEach(function (p) { if (PLOTS[p.type]) c[p.type] = (c[p.type] || 0) + 1; }); c.iplots = [];
+    (st.offers || []).forEach(function (o) { Object.keys(o.pledges || {}).forEach(function (id) { const v = money(o.pledges[id] || 0); if (v > 0) { st.balance[id] = money((st.balance[id] || 0) + v); led(st, 'pl:' + id, 'bal:' + id, v, 'back'); } }); }); // open fundraisings: the money goes back
+    st.offers = []; c.iplots1208 = true; }
+  if (!st.cfg.ref1208 && !SANDBOX) { st.cfg.ref = Object.assign({}, st.cfg.ref || {}, { bedCrop: 'narcissus' }); st.cfg.ref1208 = true; REF_OVR = st.cfg.ref; } // 8.12: the reference day plants what pays best per labor
   if (!st.cfg.fee1207 && !SANDBOX) { st.cfg.bankPct = 25; st.cfg.fee1207 = true; } // 7.12: the owner's 25% tax
   if (!st.cfg.noBeta1201 && !SANDBOX) { // 1.12: the beta copy is dropped — free its properties
     try { stClear('BETA'); } catch (e) {}
@@ -1275,7 +1279,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.0116'; // set by bump.sh on every push
+const BOT_VER = '08.12.0122'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4444,7 +4448,7 @@ function settingsKeyboard(st, page) {
     [button('⏰ Таймери', 'set:page:timers'), button('📣 Кличі', 'set:page:nag')],
     [button('🎪 Сезони', 'set:page:season'), button('🐾 Улюбленці', 'set:page:pets')],
     [button('🏁 Перегони і банк', 'set:page:race'), button('💎 Завдання', 'set:page:gems')],
-    [button('💼 Інвестиції', 'set:page:invest'), button('💰 Інше', 'set:page:other')],
+    [button('💰 Інше', 'set:page:other')],
     [button('🛒 Ціни в магазині', 'set:page:shop')],
   ] };
 }
@@ -6309,7 +6313,8 @@ function onMessage(msg) {
       say(msg.chat.id, (m && !id ? 'Не знаю «' + esc(m[1]) + '». ' : '') + '💎 Кристали: ' + Object.keys(st.people).map(function (k) { return esc(st.people[k].name) + ' ' + b(inv(st, k).gems); }).join(', ') + '\nЗмінити: /gems Сашко 45'); return;
     }
     if (cmd === 'goal') { say(msg.chat.id, '🤝 Цілі тепер у меню сімейного чату: «🤝 Спільні цілі» → «➕ Нова ціль». Їх може створювати кожен.'); return; }
-    if (cmd === 'newplot') { // /newplot 16 575 Сонячна: open fundraising for a new investor plot
+    if (cmd === 'newplot') { say(msg.chat.id, '🏦 Тепер є лише Фонд Ферми: нову землю просто додай у ⚙️ налаштуваннях ферми.'); return; }
+    if (cmd === 'newplot_old') { // (removed 8.12)
       const m = arg.match(/^(8|16|24|28)\s+(\d+(?:[.,]\d+)?\s*(?:k|к)?g?)\s+(.{1,30})$/i), gold = m ? parseGold(m[2]) : 0;
       if (!m || !gold) { say(msg.chat.id, 'Напишіть так: /newplot 16 36000 Сонячна\n(тип 8, 16, 24 або 28 · ціна в золоті, можна 36k · назва як у грі)'); return; }
       if (!st.group) { say(msg.chat.id, 'Спершу прив\'яжіть сімейний чат: /bind у групі.'); return; }
