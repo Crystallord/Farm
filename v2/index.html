@@ -915,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1514';
+const APP_VER='07.12.1515';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -984,7 +984,7 @@ function confirmTG(text){return new Promise(res=>{try{TG.showConfirm(text,ok=>re
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 function safe(f){try{f()}catch(e){console.error(e);toast('⚠️ '+(e&&e.message||e))}}
 function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderFund()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});}
-const seenTxt=p=>{if(p.id===String(S.me.id))return 'онлайн';const s=p.seen||0;if(!s)return 'ще не заходив'+(p.female?'ла':'');const h=(Date.now()-s)/36e5,w=p.female?'була':'був';return h<.25?'онлайн':h<1?w+' щойно':w+' '+Math.round(h)+' год тому'};
+const seenTxt=p=>{if(p.id===String(S.me.id))return 'онлайн';const s=p.seen||0;if(!s)return (p.female?'ще не заходила':'ще не заходив');const h=(Date.now()-s)/36e5,w=p.female?'була':'був';return h<.25?'онлайн':h<1?w+' щойно':w+' '+Math.round(h)+' год тому'};
 const FM_BST=[['🛡','Щит'],['😴','Лінощі'],['🐾','Полювання'],['☕','Шоколад']];
 function renderFam(){const el=$('famc');if(!el)return;const L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm));
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b></div>${L.map(p=>{const pc=Math.min(100,Math.round(p.done/p.norm*100)),ok=p.done>=p.norm,me=p.id===String(S.me.id),on=me||Date.now()-(p.seen||0)<9e5,
@@ -1062,7 +1062,7 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
 const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
 // 🪱 worms: harvested on Oleksa in Daru form → +14% (just pay honestly, no pet strings)
 function daruAsk(c){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
- sheet(`<h3 style="text-align:center">🪱 Збирав${S.me.female?'ла':''} на Oleksa у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — платимо +14%</p>
+ sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} на Oleksa у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — платимо +14%</p>
   <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah*1.14).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
  $('dry').onclick=()=>{fin('yes');unsheet()};$('drn').onclick=()=>{fin('no');unsheet()};$('drx').onclick=()=>{fin(null);unsheet()};
  const t=setInterval(()=>{if(!$('shade').classList.contains('on')){clearInterval(t);fin(null)}},400)})}
