@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1407'; // set by bump.sh on every push
+const BOT_VER = '07.12.1409'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4634,16 +4634,16 @@ function houseNext(h) { // the slot the puzzle is for: the first one not opened 
 }
 // 💛 CARE: daily rituals and family help fill a 100-point bar; a full bar = care level +1 and a puzzle piece
 const CARE_NEED = 100, CARE_PET = 5, CARE_GIVE = 10, CARE_VISIT = 10, CARE_HOSTED = 5, BONES_DAY = 2;
-const CARE_ACTS = { // an activity is unlocked by its key item; boosters (+5 each) and a closed set (+5) make it worth more
-  feed: { key: 'pet:bowl', base: 20, boost: ['pet:treats', 'pet:stand'] },
-  rest: { key: 'pet:bed', base: 20, boost: ['pet:rug', 'pet:lamp'] },
-  play: { key: 'pet:toys', base: 20, boost: [] },
+const CARE_ACTS = { // an activity is unlocked by its key item; boosters (+5 each) make it worth more (7.12: base 10, no set bonus yet)
+  feed: { key: 'pet:bowl', base: 10, boost: ['pet:treats', 'pet:stand'] },
+  rest: { key: 'pet:bed', base: 10, boost: ['pet:rug', 'pet:lamp'] },
+  play: { key: 'pet:toys', base: 10, boost: [] },
 };
 function careOf(h, day) { const c = h.care = h.care || { xp: 0, lvl: 0, day: '', done: {}, gave: 0, visited: 0, hosted: 0 }; if (c.day !== day) { c.day = day; c.pts = 0; c.done = {}; c.gave = 0; c.gaveTo = {}; c.visited = 0; c.hosted = 0; c.got = 0; } return c; }
 function careVal(h, a) {
   const A = CARE_ACTS[a]; if (!A || !h.open[A.key]) return 0;
   const has = A.boost.filter(function (k) { return h.open[k]; }).length;
-  return A.base + 5 * has + (A.boost.length && has === A.boost.length ? 5 : 0) + xmasCare(h, a);
+  return A.base + 5 * has + xmasCare(h, a);
 }
 // 💛 where an activity's points come from, for the care panel: [[text, pts], …]; pts 0 = not owned yet (a hint)
 const CARE_NAMES = { 'pet:rug': '🟢 Килимок', 'pet:lamp': '💡 Лампа', 'pet:treats': '🍪 Смаколики', 'pet:stand': '🪵 Підставка' };
@@ -4651,7 +4651,7 @@ function careParts(h, a, base) {
   const out = [['база', base]], A = CARE_ACTS[a];
   if (A) { const real = A.boost.filter(houseHas), has = A.boost.filter(function (k) { return h.open[k]; });
     real.forEach(function (k) { out.push([CARE_NAMES[k] || k, h.open[k] ? 5 : 0]); }); // 0 = not bought yet
-    if (real.length && real.length === A.boost.length) out.push(['✨ повний набір', has.length === A.boost.length ? 5 : 0]); }
+  }
   const o = (h.xmas || {}).own || {}; XMAS.forEach(function (x) { if (x.kind === 'look' && x.act === a && (o[x.id] || XMAS_ON())) out.push(o[x.id] ? [x.icon + ' ' + x.name, 3] : [x.icon + ' ' + x.name, 0, 3]); }); // ❄️ a winter look: +3 (locked = can buy for ❄️)
   return out;
 }
