@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2317'; // set by bump.sh on every push
+const BOT_VER = '07.12.2318'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5927,7 +5927,12 @@ function doPost(e) {
     const secretOk = !!e.parameter && e.parameter.k === props().getProperty('SECRET');
     console.log('doPost: secret ' + (secretOk ? 'ok' : 'MISMATCH (run setup() again)'));
     if (!secretOk) return ok();
-    handleUpdate(JSON.parse(e.postData.contents));
+    const upd = JSON.parse(e.postData.contents), um = upd.message;
+    if (um && um.text && /^\/update(@\w+)?\s*$/.test(um.text)) { // /update runs without the lock: a slow GitHub must not stop the app for everyone
+      const own = String((JSON.parse(readState() || '{}')).owner || '');
+      if (own && String(um.from && um.from.id) === own) { try { say(um.chat.id, selfUpdate('')); } catch (err) { say(um.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); } return ok(); }
+    }
+    handleUpdate(upd);
   } catch (err) {
     console.error(err);
     reportError(err);
