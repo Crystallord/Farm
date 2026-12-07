@@ -592,6 +592,7 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 /* 🧸 HOUSE */
 .pz-tabs{display:flex;gap:6px;background:#f3ece2;border-radius:14px;padding:4px;margin-bottom:10px}.pz-tabs button{flex:1;border:0;border-radius:11px;padding:9px;background:transparent;font:900 14px Nunito,sans-serif;color:var(--mute);cursor:pointer}.pz-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e8d9c4}.pz-have{text-align:center;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:4px}.pz-have b{color:var(--ink)}.pz-next{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}.pz-next small{font-weight:900;color:var(--mute);font-size:12px}.pz-next span{display:flex;align-items:center;gap:10px;background:#f7f1e8;border-radius:12px;padding:6px 10px;font-weight:900;font-size:13px;opacity:.75}.pz-next .pz-q{font-style:normal;width:34px;text-align:center;font-size:22px}.pz-next b{margin-left:auto}.pz-soon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 10px;text-align:center}.pz-soon div{font-size:48px}.pz-soon small{color:var(--mute);font-weight:800}
 .fe-box{background:#fff7ec;border-radius:16px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.fe-box>small{font-size:12px;font-weight:800;color:var(--mute)}.fe-row{display:flex;justify-content:space-between;font-weight:900}.fe-buy{width:100%;margin-top:4px}.fe-up{display:flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:10px 12px;background:#f3ece2;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}.fe-up span{flex:1;text-align:left}.fe-up.ok{background:#2fb45c;color:#fff}.fe-up b.no{color:#c2410c}.fe-up.ok b{color:#fff}.fe-have{text-align:center;font-size:11.5px;font-weight:800;color:var(--mute)}
+.ml-box{background:#f7f1e8;border-radius:16px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:8px}.ml-row{display:flex;justify-content:space-between;font-weight:900;font-size:14px}.ml-row span{color:var(--mute);font-size:12.5px}.ml-want small{font-weight:900;font-size:12px;color:var(--mute)}.ml-want>div{display:flex;gap:6px;margin-top:5px}.ml-want button{flex:1;border:0;border-radius:12px;padding:8px 4px;background:#fff;font:900 12.5px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--ink)}.ml-want button b{font-size:11px;color:var(--mute)}.ml-want button.on{background:#7b5cff;color:#fff}.ml-want button.on b{color:#e6deff}
 .hpz{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center}
 .pzb{position:relative;width:96px;height:96px;border-radius:16px;background:#fff4e6;overflow:hidden;display:grid;place-items:center}
 .pzb .art{font-size:64px;line-height:1}.pzb img.art{width:88%;height:88%;object-fit:contain}
@@ -901,7 +902,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1404';
+const APP_VER='07.12.1407';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2066,13 +2067,22 @@ async function careDo(a){hap('medium');const r=await act('house',{op:'care',a});
 const mailN=()=>{const H=S&&S.house;if(!H)return 0;return (H.inbox||[]).length+(H.open&&H.open['pet:mail']&&mailReady()?1:0)};
 const MRW=[['gems','💎'],['snow','❄️'],['care','💛'],['bones','🦴'],['meat','🍖']];
 function mAgo(t){const m=Math.max(1,Math.round((Date.now()-t)/6e4));return m<60?m+' хв тому':m<1440?Math.round(m/60)+' год тому':Math.round(m/1440)+' дн тому'}
+// 📮 mailbox levels: −4 h a level down to 24 h, then +5% a level to the wished prize (up to 50%)
+const MLW=[['piece','🧩','Пазл'],['look','🎨','Колір'],['gems','💎','Кристали']];
+function mailUpHTML(M){if(!M||!M.lvl)return '';const nx=M.next,l=M.lvl,can=nx&&M.bones>=nx.bones&&M.pc>=nx.pc,wishLv=l>=M.lvl24;
+ const what=!nx?'':l+1<=M.lvl24?`посилка раз на ${Math.max(24,M.hours-4)} год`:`+5% до бажаного`;
+ return `<div class="ml-box"><div class="ml-row"><b>📮 Скринька · ${l} рівень</b><span>раз на ${M.hours} год</span></div>
+  ${wishLv?`<div class="ml-want"><small>Чого хочеш більше?</small><div>${MLW.map(([k,i,n])=>`<button data-mw="${k}" class="${M.want===k?'on':''}">${i} ${n}<b>${Math.round(M.odds[k])}%</b></button>`).join('')}</div></div>`:''}
+  ${nx?`<button class="fe-up${can?' ok':''}" id="ml-up"><span>⬆️ Рівень ${l+1} · ${what}</span><b class="${M.bones>=nx.bones?'':'no'}">${nx.bones} 🦴</b>${nx.pc?`<b class="${M.pc>=nx.pc?'':'no'}">${nx.pc} 🧩</b>`:''}</button><small class="fe-have">є ${M.bones} 🦴 і ${M.pc} 🧩</small>`:'<small class="fe-have">🏆 Найкраща скринька</small>'}</div>`}
 function mailSheet(){const H=S.house,L=H.inbox||[],own=!!H.open['pet:mail'],T={};L.forEach(l=>MRW.forEach(([k])=>{if(l.rw&&l.rw[k])T[k]=(T[k]||0)+l.rw[k]}));
  const chips=o=>MRW.filter(([k])=>o&&o[k]).map(([k,i])=>`<span class="mchip">+${Math.round(o[k]*10)/10} ${i}</span>`).join('');
  sheet(`<h3>📬 Пошта</h3>
-  ${own?`<div class="mpar${mailReady()?' on':''}"><span class="mi">📦</span><div class="mt"><b>Посилка</b><small>${mailReady()?'Вже чекає!':`Наступна через ${Math.ceil(mailLeft()/36e5)} год`}</small></div>${mailReady()?'<button class="do" id="mpar">Відкрити</button>':''}</div>`:''}
+  ${own?`<div class="mpar${mailReady()?' on':''}"><span class="mi">📦</span><div class="mt"><b>Посилка</b><small>${mailReady()?'Вже чекає!':`Наступна через ${Math.ceil(mailLeft()/36e5)} год`}</small></div>${mailReady()?'<button class="do" id="mpar">Відкрити</button>':''}</div>${mailUpHTML(H.mail)}`:''}
   ${L.length?`<div class="mlist">${L.map(l=>`<div class="ml"><span class="mi">${l.ic}</span><div class="mt">${l.t}<small>${mAgo(l.at)}</small></div><div class="mr">${chips(l.rw)}</div></div>`).join('')}</div>
   ${Object.keys(T).length?`<div class="mtot">Разом: ${chips(T)}</div>`:''}<button class="do" id="mclaim" style="width:100%;padding:13px;margin-top:8px">${Object.keys(T).length?'🎁 Забрати все':'👍 Прочитано'}</button>`:`<p class="cdp" style="text-align:center;margin:18px 0">Листів поки немає.<br>Сюди приходить усе, що стається, поки тебе немає: гості, кісточки, спільні прогулянки, заряджені ялинки.</p>`}`);
  if($('mpar'))$('mpar').onclick=()=>{unsheet();setTimeout(mailTap,300)};
+ if($('ml-up'))$('ml-up').onclick=async()=>{hap('heavy');const r=await act('house',{op:'mailUp'});if(r&&r.ok!==false){confetti&&confetti();unsheet();setTimeout(mailSheet,400)}};
+ $('sheet').querySelectorAll('[data-mw]').forEach(b=>b.onclick=async()=>{hap('light');const r=await act('house',{op:'mailWant',w:b.dataset.mw});if(r&&r.ok!==false){unsheet();setTimeout(mailSheet,350)}});
  if($('mclaim'))$('mclaim').onclick=async()=>{const b=$('mclaim');if(b.disabled)return;b.disabled=true;b.textContent='⏳ Відкриваю листи…';hap('heavy');let r;try{r=await call('house',{op:'mailClaim'})}catch(e){toast('Немає зв’язку з ботом 😕','err');b.disabled=false;return}
   if(!r||r.error){toast((r&&r.msg)||'Помилка','err');b.disabled=false;return}unsheet();const src=$('hmail');await new Promise(z=>setTimeout(z,280));await flyAll(src,r.res||{});if(r.state)apply(r.state);if(r.res&&r.res.pc){toast('🧩 +'+r.res.pc+' — турбота дала шматочок!')}}}
 // ✨ rewards fly from the mailbox to their places in the UI: many small icons along a curve, the target bumps on arrival
@@ -2084,7 +2094,7 @@ function flyAll(src,T){const ks=MRW.map(x=>x[0]).concat(['pc']).filter(k=>T[k]);
    p.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:`translate(calc(-50% + ${jx}px),calc(-50% + ${jy}px)) scale(1.25)`,opacity:1,offset:.28},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.55)`,opacity:.9}],{duration:dur,easing:'cubic-bezier(.3,.1,.3,1)'}).onfinish=()=>{p.remove();tg.classList.remove('fbump');void tg.offsetWidth;tg.classList.add('fbump');if(i===n-1){const f=document.createElement('div');f.className='flyn';f.textContent='+'+Math.round(T[k]*10)/10+' '+ic[k];f.style.left=tx+'px';f.style.top=(ty<110?ty+34:ty-10)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1300)}};hap('light')},delay)}});
  return new Promise(z=>setTimeout(z,maxT+250))}
 const mailLeft=()=>{const M=S.house&&S.house.mail;return M?M.at+M.every-Date.now():1e12};const mailReady=()=>mailLeft()<=0;
-async function mailTap(){if(!mailReady()){const h=Math.ceil(mailLeft()/36e5);hap('light');petSay(`Посилка буде через ${h} год 📮`,2600);return}
+async function mailTap(){if(!mailReady()){hap('light');mailSheet();return} // not ready: the mail sheet (when the parcel comes, the mailbox levels)
  hap('heavy');const r=await act('house',{op:'mailOpen'});if(!r||!r.res)return;const R=r.res;confetti&&confetti();SFX.done();
  sheet(`<div style="text-align:center"><div style="font-size:64px;margin:6px 0">${R.img?`<img src="${R.img}" style="height:110px;border-radius:14px">`:R.icon}</div><h3>📮 Посилка від друзів!</h3><p style="font-size:16px;font-weight:900">${esc(R.text)}</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`);
  setTimeout(()=>{petPose('sit');petHeart();petSay('Яка класна посилка! 🎉',2600)},500)}
