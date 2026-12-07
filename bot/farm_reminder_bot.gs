@@ -1274,7 +1274,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.2339'; // set by bump.sh on every push
+const BOT_VER = '07.12.2341'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5149,6 +5149,7 @@ function candyOn(st) { return candies(st).filter(function (c) { return c.on; });
 function wheelOdds(st, ban, want) { const L = candyOn(st).filter(function (c) { return c.id !== ban; }), w = L.map(function (c) { return (1 / c.price) * (c.id === want ? 2 : 1); }), t = w.reduce(function (a, x) { return a + x; }, 0);
   return L.map(function (c, i) { return { id: c.id, p: t ? w[i] / t : 0 }; }); }
 function wheelPick(st, ban, want) { const O = wheelOdds(st, ban, want); let r = Math.random(), acc = 0; for (let i = 0; i < O.length; i++) { acc += O[i].p; if (r < acc) return O[i].id; } return O.length ? O[O.length - 1].id : ''; }
+function wheelRes(st, res, ban) { res = String(res || ''); return res && res !== ban && candyOn(st).some(function (c) { return c.id === res; }) ? res : ''; } // 7.12: the phone draws the spin itself (same odds)
 function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 // 🎁 7.12 loyalty: one free spin a day for everyone, right when the app opens (the safe pays, like the route's wheels)
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
@@ -5199,10 +5200,10 @@ function wheelOp(st, id, op, a, q) {
     const ban = candyOn(st).some(function (c) { return c.id === a.ban; }) ? String(a.ban) : '', want = candyOn(st).some(function (c) { return c.id === a.want && c.id !== ban; }) ? String(a.want) : '';
     const cost = (ban ? WHEEL_BAN : 0) + (want ? WHEEL_WANT : 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
     if (cost) { x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); }
-    w.ban = ban; w.want = want; w.tries = 0; w.res = wheelPick(st, ban, want); w.st = 'spun'; q.res = { res: w.res }; return; }
+    w.ban = ban; w.want = want; w.tries = 0; w.res = wheelRes(st, a.res, ban) || wheelPick(st, ban, want); w.st = 'spun'; q.res = { res: w.res }; return; }
   if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
     const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
-    x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
+    x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelRes(st, a.res, w.ban) || wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
   if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Тато скоро видасть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ' виграє на колесі фортуни: ' + esc(c.name) + '! 🍬'); } return; }
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);

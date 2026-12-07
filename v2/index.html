@@ -922,7 +922,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2339';
+const APP_VER='07.12.2341';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2173,27 +2173,24 @@ function wheelSheet(i){const dly=i==='d',P=S.house&&S.house.pet2,R=dly?S.dwheel:
   if($('wh-re'))$('wh-re').onclick=()=>{if(S.me.gems<reCost){toast('Не вистачає 💎');return}spin('wheelRe',{i})};
   if($('wh-take'))$('wh-take').onclick=async()=>{hap('heavy');const r=await act('house',{op:'wheelTake',i});if(r&&r.ok!==false){w.st='taken';SFX.done();unsheet();if(!dly)setTimeout(walkSheet,400);else dwChip()}}};
  const spin=async(op,args)=>{if(busy||WSPIN)return;WSPIN=1;const btn=$('wh-go')||$('wh-re');if(btn)btn.disabled=true;hap('medium');
-  // 🎡 the wheel starts at once on the phone; the bot only says where it stops. Only a click when the pin passes a sector line.
-  const L0=wheelList(R,op==='wheelRe'?w.ban:args.ban,op==='wheelRe'?w.want:args.want),svg=$('wh-svg'),wrap=svg.closest('.wh-wrap'),ov=document.createElement('div');
+  // 🎡 everything happens on the phone: it draws the prize (same odds as the bot) and spins at once; the bot just records it
+  const bn=op==='wheelRe'?w.ban:args.ban,wt=op==='wheelRe'?w.want:args.want,L0=wheelList(R,bn,wt),svg=$('wh-svg'),wrap=svg.closest('.wh-wrap'),ov=document.createElement('div');
   wheelSVG(L0,0);const bounds=[];{let a=0;L0.forEach(o=>{bounds.push(a);a+=o.p*360})}
+  let x=Math.random(),res=L0[L0.length-1].id;for(const o of L0){if(x<o.p){res=o.id;break}x-=o.p}
+  const req=call('house',Object.assign({op,res},args)).catch(()=>null);
   ov.className='wh-ov';document.body.appendChild(ov);ov.appendChild(wrap);$('sheet').style.visibility='hidden';requestAnimationFrame(()=>ov.classList.add('on'));svg.style.transition='none';
-  const VMAX=820;let finish=()=>{},th=WROT,v=0,last=performance.now(),seg=-1,stop=null,done=false;
+  const o=L0.find(x=>x.id===res)||{mid:0},th0=WROT,D=((360-o.mid-(th0%360))%360+360)%360+360*7,T=7000,t0=performance.now();let seg=-1;
   const segAt=a=>{const p=((360-a%360)%360+360)%360;let k=0;for(let n=0;n<bounds.length;n++)if(p>=bounds[n])k=n;return k};
-  const frame=now=>{const dt=Math.min(.05,(now-last)/1000);last=now;
-   if(!stop){v=Math.min(VMAX,v+VMAX*dt/.5);th+=v*dt}
-   else{const s=Math.min(1,(now-stop.t0)/stop.T);th=stop.a0+stop.D*(1-Math.pow(1-s,3));if(s>=1)done=true}
-   svg.style.transform=`rotate(${th}deg)`;const k=segAt(th);if(k!==seg){if(seg>=0){sfx([[1900,.018,.01],[900,.03]],.22,1);hap('light')}seg=k}
-   if(!done)requestAnimationFrame(frame);else finish()};
+  const pos=s=>(1-Math.pow(1-s,3))*Math.min(1,s/.08); // a quick start, then a long slow-down
+  const frame=now=>{const s=Math.min(1,(now-t0)/T),th=th0+D*Math.min(1,pos(s));svg.style.transform=`rotate(${th}deg)`;
+   const k=segAt(th);if(k!==seg){if(seg>=0){sfx([[1900,.018,.01],[900,.03]],.22,1);hap('light')}seg=k}
+   if(s<1)requestAnimationFrame(frame);else end(th)};
   requestAnimationFrame(frame);
-  const fail=m=>{stop={t0:performance.now(),a0:th,D:360,T:1500};setTimeout(()=>{ov.remove();$('sheet').style.visibility='';WSPIN=0;if(m)toast(m,'err');draw()},1600)};
-  let r=null;try{r=await call('house',Object.assign({op},args))}catch(e){}
-  const res=r&&r.res&&r.res.res;if(!res){fail(r&&(r.msg||r.toast)||'Не вийшло, спробуй ще');return}
-  if(r.state)S=r.state;
-  const NW=dly?(S.dwheel||{}).w:(((S.house||{}).pet2||{}).route||{wheels:[]}).wheels[i];if(NW&&NW.res===res)Object.assign(w,NW);else{if(op==='wheelRe')w.tries=(w.tries||0)+1;else{w.ban=args.ban;w.want=args.want;w.tries=0}w.st='spun';w.res=res}
-  const o=L0.find(x=>x.id===res)||{mid:0},need=((360-o.mid-(th%360))%360+360)%360,D=need+360*3,T=3*D/Math.max(v,200)*1000;
-  stop={t0:performance.now(),a0:th,D,T};
-  finish=()=>{WROT=th%360;hap('heavy');sfx([[1319,.12,.08],[1760,.35]],.16,1);confetti&&confetti();setTimeout(()=>confetti&&confetti(),350);
-   setTimeout(()=>{ov.classList.remove('on');$('sheet').style.visibility='';setTimeout(()=>ov.remove(),450);WSPIN=0;draw();try{renderTop()}catch(e){}},1300)};};
+  const end=async th=>{WROT=th%360;const r=await req;const ok=r&&r.res&&r.res.res;
+   if(!ok){ov.classList.remove('on');$('sheet').style.visibility='';setTimeout(()=>ov.remove(),400);WSPIN=0;toast((r&&(r.msg||r.toast))||'Бот не записав прокрут — спробуй ще','err');hap('err');draw();return}
+   if(r.state)S=r.state;const NW=dly?(S.dwheel||{}).w:(((S.house||{}).pet2||{}).route||{wheels:[]}).wheels[i];if(NW&&NW.res===ok&&NW!==w)Object.assign(w,NW);else{if(op==='wheelRe')w.tries=(w.tries||0)+1;else{w.ban=args.ban;w.want=args.want;w.tries=0}w.st='spun';w.res=ok}
+   hap('heavy');sfx([[1319,.12,.08],[1760,.35]],.16,1);confetti&&confetti();setTimeout(()=>confetti&&confetti(),350);
+   setTimeout(()=>{ov.classList.remove('on');$('sheet').style.visibility='';setTimeout(()=>ov.remove(),450);WSPIN=0;draw();try{renderTop()}catch(e){}},1300)}};
  draw()}
 let WDR=null,WSPIN=0;
 function wheelDrum(on){if(WDR){clearTimeout(WDR);WDR=null}if(!on)return;let k=0;const t0=Date.now(); // 🥁 a drum roll that speeds up, with a rising tune over it
