@@ -1064,7 +1064,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '07.12.1425'; // set by bump.sh on every push
+const BOT_VER = '07.12.1448'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'tc', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4368,6 +4368,7 @@ function appApi(e) {
       if (body.action === 'refPreview') return { ok: true, res: appRef(st, id, a && Object.keys(a).length ? a : null) }; // nothing saved, no full state
       let changed = true;
       if (body.action === 'buy') buy(st, user, String(a.item), id, q, noop);
+      else if (body.action === 'goodsAdd' || body.action === 'goodsBuy') goodsOp(st, id, body.action, a, q);
       else if (body.action === 'candyImg') { q.res = { img: candyImg(st, String(a.id)) }; }
       else if (body.action === 'treats') treatBuy(st, user, a.cart, q);
       else if (body.action === 'treatStock') { if (String(id) === String(st.owner)) { st.treatStock = st.treatStock || {}; const k = String(a.id); if (st.treatStock[k]) delete st.treatStock[k]; else st.treatStock[k] = 1; q.out.push(st.treatStock[k] ? '✅ В наявності' : '🕐 Немає вдома'); } } // 🍬 what is really at home (7.12)
@@ -4908,6 +4909,23 @@ function candyImg(st, cid) { // the picture for the app, through the bot (the to
   const blob = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + props().getProperty('BOT_TOKEN') + '/' + f.result.file_path).getBlob();
   const url = 'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes()); if (url.length < 99000) cache.put(key, url, 21600); return url;
 }
+// 🧺 the owner's stock (7.12): candies and treats he really has at home; the family buys them at once (UAH → the owner's balance)
+function goodsItem(st, k) { const p = String(k).split(':');
+  if (p[0] === 'c') { const c = candies(st).filter(function (x) { return x.id === p[1]; })[0]; return c ? { k: k, name: c.name, price: c.price, icon: '🍬', cid: c.id, cimg: c.img ? 1 : 0, v: c.v || 0 } : null; }
+  if (p[0] === 't') { const t = TREATS.filter(function (x) { return x.id === p[1]; })[0]; return t ? { k: k, name: t.name, price: t.price, icon: '🧁', img: t.img } : null; }
+  return null; }
+function goodsView(st) { const G = st.goods || {}; return Object.keys(G).filter(function (k) { return G[k] > 0; }).map(function (k) { const it = goodsItem(st, k); return it ? Object.assign(it, { n: G[k] }) : null; }).filter(Boolean); }
+function goodsOp(st, id, op, a, q) {
+  const k = String(a.k || ''), it = goodsItem(st, k), own = String(id) === String(st.owner); st.goods = st.goods || {}; if (!it) return;
+  if (op === 'goodsAdd') { if (!own) return; const n = Math.max(-st.goods[k] || 0, Math.round(+a.n || 1)); st.goods[k] = (st.goods[k] || 0) + n; if (st.goods[k] <= 0) delete st.goods[k]; q.out.push(it.name + ': ' + (st.goods[k] || 0) + ' шт'); return; }
+  if (op === 'goodsBuy') { if (own) { q.out.push('Це твої запаси 🙂'); return; } const n = Math.max(1, Math.round(+a.n || 1)); if ((st.goods[k] || 0) < n) { q.out.push('Стільки немає'); return; }
+    const sum = money(it.price * n); if ((st.balance[id] || 0) < sum) { q.out.push('Не вистачає ' + grn(money(sum - (st.balance[id] || 0)))); return; }
+    st.balance[id] = money(st.balance[id] - sum); st.balance[st.owner] = money((st.balance[st.owner] || 0) + sum); st.goods[k] -= n; if (!st.goods[k]) delete st.goods[k];
+    const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: k, name: it.name, w: '', n: n, price: it.price }], total: sum, at: Date.now(), done: false, gift: 'stock' };
+    st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
+    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + ' тобі на баланс. Видай, будь ласка', { inline_keyboard: [[button('✅ Видав(ла)', 'trt:' + o.id)]] });
+    q.out.push('🧺 ' + it.name + '! Тато видасть'); return; }
+}
 function wheelOp(st, id, op, a, q) {
   const pe = petOf(st, id); if (!petOk(pe)) return; const r = routeOf(st, id, Date.now()), i = +a.i, w = r.wheels && r.wheels[i], x = inv(st, id); if (!w) return;
   if (op === 'wheelSpin') { if (w.st !== 'ready') { q.out.push(w.st === 'lock' ? 'Спершу пройди кроки до колеса' : 'Колесо вже прокручено'); return; }
@@ -5400,14 +5418,14 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
       first: mine.first ? { key: 'first', paid: !!(((st.achPaid || {})[id] || {}).first) } : null },
     items: [].concat(
       x.gift.length ? [{ what: 'prize', icon: '🎁', label: 'Невідкритий приз', n: x.gift.length, act: 'Відкрити' }] : [],
-      x.ice ? [{ what: 'ice', icon: '🍦', label: 'Морозиво', n: x.ice, act: 'Хочу!' }] : [],
+      x.ice ? [{ what: 'ice', icon: '🍦', label: 'Морозиво', n: x.ice, act: 'Хочу!', pr: (st.cfg.icePrice || 0) ? st.cfg.icePrice + ' ₴' : '' }] : [],
       x.vac.length ? [{ what: 'vac', icon: '🏖', label: 'Відпустка (' + money(x.vac[0]) + ' грн)', n: x.vac.length, act: 'Сьогодні' }] : [],
       x.cash ? [{ what: 'cash', icon: '💰', label: 'Грошовий приз', n: money(x.cash), unit: 'грн', act: 'Забрати' }] : [],
       Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k), cd = (st.choreDay || {})[id], blocked = CHORES.indexOf(k) >= 0 && cd && cd.day === dayKey(now, st.cfg), pn = (st.people[id] || {}).norm || 0, nd = money(doneToday(st, id, now)), noNorm = pn && nd < pn;
-        return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], act: blocked || noNorm ? '' : 'Використати', note: blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
-      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама' }] : [],
-      x.food ? [{ what: '', icon: '🍖', label: 'Корм', n: x.food, note: 'для улюбленця' }] : [],
-      (houseOf(st, id).pc || 0) > 0 ? [{ what: 'pieces', icon: '🧩', label: 'Пазли', n: houseOf(st, id).pc, act: 'Вкласти' }] : [],
+        return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], pr: it.price + ' 💎', act: blocked || noNorm ? '' : 'Використати', note: blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
+      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: (shopItem('freeze') || {}).price + ' 💎' }] : [],
+      x.food ? [{ what: '', icon: '🍖', label: 'Корм', n: x.food, note: 'для улюбленця', pr: FOOD_GEMS + ' 💎' }] : [],
+      (houseOf(st, id).pc || 0) > 0 ? [{ what: 'pieces', icon: '🧩', label: 'Пазли', n: houseOf(st, id).pc, act: 'Вкласти', pr: HOUSE_PIECE_GEMS + ' 💎' }] : [],
       (houseOf(st, id).bones || 0) > 0 ? [{ what: 'bones', icon: '🦴', label: 'Кісточки', n: houseOf(st, id).bones, act: 'Подарувати' }] : []),
   };
 }
@@ -5432,6 +5450,7 @@ function appState(st, id) {
       slots: PET_SLOTS.map(function (s) { return { id: s.id, title: s.title, lvl: s.lvl, open: petLevel(pet) >= s.lvl, wear: (pet.wear || {})[s.id] || null,
         items: s.items.map(function (it) { return { id: it[0], icon: it[1], label: it[2], own: ((pet.own || {})[s.id] || []).indexOf(it[0]) >= 0 }; }) }; }),
       cloth: priceOf(st, { price: P.cloth }) } : null,
+    goods: goodsView(st), goodsAll: String(id) === String(st.owner) ? candies(st).map(function (c) { return goodsItem(st, 'c:' + c.id); }).concat(TREATS.map(function (t) { return goodsItem(st, 't:' + t.id); })) : null,
     treats: { stock: st.treatStock || {}, owner: String(id) === String(st.owner), items: TREATS, orders: (st.treatOrders || []).filter(function (o) { return o.uid === String(id) && !o.done; }).map(function (o) { return { id: o.id, at: o.at, total: o.total, items: o.items }; }) },
     shop: { season: seasonOn(st, 'gems'), boost: SEASON_BOOST, daily: st.cfg.shopDaily, rise: st.cfg.shopRise,
       items: shop.map(function (it) { const open = n >= it.need, on = today.indexOf(it.id) >= 0;
