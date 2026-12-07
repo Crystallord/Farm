@@ -916,7 +916,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.2251';
+const APP_VER='07.12.2252';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1477,7 +1477,7 @@ let LOCKY=null;
 function pageLock(on){const b=document.body;if(on&&LOCKY===null){LOCKY=scrollY;document.documentElement.classList.add('lock');b.style.position='fixed';b.style.top=-LOCKY+'px';b.style.left=b.style.right='0'}
  else if(!on&&LOCKY!==null){document.documentElement.classList.remove('lock');b.style.position=b.style.top=b.style.left=b.style.right='';scrollTo(0,LOCKY);LOCKY=null}}
 // touches on a popup never reach the page under it: no page scroll, no pull-to-refresh, no passing the swipe on
-document.addEventListener('touchmove',e=>{if(LOCKY===null)return;const t=e.target,sc=t.closest&&t.closest('#sheet,#cdraw');if(!sc){e.preventDefault();return}
+document.addEventListener('touchmove',e=>{if(LOCKY===null)return;const t=e.target;if(t.closest&&t.closest('input[type=range]'))return; /* sliders must drag */ const sc=t.closest&&t.closest('#sheet,#cdraw');if(!sc){e.preventDefault();return}
  if(sc.scrollHeight<=sc.clientHeight+1)e.preventDefault()},{passive:false});
 function tgLayers(){const sheetOn=$('shade').classList.contains('on'),dr=$('cdraw'),drOn=!!(dr&&dr.classList.contains('on'));pageLock(sheetOn||drOn);const any=sheetOn||drOn||!!RM;
  try{if(any)TG.disableVerticalSwipes&&TG.disableVerticalSwipes();else TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}
