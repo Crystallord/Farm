@@ -17,5 +17,6 @@ One file, one global stylesheet: a short class name used twice = two components 
 | prefix | component |
 |---|---|
 | `rt-` | 🗺️ route of the day (new code from 03.12) |
+| `mo-` | 💰 money view (owner, 07.12) |
 
 Old code keeps its names; when a block is reworked, move it to a prefix.

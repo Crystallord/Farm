@@ -332,6 +332,13 @@ body{padding-bottom:96px}
 .tapme{cursor:pointer}
 .pro{display:flex;align-items:center;gap:14px}.pro b{font-size:21px}
 .style{border:0;border-radius:14px;padding:10px;font:900 14px Nunito,sans-serif;color:#fff;background:linear-gradient(90deg,#ff8ac0,#9d85ff);box-shadow:0 3px 0 #7a5fe0;cursor:pointer}
+.mo-days{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin:0 -2px}.mo-days button{flex:none;border:1.5px solid #f1e2cc;background:#fffaf3;border-radius:12px;padding:6px 10px;font:900 13px Nunito,sans-serif;color:#8a6d4b}.mo-days button.mo-on{background:#ff8a1f;border-color:#ff8a1f;color:#fff}
+.mo-card{background:#fffaf3;border:1.5px solid #f1e2cc;border-radius:18px;padding:12px 14px;margin-top:10px}.mo-card h4{margin:0 0 8px;font-size:15px;font-weight:900}.mo-big{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.mo-big b{font-size:26px;font-weight:900}.mo-big span{font-size:16px;font-weight:900;color:#2f8f4e}.mo-sub{font-size:12px;font-weight:800;color:var(--mute);margin-top:2px}
+.mo-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed #f1e2cc}.mo-row:first-of-type{border-top:0}.mo-nm{flex:1;min-width:0;display:flex;flex-direction:column}.mo-nm b{font-size:14px;font-weight:900}.mo-nm small{font-size:11.5px;font-weight:800;color:var(--mute)}.mo-v{text-align:right;font-weight:900;font-size:14px;white-space:nowrap}.mo-v small{display:block;font-size:11px;color:var(--mute)}
+.mo-li{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;padding:3px 0}.mo-li em{font-style:normal;font-weight:900}.mo-who{font-size:13px;font-weight:900;margin:8px 0 2px}.mo-who:first-of-type{margin-top:0}.mo-none{font-size:12.5px;font-weight:800;color:var(--mute)}
+.mo-flow{display:flex;gap:8px;margin-top:8px}.mo-flow div{flex:1;border-radius:12px;padding:8px;background:#fff;border:1.5px solid #f1e2cc;text-align:center;font-size:12px;font-weight:800;color:var(--mute)}.mo-flow b{display:block;font-size:16px;color:#3a2a18}
+.mo-d{display:inline-block;border-radius:10px;padding:2px 8px;font-size:12px;font-weight:900;margin-top:3px}.mo-d.mo-up{background:#e3f6e8;color:#2f8f4e}.mo-d.mo-dn{background:#fde8e1;color:#c2502a}.mo-d.mo-eq{background:#f1e6d6;color:#8a6d4b}
+.mo-warn{background:#fff4e5;border-color:#ffc98a}.mo-note{font-size:12px;font-weight:800;color:var(--mute);margin-top:8px;line-height:1.35}
 .newtr{border:2px dashed #e6d3b8;background:none;border-radius:16px;padding:11px;font:900 14px Nunito,sans-serif;color:#b35a00;cursor:pointer}
 .trc{display:flex;align-items:center;gap:12px;padding:12px;cursor:pointer}.trc .tx{flex:1;min-width:0}.trc b{font-weight:900}.trc small{display:block;color:var(--mute);font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font-size:11.5px;font-weight:900;padding:4px 9px;border-radius:10px;background:#f3e9dc;color:var(--mute);white-space:nowrap}.st.my{background:#ffece4;color:#e2552b}
@@ -865,6 +872,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
     <div class="nf"><span class="left" id="left">…</span><span class="nx" id="ms"></span></div>
   </div>
   <button class="newtr" id="logbtn">🆕 Що нового</button>
+  <button class="newtr" id="monbtn" style="display:none">💰 Рух грошей · золото в грі</button>
   <button class="newtr" id="histbtn" style="display:none">🛠 Історія дій · відкат</button>
   <button class="newtr" id="charbtn" style="display:none">👥 Персонажі · сервер, гірскор, автоферма</button>
   <div class="sect"><b>🔁 Торгівля</b><small id="trn"></small></div>
@@ -907,7 +915,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1459';
+const APP_VER='07.12.1514';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1361,7 +1369,7 @@ const gcol=id=>{const L=(S.people||[]).map(p=>String(p.id)),i=L.indexOf(String(i
 function renderGoals(){const el=$('mygoals');if(!el)return;const G=(S.goals||[]).filter(g=>g.me);el.style.display=G.length?'':'none';if(!G.length)return;
  const cut=G.filter(g=>g.me==='ok').reduce((a,g)=>a+g.pct,0);
  el.innerHTML=`<div class="glh"><b>🤝 Мої цілі</b>${cut?`<small>відкладаю ${cut}% зі збору</small>`:''}</div>${G.map(g=>`<div class="gli"><div class="glt"><b>${esc(g.name)}</b><span>${Math.round(g.p*100)}%</span></div><div class="glb">${(g.by&&g.by.length?g.by:[{id:'?',v:g.sum}]).map((x,k)=>`<i style="width:${Math.max(1.5,x.v/g.total*100)}%;background:${x.id==='?'?GCOL[0]:gcol(x.id)}"></i>`).join('')}</div>${g.by&&g.by.length>0?`<div class="glg">${g.by.map((x,k)=>`<span><i style="background:${gcol(x.id)}"></i>${esc(x.name)} ${Math.round(x.v)}${g.price?' ₴':''}</span>`).join('')}</div>`:''}<small>${g.price?`${Math.round(g.sum)} / ${g.total} ₴`:`${g.sum} / ${g.total} зборів`}${g.me==='ok'?(g.pct?` · ${g.pct}%`+(g.by&&g.by.length?'':` · мій внесок ${Math.round(g.mine)} ₴`):(g.by&&g.by.length?'':` · моїх зборів ${g.myN}`)):' · тебе запросили ⏳'}${g.h?` · ще ≈ ${g.h} ${plural(g.h,['збір','збори','зборів'])}`:''}</small></div>`).join('')}<p class="gln">Змінити чи створити — у боті: меню → 🤝 Спільні цілі</p>`}
-function renderMe(){const M=S.my;if(!M)return;safe(()=>renderGoals());const mp=P(S.me.id);$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
+function renderMe(){const M=S.my;if(!M)return;safe(()=>renderGoals());const mp=P(S.me.id);$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('monbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
  $('mava').innerHTML=ava(mp.look,72);$('mtitle').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('stylebtn').onclick=styleSheet;$('mava').onclick=styleSheet;
  $('mname').innerHTML=nm(P(S.me.id));renderTrades();$('machs').textContent=`🏅 ${M.ach.got} з ${M.ach.total} досягнень · 🔥 ${S.me.streak} ${plural(S.me.streak,['день','дні','днів'])}`;
  $('trio').innerHTML=[['Сьогодні',M.today],['Тиждень',M.week],['Місяць',M.month]].map(([l,x])=>`<div><b>${fmt(Math.round(x.uah))} ₴</b><small>${l} · ${x.n} ${plural(x.n,['збір','збори','зборів'])}</small></div>`).join('');
@@ -1629,6 +1637,38 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
  sh.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{CHADD=b.dataset.add;charDraw();setTimeout(()=>{const x=$('chnew');if(x)x.focus()},50)});
  if($('chaddb'))$('chaddb').onclick=()=>{const v=$('chnew').value.trim();if(!v||CH.some(c=>c.name===v))return;CH.push({name:v,srv:CHADD,gs:0,auto:CHADD!=='wow',uid:String(S.me.id),tasks:[]});CHO=CH.length-1;CHADD='';hap('light');charDraw()};
  $('chsave').onclick=async()=>{hap('heavy');unsheet();await act('chars',{list:CH})}}
+// 💰 Рух грошей (owner): the ledger of one day + the gold that must lie apart in the game
+let MO=null;
+const MO_DEMO=()=>({days:['2026-12-07','2026-12-06','2026-12-05'],first:false,at:Date.now()-864e5,r:{day:'2026-12-07',gold:{am:17200,asia:1200},earn:276,tax:41,keep:20.5,div:20.5,land:5,unk:0,unkList:[],bank:380,rate:15,
+ safeIn:{tax:20.5,buy:20,re:4},safeOutSum:12,safeOutList:[{k:'wheel',t:'🎡 Цукерки з колеса',uah:6},{k:'sell',t:'🔐 Викуп акцій',uah:6}],
+ people:[{id:'1',name:'Сашко',owner:true,earn:136,gold:9100,tax:20,div:14,srcList:[{t:'🪱 Ділянки',uah:96},{t:'⚔️ Квести',uah:40}],useList:[]},
+  {id:'2',name:'Марія',female:true,earn:120,gold:8000,tax:16,div:5,srcList:[{t:'🌾 Грядки',uah:100},{t:'📋 Завдання',uah:20}],useList:[{icon:'💎',t:'Отримала алмазами',uah:50},{icon:'📈',t:'Вклала у фонд',uah:20},{icon:'🍬',t:'Купила смаколиків',uah:12}]},
+  {id:'3',name:'Таня',female:true,earn:20,gold:1300,tax:5,div:1.5,srcList:[{t:'🌾 Грядки',uah:20}],useList:[{icon:'💸',t:'Вивела',uah:30}]}]},
+ plan:[{k:'bank',name:'🔐 Сейф фонду',gold:25300,d:500,nw:false},{k:'2',name:'🟨 Марія',gold:8700,d:1200,nw:false},{k:'3',name:'🟦 Таня',gold:2100,d:-300,nw:false}],
+ T:{bank:{uah:380,gold:25300},people:{'2':{uah:130,gold:8700,parts:{bal:90,wal:10,goal:30}},'3':{uah:31,gold:2100,parts:{bal:31}}}}});
+async function monSheet(day){hap('light');const r=DEMO?{res:MO_DEMO()}:await call('money',day?{day}:{});if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}MO=r.res;monDraw()}
+function monDraw(){const M=MO,R=M.r,g=n=>Math.round(n).toLocaleString('uk-UA')+' 🪙',u=n=>fmt(Math.round(n*100)/100)+' ₴',dd=d=>d.slice(8)+'.'+d.slice(5,7);
+ const SI={tax:'🏦 Податок зі зборів',land:'🏡 Земля фонду',buy:'📈 Купили акції',re:'🔁 Реінвест дивідендів',adm:'⚙️ Вручну','?':'❓ Без опису'},PT={bal:'баланс',wal:'дохід з інвестицій',goal:'у цілях',pl:'внески в ділянки',cash:'призові'};
+ const ppl=R.people||[],earners=ppl.filter(p=>p.earn||p.div),sumIn=Object.values(R.safeIn||{}).reduce((a,b)=>a+b,0);
+ const c1=`<div class="mo-card"><h4>🌾 Ферма заробила</h4><div class="mo-big"><b>${g(R.gold.am+R.gold.asia)}</b><span>= ${u(R.earn)}</span></div>
+  <div class="mo-sub">${R.gold.asia?'з них Asia '+g(R.gold.asia)+' · ':''}курс 1000 🪙 = ${R.rate} ₴${R.land?' · земля фонду '+u(R.land):''}</div>
+  ${earners.length?earners.map(p=>`<div class="mo-row">${ava(P(p.id).look,30)}<div class="mo-nm"><b>${p.name}</b><small>${(p.srcList||[]).map(x=>x.t+' '+u(x.uah)).join(' · ')||'—'}</small></div><div class="mo-v">${u(p.earn)}<small>${g(p.gold)}</small></div></div>`).join(''):'<div class="mo-none">Сьогодні ще нічого не зібрали</div>'}</div>`;
+ const c2=`<div class="mo-card"><h4>🧾 Що зробили із заробітком</h4>${ppl.filter(p=>!p.owner).map(p=>`<div class="mo-who">${p.name}</div>${(p.useList||[]).length?p.useList.map(x=>`<div class="mo-li"><span>${x.icon} ${x.t}</span><em>${u(x.uah)}</em></div>`).join(''):`<div class="mo-none">Нічого не ${p.female?'витрачала':'витрачав'} — усе лишилось на балансі</div>`}`).join('')||'<div class="mo-none">Немає руху</div>'}
+  <div class="mo-note">💎 алмазами — це гривні, які стали кристалами: їхнє золото тепер твоє. Так само зі смаколиками, товарами й виведеним.</div></div>`;
+ const c3=`<div class="mo-card"><h4>🏦 Податок</h4><div class="mo-big"><b>${u(R.tax)}</b></div>
+  ${ppl.filter(p=>p.tax).map(p=>`<div class="mo-li"><span>${p.name}</span><em>${u(p.tax)}</em></div>`).join('')}
+  <div class="mo-flow"><div><b>${u(R.keep)}</b>🔐 у сейф</div><div><b>${u(R.div)}</b>💸 власникам акцій</div></div>
+  ${ppl.filter(p=>p.div).length?'<div class="mo-who">Дивіденди</div>'+ppl.filter(p=>p.div).map(p=>`<div class="mo-li"><span>${p.name}</span><em>${u(p.div)}</em></div>`).join(''):''}</div>`;
+ const c4=`<div class="mo-card"><h4>🔐 Сейф фонду</h4><div class="mo-flow"><div><b>+${u(sumIn)}</b>зайшло</div><div><b>−${u(R.safeOutSum)}</b>витратив</div><div><b>${u(R.bank)}</b>зараз</div></div>
+  ${Object.keys(R.safeIn||{}).length?'<div class="mo-who">Зайшло</div>'+Object.entries(R.safeIn).map(([k,v])=>`<div class="mo-li"><span>${SI[k]||k}</span><em>+${u(v)}</em></div>`).join(''):''}
+  ${(R.safeOutList||[]).length?'<div class="mo-who">Витратив</div>'+R.safeOutList.map(x=>`<div class="mo-li"><span>${x.t}</span><em>−${u(x.uah)}</em></div>`).join(''):'<div class="mo-none" style="margin-top:6px">Сьогодні нічого не витрачав</div>'}</div>`;
+ const T=M.T||{people:{}},c5=`<div class="mo-card"><h4>📦 Має лежати в грі · America</h4>${(M.plan||[]).map(x=>{const d=x.nw||M.first?null:x.d,pt=x.k==='bank'?'':Object.entries((T.people[x.k]||{}).parts||{}).map(([k,v])=>PT[k]+' '+u(v)).join(' · ');
+   return `<div class="mo-row"><div class="mo-nm"><b>${x.name}</b><small>${x.k==='bank'?u(T.bank.uah):pt||'0 ₴'}</small></div><div class="mo-v">${g(x.gold)}<br>${d===null?'<span class="mo-d mo-up">поклади</span>':d>0?`<span class="mo-d mo-up">доклади ${g(d)}</span>`:d<0?`<span class="mo-d mo-dn">забери ${g(-d)}</span>`:'<span class="mo-d mo-eq">без змін</span>'}</div></div>`}).join('')}
+  <div class="mo-row"><div class="mo-nm"><b>🧔 Твоє</b><small>усе інше золото</small></div></div>
+  <div class="mo-note">${M.first?'Ще не було «✅ Переклав» — показую повні суми.':'Зміни — від останнього «✅ Переклав»'+(M.at?' ('+new Date(M.at).toLocaleDateString('uk-UA')+')':'')+'.'} Щовечора бот шле це в особисті.</div></div>`;
+ const c6=R.unk?`<div class="mo-card mo-warn"><h4>⚠️ Рух без опису · ${u(R.unk)}</h4>${R.unkList.map(x=>`<div class="mo-li"><span>${x.who?x.who+' · ':''}${PT[x.acct]||x.acct} · ${x.why}</span><em>${x.uah>0?'+':'−'}${u(Math.abs(x.uah))}</em></div>`).join('')}<div class="mo-note">Гроші змінились без запису в журналі. Скинь мені — допишу.</div></div>`:'';
+ sheet(`<h3>💰 Рух грошей</h3><div class="mo-days">${(M.days.length?M.days:[R.day]).map(d=>`<button data-md="${d}" class="${d===R.day?'mo-on':''}">${dd(d)}</button>`).join('')}</div>${c6}${c1}${c2}${c3}${c4}${c5}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
+ $('sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{if(DEMO)return;monSheet(b.dataset.md)})}
 async function histSheet(){const r=DEMO?{res:[{id:3,at:Date.now()-6e5,uid:'2',who:'Марія',label:'🌾 Збір: Грядки',undone:false,sum:{'2':{uah:14,gems:1,n:1,norm:14}}},{id:2,at:Date.now()-36e5,uid:'2',who:'Марія',label:'📋 Halcyona · Maria',undone:false,sum:{'2':{gems:20.84,norm:10.42}}},{id:1,at:Date.now()-72e5,uid:'1',who:'Тато',label:'🛍 Покупка',undone:true,sum:{'1':{gems:-40}}}]}:await call('history',{});
  if(!r||!r.res){toast(r&&r.msg||'Немає зв’язку з ботом 😕','err');return}HI=r.res;histDraw()}
 function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDateString()===n.toDateString()?'':d.getDate()+'.'+String(d.getMonth()+1).padStart(2,'0')+' ')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -1638,7 +1678,7 @@ function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDat
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const e=HI.find(x=>x.id===+b.dataset.u);if(!(await confirmTG(`Відкотити «${e.label.replace(/<[^>]+>/g,'')}» (${e.who})?`)))return;hap('heavy');
   if(DEMO){e.undone=true;histDraw();return}const r=await act('undo',{id:e.id});if(r&&r.res){HI=r.res;histDraw()}})}
-$('histbtn').onclick=histSheet;$('charbtn').onclick=charSheet;
+$('histbtn').onclick=histSheet;$('monbtn').onclick=()=>monSheet();$('charbtn').onclick=charSheet;
 // ===================== 🍬 treats: real sweets for real hryvnias; a basket, paid from the UAH balance; the owner hands them out
 const IMGB=location.pathname.includes('/v2/')?'../':'';let shView='main',CART={};
 const tItem=id=>((S.treats||{}).items||[]).find(x=>x.id===id);
