@@ -899,7 +899,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='07.12.1357';
+const APP_VER='07.12.1358';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1272,7 +1272,7 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
   ${F.per?`<div class="fd-yield">💸 100 акцій приносять <b>~${fmt(+(F.per*100*30).toFixed(2))} ₴</b> на місяць</div>`:''}</div>
  <div class="card fd-c"><div class="fd-k">Твої акції</div><div class="fd-row"><b class="fd-mid">${fmt(F.mine)} акцій</b><span class="fd-pill">${pct(F.mine)}% фонду</span></div>${F.per?`<div class="fd-k">приносять ~${fmt(+(F.per*F.mine*30).toFixed(2))} ₴ на місяць</div>`:''}
   <div class="fd-k fd-gap">Ти отримуєш ${pct(F.mine)}% від усього, що фонд виплачує власникам акцій</div>
-  <div class="bars fd-bars">${F.hist.map(h=>`<i style="height:${Math.max(4,h.mine/mx*100)}%"><s>${h.mine?fmt(h.mine<10?+h.mine.toFixed(1):Math.round(h.mine)):''}</s></i>`).join('')}</div><div class="fd-k">дивіденди за 10 днів · сьогодні +${fmt(F.today.mine)} ₴</div>
+  <div class="bars fd-bars">${F.hist.map(h=>`<i style="height:${Math.max(4,h.mine/mx*100)}%"><s>${h.mine?(h.mine<10?h.mine.toLocaleString('uk-UA',{minimumFractionDigits:1,maximumFractionDigits:1}):Math.round(h.mine)):''}</s></i>`).join('')}</div><div class="fd-k">дивіденди за 10 днів · сьогодні +${fmt(F.today.mine)} ₴</div>
   ${F.wallet>0?`<div class="fd-div"><div class="fd-row"><b>Дивіденди: ${fmt(F.wallet)} ₴</b><small class="fd-k">що з ними зробити?</small></div>
    <button class="fd-best" id="fd-renow"><span class="fd-tag">вигідніше</span><b>🔁 Реінвестувати</b><span class="fd-gets"><i class="fd-ch pos">+${fmt(F.wallet)} акцій</i><i class="fd-ch gem">+${fmt(+(F.wallet*F.gemRe).toFixed(2))} 💎</i></span><small>гроші лишаються твоїми й далі заробляють</small></button>
    <div class="fd-btns"><button class="fd-alt" id="fd-take">Забрати ${fmt(F.wallet)} ₴</button><button class="fd-alt" id="fd-takeg">Забрати ${fmt(+(F.wallet*F.gemUah).toFixed(2))} 💎</button></div></div>`:''}
