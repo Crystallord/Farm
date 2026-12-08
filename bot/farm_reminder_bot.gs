@@ -529,7 +529,7 @@ function ledCheck(st) {
 const LED_USE = { gem: ['💎', 'Отримав алмазами', 'Отримала алмазами'], fund: ['📈', 'Вклав у фонд', 'Вклала у фонд'], treat: ['🍬', 'Купив смаколиків', 'Купила смаколиків'],
   goods: ['🛒', 'Купив з запасів', 'Купила з запасів'], out: ['💸', 'Вивів', 'Вивела'], goal: ['🎯', 'Відклав у ціль', 'Відклала в ціль'], plot: ['🏡', 'Вклав у ділянку', 'Вклала в ділянку'],
   give: ['🔁', 'Передав іншим', 'Передала іншим'], back: ['↩️', 'Повернулось на баланс', 'Повернулось на баланс'], other: ['❓', 'Інше', 'Інше'] };
-const LED_SAFE = { wheel: '🎡 Цукерки з колеса', sell: '🔐 Викуп акцій', race: '🏁 Призи перегонів', split: '🎁 Розділили між усіма', adm: '⚙️ Зміна вручну', '?': '❓ Без опису' };
+const LED_SAFE = { wheel: '🎡 Цукерки з колеса', sell: '🔐 Викуп нерухомості', race: '🏁 Призи перегонів', split: '🎁 Розділили між усіма', adm: '⚙️ Зміна вручну', '?': '❓ Без опису' };
 const LED_APP = { mail: '🍬 Смаколики з пошти', wheel: '🎡 Цукерки з колеса', race: '🏁 Призи перегонів' };
 const LED_SRC = { beds: '🌾 Грядки', plots: '🪱 Ділянки', quest: '⚔️ Квести', auto: '🤖 Автоферма', task: '📋 Завдання', extra: '📋 Завдання', land: '🏡 Земля фонду', pet: '🐶 Улюбленець', vacation: '🏖 Відпустка', race: '🏁 Приз', sell: '🔐 Продаж акцій', split: '🎁 Банк' };
 function ledAcc(a) { const i = a.indexOf(':'); return i < 0 ? [a, ''] : [a.slice(0, i), a.slice(i + 1)]; }
@@ -599,7 +599,7 @@ function ledDM(st, day) {
   const goldAll = R.gold.am + R.gold.asia;
   let t = '💰 ' + b('Гроші за ' + d) + '\n🌾 Ферма заробила: ' + b(fmtG(goldAll)) + ' = ' + grn(R.earn) + (R.gold.asia ? ' (з них Asia ' + fmtG(R.gold.asia) + ')' : '');
   if (R.people.length) t += '\n' + R.people.filter(function (p) { return p.earn || p.div || p.useList.length; }).map(function (p) { return '  ' + colorOf(st, p.id) + ' ' + esc(p.name) + ': ' + money(p.earn) + ' ₴' + (p.div ? ' + ' + money(p.div) + ' ₴ дивіденди' : '') + p.useList.map(function (u) { return ' · ' + u.icon + ' ' + money(u.uah); }).join(''); }).join('\n');
-  if (R.tax || R.land) t += '\n🏦 Податок ' + grn(R.tax) + (R.land ? ' + земля ' + grn(R.land) : '') + ' → сейф ' + money(R.keep) + ' ₴, власникам акцій ' + money(R.div) + ' ₴';
+  if (R.tax || R.land) t += '\n🏠 Оренда землі ' + grn(R.tax) + (R.keep ? ' → сейф ' + money(R.keep) + ' ₴,' : ' →') + ' власникам землі ' + money(R.div) + ' ₴';
   if (R.appIn || R.appOutList.length) t += '\n📱 Додаток: +' + grn(R.appIn) + ' (взяли алмазами)' + R.appOutList.map(function (x) { return ', ' + x.t + ' −' + money(x.uah) + ' ₴'; }).join('');
   if (R.gems.all) t += '\n💎 Нових алмазів: ' + Math.round(R.gems.all) + ', з них вартісних ' + Math.round(R.gems.val) + ' (' + Math.round(R.gems.val / R.gems.all * 100) + '%)';
   if (R.safeOutSum) t += '\n🔐 Сейф витратив ' + grn(R.safeOutSum) + ': ' + R.safeOutList.map(function (x) { return x.t + ' ' + money(x.uah) + ' ₴'; }).join(', ');
@@ -901,7 +901,7 @@ const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір'
 const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
   buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
   charge: '🎄 Свято', xbuy: '🎄 Свято', xchg: '🎄 Свято', snowBuy: '🎄 Свято', wheelSpin: '🎡 Колесо', wheelRe: '🎡 Колесо', wheelTake: '🎡 Колесо', adopt: '🐶 Цуценя', claim: '🏅 Нагороди', visit: '🚪 Гості', like: '🚪 Гості' };
-const GEM_ACT = { fundBuy: '📈 Бонус за акції', fundReNow: '🔁 Бонус за реінвест', fundRe: '🔁 Бонус за реінвест', fundGems: '📈 Бонус фонду', task: '📋 Завдання й квести', harvest: '🌾 Збори й маршрут', decide: '📋 Завдання й квести',
+const GEM_ACT = { fundBuy: '🏠 Бонус за вкладення', fundReNow: '🔁 Бонус за реінвест', fundRe: '🔁 Бонус за реінвест', fundGems: '🏠 Бонус за нерухомість', task: '📋 Завдання й квести', harvest: '🌾 Збори й маршрут', decide: '📋 Завдання й квести',
   claim: '🏅 Нагороди', prize: '🏆 Призи', boost: '⚡ Бусти', excl: '🎨 Стиль', look: '🎨 Стиль', wear: '🎨 Стиль', buy: '🛍 Магазин', food: '🍖 Корм', feed: '🍖 Корм', pet: '🐶 Улюбленець', tree: '🎄 Ялинка', tr: '🤝 Торгівля',
   item: '🎒 Предмети', use: '🎒 Предмети', goodsBuy: '🛒 Запаси', treats: '🍬 Смаколики', ivtake: '💼 Дохід з інвестицій', undo: '↩️ Скасування' };
 function gemLabel(action, a) { return action === 'house' ? GEM_HOUSE[(a || {}).op] || '🧸 Будиночок' : GEM_ACT[action] || ACT_LABELS[action] || action; }
@@ -1283,7 +1283,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.0156'; // set by bump.sh on every push
+const BOT_VER = '08.12.0218'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2893,7 +2893,7 @@ function persUah(st, id, uah) { const t = (st.cfg.bankPct || 0) / 100; if (!t ||
 function fundIn(st, amt, now, src, payer) { // 🏡 8.12: the rent of one harvest goes to the OTHER owners of the land, by their паї (no treasury)
   amt = money(amt); if (amt <= 0) return; const F = fundOf(st), day = dayKey(now, st.cfg), d = F.days[day] = F.days[day] || { in: 0, keep: 0, div: 0, by: {} };
   const others = Object.keys(F.lots).filter(function (id) { return id !== String(payer || ''); }), tot = others.reduce(function (a, id) { return a + fundShares(st, id); }, 0); if (!tot) return;
-  d.in = money(d.in + amt); d.div = money(d.div + amt); st.invWallet = st.invWallet || {};
+  d.in = money(d.in + amt); d.div = money(d.div + amt); st.invWallet = st.invWallet || {}; if (payer) { d.pay = d.pay || {}; d.pay[payer] = money((d.pay[payer] || 0) + amt); } // what each one paid today
   others.forEach(function (id) { const sh = fundShares(st, id), raw = amt * sh / tot, a = money(raw); if (a <= 0) return;
     F.lots[id].forEach(function (l) { l.e = Math.round(((l.e || 0) + raw * l.n / sh) * 10000) / 10000; }); // what this lot earned
     st.invWallet[id] = money((st.invWallet[id] || 0) + a); led(st, src || 'tax', 'wal:' + id, a, 'div'); d.by[id] = money((d.by[id] || 0) + a); if (st.people[id]) credit(st, { id: id }, 'invest', a, now, false); });
@@ -2905,21 +2905,21 @@ function fundMove(st, from, to, n, at) { const F = fundOf(st), L = F.lots[from] 
   F.lots[from] = L.filter(function (l) { return l.n > 0; }); if (n - left > 0) (F.lots[to] = F.lots[to] || []).push({ n: n - left, at: at }); return n - left; }
 function fundBuy(st, id, n, q) {
   n = Math.floor(+n || 0); const bal = st.balance[id] || 0;
-  if (n < 1) { q.out.push('Скільки акцій?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
-  const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('У тата стільки паїв немає'); return; }
+  if (n < 1) { q.out.push('Скільки гривень вкласти?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
+  const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('У тата стільки землі немає'); return; }
   const x = inv(st, id); st.balance[id] = money(bal - n); st.balance[own] = money((st.balance[own] || 0) + n); led(st, 'bal:' + id, 'bal:' + own, n, 'buy'); fundMove(st, own, id, n, Date.now());
-  const g = money(n * FUND_GEM_BUY); x.gems = money(x.gems + g); q.out.push('🏡 +' + n + ' паїв землі · 💎 +' + g);
-  sayK(st, 'fundbuy:' + id, '📈 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), 'купив', 'купила') + ' ' + n + ' паїв землі ферми!');
+  const g = money(n * FUND_GEM_BUY); x.gems = money(x.gems + g); q.out.push('🏠 Вкладено ' + n + ' ₴ у нерухомість · 💎 +' + g);
+  sayK(st, 'fundbuy:' + id, '🏠 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), 'вклав', 'вклала') + ' ' + n + ' ₴ у нерухомість ферми!');
 }
 function fundSell(st, id, n, q) {
   n = Math.floor(+n || 0); const F = fundOf(st), L = F.lots[id] || [], lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now();
   const free = L.filter(function (l) { return now - l.at >= lock; }).reduce(function (a, l) { return a + l.n; }, 0);
-  if (n < 1) { q.out.push('Скільки акцій?'); return; } if (n > free) { q.out.push('Продати можна ' + free + ' — решта ще працює своє коло'); return; }
+  if (n < 1) { q.out.push('Скільки гривень?'); return; } if (n > free) { q.out.push('Продати можна ' + free + ' — решта ще працює своє коло'); return; }
   const own = String(st.owner); if (id === own) return;
   let left = n; L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); l.n -= t; left -= t; });
   F.lots[id] = L.filter(function (l) { return l.n > 0; }); (F.lots[own] = F.lots[own] || []).push({ n: n, at: 0 }); // тато викуповує
   st.balance[own] = money((st.balance[own] || 0) - n); st.balance[id] = money((st.balance[id] || 0) + n); led(st, 'bal:' + own, 'bal:' + id, n, 'sell');
-  q.out.push('💰 Тато викупив ' + n + ' паїв · +' + grn(n));
+  q.out.push('💰 Тато викупив нерухомість на ' + n + ' ₴ · +' + grn(n));
 }
 // 🔁 auto-reinvest: at the evening the day's dividends buy shares (one lot a week, from Monday; the lock counts from Monday)
 // and the player gets FUND_GEM_RE 💎 for every UAH (to take from the dividend card)
@@ -2947,7 +2947,7 @@ function fundView(st, id, now) {
   return { total: tot, mine: fundShares(st, id), land: F.land, bank: money(st.bank), fee: st.cfg.bankPct, keep: st.cfg.fundKeep, lockDays: st.cfg.fundLock || 30, per: Math.round(per * 100000) / 100000,
     re: !!(F.re || {})[id], last: (F.last || {})[id] || null, gw: money((F.gw || {})[id] || 0), gemBuy: FUND_GEM_BUY, gemRe: FUND_GEM_RE, gemUah: st.cfg.gemPerUah || 1, owner: String(id) === String(st.owner), live: !!st.cfg.fundLive, beta: SANDBOX,
     lots: (F.lots[id] || []).map(function (l) { const left = Math.max(0, l.at + lock - now); return { n: l.n, at: l.at, left: left, days: Math.ceil(left / 86400000), e: money(l.e || 0), re: !!l.re }; }).sort(function (a, b) { return a.left - b.left; }),
-    today: { in: money(d.in), keep: money(d.keep), div: money(d.div), mine: money(d.by[id] || 0) }, hist: hist, wallet: money((st.invWallet || {})[id] || 0),
+    today: { in: money(d.in), keep: money(d.keep), div: money(d.div), mine: money(d.by[id] || 0), paid: money((d.pay || {})[id] || 0) }, hist: hist, wallet: money((st.invWallet || {})[id] || 0),
     holders: Object.keys(F.lots).map(function (u) { return { id: u, name: nameOf(st, u), n: fundShares(st, u) }; }).filter(function (h) { return h.n > 0; }).sort(function (a, b) { return b.n - a.n; }) };
 }
 function investNorm(st, kind, now) {
@@ -4670,8 +4670,8 @@ function appApi(e) {
       else if (body.action === 'pledge') pledge(st, user, String(a.oid), String(a.amt), q);
       else if (body.action === 'fundBuy') { if (FUND_ON(st)) fundBuy(st, id, a.n, q); }
       else if (body.action === 'fundSell') { if (FUND_ON(st)) fundSell(st, id, a.n, q); }
-      else if (body.action === 'fundRe') { if (FUND_ON(st)) { const F = fundOf(st); F.re = F.re || {}; F.re[id] = !F.re[id]; q.out.push(F.re[id] ? '🔁 Дивіденди щовечора купуватимуть акції · 💎 ×' + FUND_GEM_RE : 'Автореінвест вимкнено'); } }
-      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? '🔁 +' + w + ' акцій · 💎 +' + g : 'Поки нічого реінвестувати'); } }
+      else if (body.action === 'fundRe') { if (FUND_ON(st)) { const F = fundOf(st); F.re = F.re || {}; F.re[id] = !F.re[id]; q.out.push(F.re[id] ? '🔁 Оренда щовечора реінвестуватиметься в нерухомість · 💎 ×' + FUND_GEM_RE : 'Автореінвест вимкнено'); } }
+      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? '🔁 +' + w + ' ₴ нерухомості · 💎 +' + g : 'Поки нічого реінвестувати'); } }
       else if (body.action === 'fundGems') { if (FUND_ON(st)) { const F = fundOf(st), g = money((F.gw || {})[id] || 0); if (g > 0) { F.gw[id] = 0; const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g); } } }
       else if (body.action === 'fundCfg') { if (String(id) === String(st.owner)) { const k = String(a.k), v = Math.round(+a.v);
           if (k === 'fee') st.cfg.bankPct = Math.max(0, Math.min(40, v)); if (k === 'keep') st.cfg.fundKeep = Math.max(0, Math.min(100, v)); if (k === 'live' && !SANDBOX) st.cfg.fundLive = !!a.v; q.out.push('✅ Збережено'); } }
@@ -5519,7 +5519,7 @@ function appLooks(st, id) {
     return { key: x[0], price: x[1], label: k === 'ti' && p.female === false && x[3] ? x[3] : x[2] || '', own: own, winter: win }; }).filter(function (x) { return !x.winter || w || x.own; }); return o; }, {});
 }
 // 🔁 trades for the app: the same deals as in the bot (st.trades)
-function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key === 'fund' ? 'акцій' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
+function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key === 'fund' ? '₴ нерухомості' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
 function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈' }[key] || (it ? it.icon : '🏡'); }
 function trItem(st, key, n) { const pl = trPlot(st, key); return { key: key, n: n, icon: trIcon(st, key), label: trName(st, key).replace(/^\S+\s/, ''), unit: trUnit(key), pct: pl ? money(n / pl.price * 100) : null,
   worth: pl ? money(n) : null, month: pl ? Math.round(n / pl.price * offerDaily(st, pl) * 30) : null }; }
@@ -5798,7 +5798,7 @@ function trLabel(st, key, n) { // one line of a deal
   const p = trPlot(st, key);
   if (key === 'uah' || key === 'cash') return trName(st, key) + ': ' + b(money(n) + ' грн');
   if (key === 'gem') return GEM + ' ' + b(n) + ' ' + plural(n, ['кристал', 'кристали', 'кристалів']);
-  if (key === 'fund') return '📈 ' + b(n) + ' ' + plural(n, ['акція', 'акції', 'акцій']) + ' фонду';
+  if (key === 'fund') return '🏠 ' + b(n + ' ₴') + ' нерухомості';
   if (p) return '🏡 ' + b(pct1(n / p.price)) + ' «' + esc(p.name) + '» (' + money(n) + ' грн, ≈ +' + mon(offerDaily(st, p) * n / p.price) + ' грн/міс)';
   return trName(st, key) + ' × ' + b(n);
 }
@@ -6328,7 +6328,7 @@ function onMessage(msg) {
       say(msg.chat.id, (m && !id ? 'Не знаю «' + esc(m[1]) + '». ' : '') + '💎 Кристали: ' + Object.keys(st.people).map(function (k) { return esc(st.people[k].name) + ' ' + b(inv(st, k).gems); }).join(', ') + '\nЗмінити: /gems Сашко 45'); return;
     }
     if (cmd === 'goal') { say(msg.chat.id, '🤝 Цілі тепер у меню сімейного чату: «🤝 Спільні цілі» → «➕ Нова ціль». Їх може створювати кожен.'); return; }
-    if (cmd === 'newplot') { say(msg.chat.id, '🏦 Тепер є лише Фонд Ферми: нову землю просто додай у ⚙️ налаштуваннях ферми.'); return; }
+    if (cmd === 'newplot') { say(msg.chat.id, '🏠 Нову землю просто додай у ⚙️ налаштуваннях ферми — вона стане твоєю нерухомістю.'); return; }
     if (cmd === 'newplot_old') { // (removed 8.12)
       const m = arg.match(/^(8|16|24|28)\s+(\d+(?:[.,]\d+)?\s*(?:k|к)?g?)\s+(.{1,30})$/i), gold = m ? parseGold(m[2]) : 0;
       if (!m || !gold) { say(msg.chat.id, 'Напишіть так: /newplot 16 36000 Сонячна\n(тип 8, 16, 24 або 28 · ціна в золоті, можна 36k · назва як у грі)'); return; }
