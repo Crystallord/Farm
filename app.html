@@ -925,7 +925,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='08.12.0249';
+const APP_VER='08.12.1235';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1448,10 +1448,11 @@ const clH=t=>{let h=5381;for(const c of t)h=(h*33+c.charCodeAt(0))>>>0;return h.
 function clSeen(){try{return new Set(JSON.parse(ls('clseen2')||'[]'))}catch(e){return new Set()}}
 async function logShow(auto){let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){if(!auto)toast('Не вдалося завантажити','err');return}if(!L.length)return;
  const N=x=>x.new||x.g||(x.i?[{t:'',i:x.i}]:[]);
- const all=[];L.forEach(x=>{(x.hl||[]).forEach(h=>all.push(x.d+'|h|'+h.t));N(x).forEach(g=>g.i.forEach(t=>all.push(x.d+'|'+t)));(x.chg||[]).forEach(t=>all.push(x.d+'|c|'+t));(x.fix||[]).forEach(t=>all.push(x.d+'|f|'+t))});
+ const mine=h=>!h.for||String(h.for)===String(S.me.id); // a card just for one person
+ const all=[];L.forEach(x=>{(x.hl||[]).filter(mine).forEach(h=>all.push(x.d+'|h|'+h.t));N(x).forEach(g=>g.i.forEach(t=>all.push(x.d+'|'+t)));(x.chg||[]).forEach(t=>all.push(x.d+'|c|'+t));(x.fix||[]).forEach(t=>all.push(x.d+'|f|'+t))});
  const seen=clSeen();
  const nw=k=>!auto||!seen.has(clH(k));
- const view=L.map(x=>({d:x.d,hl:(x.hl||[]).filter(h=>nw(x.d+'|h|'+h.t)),new:N(x).map(g=>({t:g.t,i:g.i.filter(t=>nw(x.d+'|'+t))})).filter(g=>g.i.length),chg:(x.chg||[]).filter(t=>nw(x.d+'|c|'+t)),fix:(x.fix||[]).filter(t=>nw(x.d+'|f|'+t))})).filter(x=>x.hl.length||x.new.length||x.chg.length||x.fix.length);
+ const view=L.map(x=>({d:x.d,hl:(x.hl||[]).filter(h=>mine(h)&&nw(x.d+'|h|'+h.t)),new:N(x).map(g=>({t:g.t,i:g.i.filter(t=>nw(x.d+'|'+t))})).filter(g=>g.i.length),chg:(x.chg||[]).filter(t=>nw(x.d+'|c|'+t)),fix:(x.fix||[]).filter(t=>nw(x.d+'|f|'+t))})).filter(x=>x.hl.length||x.new.length||x.chg.length||x.fix.length);
  if(auto&&(!view.length||$('shade').classList.contains('on')))return auto&&!view.length?raceMorning():undefined;
  const fd=d=>{const t=new Date(d+'T12:00');return t.toLocaleDateString('uk-UA',{day:'numeric',month:'long'})};
  const ul=a=>`<ul>${a.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
