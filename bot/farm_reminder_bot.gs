@@ -505,7 +505,7 @@ function ledAccts(st) {
   Object.keys(st.inv || {}).forEach(function (id) { put('cash:' + id, (st.inv[id] || {}).cash); });
   (st.goals2 || []).forEach(function (g) { if (g.price) Object.keys(g.parts || {}).forEach(function (id) { put('goal:' + id, (g.parts[id] || {}).uah); }); });
   (st.offers || []).forEach(function (o) { Object.keys(o.pledges || {}).forEach(function (id) { put('pl:' + id, o.pledges[id]); }); });
-  put('bank', st.bank); put('app', st.appBank);
+  put('bank', st.bank); put('app', st.appBank); put('save', st.landSave);
   return A;
 }
 function ledCheck(st) {
@@ -581,13 +581,14 @@ function ledReport(st, day) {
 function ledTargets(st) {
   const A = ledAccts(st), c = st.cfg, gold = function (u) { return Math.round(u * 1000 / c.uahPer1000 / 100) * 100; }, own = String(st.owner), P = {};
   Object.keys(A).forEach(function (k) { const a = ledAcc(k); if (!a[1] || a[1] === own || !st.people[a[1]]) return; const p = P[a[1]] = P[a[1]] || { uah: 0, parts: {} }; p.uah = money(p.uah + A[k]); p.parts[a[0]] = A[k]; });
-  const T = { bank: { uah: money(A.bank || 0), gold: gold(A.bank || 0) }, app: { uah: money(A.app || 0), gold: gold(Math.max(0, A.app || 0)) }, people: {} };
+  const T = { bank: { uah: money(A.bank || 0), gold: gold(A.bank || 0) }, save: { uah: money(A.save || 0), gold: gold(A.save || 0) }, app: { uah: money(A.app || 0), gold: gold(Math.max(0, A.app || 0)) }, people: {} };
   Object.keys(P).forEach(function (id) { T.people[id] = { uah: P[id].uah, gold: gold(Math.max(0, P[id].uah)), parts: P[id].parts }; });
   return T;
 }
 function ledPlanRows(st) { // [key, name, now gold, delta vs the last confirmed]
   const T = ledTargets(st), plan = (ledOf(st).plan || {}), rows = [['bank', '🔐 Сейф фонду', T.bank.gold, T.bank.gold - (plan.bank || 0), !('bank' in plan)], ['app', '📱 Додаток (платить за призи)', T.app.gold, T.app.gold - (plan.app || 0), !('app' in plan)]];
   if (!T.bank.gold && !plan.bank) rows.shift(); // 8.12: no treasury any more
+  if (T.save.gold || plan.save) rows.push(['save', '🏠 На нову ділянку', T.save.gold, T.save.gold - (plan.save || 0), !('save' in plan)]);
   Object.keys(st.people).filter(function (id) { return id !== String(st.owner); }).forEach(function (id) { const g = (T.people[id] || { gold: 0 }).gold;
     if (g || plan[id]) rows.push([id, colorOf(st, id) + ' ' + nameOf(st, id), g, g - (plan[id] || 0), !(id in plan)]); });
   return { rows: rows, T: T, first: !ledOf(st).plan, at: (ledOf(st).plan || {})._at || 0 };
@@ -901,7 +902,7 @@ const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір'
 const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
   buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
   charge: '🎄 Свято', xbuy: '🎄 Свято', xchg: '🎄 Свято', snowBuy: '🎄 Свято', wheelSpin: '🎡 Колесо', wheelRe: '🎡 Колесо', wheelTake: '🎡 Колесо', adopt: '🐶 Цуценя', claim: '🏅 Нагороди', visit: '🚪 Гості', like: '🚪 Гості' };
-const GEM_ACT = { fundBuy: '🏠 Бонус за вкладення', fundReNow: '🔁 Бонус за реінвест', fundRe: '🔁 Бонус за реінвест', fundGems: '🏠 Бонус за нерухомість', task: '📋 Завдання й квести', harvest: '🌾 Збори й маршрут', decide: '📋 Завдання й квести',
+const GEM_ACT = { fundBuy: '🏠 Бонус за вкладення', fundSave: '🏠 Бонус за вкладення', fundReNow: '🔁 Бонус за реінвест', fundRe: '🔁 Бонус за реінвест', fundGems: '🏠 Бонус за нерухомість', task: '📋 Завдання й квести', harvest: '🌾 Збори й маршрут', decide: '📋 Завдання й квести',
   claim: '🏅 Нагороди', prize: '🏆 Призи', boost: '⚡ Бусти', excl: '🎨 Стиль', look: '🎨 Стиль', wear: '🎨 Стиль', buy: '🛍 Магазин', food: '🍖 Корм', feed: '🍖 Корм', pet: '🐶 Улюбленець', tree: '🎄 Ялинка', tr: '🤝 Торгівля',
   item: '🎒 Предмети', use: '🎒 Предмети', goodsBuy: '🛒 Запаси', treats: '🍬 Смаколики', ivtake: '💼 Дохід з інвестицій', undo: '↩️ Скасування' };
 function gemLabel(action, a) { return action === 'house' ? GEM_HOUSE[(a || {}).op] || '🧸 Будиночок' : GEM_ACT[action] || ACT_LABELS[action] || action; }
@@ -1283,7 +1284,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.0241'; // set by bump.sh on every push
+const BOT_VER = '08.12.0249'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2893,17 +2894,26 @@ function fundShares(st, id) { return ((fundOf(st).lots[id]) || []).reduce(functi
 function fundTotal(st) { const L = fundOf(st).lots; return Object.keys(L).reduce(function (a, id) { return a + fundShares(st, id); }, 0); }
 function landOwn(st, id) { if (!FUND_ON(st)) return 0; const t = fundTotal(st); return t ? Math.min(1, fundShares(st, id) / t) : 0; } // 🏡 the part of the land that is mine
 function persUah(st, id, uah) { const t = (st.cfg.bankPct || 0) / 100; if (!t || t >= 1) return uah; return money(uah * (1 - t * (1 - landOwn(st, id))) / (1 - t)); } // a harvest's pay for this person (rent only for others' land)
+function landGold(st, uah) { return Math.round(uah * 1000 / st.cfg.uahPer1000 / 100) * 100; }
+function fundSave(st, id, n, q) { // 🏠 the owner puts money aside for a new plot: +FUND_GEM_BUY 💎 per ₴; it can only be spent on plots
+  const own = String(st.owner); if (String(id) !== own) return; n = Math.floor(+n || 0); const bal = st.balance[own] || 0;
+  if (n < 1) { q.out.push('Скільки гривень відкласти?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
+  st.balance[own] = money(bal - n); st.landSave = money((st.landSave || 0) + n); led(st, 'bal:' + own, 'save', n, 'buy');
+  const g = money(n * FUND_GEM_BUY), x = inv(st, own); x.gems = money(x.gems + g);
+  q.out.push('🏠 +' + n + ' ₴ на нову ділянку = +' + fmtG(landGold(st, n)) + ' відклади · 💎 +' + g);
+}
 function fundPlot(st, id, a, q) { // 🏠 the owner bought a new plot in the game: its gold → land → his нерухомість; paid from his balance as far as it goes
   const own = String(st.owner); if (String(id) !== own) return; const F = fundOf(st), c = st.cfg;
   if (a.del) { const B = (F.buys || []).filter(function (x) { return x.id === a.del; })[0]; if (!B) return; if (fundShares(st, own) < B.uah) { q.out.push('Цю землю вже хтось купив — прибрати не можна'); return; }
     const O = F.lots[own], k = O.findIndex(function (l) { return l.buy === B.id && l.n >= B.uah; }); if (k >= 0) { O[k].n = money(O[k].n - B.uah); if (O[k].n <= 0) O.splice(k, 1); } else { fundMove(st, own, '__', B.uah, 0); delete F.lots.__; } c['plots' + B.size] = Math.max(0, (c['plots' + B.size] || 0) - 1); F.adj = money((F.adj || 0) - B.adj); F.buys = F.buys.filter(function (x) { return x !== B; }); F.land = fundLand(st);
-    if (B.paid) { st.balance[own] = money((st.balance[own] || 0) + B.paid); led(st, 'dad', 'bal:' + own, B.paid, 'plot'); } q.out.push('🗑 Ділянку ' + B.size + '×' + B.size + ' прибрано'); return; }
+    if (B.paid) { if (B.save) { st.landSave = money((st.landSave || 0) + B.paid); led(st, 'dad', 'save', B.paid, 'plot'); } else { st.balance[own] = money((st.balance[own] || 0) + B.paid); led(st, 'dad', 'bal:' + own, B.paid, 'plot'); } } q.out.push('🗑 Ділянку ' + B.size + '×' + B.size + ' прибрано' + (B.save ? ' · ' + B.paid + ' ₴ повернуто на рахунок ділянки' : '')); return; }
   const size = +a.size, gold = Math.round(+a.gold); if ([8, 16, 24, 28].indexOf(size) < 0 || !(gold > 0) || gold > 10000000) { q.out.push('Вкажи розмір і ціну в золоті'); return; }
-  const uah = money(gold * c.uahPer1000 / 1000), was = fundLandValue(c); c['plots' + size] = (c['plots' + size] || 0) + 1; const adj = money(uah - (fundLandValue(c) - was));
-  const paid = money(Math.max(0, Math.min(uah, st.balance[own] || 0))); if (paid) { st.balance[own] = money(st.balance[own] - paid); led(st, 'bal:' + own, 'dad', paid, 'plot'); }
-  const bid = 'b' + Date.now().toString(36); F.buys = (F.buys || []).concat([{ id: bid, size: size, gold: gold, uah: uah, adj: adj, paid: paid, at: Date.now() }]); F.adj = money((F.adj || 0) + adj);
+  const uah = money(gold * c.uahPer1000 / 1000), sv = money(st.landSave || 0); if (sv < uah) { q.out.push('На рахунку ділянки ' + fmtG(landGold(st, sv)) + ' (' + grn(sv) + '), бракує ' + fmtG(landGold(st, uah - sv)) + ' (' + grn(money(uah - sv)) + ')'); return; }
+  const was = fundLandValue(c); c['plots' + size] = (c['plots' + size] || 0) + 1; const adj = money(uah - (fundLandValue(c) - was));
+  const paid = uah; st.landSave = money(sv - uah); led(st, 'save', 'dad', paid, 'plot');
+  const bid = 'b' + Date.now().toString(36); F.buys = (F.buys || []).concat([{ id: bid, size: size, gold: gold, uah: uah, adj: adj, paid: paid, save: 1, at: Date.now() }]); F.adj = money((F.adj || 0) + adj);
   (F.lots[own] = F.lots[own] || []).push({ n: uah, at: Date.now(), plot: size, gold: gold, buy: bid }); F.land = fundLand(st);
-  q.out.push('🏠 Ділянка ' + size + '×' + size + ' · +' + uah + ' ₴ нерухомості' + (paid ? ' · −' + paid + ' ₴ з балансу' : ''));
+  q.out.push('🏠 Ділянка ' + size + '×' + size + ' · +' + uah + ' ₴ нерухомості · з рахунку ділянки −' + fmtG(gold));
 }
 function fundIn(st, amt, now, src, payer) { // 🏡 8.12: the rent of one harvest goes to the OTHER owners of the land, by their паї (no treasury)
   amt = money(amt); if (amt <= 0) return; const F = fundOf(st), day = dayKey(now, st.cfg), d = F.days[day] = F.days[day] || { in: 0, keep: 0, div: 0, by: {} };
@@ -2941,7 +2951,9 @@ function fundSell(st, id, n, q) {
 function fundMonday(now, c) { const d = new Date(dayKey(now, c) + 'T00:00:00'), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d; }
 function fundReinto(st, id, amt, now) { // amt UAH of dividends → shares in this week's lot (from Monday) + FUND_GEM_RE 💎 at once
   const F = fundOf(st), mon = fundMonday(now, st.cfg), wk = dayKey(mon.getTime(), st.cfg); amt = money(Math.min(amt, (st.invWallet || {})[id] || 0)); if (amt <= 0) return 0;
-  const own = String(st.owner); if (id === own) return 0; amt = Math.min(amt, fundShares(st, own)); if (amt <= 0) return 0;
+  const own = String(st.owner); if (id === own) { st.invWallet[id] = money(st.invWallet[id] - amt); st.landSave = money((st.landSave || 0) + amt); led(st, 'wal:' + id, 'save', amt, 're'); // the owner's rent → savings for a new plot
+    const g0 = money(amt * FUND_GEM_RE), x0 = inv(st, id); x0.gems = money(x0.gems + g0); F.last = F.last || {}; F.last[id] = { day: dayKey(now, st.cfg), amt: amt, g: g0 }; return g0; }
+  amt = Math.min(amt, fundShares(st, own)); if (amt <= 0) return 0;
   st.invWallet[id] = money(st.invWallet[id] - amt); st.balance[own] = money((st.balance[own] || 0) + amt); led(st, 'wal:' + id, 'bal:' + own, amt, 're');
   fundMove(st, own, '__', amt, 0); delete F.lots.__; // the owner's паї go to this week's lot
   const L = F.lots[id] = F.lots[id] || []; let lot = L.filter(function (l) { return l.wk === wk; })[0];
@@ -2963,7 +2975,7 @@ function fundView(st, id, now) {
     re: !!(F.re || {})[id], last: (F.last || {})[id] || null, gw: money((F.gw || {})[id] || 0), gemBuy: FUND_GEM_BUY, gemRe: FUND_GEM_RE, gemUah: st.cfg.gemPerUah || 1, owner: String(id) === String(st.owner), live: !!st.cfg.fundLive, beta: SANDBOX,
     lots: (F.lots[id] || []).map(function (l) { const own = String(id) === String(st.owner), left = own ? 0 : Math.max(0, l.at + lock - now); return { n: l.n, at: l.at, left: left, days: Math.ceil(left / 86400000), e: money(l.e || 0), re: !!l.re, plot: l.plot || 0, gold: l.gold || 0, buy: l.buy || '' }; }).sort(function (a, b) { return a.left - b.left; }),
     today: { in: money(d.in), keep: money(d.keep), div: money(d.div), mine: money(d.by[id] || 0), paid: money((d.pay || {})[id] || 0) }, hist: hist, wallet: money((st.invWallet || {})[id] || 0),
-    rate: st.cfg.uahPer1000, plotGold: FUND_GOLD,
+    rate: st.cfg.uahPer1000, plotGold: FUND_GOLD, save: String(id) === String(st.owner) ? money(st.landSave || 0) : 0, saveGold: String(id) === String(st.owner) ? landGold(st, st.landSave || 0) : 0,
     holders: Object.keys(F.lots).map(function (u) { return { id: u, name: nameOf(st, u), n: fundShares(st, u) }; }).filter(function (h) { return h.n > 0; }).sort(function (a, b) { return b.n - a.n; }) };
 }
 function investNorm(st, kind, now) {
@@ -4685,10 +4697,11 @@ function appApi(e) {
       else if (body.action === 'claim') appClaim(st, id, String(a.key || 'all'), q);
       else if (body.action === 'pledge') pledge(st, user, String(a.oid), String(a.amt), q);
       else if (body.action === 'fundBuy') { if (FUND_ON(st)) fundBuy(st, id, a.n, q); }
+      else if (body.action === 'fundSave') { if (FUND_ON(st)) fundSave(st, id, a.n, q); }
       else if (body.action === 'fundPlot') { if (FUND_ON(st)) fundPlot(st, id, a, q); }
       else if (body.action === 'fundSell') { if (FUND_ON(st)) fundSell(st, id, a.n, q); }
       else if (body.action === 'fundRe') { if (FUND_ON(st)) { const F = fundOf(st); F.re = F.re || {}; F.re[id] = !F.re[id]; q.out.push(F.re[id] ? '🔁 Оренда щовечора реінвестуватиметься в нерухомість · 💎 ×' + FUND_GEM_RE : 'Автореінвест вимкнено'); } }
-      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? '🔁 +' + w + ' ₴ нерухомості · 💎 +' + g : 'Поки нічого реінвестувати'); } }
+      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? (String(id) === String(st.owner) ? '🔁 +' + w + ' ₴ на нову ділянку = +' + fmtG(landGold(st, w)) + ' відклади' : '🔁 +' + w + ' ₴ нерухомості') + ' · 💎 +' + g : 'Поки нічого реінвестувати'); } }
       else if (body.action === 'fundGems') { if (FUND_ON(st)) { const F = fundOf(st), g = money((F.gw || {})[id] || 0); if (g > 0) { F.gw[id] = 0; const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g); } } }
       else if (body.action === 'fundCfg') { if (String(id) === String(st.owner)) { const k = String(a.k), v = Math.round(+a.v);
           if (k === 'fee') st.cfg.bankPct = Math.max(0, Math.min(40, v)); if (k === 'keep') st.cfg.fundKeep = Math.max(0, Math.min(100, v)); if (k === 'live' && !SANDBOX) st.cfg.fundLive = !!a.v; q.out.push('✅ Збережено'); } }
