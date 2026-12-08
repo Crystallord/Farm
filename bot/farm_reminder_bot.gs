@@ -1283,7 +1283,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.0218'; // set by bump.sh on every push
+const BOT_VER = '08.12.0221'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2906,7 +2906,7 @@ function fundMove(st, from, to, n, at) { const F = fundOf(st), L = F.lots[from] 
 function fundBuy(st, id, n, q) {
   n = Math.floor(+n || 0); const bal = st.balance[id] || 0;
   if (n < 1) { q.out.push('Скільки гривень вкласти?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
-  const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('У тата стільки землі немає'); return; }
+  const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('Стільки землі зараз немає'); return; }
   const x = inv(st, id); st.balance[id] = money(bal - n); st.balance[own] = money((st.balance[own] || 0) + n); led(st, 'bal:' + id, 'bal:' + own, n, 'buy'); fundMove(st, own, id, n, Date.now());
   const g = money(n * FUND_GEM_BUY); x.gems = money(x.gems + g); q.out.push('🏠 Вкладено ' + n + ' ₴ у нерухомість · 💎 +' + g);
   sayK(st, 'fundbuy:' + id, '🏠 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), 'вклав', 'вклала') + ' ' + n + ' ₴ у нерухомість ферми!');
@@ -2919,7 +2919,7 @@ function fundSell(st, id, n, q) {
   let left = n; L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); l.n -= t; left -= t; });
   F.lots[id] = L.filter(function (l) { return l.n > 0; }); (F.lots[own] = F.lots[own] || []).push({ n: n, at: 0 }); // тато викуповує
   st.balance[own] = money((st.balance[own] || 0) - n); st.balance[id] = money((st.balance[id] || 0) + n); led(st, 'bal:' + own, 'bal:' + id, n, 'sell');
-  q.out.push('💰 Тато викупив нерухомість на ' + n + ' ₴ · +' + grn(n));
+  q.out.push('💰 Продано нерухомість на ' + n + ' ₴ · +' + grn(n));
 }
 // 🔁 auto-reinvest: at the evening the day's dividends buy shares (one lot a week, from Monday; the lock counts from Monday)
 // and the player gets FUND_GEM_RE 💎 for every UAH (to take from the dividend card)

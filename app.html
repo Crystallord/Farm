@@ -923,7 +923,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='08.12.0218';
+const APP_VER='08.12.0221';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1336,8 +1336,8 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
   ${F.lots.length?F.lots.map(l=>`<div class="fd-lot${l.left?'':' ok'}"><span>${l.re?'🔁':'📄'}</span><div><b>${fmt(l.n)} ₴</b><small>${l.re?'реінвест з '+D(l.at):l.at?'вкладено '+D(l.at):'земля з самого початку'}</small>
    ${l.left?`<div class="fd-prog"><i style="width:${Math.round((1-l.days/F.lockDays)*100)}%"></i></div>`:''}<span class="fd-earn">💰 Заробили ${fmt(l.e)} ₴</span></div><em>${l.left?`🔒 працює<br>ще ${l.days} ${plural(l.days,['день','дні','днів'])}`:'✅ можна<br>продати'}</em></div>`).join(''):'<div class="fd-k fd-gap">Ще немає — вклади перші гривні</div>'}
   ${F.mine?`<div class="fd-close">💰 Усього ${nb(fmt(Math.round(F.mine))+' ₴')} — закриємо ферму, отримаєш стільки</div>`:''}
-  <div class="fd-btns"><button class="do" id="fd-buy">🏠 Вкласти в нерухомість</button><button class="fd-sell" id="fd-sell">💰 Продати татові</button></div>
-  <div class="fd-k fd-gap" style="text-align:center">За кожну гривню, яку ти вкладеш, — 💎&nbsp;${fmt(F.gemBuy)}. Через ${F.lockDays} днів зможеш продати татові</div></div>
+  <div class="fd-btns"><button class="do" id="fd-buy">🏠 Вкласти в нерухомість</button><button class="fd-sell" id="fd-sell">💰 Продати</button></div>
+  <div class="fd-k fd-gap" style="text-align:center">За кожну гривню, яку ти вкладеш, — 💎&nbsp;${fmt(F.gemBuy)}. Через ${F.lockDays} днів зможеш продати</div></div>
  <div class="card fd-c"><b>👥 Власники землі</b><div class="fd-split fd-gap">${F.holders.map((h,i)=>`<i style="flex:${h.n};background:${COL[i%5]}"></i>`).join('')}</div>
   <div class="fd-leg">${F.holders.map((h,i)=>`<span><b class="fd-dot" style="background:${COL[i%5]}"></b>${esc(h.name)} · ${fmt(Math.round(h.n))}&nbsp;₴ · ${pct(h.n)}%</span>`).join('')}</div></div>`;
  if($('fd-take'))$('fd-take').onclick=()=>ivtake('uah');if($('fd-takeg'))$('fd-takeg').onclick=()=>ivtake('gem');
@@ -1349,7 +1349,7 @@ function renderFund(){const F=S.fund,root=$('fd-root');if(!root)return;const old
  $('fd-buy').onclick=()=>fundSheet('buy');$('fd-sell').onclick=()=>fundSheet('sell')}
 function fundSheet(k){const F=S.fund,buy=k==='buy',max=buy?Math.floor(S.me.balance||0):Math.floor(F.lots.filter(l=>!l.left).reduce((a,l)=>a+l.n,0));
  if(max<1){toast(buy?'На балансі немає гривень':'Поки нічого продати');return}
- sheet(`<h3 style="text-align:center">${buy?'🏠 Вкласти в нерухомість':'💰 Продати татові'}</h3><p class="cdp" style="text-align:center">${buy?`Скільки вкласти? Через ${F.lockDays} днів зможеш продати татові`:`Тато викупить за стільки ж гривень`}</p>
+ sheet(`<h3 style="text-align:center">${buy?'🏠 Вкласти в нерухомість':'💰 Продати'}</h3><p class="cdp" style="text-align:center">${buy?`Скільки вкласти? Через ${F.lockDays} днів зможеш продати`:`Отримаєш стільки ж гривень`}</p>
   <div class="fd-big fd-n" id="fd-nv"></div><div class="fd-rw"><button class="fd-pm" data-pm="-1">−</button><input type="range" id="fd-n" min="1" max="${max}" step="1" value="${Math.max(1,Math.min(buy?Math.round(max/4):max,max))}" class="fd-range"><button class="fd-pm" data-pm="1">+</button></div>
   <div class="fd-row fd-k"><span>1</span><span>${fmt(max)}</span></div>
   <div class="fd-chips" id="fd-sum"></div><button class="do" id="fd-go" style="width:100%">${buy?'Вкласти':'Продати'}</button><button class="ghostb" onclick="unsheet()">Скасувати</button>`);
