@@ -319,7 +319,7 @@ body{padding-bottom:96px}
 .sheet .big{width:100%;margin-top:10px}.sheet .ghostb{width:100%;margin-top:10px;border:0;background:none;font:900 14px Nunito,sans-serif;color:var(--mute);padding:8px;cursor:pointer}
 
 /* avatars */
-.ava{--s:40px;position:relative;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.ava{--s:40px;position:relative;isolation:isolate;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
 .ava::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bgc,#f6e3c6);z-index:1}
 .ava i{font-style:normal;font-size:calc(var(--s)*.56);line-height:1;position:relative;z-index:2}
 .ava::after{content:"";position:absolute;inset:calc(var(--s)*-.09);border-radius:50%;z-index:0;background:var(--frc,transparent)}
@@ -363,7 +363,7 @@ body{padding-bottom:96px}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}.pick button{border:0;background:#fff;border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font:900 13px Nunito,sans-serif;cursor:pointer}
 .stabs{display:flex;gap:6px;margin:10px 0}.stabs button{flex:1;border:0;border-radius:12px;padding:8px 4px;font:900 13px Nunito,sans-serif;background:#f3e9dc;color:var(--mute);cursor:pointer}.stabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .sgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:46vh;overflow:auto;padding:4px}
-.sgrid button{border:0;background:#fff;border-radius:16px;padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:5px;font:900 11.5px Nunito,sans-serif;color:var(--ink);cursor:pointer;position:relative}
+.sgrid button{border:0;background:#fff;border-radius:16px;padding:16px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:14px;font:900 11.5px Nunito,sans-serif;color:var(--ink);cursor:pointer;position:relative}
 .sgrid button.on{box-shadow:0 0 0 3px #9d85ff}.sgrid .pr{color:#5b3fd6}.sgrid .ok{color:#1d8a45}.sgrid .lk{opacity:.55}
 .sgrid.ti{grid-template-columns:1fr 1fr}
 .prev{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:4px}
@@ -794,6 +794,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .bg-snow{--bgc:linear-gradient(135deg,#ffffff,#d9ecff)}.bg-xmas{--bgc:linear-gradient(135deg,#e23b3b,#1f8a4c)}.bg-aurora{--bgc:linear-gradient(160deg,#0b2a4a,#1fd8a0 55%,#8a5cff)}
 .fr-frost{--frc:conic-gradient(#e8f6ff,#9fd8ff,#ffffff,#bfe6ff,#e8f6ff)}.fr-frost{filter:drop-shadow(0 0 6px rgba(150,210,255,.9))}
 .fr-garland{--frc:conic-gradient(#ff4d4d 0 12%,#2f6b3a 12% 13%,#ffd84a 13% 25%,#2f6b3a 25% 26%,#4dd2ff 26% 38%,#2f6b3a 38% 39%,#5ee07a 39% 51%,#2f6b3a 51% 52%,#ff4d4d 52% 64%,#2f6b3a 64% 65%,#ffd84a 65% 77%,#2f6b3a 77% 78%,#4dd2ff 78% 90%,#2f6b3a 90% 91%,#5ee07a 91%)}.fr-garland::after{animation:spin 6s steps(8) infinite}
+.sgrid .ava i{font-size:calc(var(--s)*.7)}.sgrid .ava .bbd{font-size:max(10px,calc(var(--s)*.19))}
 .sgrid .wint{position:absolute;top:4px;right:6px;font-size:11px}
 .tl{animation:blink 1.2s ease-in-out infinite}.star{animation:pulse3 2s ease-in-out infinite;transform-origin:center}
 /* 30.11: compact — no streak pill in the header, a one-line streak card, tighter cards */
@@ -930,7 +931,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1631';
+const APP_VER='09.12.1635';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1650,7 +1651,7 @@ const XD=()=>S.xmasEnd?Math.max(1,Math.ceil((new Date(S.xmasEnd+'T23:59:59')-Dat
 function styleSheet(){const L=S.looks,mp=P(S.me.id),cur=mp.look,tabs=[['av','Аватар'],['bg','Фон'],['fr','Рамка'],['ti','Титул'],['bar','Смужка'],['ex','✨ Екскл.']];
  const wornKey={av:cur.av,bg:cur.bg,fr:cur.fr,bar:cur.bar||'green',ti:((S.looks.ti.find(x=>x.label===cur.ti)||{}).key)||''};
  const prev=k=>Object.assign({},cur,{[stab]:k});
- const grid=LL=>`<div class="sgrid ${stab==='ti'?'ti':''}">${LL.map(o=>{const on=wornKey[stab]===o.key,pv=stab==='av'?ava(Object.assign({},cur,{av:o.key}),46):stab==='bar'?`<span class="fm-bar fbc-prev"><i class="fbc-${o.key}" style="width:72%"></i></span>`:stab==='bg'?ava(Object.assign({},cur,{bg:o.key}),46):stab==='fr'?ava(Object.assign({},cur,{fr:o.key}),46):`<span class="ttl" style="font-size:12px">${o.label||'—'}</span>`;
+ const grid=LL=>`<div class="sgrid ${stab==='ti'?'ti':''}">${LL.map(o=>{const on=wornKey[stab]===o.key,pv=stab==='av'?ava(Object.assign({},cur,{av:o.key}),62):stab==='bar'?`<span class="fm-bar fbc-prev"><i class="fbc-${o.key}" style="width:72%"></i></span>`:stab==='bg'?ava(Object.assign({},cur,{bg:o.key}),62):stab==='fr'?ava(Object.assign({},cur,{fr:o.key}),62):`<span class="ttl" style="font-size:12px">${o.label||'—'}</span>`;
   return `<button data-k="${o.key}" class="${on?'on':''}">${pv}${stab!=='av'&&stab!=='ti'?`<span>${o.label}</span>`:''}<span class="${on?'ok':o.own?'ok':'pr'}">${on?'✓ вдягнуто':o.own?'є':o.winter&&S.winter&&S.winter.styles?o.price+' 💎 / '+o.price*SR()+' ❄️':o.price+' 💎'}</span></button>`}).join('')}</div>`;
  const xmBlock=()=>{const X=L[stab].filter(o=>o.winter),R=L[stab].filter(o=>!o.winter);return (X.length?`<div class="xm-box"><div class="xm-h"><b>🎄 Різдвяна колекція</b>${XD()?`<span class="xm-t">ще ${XD()} ${plural(XD(),['день','дні','днів'])}</span>`:''}</div><small>${XD()?'Купити можна лише зараз — носити назавжди':'Продаж закінчився — твоє лишається назавжди'}</small>${grid(X)}</div>`:'')+grid(R)};
  sheet(`<div class="prev">${ava(cur,96)}<b style="font-size:19px">${nm(mp)}</b>${cur.ti?`<span class="ttl">${cur.ti}</span>`:''}<small style="color:var(--mute);font-weight:800">у тебе ${fmt(S.me.gems)} 💎</small></div>
