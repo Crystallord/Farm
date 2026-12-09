@@ -150,13 +150,13 @@ function pricesFromScan(st, doc) {
 }
 // 🐃 the autofarm (farmhand) of a character: what one load brings, by its settings (capacity, bonus harvest, labor discount, what it grows)
 const FH_LOAD = { narc: { label: '🌼 Нарциси' }, buff: { label: '🐃 Буйволи' } };
-function autoCalc(c, name) {
-  const ch = charOf(c, name) || {}, cap = +ch.fcap || 1200, bon = (+ch.fbon || 0) / 100, disc = (+ch.fdisc || 0) / 100, load = FH_LOAD[ch.fload] ? ch.fload : 'narc';
+function autoCalc(c, name, ld) {
+  const ch = charOf(c, name) || {}, cap = +ch.fcap || 1200, bon = (+ch.fbon || 0) / 100, disc = (+ch.fdisc || 0) / 100, load = FH_LOAD[ld] ? ld : FH_LOAD[ch.fload] ? ch.fload : 'narc';
   if (load === 'buff') { const n = Math.floor(cap / 10); return { load: load, n: n, gold: Math.round(n * (15 * PRICES.Beef + 51 * PRICES.Pelt) * (1 + bon) * AH_KEEP - n * 3.75), labor: Math.round(n * 20 * (1 - disc)), vigor: Math.round(n * 10 * (1 - disc)) }; }
   return { load: load, n: cap, gold: Math.round(cap * 3 * PRICES.Narcissus * (1 + bon) * AH_KEEP - cap * COSTS.basicSeed), labor: Math.round(cap * (1 - disc)), vigor: Math.round(cap * (1 - disc)) };
 }
-function autoMaxUah(c) { const L = (c.chars || []).filter(function (ch) { return ch.srv !== 'wow' && ch.auto !== false; }); return L.length ? Math.max.apply(null, L.map(function (ch) { return money(goldUah(c, autoGoldOf(c, ch.name), ch.srv)); })) : money(goldUah(c, c.autoGold)); }
-function autoGoldOf(c, name) { return name && charOf(c, name) ? autoCalc(c, name).gold : c.autoGold; }
+function autoMaxUah(c) { const L = (c.chars || []).filter(function (ch) { return ch.srv !== 'wow' && ch.auto !== false; }); return L.length ? Math.max.apply(null, L.map(function (ch) { return money(goldUah(c, Math.max(autoGoldOf(c, ch.name, 'narc'), autoGoldOf(c, ch.name, 'buff')), ch.srv)); })) : money(goldUah(c, c.autoGold)); }
+function autoGoldOf(c, name, ld) { return name && charOf(c, name) ? autoCalc(c, name, ld).gold : c.autoGold; }
 const COSTS = { basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; badge = Vocation Badge
 const AH_KEEP = 0.95; // the auction house keeps 5%
 // One harvest of one unit: gold after costs, and labor. Seedbed: 50 seeds -> 140 crops (Cactus/Turmeric x4.5 refined).
@@ -1311,7 +1311,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1733'; // set by bump.sh on every push
+const BOT_VER = '09.12.1738'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1366,7 +1366,7 @@ function extraMax(c) {
 function incomeValue(st, x) {
   const c = st.cfg, q = x.task === 'quest' ? questById(x.quest) : null, D = ((st.qlog || {})[x.day]) || {};
   const seen = {}; (st.pend || []).forEach(function (y) { if (y !== x && y.task === 'quest' && y.quest === 'halcy' && y.day === x.day) (y.chars || []).forEach(function (ch) { seen[ch] = 1; }); });
-  const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch), charSrv(c, ch)); }, 0));
+  const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch, x.load), charSrv(c, ch)); }, 0));
   return { uah: uah, gems: money(uah * c.gemPerUah) };
 }
 function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + ' грн' : '+' + x.gems + ' ' + GEM; }
@@ -1377,7 +1377,7 @@ function grantIncome(st, x) {
   let gold = 0;
   (x.chars || []).forEach(function (ch) {
     const r = D[ch] = D[ch] || { n: {}, q: 0, a: 0 }, all = A[ch] = A[ch] || { n: {}, q: 0, a: 0 }, k = q ? q.id : 'auto';
-    const g = q ? questGold(c, q, !r.n[q.id]) : autoGoldOf(c, ch), u = goldUah(c, g, charSrv(c, ch));
+    const g = q ? questGold(c, q, !r.n[q.id]) : autoGoldOf(c, ch, x.load), u = goldUah(c, g, charSrv(c, ch));
     r.n[k] = (r.n[k] || 0) + 1; all.n[k] = (all.n[k] || 0) + 1;
     if (q) { r.q = money(r.q + u); all.q = money(all.q + u); } else { r.a = money(r.a + u); all.a = money(all.a + u); }
     gold += u;
@@ -1393,7 +1393,7 @@ function grantIncome(st, x) {
   }
   st._gm = (x.chars || []).map(function (ch) { const cc = charOf(c, ch); return [(cc && cc.srv) || 'am', q ? 'quest' : 'auto', 0]; });
   { // each character's share, by its server
-    let i = 0; (x.chars || []).forEach(function (ch) { const g1 = q ? questGold(c, q, (D[ch].n[q.id] || 0) <= 1) : autoGoldOf(c, ch); st._gm[i++][2] = goldUah(c, g1, charSrv(c, ch)); });
+    let i = 0; (x.chars || []).forEach(function (ch) { const g1 = q ? questGold(c, q, (D[ch].n[q.id] || 0) <= 1) : autoGoldOf(c, ch, x.load); st._gm[i++][2] = goldUah(c, g1, charSrv(c, ch)); });
     const sum = st._gm.reduce(function (a, e) { return a + e[2]; }, 0); if (sum && Math.abs(sum - x.uah) > 0.01) st._gm.forEach(function (e) { e[2] = money(e[2] * x.uah / sum); });
   }
   credit(st, { id: x.uid }, q ? 'quest' : 'auto', x.uah, x.day === dayKey(Date.now(), c) ? Date.now() : x.at, x.cur === 'uah'); // counts for the day's norm either way
@@ -2149,7 +2149,7 @@ function doIncomeTask(st, user, t, a, q) {
   if (!ok.length) { toast(q, qq ? '✓ ' + qq.label + ' на цих персонажах сьогодні вже зараховано' + (qq.gs ? ' (або ГС нижче ' + qq.gs + ')' : '') : '🔒 На цих персонажах автоферма вимкнена'); return; }
   chars.length = 0; ok.forEach(function (ch) { chars.push(ch); });
   const p = person(st, user), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, quest: t.id === 'quest' ? String(a.quest) : null, chars: chars,
-    cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(Date.now(), st.cfg), at: Date.now() };
+    cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(Date.now(), st.cfg), at: Date.now(), load: t.id === 'dog' && FH_LOAD[a.load] ? a.load : undefined };
   Object.assign(x, incomeValue(st, x));
   const what = t.icon + ' ' + b(incomeLabel(x)) + ' · ' + esc(chars.join(', '));
   if (String(user.id) === String(st.owner)) {
@@ -4824,7 +4824,7 @@ function appTasks(st, id) {
       const c = st.cfg, D = (st.qlog || {})[day] || {}, done = {};
       charNames(c).forEach(function (ch) { done[ch] = Object.assign({}, (D[ch] || {}).n || {}); });
       (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { if (done[ch]) { const k = x.quest || 'auto'; done[ch][k] = (done[ch][k] || 0) + 1; } }); });
-      return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: autoMaxUah(c), autoBy: (c.chars || []).reduce(function (o, ch) { o[ch.name] = money(goldUah(c, autoGoldOf(c, ch.name), ch.srv)); return o; }, {}), kAsia: (c.uahPer1000Asia || c.uahPer1000) / c.uahPer1000,
+      return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: autoMaxUah(c), autoBy: (c.chars || []).reduce(function (o, ch) { o[ch.name] = { narc: money(goldUah(c, autoGoldOf(c, ch.name, 'narc'), ch.srv)), buff: money(goldUah(c, autoGoldOf(c, ch.name, 'buff'), ch.srv)) }; return o; }, {}), kAsia: (c.uahPer1000Asia || c.uahPer1000) / c.uahPer1000,
         info: (c.chars || []).map(function (ch) { const A = autoCalc(c, ch.name); return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '', fcap: +ch.fcap || 1200, fbon: +ch.fbon || 0, fdisc: +ch.fdisc || 0, fload: A.load, fgold: A.gold, flabor: A.labor, fuah: money(goldUah(c, A.gold, ch.srv)) }; }),
         dailyDone: dailyDone(st, day), sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
         quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
