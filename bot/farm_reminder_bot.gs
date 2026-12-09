@@ -1284,7 +1284,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1629'; // set by bump.sh on every push
+const BOT_VER = '09.12.1631'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4852,16 +4852,20 @@ function appClaim(st, id, key, q) {
 const LOOKS = { // free: only the plain start; everything else is for crystals
   av: [['🙂', 0], ['🐱', 5], ['🐶', 5], ['🐰', 5], ['🐥', 5], ['🐹', 5], ['🦊', 5], ['🐻', 5], ['🐼', 5], ['🐸', 5],
     ['🦋', 8], ['🦄', 8], ['🌸', 8], ['🧚', 10], ['🌈', 10], ['🐲', 12], ['🦖', 12], ['🐙', 12], ['🧜‍♀️', 15], ['👸', 15], ['🤴', 15], ['🐉', 17], ['🦁', 17], ['👑', 18], ['🪐', 20], ['🔮', 22],
-    ['❄️', 10], ['🐧', 12], ['☃️', 15], ['🦌', 17], ['🎅', 18], ['🤶', 18], ['🎄', 20]],
+    ['❄️', 10], ['🐧', 12], ['☃️', 15], ['🦌', 17], ['🎅', 18], ['🤶', 18], ['🎄', 20],
+    ['🍪', 10], ['🎁', 12], ['🔔', 12], ['🕯️', 12], ['🛷', 14], ['🌟', 15], ['🐻‍❄️', 15], ['🧑‍🎄', 18]],
   bg: [['sand', 0, 'Пісок'], ['sky', 5, 'Небо'], ['mint', 6, 'М’ята'], ['peach', 6, 'Персик'], ['lavender', 9, 'Лаванда'], ['rose', 9, 'Троянда'],
     ['ocean', 15, 'Океан'], ['sunset', 18, 'Захід сонця'], ['galaxy', 25, 'Галактика'], ['gold', 32, 'Золото'],
-    ['snow', 12, 'Сніжок'], ['xmas', 20, 'Різдво'], ['aurora', 25, 'Північне сяйво']],
+    ['snow', 12, 'Сніжок'], ['xmas', 20, 'Різдво'], ['aurora', 25, 'Північне сяйво'],
+    ['candy', 15, 'Льодяник'], ['ginger', 15, 'Пряник'], ['night', 22, 'Різдвяна ніч'], ['lights', 25, 'Гірлянди']],
   fr: [['none', 0, 'Без рамки'], ['silver', 15, 'Срібна'], ['gold', 25, 'Золота'], ['rainbow', 45, 'Веселка ✨'], ['fire', 55, 'Вогняна 🔥'], ['stars', 72, 'Зоряна ⭐'],
-    ['frost', 32, 'Іній ❄️'], ['garland', 45, 'Гірлянда 🎄']],
+    ['frost', 32, 'Іній ❄️'], ['garland', 45, 'Гірлянда 🎄'], ['candy', 35, 'Льодяник 🍭'], ['holly', 38, 'Омела 🌿'], ['snowfl', 45, 'Сніжинки ❄️']],
   ti: [['', 0, 'Без титулу'], ['farmer', 5, 'Фермерка', 'Фермер'], ['worm', 18, 'Майстриня хробаків', 'Майстер хробаків'], ['queen', 22, 'Королева грядок', 'Король грядок'],
     ['gem', 32, 'Кристальна принцеса', 'Кристальний принц'], ['tycoon', 38, 'Магнатка землі', 'Магнат землі'], ['legend', 55, 'Легенда ферми', 'Легенда ферми'],
-    ['elf', 22, 'Ельфійка Миколая', 'Ельф Миколая'], ['snowq', 32, 'Снігова королева', 'Сніговий король']],
-  bar: [['green', 0, 'Зелена'], ['sky', 8, 'Небесна'], ['berry', 10, 'Ягідна'], ['lilac', 10, 'Бузкова'], ['sunny', 10, 'Сонячна'], ['gold', 22, 'Золота'], ['fire', 30, 'Вогняна 🔥'], ['rainbow', 38, 'Веселка 🌈']], // 9.12: the colour of my bar, everyone sees it
+    ['elf', 22, 'Ельфійка Миколая', 'Ельф Миколая'], ['snowq', 32, 'Снігова королева', 'Сніговий король'],
+    ['ginger', 25, 'Пряникова принцеса', 'Пряниковий принц'], ['santa', 30, 'Помічниця Санти', 'Помічник Санти'], ['xstar', 45, 'Різдвяна зірка', 'Різдвяна зірка']],
+  bar: [['green', 0, 'Зелена'], ['sky', 8, 'Небесна'], ['berry', 10, 'Ягідна'], ['lilac', 10, 'Бузкова'], ['sunny', 10, 'Сонячна'], ['gold', 22, 'Золота'], ['fire', 30, 'Вогняна 🔥'], ['rainbow', 38, 'Веселка 🌈'],
+    ['frost', 15, 'Морозна ❄️'], ['candy', 15, 'Льодяник 🍭'], ['tree', 18, 'Ялинкова 🎄'], ['xlights', 25, 'Гірлянда ✨']], // 9.12: the colour of my bar, everyone sees it
 };
 function lookOf(st, id) {
   const l = (st.look || {})[id] || {}, p = st.people[id] || {}, t = LOOKS.ti.filter(function (x) { return x[0] === (l.ti || ''); })[0];
@@ -4875,7 +4879,7 @@ function appLook(st, id, a, q) {
   if (!L) { q.out.push('Такого немає'); return; }
   st.look = st.look || {}; st.look[id] = st.look[id] || {};
   if (!lookOwns(st, id, kind, key)) {
-    if (isWinterLook(kind, key) && !winterOf(st, Date.now()).styles) { q.out.push('❄️ Зимові стилі продаються лише взимку'); return; }
+    if (isWinterLook(kind, key) && !xmasOn(st)) { q.out.push('🎄 Різдвяні стилі вже не продаються'); return; }
     const x = inv(st, id);
     if (a.cur === 'snow' && isWinterLook(kind, key)) { // winter styles: also for snowflakes
       const need = L[1] * SNOW.rate; st.snow = st.snow || {};
@@ -5457,7 +5461,9 @@ function appHouse(st, user, a, q) {
 }
 // ---------------------------------------------------------------- ❄️ WINTER: design, winter styles, the Christmas tree
 // Tree and gifts: 1 Dec – 1 Jan. Winter design, styles and decorating: 1 Dec – end of February. The beta (SANDBOX) is always winter.
-const WINTER_LOOKS = { av: ['❄️', '🐧', '☃️', '🦌', '🎅', '🤶', '🎄'], bg: ['snow', 'xmas', 'aurora'], fr: ['frost', 'garland'], ti: ['elf', 'snowq'] };
+const WINTER_LOOKS = { av: ['❄️', '🐧', '☃️', '🦌', '🎅', '🤶', '🎄', '🍪', '🎁', '🔔', '🕯️', '🛷', '🌟', '🐻‍❄️', '🧑‍🎄'], bg: ['snow', 'xmas', 'aurora', 'candy', 'ginger', 'night', 'lights'], fr: ['frost', 'garland', 'candy', 'holly', 'snowfl'], ti: ['elf', 'snowq', 'ginger', 'santa', 'xstar'], bar: ['frost', 'candy', 'tree', 'xlights'] };
+const XMAS_END = '2026-12-31'; // 🎄 the Christmas styles are sold until this day (for 💎), then only those who bought them keep them
+function xmasOn(st) { return dayKey(Date.now(), st.cfg) <= XMAS_END; }
 function isWinterLook(kind, key) { return (WINTER_LOOKS[kind] || []).indexOf(key) >= 0; }
 function winterOf(st, now) { // 1.12.2026: the winter idea is dropped — no tree, snow, snowflakes, winter styles or music
   if (WINTER_OFF) return { design: false, tree: false, styles: false };
@@ -5541,7 +5547,7 @@ function appTree(st, user, a, q) {
 function appPeople(st) { const now = Date.now(); return Object.keys(st.people).map(function (u) { return { id: u, seen: (st.seen || {})[u] || 0, female: !!st.people[u].female, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner), done: money(doneToday(st, u, now)), norm: st.people[u].norm || 0, streak: streakOf(st, u, now), earned: earnedOf(today(st, now)[u]) }; }); }
 function appLooks(st, id) {
   const p = st.people[id] || {};
-  const w = winterOf(st, Date.now()).styles;
+  const w = xmasOn(st);
   return Object.keys(LOOKS).reduce(function (o, k) { o[k] = LOOKS[k].map(function (x) { const win = isWinterLook(k, x[0]), own = lookOwns(st, id, k, x[0]);
     return { key: x[0], price: x[1], label: k === 'ti' && p.female === false && x[3] ? x[3] : x[2] || '', own: own, winter: win }; }).filter(function (x) { return !x.winter || w || x.own; }); return o; }, {});
 }
@@ -5783,7 +5789,7 @@ function appState(st, id) {
     inv: { food: x.food, ice: x.ice, vac: x.vac.length, cash: money(x.cash), freeze: x.freeze, gifts: x.gift.length,
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },
     gemUah: st.cfg.gemUah,
-    ver: BOT_VER, farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: appInvest(st, id), fund: FUND_ON(st) ? fundView(st, id, Date.now()) : null, my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
+    ver: BOT_VER, xmasEnd: xmasOn(st) ? XMAS_END : '', farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: appInvest(st, id), fund: FUND_ON(st) ? fundView(st, id, Date.now()) : null, my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
     trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const e = exclHolder(st, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: e ? e.uid : null, until: e ? e.until : 0 }; }),
   };
 }
