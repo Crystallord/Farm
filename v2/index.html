@@ -935,7 +935,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1753';
+const APP_VER='335';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -987,7 +987,7 @@ function actO(action,args){const pred=action==='house'?PRED[args.op]:null;if(DEM
  render();toast(t);OPT++;const back=m=>{toast(m,'err');hap('err');call('state',{}).then(x=>{if(x&&x.state)apply(x.state)}).catch(()=>{})};
  call(action,args).then(r=>{OPT--;if(!r||r.error){back((r&&r.msg)||'Не вийшло — повертаю як було');return}if(r.toast&&r.toast!==t&&/🎉|івень/.test(r.toast))toast(r.toast);if(!OPT&&r.state)apply(r.state)}).catch(()=>{OPT--;back('Немає зв’язку з ботом 😕')});
  return Promise.resolve({ok:true,opt:true,toast:t})}
-function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent=$('ver2').textContent='v'+APP_VER+(st.ver?' · бот '+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render();try{dwAuto()}catch(e){}}
+function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent=$('ver2').textContent='v'+APP_VER+(st.ver&&st.ver!=APP_VER?' · бот v'+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render();try{dwAuto()}catch(e){}}
 // ===================== helpers
 function roll(el,v){const s=fmt(+(+v).toFixed(2));if(el.dataset.s===s)return;const first=!el.dataset.s;el.dataset.s=s;el.dataset.v=v;el.classList.add('rolled');
  const H=Math.round((parseFloat(getComputedStyle(el).fontSize)||14)*1.25);el.style.setProperty('--dh',H+'px'); // whole pixels: every digit stops on the same line

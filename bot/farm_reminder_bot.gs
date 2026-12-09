@@ -1312,7 +1312,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1753'; // set by bump.sh on every push
+const BOT_VER = '335'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6512,7 +6512,8 @@ function selfUpdate(sha) {
     for (let i = 0; i < N; i++) parts['botsrc_' + i] = src.slice(i * 40000, (i + 1) * 40000);
     parts.botsrc_n = String(N);
     c.putAll(parts, 900);
-    return '🔄 ' + b('Готово!') + ' Код із GitHub (' + (ref === 'main' ? 'main, може бути на ~5 хв старіший' : ref.slice(0, 7)) + ') уже працює.';
+    const v = (src.match(/const BOT_VER = '([^']*)'/) || [])[1] || '?';
+    return '🔄 ' + b('Оновлено до v' + v) + (ref === 'main' ? ' (може бути на ~5 хв старіша)' : '');
   } catch (err) {
     c.remove('botsrc_n');
     return '🔄 Кеш скинуто, свіжий код підтягнеться за кілька хвилин (' + esc(String(err.message || err)).slice(0, 120) + ').';
