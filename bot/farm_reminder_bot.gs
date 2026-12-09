@@ -1284,7 +1284,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '08.12.1235'; // set by bump.sh on every push
+const BOT_VER = '09.12.1044'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1987,12 +1987,9 @@ function shopBought(st, id, itemId) { // purchases of this item this week (the p
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
 }
-function shopToday(st, id) { // the unlocked items on sale today: a window of cfg.shopDaily that moves every day
-  const n = streakOf(st, id, Date.now()), open = shopFor(st, id).filter(function (it) { return n >= it.need; }), k = st.cfg.shopDaily;
-  if (open.length <= k) return open.map(function (it) { return it.id; });
-  const d = Math.floor(new Date(dayKey(Date.now(), st.cfg) + 'T00:00:00Z').getTime() / 86400000), start = (d * k) % open.length, ids = [];
-  for (let i = 0; i < k; i++) ids.push(open[(start + i) % open.length].id);
-  return ids;
+function shopToday(st, id) { // the unlocked items on sale (all of them since 9.12)
+  const n = streakOf(st, id, Date.now()), open = shopFor(st, id).filter(function (it) { return n >= it.need; });
+  return open.map(function (it) { return it.id; }); // 9.12: all the unlocked items are on sale at once again (no daily window)
 }
 // the streak level of an item as a keycap: 1️⃣ 3️⃣ 5️⃣ 7️⃣ 🔟 1️⃣2️⃣
 function lvl(n) { return n === 10 ? '🔟' : String(n).split('').map(function (d) { return d + '\uFE0F\u20E3'; }).join(''); }
@@ -2503,7 +2500,7 @@ function shopText(st, id) {
   const now = Date.now(), n = streakOf(st, id, now), x = inv(st, id), today = shopToday(st, id);
   const hidden = shopFor(st, id).filter(function (it) { return n >= it.need && today.indexOf(it.id) < 0; }).length;
   return '🛒 ' + b('Магазин') + '\n' + esc(nameOf(st, id)) + ': ' + GEM + ' ' + b(x.gems) + ' · 🔥 стрік ' + b(n) +
-    (seasonOn(st, 'gems') ? '\n💎 Кристальний сезон: −' + SEASON_BOOST + '% на все!' : '') + '\nЦифра зліва — з якого дня стріку відкривається товар. Щодня в продажу ' + st.cfg.shopDaily + ' з відкритих — завтра інші. Купуєш те саме за тиждень ще раз — дорожче на ' + st.cfg.shopRise + '% (з понеділка ціни знову звичайні).\n\n' + shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) {
+    (seasonOn(st, 'gems') ? '\n💎 Кристальний сезон: −' + SEASON_BOOST + '% на все!' : '') + '\nЦифра зліва — з якого дня стріку відкривається товар. Купуєш те саме за тиждень ще раз — дорожче на ' + st.cfg.shopRise + '% (з понеділка ціни знову звичайні).\n\n' + shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) {
       const open = n >= it.need;
       // a locked item's name is never sent (a spoiler could be tapped open): only a blurred-looking placeholder
       return lvl(it.need) + ' ' + (open ? it.label : '🔒 ' + '▒'.repeat(Math.min(14, 6 + Math.round(it.label.length / 6)))) + ' — ' + (priceOf(st, it) < it.price ? '<s>' + it.price + '</s> ' + b(priceOf(st, it)) : it.price) + ' ' + GEM + (open && it.times ? ' · ' + (it.times + 1) + '-й раз цього тижня (було ' + it.base + ')' : '') +
@@ -4440,7 +4437,6 @@ function settingsKeyboard(st, page) {
     }).concat([
       [button('🍖 ' + c.pet.food + ' ' + GEM, 'noop'), button('−1', 'set:shopFood:-1'), button('+1', 'set:shopFood:1')],
       [button('🍖×' + c.pet.packN + ' за ' + c.pet.pack + ' ' + GEM, 'noop'), button('−1 ' + GEM, 'set:packPrice:-1'), button('+1 ' + GEM, 'set:packPrice:1'), button('−1 шт', 'set:packN:-1'), button('+1 шт', 'set:packN:1')],
-      [button('🗓 Щодня в продажу: ' + c.shopDaily, 'noop'), button('−1', 'set:shopDaily:-1'), button('+1', 'set:shopDaily:1')],
       [button('📈 Повтор за тиждень: +' + c.shopRise + '%', 'noop'), button('−10', 'set:shopRise:-10'), button('+10', 'set:shopRise:10')],
       [button('↺ Ціни як були', 'set:spReset')], back]) };
   if (page === 'gems') return { inline_keyboard: [
