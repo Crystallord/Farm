@@ -932,13 +932,14 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1643';
+const APP_VER='09.12.1644';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
 let S=null, OFF=0, busy=false, game='all';
 const P=id=>(S&&S.people||[]).find(p=>p.id===String(id))||{id,name:'?',look:{av:'🙂',bg:'sand',fr:'none',ti:''}};
-const ava=(look,s)=>`<span class="ava bg-${look.bg} fr-${look.fr}${look.aura?' aura':''}${look.sparkle?' sparkle':''}" style="--s:${s||40}px"><i>${look.av}</i>${look.crown?'<b class="crw">👑</b>':''}${look.bst&&look.bst.length?`<b class="bbd">${look.bst.join('')}</b>`:look.shield?'<b class="shd">🛡</b>':''}</span>`;
+const AVZ={'🎄':1.35}; // emojis drawn small in Apple's font: scale them up to match the others
+const ava=(look,s)=>`<span class="ava bg-${look.bg} fr-${look.fr}${look.aura?' aura':''}${look.sparkle?' sparkle':''}" style="--s:${s||40}px"><i${AVZ[look.av]?` style="transform:scale(${AVZ[look.av]})"`:''}>${look.av}</i>${look.crown?'<b class="crw">👑</b>':''}${look.bst&&look.bst.length?`<b class="bbd">${look.bst.join('')}</b>`:look.shield?'<b class="shd">🛡</b>':''}</span>`;
 const nm=p=>p.look&&p.look.rainbow?`<span class="rbn">${p.name}</span>`:p.name;
 const nmi=(id,n)=>{const p=P(id),t=esc(n!=null?n:p.name);return p.look&&p.look.rainbow?`<span class="rbn">${t}</span>`:t}; // 🌈 the rainbow name wherever a person's name is shown
 const fbc=id=>'fbc-'+((P(id).look||{}).bar||'green'); // the colour of a person's bar
