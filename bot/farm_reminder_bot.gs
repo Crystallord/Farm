@@ -1284,7 +1284,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1550'; // set by bump.sh on every push
+const BOT_VER = '09.12.1629'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -4861,11 +4861,12 @@ const LOOKS = { // free: only the plain start; everything else is for crystals
   ti: [['', 0, 'Без титулу'], ['farmer', 5, 'Фермерка', 'Фермер'], ['worm', 18, 'Майстриня хробаків', 'Майстер хробаків'], ['queen', 22, 'Королева грядок', 'Король грядок'],
     ['gem', 32, 'Кристальна принцеса', 'Кристальний принц'], ['tycoon', 38, 'Магнатка землі', 'Магнат землі'], ['legend', 55, 'Легенда ферми', 'Легенда ферми'],
     ['elf', 22, 'Ельфійка Миколая', 'Ельф Миколая'], ['snowq', 32, 'Снігова королева', 'Сніговий король']],
+  bar: [['green', 0, 'Зелена'], ['sky', 8, 'Небесна'], ['berry', 10, 'Ягідна'], ['lilac', 10, 'Бузкова'], ['sunny', 10, 'Сонячна'], ['gold', 22, 'Золота'], ['fire', 30, 'Вогняна 🔥'], ['rainbow', 38, 'Веселка 🌈']], // 9.12: the colour of my bar, everyone sees it
 };
 function lookOf(st, id) {
   const l = (st.look || {})[id] || {}, p = st.people[id] || {}, t = LOOKS.ti.filter(function (x) { return x[0] === (l.ti || ''); })[0];
   const mine = function (k) { const e = exclHolder(st, k); return !!e && String(e.uid) === String(id); }, tmp = (st.temp || {})[id] || {};
-  return { av: l.av || '🙂', bg: l.bg || 'sand', fr: l.fr || 'none', ti: t && t[0] ? (p.female === false && t[3] ? t[3] : t[2]) : '',
+  return { av: l.av || '🙂', bg: l.bg || 'sand', fr: l.fr || 'none', bar: l.bar || 'green', ti: t && t[0] ? (p.female === false && t[3] ? t[3] : t[2]) : '',
     crown: mine('crown'), sparkle: mine('sparkle'), rainbow: mine('rainbow'), aura: (tmp.aura || 0) > Date.now(), shield: !!(shieldOf(st) && String(shieldOf(st).uid) === String(id)), bst: boostIcons(st, id) };
 }
 function lookOwns(st, id, kind, key) { const L = LOOKS[kind].filter(function (x) { return x[0] === key; })[0]; return !!L && (L[1] === 0 || !!(((st.lookOwn || {})[id] || {})[kind + ':' + key])); }
