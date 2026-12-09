@@ -492,7 +492,7 @@ input[type=range]{touch-action:none}
 
 .growb{border:0;border-radius:16px;padding:12px;font:900 14.5px Nunito,sans-serif;color:#1d8a45;background:#e9ffef;box-shadow:0 3px 0 #c8efd4;cursor:pointer}
 .bar .fl{display:flex;overflow:hidden;background:none!important}.bar .fl s{display:block;height:100%;text-decoration:none}
-.sf{background:linear-gradient(90deg,#8fe39a,#2fb45c)}.sa{background:linear-gradient(90deg,#ffe07a,#f5b400)}.sq{background:linear-gradient(90deg,#9fd6ff,#2b9bff)}.si{background:linear-gradient(90deg,#d9c6ff,#a07cf5)}.ctk{background:linear-gradient(90deg,#ffc58a,#ff8a1f)}.sx{background:repeating-linear-gradient(135deg,#9db8ff 0 4px,#6f8ff0 4px 8px)}.sp{background:linear-gradient(90deg,#3f9a52,#1f6b34)}.srcl .lnorm{flex-basis:100%;color:#8a63f0}.bars i.lnb{background:linear-gradient(180deg,#d9c6ff,#a07cf5)!important}
+.src-ez{background:linear-gradient(90deg,#d9d2f5,#9b8fd8)}.sf{background:linear-gradient(90deg,#8fe39a,#2fb45c)}.sa{background:linear-gradient(90deg,#ffe07a,#f5b400)}.sq{background:linear-gradient(90deg,#9fd6ff,#2b9bff)}.si{background:linear-gradient(90deg,#d9c6ff,#a07cf5)}.ctk{background:linear-gradient(90deg,#ffc58a,#ff8a1f)}.sx{background:repeating-linear-gradient(135deg,#9db8ff 0 4px,#6f8ff0 4px 8px)}.sp{background:linear-gradient(90deg,#3f9a52,#1f6b34)}.srcl .lnorm{flex-basis:100%;color:#8a63f0}.bars i.lnb{background:linear-gradient(180deg,#d9c6ff,#a07cf5)!important}
 .srcl{display:flex;flex-wrap:wrap;gap:4px 12px;margin:-2px 0 6px;font-size:11.5px;font-weight:800;color:var(--mute)}.srcl span{display:inline-flex;align-items:center;gap:5px}.srcl i{width:10px;height:10px;border-radius:3px;display:inline-block}
 .qpick,.chpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.paypick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qpick button,.chpick button,.paypick button{border:0;border-radius:14px;padding:10px 4px;background:#f7efe3;font:900 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -925,7 +925,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1044';
+const APP_VER='09.12.1303';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1033,11 +1033,11 @@ function streakWarn(){if(!S)return;const w=S.farm.week,el=$('sw');
 function ticks(){const g=$('ticks');g.innerHTML='';if(!S.me.norm)return;const step=Math.min(...S.farm.crops.map(c=>c.uah||99))/S.me.norm;if(!(step>0.04))return;
  for(let a=step;a<.999;a+=step)g.insertAdjacentHTML('beforeend',`<span class="tk" style="left:calc(${a*100}% - 1px)"></span>`)}
 // 📊 the day: total income (top right), the norm below it, then each game with its categories (largest first, captions in the same order)
-const DCAT={farm:['Збір','sf'],pet:['Улюбленець','sp'],auto:['Автоферма','sa'],quest:['Квести','sq'],invest:['Інвестиції','si'],extra:['Поза нормою','sx'],task:['Завдання','ctk']};
+const DCAT={easy:['Узаконені лінощі','src-ez'],farm:['Збір','sf'],pet:['Улюбленець','sp'],auto:['Автоферма','sa'],quest:['Квести','sq'],invest:['Інвестиції','si'],extra:['Поза нормою','sx'],task:['Завдання','ctk']};
 const DGAME={am:'🌾 ArcheRage · America',asia:'🌏 ArcheRage · Asia',wow:'⚗️ World of Warcraft',other:'⭐ Інше'};
 function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.games||{})),sumCat=c=>Object.values(G).reduce((a,g)=>a+(g[c]||0),0);
  // income from before the games were tracked: what the categories say, minus what the games already hold
- const farm=Math.max(0,me.done-(s.auto||0)-(s.quest||0)-(s.invest||0)-(s.pet||0)-(s.task||0)),want={farm,pet:s.pet||0,auto:s.auto||0,quest:s.quest||0,invest:s.invest||0};
+ const farm=Math.max(0,me.done-(s.auto||0)-(s.quest||0)-(s.invest||0)-(s.pet||0)-(s.task||0)-(s.easy||0)),want={farm,pet:s.pet||0,auto:s.auto||0,quest:s.quest||0,invest:s.invest||0,easy:s.easy||0};
  for(const [c,v] of Object.entries(want)){const r=+(v-sumCat(c)).toFixed(2);if(r>0.009){G.am=G.am||{};G.am[c]=(G.am[c]||0)+r}}
  const tk=(s.task||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(tk>0.009){G.other=G.other||{};G.other.task=(G.other.task||0)+tk}
  const xk=(s.extra||0)-Object.values(G).reduce((a,g)=>a+Object.entries(g).filter(([k])=>k.startsWith('c_')&&!((S.tasks.ct||[]).find(t=>t.id===k)||{norm:true}).norm).reduce((x,[,v])=>x+v,0),0);if(xk>0.009){G.other=G.other||{};G.other.extra=(G.other.extra||0)+xk}
@@ -1051,8 +1051,8 @@ function renderDash(){const me=S.me,s=me.src||{},G=JSON.parse(JSON.stringify(me.
   <div class="dgl">${r.L.map(([k,v])=>{const c=cat(k);return `<span><i class="${c.c}"></i>${c.l} <b>${fmt(Math.round(v))}</b></span>`}).join('')}${r.L.some(([k])=>cat(k).out)?'<span class="out">поза нормою</span>':''}</div></div>`).join(''):'<div class="dg"><span class="m" style="font-weight:800;color:var(--mute)">Сьогодні ще нічого — перший збір чекає 🌱</span></div>'}
 function renderRing(){const me=S.me,p=me.norm?Math.min(1,me.done/me.norm):0;ticks();
  $('prog').style.width=(p*100)+'%';ghostSet(readyUah());
- {const s=me.src||{},a=s.auto||0,qv=s.quest||0,iv=s.invest||0,pt=s.pet||0,tk=s.task||0,f=Math.max(0,me.done-a-qv-iv-pt-tk);$('prog').innerHTML=`<s class="sf" style="flex:${f}"></s><s class="sp" style="flex:${pt}"></s><s class="sa" style="flex:${a}"></s><s class="sq" style="flex:${qv}"></s><s class="ctk" style="flex:${tk}"></s><s class="si" style="flex:${iv}"></s>`;
-  $('srcl').style.display=a||qv||iv||pt||tk||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="ctk"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
+ {const s=me.src||{},a=s.auto||0,qv=s.quest||0,iv=s.invest||0,pt=s.pet||0,tk=s.task||0,ez=s.easy||0,f=Math.max(0,me.done-a-qv-iv-pt-tk-ez);$('prog').innerHTML=`<s class="sf" style="flex:${f}"></s><s class="sp" style="flex:${pt}"></s><s class="sa" style="flex:${a}"></s><s class="sq" style="flex:${qv}"></s><s class="ctk" style="flex:${tk}"></s><s class="si" style="flex:${iv}"></s><s class="src-ez" style="flex:${ez}"></s>`;
+  $('srcl').style.display=a||qv||iv||pt||tk||ez||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${ez?`<span><i class="src-ez"></i>😴 Лінощі ${fmt(ez)} ₴</span>`:''}${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="ctk"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
  renderDash();countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
  const rest=me.norm-me.done,L=$('left'),step=Math.max(...S.farm.crops.map(c=>c.uah));
  if(rest<=0){L.textContent='Норму виконано! 🎉';L.className='left done'}
