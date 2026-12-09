@@ -1312,7 +1312,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '335'; // set by bump.sh on every push
+const BOT_VER = '336'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1471,8 +1471,9 @@ function credit(st, user, kind, uahAmount, now, pay) {
   if (harvest) { st.grown = st.grown || {}; st.grown[kind] = now + KINDS[kind].cycle(st.cfg) * 60000; st.grownMin = st.grownMin || {}; st.grownMin[kind] = KINDS[kind].cycle(st.cfg); } // when it is really ripe (the reminder may wait for the morning)
   Object.keys(st.count).sort().slice(0, -3).forEach(function (k) { delete st.count[k]; });
   const gross = uahAmount, counts = harvest || kind === 'pet' || kind === 'quest' || kind === 'auto' || kind === 'task'; // counts for the norm (7.12: investments don't — the norm is work)
-  if (false && harvest && (st.people[user.id] || {}).harvGem && pay !== false) { // 7.12: harvests pay only UAH (the switch is gone) // 💎 the person takes harvests in crystals: counts for the norm, pays crystals instead of UAH
+  if (harvest && (st.people[user.id] || {}).harvGem && pay !== false) { // 💎 9.12 back (Марія asked): the person takes harvests in crystals: counts for the norm, pays crystals instead of UAH
     pay = false; const gcut = goalsTake(st, String(user.id), gross); st._cut = money((st._cut || 0) + gcut); st._gcut = 1; // goals take their share first, crystals come from the rest
+    if (gcut) { led(st, 'farm', 'goal:' + user.id, gcut, kind); uahAmount = money(uahAmount - gcut); } // the ledger: the goal part as UAH, only the rest as crystals
     let hg2 = money((gross - gcut) * st.cfg.gemPerUah); hg2 = money(hg2 + gemBoost(st, String(user.id), hg2));
     inv(st, user.id).gems = money(inv(st, user.id).gems + hg2); const g1 = gemLog(st, day, user.id); g1.harvPay = money((g1.harvPay || 0) + hg2); st._hpay = money((st._hpay || 0) + hg2);
   }
@@ -5792,7 +5793,7 @@ function appState(st, id) {
     dwheel: dw,
     goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length,
       by: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).map(function (k) { const pp = g.parts[k]; return { id: k, name: nameOf(st, k), v: money(g.price ? pp.uah || 0 : pp.n || 0) }; }).filter(function (x) { return x.v > 0; }).sort(function (a2, b2) { return b2.v - a2.v; }) }; }),
-    me: { id: id, name: p.name, female: !!p.female, harvGem: false, fundOn: FUND_ON(st), fundCan: !FUND_ON(st), gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
+    me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem, fundOn: FUND_ON(st), fundCan: !FUND_ON(st), gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
       src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; const e = ((st.boosts || {})[id] || {}).easy; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0), easy: e && e.day === dayKey(now, st.cfg) ? money(e.uah) : 0 }; })(), // the rest of "done" is the farm; extra = outside the norm
       games: ((st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}).gm || null, // 🎮 { am: { farm, pet, auto, quest, invest, c_<id> }, asia: …, wow: … }

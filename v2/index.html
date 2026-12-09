@@ -935,7 +935,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='335';
+const APP_VER='336';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1085,7 +1085,7 @@ const rpMark=r=>r&&r.m==='todo'?`<span class="rt-mark">🐾 ${rwTxt(r)}</span>`:
 function cropRow(c,pre){return `<div class="xr" id="${pre}${c.id}"><div class="xi">${c.icon.split(/(?=[\uD800-\uDBFF])/)[0]}</div>
  <div><b>${c.name}</b><span class="tag">America</span><span class="xs">${c.crop||''}</span><span class="xs ok cm"></span>${pre==='c_'?rpLine(c.route):''}${pre==='c_'?cropBonus().replace('rw bon','xs bon'):''}</div><button class="hbtn"></button></div>`}
 function renderCrops(){const L=[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b));
- $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}</div>`;
+ $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}<div class="hcur"><span>За збір:</span><button data-hc="0" class="${S.me.harvGem?'':'on'}">₴ гривні</button><button data-hc="1" class="${S.me.harvGem?'on':''}">💎 кристали ×${S.me.gemPerUah||1}</button></div></div>`;
  $('hv').querySelectorAll('[data-hc]').forEach(b=>b.onclick=async()=>{const g=b.dataset.hc==='1';if(!!S.me.harvGem===g)return;hap('light');const r=await act('harvCur',{gem:g});if(r&&r.ok&&S.me.harvGem===undefined)toast('Бот ще старий — напиши йому /update','err')});
  for(const c of S.farm.crops){const el=$('c_'+c.id),b=el.querySelector('button');b.onclick=e=>{e.stopPropagation();harvest(c,el.querySelector('.xi'))};
   b.onpointerenter=()=>preview(c.uah);b.onpointerleave=()=>preview();b.ontouchstart=()=>preview(c.uah)}
