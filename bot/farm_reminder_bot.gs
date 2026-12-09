@@ -128,8 +128,35 @@ const PLOTS = {
 const PRICES = {
   date: '02.12.2026',
   Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
-  'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863,
+  'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863, Beef: 0.1012, Pelt: 0.1537,
 };
+const PRICES0 = Object.assign({}, PRICES); // the prices in the code; a scan sent to the bot (st.prices) overrides them
+function pricesApply(st) { Object.keys(PRICES0).forEach(function (k) { PRICES[k] = PRICES0[k]; }); const P = st.prices; if (P && P.p) { Object.keys(P.p).forEach(function (k) { if (k in PRICES0 && P.p[k] > 0) PRICES[k] = P.p[k]; }); PRICES.date = P.date; } }
+// 💹 the owner sends the addon's scan (history_*.json) to the bot: the price of each item we use = the mean of its 3-day and 14-day price
+function pricesFromScan(st, doc) {
+  const f = tg('getFile', { file_id: doc.file_id }); if (!f.ok) return '⚠️ Не вдалося взяти файл';
+  if (!TG_TOKEN) TG_TOKEN = props().getProperty('BOT_TOKEN');
+  const res = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + TG_TOKEN + '/' + f.result.file_path, { muteHttpExceptions: true });
+  let d; try { d = JSON.parse(res.getContentText()); } catch (e) { return '⚠️ Це не схоже на скан аукціону (history_….json)'; }
+  const items = Array.isArray(d.items) ? d.items : null; if (!items) return '⚠️ У файлі немає цін (items)';
+  const p = {}, old = Object.assign({}, PRICES);
+  items.forEach(function (x) { const k = x.name; if (!(k in PRICES0) || k === 'date' || !(x.avg_price_14d > 0)) return; const H = (x.history || []).slice(-3).filter(function (h) { return h.daily_avg > 0; });
+    const d3 = H.length ? H.reduce(function (a, h) { return a + h.daily_avg; }, 0) / H.length : x.avg_price_14d; p[k] = Math.round((d3 + x.avg_price_14d) / 2) / 10000; });
+  if (!Object.keys(p).length) return '⚠️ У скані немає жодного нашого товару';
+  const when = String(d.finished || '').slice(0, 10) || dayKey(Date.now(), st.cfg);
+  st.prices = { date: when.split('-').reverse().join('.'), at: Date.now(), p: p }; pricesApply(st);
+  const ch = Object.keys(p).map(function (k) { const a = old[k] || 0, b2 = p[k], pc = a ? Math.round((b2 - a) / a * 100) : 0; return { k: k, a: a, b: b2, pc: pc }; }).filter(function (x) { return Math.abs(x.pc) >= 3; }).sort(function (x, y) { return Math.abs(y.pc) - Math.abs(x.pc); });
+  return '💹 ' + b('Ціни оновлено') + ' (скан ' + st.prices.date + ', ' + Object.keys(p).length + ' товарів)' + (ch.length ? '\n' + ch.slice(0, 12).map(function (x) { return (x.pc > 0 ? '📈 ' : '📉 ') + x.k + ': ' + x.a + ' → ' + x.b + ' (' + (x.pc > 0 ? '+' : '') + x.pc + '%)'; }).join('\n') : '\nПомітних змін немає') + '\n\nВиплати за збори, норми й автоферма вже рахуються за новими цінами.';
+}
+// 🐃 the autofarm (farmhand) of a character: what one load brings, by its settings (capacity, bonus harvest, labor discount, what it grows)
+const FH_LOAD = { narc: { label: '🌼 Нарциси' }, buff: { label: '🐃 Буйволи' } };
+function autoCalc(c, name) {
+  const ch = charOf(c, name) || {}, cap = +ch.fcap || 1200, bon = (+ch.fbon || 0) / 100, disc = (+ch.fdisc || 0) / 100, load = FH_LOAD[ch.fload] ? ch.fload : 'narc';
+  if (load === 'buff') { const n = Math.floor(cap / 10); return { load: load, n: n, gold: Math.round(n * (15 * PRICES.Beef + 51 * PRICES.Pelt) * (1 + bon) * AH_KEEP - n * 3.75), labor: Math.round(n * 20 * (1 - disc)), vigor: Math.round(n * 10 * (1 - disc)) }; }
+  return { load: load, n: cap, gold: Math.round(cap * 3 * PRICES.Narcissus * (1 + bon) * AH_KEEP - cap * COSTS.basicSeed), labor: Math.round(cap * (1 - disc)), vigor: Math.round(cap * (1 - disc)) };
+}
+function autoMaxUah(c) { const L = (c.chars || []).filter(function (ch) { return ch.srv !== 'wow' && ch.auto !== false; }); return L.length ? Math.max.apply(null, L.map(function (ch) { return money(goldUah(c, autoGoldOf(c, ch.name), ch.srv)); })) : money(goldUah(c, c.autoGold)); }
+function autoGoldOf(c, name) { return name && charOf(c, name) ? autoCalc(c, name).gold : c.autoGold; }
 const COSTS = { basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; badge = Vocation Badge
 const AH_KEEP = 0.95; // the auction house keeps 5%
 // One harvest of one unit: gold after costs, and labor. Seedbed: 50 seeds -> 140 crops (Cactus/Turmeric x4.5 refined).
@@ -307,7 +334,7 @@ function loadState() {
   const s = readState();
   const st = s ? JSON.parse(s) : {}; LED_PEND = {}; LED_GVAL = {}; LED_GL = null;
   st.cfg = Object.assign({}, DEFAULTS, st.cfg || {});
-  REF_OVR = st.cfg.ref || null;
+  REF_OVR = st.cfg.ref || null; pricesApply(st);
   if (!st.cfg.mig16 && st.cfg.plots16 === 10) st.cfg.plots16 = 12; // bought 2 more 16×16 on 9.11
   st.cfg.mig16 = true;
   if (st.cfg.taskGems.daily === undefined) st.cfg.taskGems = Object.assign({ daily: 5 }, st.cfg.taskGems); // dailies moved to crystals
@@ -1250,7 +1277,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); pricesNag(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -1284,7 +1311,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1644'; // set by bump.sh on every push
+const BOT_VER = '09.12.1733'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1333,13 +1360,13 @@ function extraMax(c) {
   const L = (c.chars || []).length ? c.chars : null, n = L ? L.length : CHARACTERS;
   if (!L) return { quest: goldUah(c, charQuestMax(c) * n * c.questPct / 100), auto: goldUah(c, c.autoGold * n) };
   const ar = L.filter(function (ch) { return ch.srv !== 'wow'; }); // WoW characters have their own tasks, not ArcheRage quests
-  return { quest: money(ar.reduce(function (a, ch) { return a + goldUah(c, charQuestMax(c, ch) * c.questPct / 100, ch.srv); }, 0)), auto: money(ar.filter(function (ch) { return ch.auto !== false; }).reduce(function (a, ch) { return a + goldUah(c, c.autoGold, ch.srv); }, 0)) };
+  return { quest: money(ar.reduce(function (a, ch) { return a + goldUah(c, charQuestMax(c, ch) * c.questPct / 100, ch.srv); }, 0)), auto: money(ar.filter(function (ch) { return ch.auto !== false; }).reduce(function (a, ch) { return a + goldUah(c, autoGoldOf(c, ch.name), ch.srv); }, 0)) };
 }
 // what one press is worth: the quest (or the autofarm) on these characters; Halcyona's chest only on a character's first one today
 function incomeValue(st, x) {
   const c = st.cfg, q = x.task === 'quest' ? questById(x.quest) : null, D = ((st.qlog || {})[x.day]) || {};
   const seen = {}; (st.pend || []).forEach(function (y) { if (y !== x && y.task === 'quest' && y.quest === 'halcy' && y.day === x.day) (y.chars || []).forEach(function (ch) { seen[ch] = 1; }); });
-  const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : c.autoGold, charSrv(c, ch)); }, 0));
+  const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch), charSrv(c, ch)); }, 0));
   return { uah: uah, gems: money(uah * c.gemPerUah) };
 }
 function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + ' грн' : '+' + x.gems + ' ' + GEM; }
@@ -1350,7 +1377,7 @@ function grantIncome(st, x) {
   let gold = 0;
   (x.chars || []).forEach(function (ch) {
     const r = D[ch] = D[ch] || { n: {}, q: 0, a: 0 }, all = A[ch] = A[ch] || { n: {}, q: 0, a: 0 }, k = q ? q.id : 'auto';
-    const g = q ? questGold(c, q, !r.n[q.id]) : c.autoGold, u = goldUah(c, g, charSrv(c, ch));
+    const g = q ? questGold(c, q, !r.n[q.id]) : autoGoldOf(c, ch), u = goldUah(c, g, charSrv(c, ch));
     r.n[k] = (r.n[k] || 0) + 1; all.n[k] = (all.n[k] || 0) + 1;
     if (q) { r.q = money(r.q + u); all.q = money(all.q + u); } else { r.a = money(r.a + u); all.a = money(all.a + u); }
     gold += u;
@@ -1366,7 +1393,7 @@ function grantIncome(st, x) {
   }
   st._gm = (x.chars || []).map(function (ch) { const cc = charOf(c, ch); return [(cc && cc.srv) || 'am', q ? 'quest' : 'auto', 0]; });
   { // each character's share, by its server
-    let i = 0; (x.chars || []).forEach(function (ch) { const g1 = q ? questGold(c, q, (D[ch].n[q.id] || 0) <= 1) : c.autoGold; st._gm[i++][2] = goldUah(c, g1, charSrv(c, ch)); });
+    let i = 0; (x.chars || []).forEach(function (ch) { const g1 = q ? questGold(c, q, (D[ch].n[q.id] || 0) <= 1) : autoGoldOf(c, ch); st._gm[i++][2] = goldUah(c, g1, charSrv(c, ch)); });
     const sum = st._gm.reduce(function (a, e) { return a + e[2]; }, 0); if (sum && Math.abs(sum - x.uah) > 0.01) st._gm.forEach(function (e) { e[2] = money(e[2] * x.uah / sum); });
   }
   credit(st, { id: x.uid }, q ? 'quest' : 'auto', x.uah, x.day === dayKey(Date.now(), c) ? Date.now() : x.at, x.cur === 'uah'); // counts for the day's norm either way
@@ -1582,7 +1609,7 @@ function postNag(st) {
 function postDaily(st) {
   sayK(st, 'daily', '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') +
     '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' +
-    '\n🐃 Запустив(ла) автоферму — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн за персонажа: Завдання → 🐃 у додатку.' + petMorningLine(st),
+    '\n🐃 Запустив(ла) автоферму — до +' + autoMaxUah(st.cfg) + ' грн за персонажа: Завдання → 🐃 у додатку.' + petMorningLine(st),
     { inline_keyboard: [[button('☀️ Зроблено на моєму персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
       [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день: нагадування про землю', 'menu:go')]] });
 }
@@ -2221,6 +2248,7 @@ function appChars(st, id, a, q) { // the list comes back whole: changed, added (
     c.srv = SRV[x.srv] ? x.srv : (c.srv || 'am');
     c.gs = Math.max(0, Math.min(30000, Math.round(+x.gs || 0)));
     c.auto = x.auto !== false;
+    if (x.fcap !== undefined) { c.fcap = [1200, 1600].indexOf(+x.fcap) >= 0 ? +x.fcap : 1200; c.fbon = [0, 3, 5].indexOf(+x.fbon) >= 0 ? +x.fbon : 0; c.fdisc = [0, 5, 10, 15, 20].indexOf(+x.fdisc) >= 0 ? +x.fdisc : 0; c.fload = FH_LOAD[x.fload] ? x.fload : 'narc'; } // 🐃 the autofarm settings
     c.uid = x.uid && st.people[String(x.uid)] ? String(x.uid) : c.uid;
     if (Array.isArray(x.tasks)) (st.cfg.ctasks || []).forEach(function (t) { // ✓ which of the owner's own tasks this character does
       if (t.game !== c.srv) return;
@@ -3797,7 +3825,7 @@ const FAQ = [
     } },
     { q: '☀️ Що за щоденні справи вранці?', a: function (st) {
       return 'Маленькі справи на кожному персонажі:\n' + DAILY.join('\n') +
-        '\n\nЗробила все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. А за автоферму — +' + money(goldUah(st.cfg, st.cfg.autoGold)) + ' грн за кожного персонажа (Завдання → 🐃). ' + esc(ownerName(st)) + ' підтвердить 👍';
+        '\n\nЗробила все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. А за автоферму — до +' + autoMaxUah(st.cfg) + ' грн за кожного персонажа (Завдання → 🐃). ' + esc(ownerName(st)) + ' підтвердить 👍';
     } },
     { q: '📣 Чому бот пише смішні повідомлення?', a: function (st) {
       return 'Якщо врожай готовий, а його ніхто не збирає ' + st.cfg.nagAfter + ' ' + plural(st.cfg.nagAfter, ['хвилину', 'хвилини', 'хвилин']) + ', бот починає кликати 📢😄\n\nНатисни «🙋 Я ТУТ! ЗАРАЗ ЗРОБЛЮ!», і він заспокоїться.';
@@ -4796,8 +4824,8 @@ function appTasks(st, id) {
       const c = st.cfg, D = (st.qlog || {})[day] || {}, done = {};
       charNames(c).forEach(function (ch) { done[ch] = Object.assign({}, (D[ch] || {}).n || {}); });
       (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { if (done[ch]) { const k = x.quest || 'auto'; done[ch][k] = (done[ch][k] || 0) + 1; } }); });
-      return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: goldUah(c, c.autoGold), kAsia: (c.uahPer1000Asia || c.uahPer1000) / c.uahPer1000,
-        info: (c.chars || []).map(function (ch) { return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '' }; }),
+      return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: autoMaxUah(c), autoBy: (c.chars || []).reduce(function (o, ch) { o[ch.name] = money(goldUah(c, autoGoldOf(c, ch.name), ch.srv)); return o; }, {}), kAsia: (c.uahPer1000Asia || c.uahPer1000) / c.uahPer1000,
+        info: (c.chars || []).map(function (ch) { const A = autoCalc(c, ch.name); return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '', fcap: +ch.fcap || 1200, fbon: +ch.fbon || 0, fdisc: +ch.fdisc || 0, fload: A.load, fgold: A.gold, flabor: A.labor, fuah: money(goldUah(c, A.gold, ch.srv)) }; }),
         dailyDone: dailyDone(st, day), sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
         quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
@@ -6028,6 +6056,7 @@ function handleUpdate(u) {
     if (u.update_id && u.update_id <= last) { console.log('duplicate update ' + u.update_id + ', skipped'); return; }
     if (u.update_id) props().setProperty('LAST_UPDATE', String(u.update_id));
     if (u.callback_query) onButton(u.callback_query);
+    else if (u.message && u.message.document && /\.json$/i.test(u.message.document.file_name || '')) onScanFile(u.message);
     else if (u.message && (u.message.animation || u.message.sticker || u.message.photo)) onMedia(u.message);
     else if (u.message && u.message.text) onMessage(u.message);
     else if (u.message && (u.message.migrate_to_chat_id || u.message.migrate_from_chat_id)) onMessage(Object.assign({ text: '' }, u.message));
@@ -6288,6 +6317,12 @@ function onButton(q) {
 }
 
 // The owner sends GIFs or stickers to the bot in a private chat: they go into the pool for nag messages.
+function pricesNag(st) { const at = (st.prices || {}).at || 0, days = Math.floor((Date.now() - at) / 86400000); if (at && days < 3) return; if (st.owner) say(st.owner, '💹 Ціни на аукціоні старші за 3 дні' + (at ? ' (скан ' + st.prices.date + ')' : '') + '. Зроби Scan в аддоні й скинь мені файл history_….json — виплати, норми й автоферма перерахуються.'); }
+function onScanFile(msg) { // 💹 the owner sends the addon's auction scan: new prices for everything
+  const st = loadState(); if (msg.chat.type !== 'private' || String(msg.from.id) !== String(st.owner)) return;
+  let t; try { t = pricesFromScan(st, msg.document); } catch (e) { t = '⚠️ ' + e.message; }
+  saveState(st); tg('sendMessage', { chat_id: msg.chat.id, text: t, parse_mode: 'HTML' });
+}
 function onMedia(msg) {
   const st = loadState();
   if (msg.chat.type !== 'private' || String(msg.from.id) !== String(st.owner)) return;

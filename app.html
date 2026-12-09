@@ -487,6 +487,7 @@ input[type=range]{touch-action:none}
 .dw-chip{display:none;align-items:center;gap:3px;background:linear-gradient(#ffd25a,#ffb21f);color:#5a3a00;border-radius:999px;padding:2px 9px;font-weight:900;box-shadow:0 2px 0 #d98a00;animation:dwp 1.6s ease-in-out infinite}.dw-chip b{font-size:12px}@keyframes dwp{50%{transform:scale(1.07)}}
 .fd-plot{margin-top:12px;padding:12px;border-radius:14px;background:#f3f8ee;border:1.5px solid #d6e9c8;display:flex;flex-direction:column;gap:8px}.fd-sz{display:flex;gap:6px}.fd-sz button{flex:1;padding:8px 0;border-radius:10px;border:1.5px solid #d6e9c8;background:#fff;font:800 14px Nunito,sans-serif;color:var(--ink)}.fd-sz button.on{background:#3cc46a;color:#fff;border-color:#2a9d52}#fd-pg{padding:10px 12px;border-radius:10px;border:1.5px solid #e6d9c4;font:800 16px Nunito,sans-serif;width:100%;box-sizing:border-box}.fd-pdel{width:34px;height:34px;border-radius:10px;border:1.5px solid #f0c9c0;background:#fff;color:#c0392b;font:900 18px Nunito,sans-serif}
 .fd-gold{font-size:15px;color:#a8791a}
+.fh-set{width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#f6f1e7;display:flex;flex-direction:column;gap:6px}.fh-r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;font-weight:800}.fh-o{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.fh-o button{border:1.5px solid #e3d6c0;background:#fff;border-radius:9px;padding:5px 8px;font:800 12px Nunito,sans-serif;color:var(--ink)}.fh-o button.on{background:#3cc46a;border-color:#2a9d52;color:#fff}.fh-set small{color:var(--mute);font-weight:700;font-size:11.5px}
 .fd-close{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#fff6e0;border:1.5px solid #f3dca8;font-size:13.5px;font-weight:800;line-height:1.35}
 .tr-msg{background:#fff;border:1.5px solid #f1e2cc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:800;line-height:1.35}
 .tr-in{width:100%;box-sizing:border-box;margin:10px 0 4px;border:2px solid #f1e2cc;border-radius:14px;padding:10px 12px;font:800 14px Nunito,sans-serif;background:#fffaf3;resize:none;color:#3a2a18}
@@ -932,7 +933,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1644';
+const APP_VER='09.12.1733';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1691,9 +1692,9 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
  const own=c=>(S.tasks.ct||[]).filter(t=>t.game===(c.srv||'am'));
  const row=(c,i)=>{const wow=c.srv==='wow',ts=own(c);
   return `<div class="chr" data-op="${i}"><div><b>${c.name}</b>${wow?'':`<span class="gsb">ГС ${(c.gs||0).toLocaleString('uk-UA')}</span>`}<span class="who">${who(c.uid)}</span>${wow?'':`<span class="ql">${acc(c)}</span>`}</div>
-  ${wow?'':`<button class="apill ${c.auto!==false?'on':''}" data-auto="${i}">🐃 автоферма</button>`}</div>
+  ${wow?'':`<button class="apill ${c.auto!==false?'on':''}" data-auto="${i}">🐃 автоферма${c.auto!==false&&c.fgold?` · ${fmt(c.fgold)}&nbsp;🪙`:''}</button>`}</div>
   ${ts.length?`<div class="cht">${ts.map(t=>`<button class="apill ${c.tasks.includes(t.id)?'on':''}" data-ct="${i}:${t.id}">${t.icon} ${t.label} ${c.tasks.includes(t.id)?'✓':''}</button>`).join('')}</div>`:wow?`<div class="cht"><small>Свої завдання для WoW додаються на біржі: ➕ Нове завдання</small></div>`:''}
-  ${CHO===i?`<div class="ched">${wow?'':`<label class="gsin"><b>ГС</b><input inputmode="numeric" data-gs="${i}" value="${c.gs||''}" placeholder="0"></label>`}<button class="tg" data-who="${i}">👤 ${who(c.uid)} ⟳</button><button class="tg chdel" data-del="${i}">🗑 Видалити ${c.name}</button></div>`:''}`};
+  ${CHO===i?`<div class="ched">${wow?'':`<label class="gsin"><b>ГС</b><input inputmode="numeric" data-gs="${i}" value="${c.gs||''}" placeholder="0"></label>`}<button class="tg" data-who="${i}">👤 ${who(c.uid)} ⟳</button>${wow||c.auto===false?'':`<div class="fh-set"><b>🐃 Автоферма</b>${[['fload','Що',[['narc','🌼 Нарциси'],['buff','🐃 Буйволи']]],['fcap','Ємність',[[1200,'1200'],[1600,'1600']]],['fbon','Бонусний збір',[[0,'0'],[3,'+3%'],[5,'+5%']]],['fdisc','Знижка лейбору',[[0,'0'],[5,'5%'],[10,'10%'],[15,'15%'],[20,'20%']]]].map(([k,l,o])=>`<div class="fh-r"><span>${l}</span><span class="fh-o">${o.map(([v,tx])=>`<button class="${String(c[k]??(k==='fload'?'narc':k==='fcap'?1200:0))===String(v)?'on':''}" data-fh="${i}:${k}:${v}">${tx}</button>`).join('')}</span></div>`).join('')}<small>${c.fgold?`Зараз: ${fmt(c.fgold)}&nbsp;🪙 (${fmt(c.fuah)}&nbsp;₴) за запуск · ${fmt(c.flabor)} лейбору. `:''}Перерахується після «Зберегти» за цінами зі скану</small></div>`}<button class="tg chdel" data-del="${i}">🗑 Видалити ${c.name}</button></div>`:''}`};
  const grp=(srv,title,cls)=>{const L=CH.map((c,i)=>[c,i]).filter(([c])=>(c.srv||'am')===srv);
   return `<div class="srvg"><div class="sgh ${cls}"><span>${title}</span><small>${L.length} ${plural(L.length,['персонаж','персонажі','персонажів'])}</small></div>${L.map(([c,i])=>row(c,i)).join('')}
   ${srv==='am'?'<div class="sgn">🌿 Грядки, хробаки й бандли — для всіх, без обмежень</div>':''}
@@ -1704,6 +1705,7 @@ function charDraw(){const ppl=S.people||[],who=uid=>{const p=ppl.find(x=>x.id===
  const sh=$('sheet');sh.scrollTop=sc;
  sh.querySelectorAll('[data-op]').forEach(x=>x.onclick=()=>{const i=+x.dataset.op;CHO=CHO===i?-1:i;hap('light');charDraw()});
  sh.querySelectorAll('[data-auto]').forEach(b=>b.onclick=e=>{e.stopPropagation();const c=CH[+b.dataset.auto];c.auto=c.auto===false;hap('light');charDraw()});
+ sh.querySelectorAll('[data-fh]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[i,k,v]=b.dataset.fh.split(':');CH[+i][k]=k==='fload'?v:+v;hap('light');charDraw()});
  sh.querySelectorAll('[data-gs]').forEach(x=>{x.oninput=()=>{CH[+x.dataset.gs].gs=+x.value.replace(/\D/g,'')||0};x.onchange=()=>charDraw()});
  sh.querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const c=CH[+b.dataset.del];if(CH.length<2){toast('Має лишитися хоча б один персонаж');return}if(!(await confirmTG('Видалити '+c.name+'? Після «Зберегти» його не буде на біржі й у завданнях. Історія лишиться.')))return;CH.splice(+b.dataset.del,1);CHO=-1;hap('light');charDraw()});
  sh.querySelectorAll('[data-ct]').forEach(b=>b.onclick=e=>{e.stopPropagation();const[i,id]=b.dataset.ct.split(':'),L=CH[+i].tasks,k=L.indexOf(id);k<0?L.push(id):L.splice(k,1);hap('light');charDraw()});
