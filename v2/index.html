@@ -322,7 +322,7 @@ body{padding-bottom:96px}
 .ava{--s:40px;position:relative;isolation:isolate;width:var(--s);height:var(--s);border-radius:50%;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
 .ava::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--bgc,#f6e3c6);z-index:1}
 .ava i{font-style:normal;font-size:calc(var(--s)*.56);line-height:1;position:relative;z-index:2}
-.ava::after{content:"";position:absolute;inset:calc(var(--s)*-.09);border-radius:50%;z-index:0;background:var(--frc,transparent)}
+.ava::after{content:"";position:absolute;inset:calc(var(--s)*-.09);border-radius:50%;z-index:0;background:var(--frc,transparent);-webkit-mask:radial-gradient(farthest-side,transparent 83%,#000 84%);mask:radial-gradient(farthest-side,transparent 83%,#000 84%)} /* 9.12: only a ring, so even if iOS draws it on top it never covers the avatar */
 .bg-sand{--bgc:#f6e3c6}.bg-sky{--bgc:#cfe8ff}.bg-mint{--bgc:#c8f2dc}.bg-peach{--bgc:#ffd6bf}.bg-lavender{--bgc:#e3d6ff}.bg-rose{--bgc:#ffd0de}
 .bg-ocean{--bgc:linear-gradient(135deg,#7fd3ff,#2f7bd8)}.bg-sunset{--bgc:linear-gradient(135deg,#ffc16b,#ff5d8f)}
 .bg-galaxy{--bgc:radial-gradient(circle at 30% 30%,#9b7bff,#2a1a6a 60%,#120b33)}.bg-gold{--bgc:linear-gradient(135deg,#fff0a8,#ffb020)}
@@ -543,7 +543,7 @@ input[type=range]{touch-action:none}
 .cr2 .a{color:var(--mute);font-variant-numeric:tabular-nums}.cr2 .b{font-weight:900;font-variant-numeric:tabular-nums;min-width:64px;text-align:right}
 .up{color:#e2552b}.dn{color:#1d8a45}.same{color:var(--ink)}
 .refload{opacity:.45;transition:opacity .2s}
-.nav{position:fixed}.ver{text-align:center;margin-top:2px;font-size:9.5px;font-weight:800;color:#c8b49c;letter-spacing:.02em;pointer-events:none;font-variant-numeric:tabular-nums}
+.nav{position:fixed}.ver{text-align:center;margin-top:2px;font-size:12px;font-weight:800;color:#b29a7e;letter-spacing:.02em;pointer-events:none;font-variant-numeric:tabular-nums}
 
 /* 1 drawer */
 .grab{width:42px;height:5px;border-radius:3px;background:#d9c7b0;margin:-8px auto 12px}
@@ -823,6 +823,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
   <div class="sect" style="margin-top:22px"><b>Посадила щось інше?</b><small>разовий збір</small></div>
   <div class="once" id="once"></div>
   <div class="demo dm"></div>
+<div class="ver" id="ver2" style="margin:18px 0 4px"></div>
 </div>
 <div class="wrap view" id="v_tasks">
   <div class="card appr" id="appr" style="display:none"></div>
@@ -931,7 +932,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1635';
+const APP_VER='09.12.1641';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -982,7 +983,7 @@ function actO(action,args){const pred=action==='house'?PRED[args.op]:null;if(DEM
  render();toast(t);OPT++;const back=m=>{toast(m,'err');hap('err');call('state',{}).then(x=>{if(x&&x.state)apply(x.state)}).catch(()=>{})};
  call(action,args).then(r=>{OPT--;if(!r||r.error){back((r&&r.msg)||'Не вийшло — повертаю як було');return}if(r.toast&&r.toast!==t&&/🎉|івень/.test(r.toast))toast(r.toast);if(!OPT&&r.state)apply(r.state)}).catch(()=>{OPT--;back('Немає зв’язку з ботом 😕')});
  return Promise.resolve({ok:true,opt:true,toast:t})}
-function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent='v'+APP_VER+(st.ver?' · бот '+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render();try{dwAuto()}catch(e){}}
+function apply(st){S=st;document.body.classList.remove('loading');$('ver').textContent=$('ver2').textContent='v'+APP_VER+(st.ver?' · бот '+st.ver:'');OFF=(st.farm&&st.farm.now?st.farm.now-Date.now():0);render();try{dwAuto()}catch(e){}}
 // ===================== helpers
 function roll(el,v){const s=fmt(+(+v).toFixed(2));if(el.dataset.s===s)return;const first=!el.dataset.s;el.dataset.s=s;el.dataset.v=v;el.classList.add('rolled');
  const H=Math.round((parseFloat(getComputedStyle(el).fontSize)||14)*1.25);el.style.setProperty('--dh',H+'px'); // whole pixels: every digit stops on the same line
