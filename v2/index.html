@@ -489,6 +489,7 @@ input[type=range]{touch-action:none}
 .fd-gold{font-size:15px;color:#a8791a}
 .fh-set{width:100%;margin-top:8px;padding:10px;border-radius:12px;background:#f6f1e7;display:flex;flex-direction:column;gap:6px}.fh-r{display:flex;flex-direction:column;align-items:stretch;gap:4px;font-size:12.5px;font-weight:800}.fh-o{display:flex;gap:4px}.fh-o button{flex:1}.fh-o button{border:1.5px solid #e3d6c0;background:#fff;border-radius:9px;padding:5px 8px;font:800 12px Nunito,sans-serif;color:var(--ink)}.fh-o button.on{background:#3cc46a;border-color:#2a9d52;color:#fff}.fh-set small{color:var(--mute);font-weight:700;font-size:11.5px}
 .paypick.fhl button,.paypick.fhl button+button{background:#fff;color:var(--ink);box-shadow:0 0 0 2px #eadcc6;font-size:16px}.paypick.fhl button.on{background:#fff6df;box-shadow:0 0 0 3px #f0b429}.paypick.fhl button small{color:#2a9d52;font-size:13px}
+.af-go{width:100%;margin-top:6px;padding:14px;font-size:17px}.chpick .af-v{color:#2a9d52;font-weight:900}
 .fd-close{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:#fff6e0;border:1.5px solid #f3dca8;font-size:13.5px;font-weight:800;line-height:1.35}
 .tr-msg{background:#fff;border:1.5px solid #f1e2cc;border-radius:14px;padding:10px 12px;margin:10px 0;font-size:14px;font-weight:800;line-height:1.35}
 .tr-in{width:100%;box-sizing:border-box;margin:10px 0 4px;border:2px solid #f1e2cc;border-radius:14px;padding:10px 12px;font:800 14px Nunito,sans-serif;background:#fffaf3;resize:none;color:#3a2a18}
@@ -934,7 +935,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1738';
+const APP_VER='09.12.1740';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1270,7 +1271,7 @@ function renderRdyQ(live){const box=$('rdyq');if(!box)return;const I=S.tasks.inc
  box.querySelectorAll('[data-rq]').forEach(el=>el.onclick=()=>{const t=S.tasks.ar.find(x=>x.id==='quest');if(t)incSheet(t,el.dataset.rq)})}
 const QI={cr:'🩸',gr:'👻',halcy:'🏰',rd:'🐉',ws:'🐋',aegis:'🛡'};
 setInterval(()=>{try{if(S)renderSched()}catch(e){}},30000); // countdowns
-let FHL='narc';try{FHL=localStorage.getItem('fhl')||'narc'}catch(e){}
+let FHL='narc',FHC='uah';try{FHL=localStorage.getItem('fhl')||'narc';FHC=localStorage.getItem('fhc')||'uah'}catch(e){}
 function incSheet(t,qid){const I=S.tasks.inc;if(!I)return;hap('light');if(qid){const x=I.quests.find(q=>q.id===qid);if(!x||!I.chars.some(ch=>chInfo(ch).srv!=='wow'&&chOk(ch,'quest',x)&&(((I.done[ch]||{})[x.id])||0)<x.max))qid=null}IQ={t,quest:t.id==='quest'?(qid||null):'auto',chars:new Set()};incMine();incDraw()}
 function incMine(){const I=S.tasks.inc;IQ.chars=new Set();const q=incQ();if(I.mine&&I.chars.includes(I.mine)&&!incFull(I.mine)&&chOk(I.mine,IQ.t.id,q))IQ.chars.add(I.mine)}
 function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.find(x=>x.id===IQ.quest):null}
@@ -1281,6 +1282,24 @@ function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars)
 function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const a=$('ipu'),b=$('ipg');if(!a)return;if(first){a.textContent=fmt(v);b.textContent=fmt(+(v*I.rate).toFixed(2))}else{roll(a,v);roll(b,+(v*I.rate).toFixed(2))}
  $('ipn').textContent=fmt(v);document.querySelectorAll('#ipay button').forEach(x=>x.disabled=!on);$('ipay').classList.toggle('off',!on)}
+// 🐃 the autofarm: the reward first, then what was planted, then the characters (each shows what it brings before it's picked)
+function afDraw(t,sc){const I=S.tasks.inc,R=I.rate,val=u=>FHC==='uah'?`+${fmt(+u.toFixed(2))}&nbsp;₴`:`+${fmt(+(u*R).toFixed(2))}&nbsp;💎`;
+ const L=I.chars.filter(ch=>chInfo(ch).srv!=='wow'),tot=+[...IQ.chars].reduce((a,ch)=>a+autoOf(ch),0).toFixed(2),f=S.me.female;
+ sheet(`<h3>${t.icon} ${t.label}</h3><p>Автоферма приносить фермі золото, тому за неї можна обрати гривні.</p>
+ <div class="gsec"><h5>1. У чому нагорода?</h5><div class="paypick fhl">${[['uah','₴ Гривні','на баланс'],['gem','💎 Кристали','у кишеню']].map(([k,l,s])=>`<button data-fc="${k}" class="${FHC===k?'on':''}"><span>${l}</span><small>${s}</small></button>`).join('')}</div></div>
+ <div class="gsec"><h5>2. Що посади${f?'ла':'в'}?</h5><div class="paypick fhl">${[['narc','🌼 Нарциси'],['buff','🐃 Буйволи']].map(([k,l])=>`<button data-ld="${k}" class="${FHL===k?'on':''}"><span>${l}</span></button>`).join('')}</div></div>
+ <div class="gsec"><h5>3. На яких персонажах?</h5><small>Можна обрати кілька</small><div class="chpick">${L.map(ch=>{const n=((I.done[ch]||{}).auto)||0,ok=chOk(ch,'dog',null),ci=chInfo(ch);
+  return `<button data-ch="${ch}" class="${IQ.chars.has(ch)?'on':''}" ${ok?'':'disabled'}><b>${ch}${ci.srv==='asia'?' 🌏':''}</b><small class="af-v">${ok?val(autoOf(ch)):'🔒 вимкнено'}</small>${n?`<small>✓ ×${n} сьогодні</small>`:''}</button>`}).join('')}</div></div>
+ <button class="do af-go" id="afgo" ${IQ.chars.size?'':'disabled'}>${IQ.chars.size?'Зарахувати '+val(tot):'Обери персонажів'}</button>
+ <p class="hint" style="text-align:center">У норму дня зараховується ${fmt(tot)}&nbsp;₴ — що б ти не обра${f?'ла':'в'}.</p>
+ <button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ const sh=$('sheet');sh.scrollTop=sc||0;
+ sh.querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{FHC=b.dataset.fc;try{localStorage.setItem('fhc',FHC)}catch(e){}hap('light');afDraw(t,sh.scrollTop)});
+ sh.querySelectorAll('[data-ld]').forEach(b=>b.onclick=()=>{FHL=b.dataset.ld;try{localStorage.setItem('fhl',FHL)}catch(e){}hap('light');afDraw(t,sh.scrollTop)});
+ sh.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=b.dataset.ch;IQ.chars.has(ch)?IQ.chars.delete(ch):IQ.chars.add(ch);hap('light');afDraw(t,sh.scrollTop)});
+ $('afgo').onclick=async()=>{if(busy||!IQ.chars.size)return;hap('heavy');const a={id:t.id,quest:null,chars:[...IQ.chars],cur:FHC,load:FHL};
+  unsheet();const el=$('t_'+t.id),chip=el&&el.querySelector('.xa');if(chip)plus(chip,FHC==='uah'?'+'+fmt(tot)+' ₴':'+'+fmt(+(tot*R).toFixed(2))+' 💎',FHC==='uah'?'#2fb45c':'#6a48f0');
+  await act('task',a)}}
 function incDraw(){const I=S.tasks.inc,t=IQ.t,isQ=t.id==='quest',q=incQ(),step=isQ?2:1,sc=$('sheet').scrollTop,R=I.rate;
  const arC=I.chars.filter(ch=>chInfo(ch).srv!=='wow'),qOpen=x=>arC.filter(ch=>chOk(ch,'quest',x)&&(((I.done[ch]||{})[x.id])||0)<x.max),qFirst=x=>x.first&&qOpen(x).some(ch=>!((I.done[ch]||{})[x.id]));
  const qs=isQ?`<div class="gsec"><h5>1. Який квест?</h5><div class="qpick">${I.quests.map(x=>{const open=qOpen(x),lock=!open.length,allDone=lock&&arC.some(ch=>chOk(ch,'quest',x));
@@ -1291,6 +1310,7 @@ function incDraw(){const I=S.tasks.inc,t=IQ.t,isQ=t.id==='quest',q=incQ(),step=i
  const lds=!isQ?`<div class="gsec"><h5>${step+1}. Що посади${S.me.female?'ла':'в'}?</h5><div class="paypick fhl">${[['narc','🌼 Нарциси'],['buff','🐃 Буйволи']].map(([k,l])=>`<button data-ld="${k}" class="${FHL===k?'on':''}"><span>${l}</span><small>${IQ.chars.size?`+${fmt(ldSum(k))} ₴`:'обери персонажів'}</small></button>`).join('')}</div></div>`:'';
  const pay=!isQ||q?`<div class="gsec" id="ipay"><h5>${isQ?step+1:step+2}. У чому нагорода?</h5><div class="paypick"><button data-cur="uah"><span><span id="ipu">0</span> ₴</span><small>гривні на баланс</small></button><button data-cur="gem"><span><span id="ipg">0</span> 💎</span><small>кристали</small></button></div><p class="hint">У норму дня зараховується <span id="ipn">0</span> ₴ — що б ти не обра${S.me.female?'ла':'в'}.</p></div>`:'';
  sheet(`<h3>${t.icon} ${t.label}</h3><p>${isQ?'Квести приносять фермі золото, тому за них можна обрати гривні. Обери квест, персонажів і нагороду.':'Автоферма приносить фермі золото, тому за неї можна обрати гривні. Познач персонажів, де запусти'+(S.me.female?'ла':'в')+' автоферму.'}</p>${!isQ&&t.list?`<div class="gsec"><h5>На кожному персонажі</h5><div class="dlist">${t.list.join('<br>')}</div></div>`:''}${qs}${chs}${lds}${pay}<button class="ghostb" onclick="unsheet()">Скасувати</button>`);
+ if(!isQ){afDraw(t,sc);return}
  $('sheet').scrollTop=sc;incPay(true);
  $('sheet').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{IQ.quest=b.dataset.q;incMine();hap('light');incDraw()});
  $('sheet').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const ch=b.dataset.ch;IQ.chars.has(ch)?IQ.chars.delete(ch):IQ.chars.add(ch);hap('light');if(isQ){b.classList.toggle('on',IQ.chars.has(ch));incPay()}else incDraw()});
