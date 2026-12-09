@@ -932,7 +932,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='09.12.1641';
+const APP_VER='09.12.1643';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1649,7 +1649,7 @@ function bankSheet(){const g=Math.floor(S.me.gems),r=S.my.gemUah,me=S.me.id;let 
 // ===================== 🎨 style studio
 let stab='av';
 const XD=()=>S.xmasEnd?Math.max(1,Math.ceil((new Date(S.xmasEnd+'T23:59:59')-Date.now())/864e5)):0; // 🎄 days left to buy
-function styleSheet(){const L=S.looks,mp=P(S.me.id),cur=mp.look,tabs=[['av','Аватар'],['bg','Фон'],['fr','Рамка'],['ti','Титул'],['bar','Смужка'],['ex','✨ Екскл.']];
+function styleSheet(){const L=S.looks,mp=P(S.me.id),cur=Object.assign({},mp.look,{bst:[],shield:false}),tabs=[['av','Аватар'],['bg','Фон'],['fr','Рамка'],['ti','Титул'],['bar','Смужка'],['ex','✨ Екскл.']];
  const wornKey={av:cur.av,bg:cur.bg,fr:cur.fr,bar:cur.bar||'green',ti:((S.looks.ti.find(x=>x.label===cur.ti)||{}).key)||''};
  const prev=k=>Object.assign({},cur,{[stab]:k});
  const grid=LL=>`<div class="sgrid ${stab==='ti'?'ti':''}">${LL.map(o=>{const on=wornKey[stab]===o.key,pv=stab==='av'?ava(Object.assign({},cur,{av:o.key}),62):stab==='bar'?`<span class="fm-bar fbc-prev"><i class="fbc-${o.key}" style="width:72%"></i></span>`:stab==='bg'?ava(Object.assign({},cur,{bg:o.key}),62):stab==='fr'?ava(Object.assign({},cur,{fr:o.key}),62):`<span class="ttl" style="font-size:12px">${o.label||'—'}</span>`;
