@@ -1284,7 +1284,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1303'; // set by bump.sh on every push
+const BOT_VER = '09.12.1550'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1644,8 +1644,8 @@ function farmCalc(c) {
   f.day = f.nBeds * oneBeds + f.nPlots * onePlots;
   return f;
 }
-function toUah(gold, c) { return Math.max(0, Math.round(gold * c.uahPer1000 / 1000)); }
-function payOf(fullUah, c) { return Math.round(fullUah * (100 - (c.bankPct || 0)) / 100); }
+function toUah(gold, c) { return Math.max(0, money(gold * c.uahPer1000 / 1000)); } // 9.12: kopecks, rounded only in the UI
+function payOf(fullUah, c) { return money(fullUah * (100 - (c.bankPct || 0)) / 100); }
 function farmText(st) {
   const c = st.cfg, f = farmCalc(c);
   const uah = function (gold) { return b(payOf(toUah(gold, c), c).toLocaleString('uk-UA') + ' грн'); }; // without the bank share
