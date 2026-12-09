@@ -140,11 +140,12 @@ function pricesFromScan(st, doc) {
   let d; try { d = JSON.parse(res.getContentText()); } catch (e) { return '⚠️ Це не схоже на скан аукціону (history_….json)'; }
   const items = Array.isArray(d.items) ? d.items : null; if (!items) return '⚠️ У файлі немає цін (items)';
   const p = {}, old = Object.assign({}, PRICES);
-  items.forEach(function (x) { const k = x.name; if (!(k in PRICES0) || k === 'date' || !(x.avg_price_14d > 0)) return; const H = (x.history || []).slice(-3).filter(function (h) { return h.daily_avg > 0; });
-    const d3 = H.length ? H.reduce(function (a, h) { return a + h.daily_avg; }, 0) / H.length : x.avg_price_14d; p[k] = Math.round((d3 + x.avg_price_14d) / 2) / 10000; });
+  const med = function (L) { L = L.slice().sort(function (a, b) { return a - b; }); const m = L.length >> 1; return L.length % 2 ? L[m] : (L[m - 1] + L[m]) / 2; };
+  items.forEach(function (x) { const k = x.name; if (!(k in PRICES0) || k === 'date') return; const D = (x.history || []).map(function (h) { return h.daily_avg; }).filter(function (v) { return v > 0; });
+    if (!D.length) return; p[k] = Math.round((med(D.slice(-14)) + med(D.slice(-3))) / 2) / 10000; }); // 9.12: the median day of 14 and of the last 3, halved — one odd day doesn't move it
   if (!Object.keys(p).length) return '⚠️ У скані немає жодного нашого товару';
   const when = String(d.finished || '').slice(0, 10) || dayKey(Date.now(), st.cfg);
-  st.prices = { date: when.split('-').reverse().join('.'), at: Date.now(), p: p }; pricesApply(st);
+  st.prices = { date: when.split('-').reverse().join('.'), at: Date.now(), p: Object.assign({}, (st.prices || {}).p || {}, p) }; // a Scan skips items younger than 3 days: they keep their last prices pricesApply(st);
   const ch = Object.keys(p).map(function (k) { const a = old[k] || 0, b2 = p[k], pc = a ? Math.round((b2 - a) / a * 100) : 0; return { k: k, a: a, b: b2, pc: pc }; }).filter(function (x) { return Math.abs(x.pc) >= 3; }).sort(function (x, y) { return Math.abs(y.pc) - Math.abs(x.pc); });
   return '💹 ' + b('Ціни оновлено') + ' (скан ' + st.prices.date + ', ' + Object.keys(p).length + ' товарів)' + (ch.length ? '\n' + ch.slice(0, 12).map(function (x) { return (x.pc > 0 ? '📈 ' : '📉 ') + x.k + ': ' + x.a + ' → ' + x.b + ' (' + (x.pc > 0 ? '+' : '') + x.pc + '%)'; }).join('\n') : '\nПомітних змін немає') + '\n\nВиплати за збори, норми й автоферма вже рахуються за новими цінами.';
 }
@@ -1311,7 +1312,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '09.12.1740'; // set by bump.sh on every push
+const BOT_VER = '09.12.1753'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
