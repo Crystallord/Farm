@@ -431,6 +431,7 @@ function loadState() {
     st.cfg.pet1201 = true;
   }
   if (!st.cfg.auto1201) { st.cfg.autoGold = 400; st.cfg.auto1201 = true; } // 1.12: an autofarm run is worth 400 gold
+  if (!st.cfg.isle1210) { st.cfg.ctasks = st.cfg.ctasks || []; st.cfg.ctasks.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: '🏝️', name: 'Райський острів', game: 'am', per: 'day', chars: [], each: true, gs: 0, amt: 133.34, price: 15, uah: 2 }); st.cfg.isle1210 = true; } // 10.12 Сашко: 2 ₴ or 2 💎, no character to pick (the chest ≈ 81 g + 1100 honor ≈ 46 g)
   if (!st.cfg.rate1201) { st.cfg.uahPer1000 = 15; st.cfg.uahPer1000Asia = 14; st.cfg.rate1201 = true; } // 1.12: real FunPay sales — 15 ₴ (America), 14 ₴ (Asia) per 1000 gold
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
     (st.cfg.ctasks || []).forEach(function (ct) {
@@ -1314,7 +1315,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '337'; // set by bump.sh on every push
+const BOT_VER = '338'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2284,15 +2285,16 @@ function ctNext(st, ct, ch, now) { // when this character (or '_': the task itse
   if (ct.per === 'day') return dayKey(last, st.cfg) === dayKey(now, st.cfg) ? nextHour(0) : 0;
   const t = last + ctHours(ct) * 3600000; return t > now ? t : 0;
 }
-function ctUnits(st, ct, chars, now) { // who can do it now: the task's characters with the gear score, not on cooldown
-  if (!ct.chars.length) return ctNext(st, ct, '_', now) ? [] : ['_'];
+function ctOne(ct, uid) { return ct.each ? '_' + uid : '_'; } // a task with no characters: once for the family, or (each) once for every person
+function ctUnits(st, ct, chars, now, uid) { // who can do it now: the task's characters with the gear score, not on cooldown
+  if (!ct.chars.length) return ctNext(st, ct, ctOne(ct, uid), now) ? [] : [ctOne(ct, uid)];
   return chars.filter(function (ch, i, a) { const c = charOf(st.cfg, ch); return a.indexOf(ch) === i && ct.chars.indexOf(ch) >= 0 && c && (+c.gs || 0) >= (ct.gs || 0) && !ctNext(st, ct, ch, now); });
 }
 function doCustomTask(st, user, t, a, q) {
   const ct = ctById(st, t.id.slice(2)), now = Date.now(); if (!ct) { toast(q, 'Такого завдання немає'); return; }
-  const units = ctUnits(st, ct, (Array.isArray(a.chars) ? a.chars : []).map(String), now);
+  const units = ctUnits(st, ct, (Array.isArray(a.chars) ? a.chars : []).map(String), now, String(user.id));
   if (!units.length) { toast(q, ct.chars.length ? 'Обери персонажа, якому це вже можна' : '⏳ Ще не можна — дивись таймер'); return; }
-  const p = person(st, user), uah = money(ct.uah * units.length), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, chars: units[0] === '_' ? [] : units,
+  const p = person(st, user), uah = money(ct.uah * units.length), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, chars: units[0].charAt(0) === '_' ? [] : units,
     cur: a.cur === 'uah' ? 'uah' : 'gem', day: dayKey(now, st.cfg), at: now, uah: uah, gems: a.cur === 'uah' ? 0 : money(uah * st.cfg.gemPerUah) };
   ctMark(st, ct, units, now); // the timer starts at once (also while waiting for approval)
   if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', '➕ ' + esc(p.name) + ': ' + ct.icon + ' ' + b(esc(ct.name)) + (x.chars.length ? ' · ' + esc(x.chars.join(', ')) : '') + ' · ' + rewardText(x)); }
@@ -4834,7 +4836,7 @@ function appTasks(st, id) {
         quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
     ct: (st.cfg.ctasks || []).map(function (t) { const now = Date.now(); return { id: 'c_' + t.id, icon: t.icon, label: t.name, game: t.game, per: t.per, norm: ctInNorm(t), chars: t.chars, gs: t.gs, uah: t.uah, amt: t.amt, price: t.price,
-      next: t.chars.length ? t.chars.reduce(function (o, ch) { o[ch] = ctNext(st, t, ch, now); return o; }, {}) : { _: ctNext(st, t, '_', now) }, wait: waitOf('c_' + t.id) }; }),
+      next: t.chars.length ? t.chars.reduce(function (o, ch) { o[ch] = ctNext(st, t, ch, now); return o; }, {}) : { _: ctNext(st, t, ctOne(t, id), now) }, wait: waitOf('c_' + t.id) }; }),
     wow: wowList(st).map(function (d) { return { id: 'wd_' + d[0], icon: '🏰', label: d[1], lvl: d[2], gems: wowGems(st, id, d[0]), done: wowDone(st, id, d[0]), wait: waitOf('wd_' + d[0]) }; }),
     waitGems: pend.reduce(function (a, x) { return a + x.gems; }, 0), waitN: pend.length,
     approve: String(id) === String(st.owner) ? (st.pend || []).map(function (x) { const t = taskDef(x.task) || { icon: '?', label: x.task }; return { id: x.id, uid: String(x.uid), who: nameOf(st, x.uid), icon: t.icon, label: t.label, gems: x.gems, at: hhmm(x.at) }; }) : null,
