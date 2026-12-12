@@ -140,6 +140,7 @@ function pricesFromScan(st, doc) {
   if (!TG_TOKEN) TG_TOKEN = props().getProperty('BOT_TOKEN');
   const res = UrlFetchApp.fetch('https://api.telegram.org/file/bot' + TG_TOKEN + '/' + f.result.file_path, { muteHttpExceptions: true });
   let d; try { d = JSON.parse(res.getContentText()); } catch (e) { return '⚠️ Це не схоже на скан аукціону (history_….json)'; }
+  if (d && d.trust) return trImport(st, d.trust); // 🏦 a private fund file: units, assets, income, the calendar
   const items = Array.isArray(d.items) ? d.items : null; if (!items) return '⚠️ У файлі немає цін (items)';
   const p = {}, old = Object.assign({}, PRICES);
   const med = function (L) { L = L.slice().sort(function (a, b) { return a - b; }); const m = L.length >> 1; return L.length % 2 ? L[m] : (L[m - 1] + L[m]) / 2; };
@@ -1315,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '340'; // set by bump.sh on every push
+const BOT_VER = '341'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5873,6 +5874,13 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? '💸 Виплачено ' + s + ' ₴' : 'Немає середнього доходу'); return; }
   if (op === 'cal') { toast(q, trIcsPull(st) ? '📅 Календар оновлено · ' + T.cal.length + ' подій' : 'Не вдалося прочитати календар'); return; }
   toast(q, 'Невідома дія');
+}
+function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the numbers never touch the public code. Goes to the farm and to the beta.
+  const one = function (S0) { const q = { app: true, out: [] }; appTrust(S0, S0.owner, Object.assign({}, cfg, { op: 'cfg' }), q); const T = trustOf(S0);
+    return 'паїв ' + Object.keys(T.units).length + ' · активи ' + money(trCap(T)) + ' ₴ · дохід ' + T.avg + ' ₴/міс · календар ' + (T.cal.length ? '✓ ' + T.cal.length + ' подій' : (T.ics ? 'не прочитався' : '—')); };
+  let t = '🏦 <b>Фонд оновлено</b>\nФерма: ' + one(st);
+  if (!SANDBOX) try { SANDBOX = true; const B = loadState(); if (B && B.owner) { t += '\nБета: ' + one(B); saveState(B); } } catch (e) { t += '\nБета: ⚠️ ' + e.message; } finally { SANDBOX = false; }
+  return t;
 }
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
   const T = trustOf(st), own = String(id) === String(st.owner), mk = monthKey(Date.now()), price = trPrice(T), U = trUnits(T);
