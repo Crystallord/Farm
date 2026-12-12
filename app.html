@@ -1,8 +1,96 @@
 <!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Ферма</title>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+/* 🏦 12.12 family trust (beta): calm "bank" screens over the game (prefix tz-) */
+#tzw{position:fixed;inset:0;z-index:85;background:#F4F5F7;color:#0F1B2D;font-family:Inter,system-ui,sans-serif;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}
+#tzw.on{display:block}
+body.tzon{overflow:hidden}
+.tz-in{max-width:460px;margin:0 auto;padding:max(26px,calc(env(safe-area-inset-top) + 14px)) 16px 110px;display:flex;flex-direction:column;gap:12px}
+.tz-hd{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.tz-hd>b{font-size:17px}
+.tz-back{border:0;background:none;font:600 15px Inter,sans-serif;color:#0F1B2D;display:flex;align-items:center;gap:4px;min-height:44px;padding:0;min-width:80px}
+.tz-av{width:36px;height:36px;border-radius:18px;border:0;background:#0F1B2D;color:#fff;display:grid;place-items:center;font:600 15px Inter,sans-serif}
+.tz-card{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(15,27,45,.06),0 6px 18px rgba(15,27,45,.05);padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.tz-card.sale{border:2px solid #F2C46B}
+.tz-cap{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#5A6575;display:flex;justify-content:space-between;gap:8px}
+.tz-big{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.tz-big small{font-size:16px;color:#5A6575;font-weight:600;letter-spacing:0;margin-left:6px}
+.tz-big.m{font-size:32px}
+.tz-pill{align-self:flex-start;font-size:13px;font-weight:600;color:#0B6B4F;background:#E3F4EC;padding:4px 10px;border-radius:999px}
+.tz-pill.w{color:#8A4B00;background:#FFF1D6}
+.tz-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;border-bottom:1px solid #EEF0F3;font-size:14px}
+.tz-row:last-child{border-bottom:0}
+.tz-row small{display:block;font-size:12px;color:#5A6575}
+.tz-row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tz-list{background:#fff;border-radius:18px;box-shadow:0 1px 2px rgba(15,27,45,.06),0 6px 18px rgba(15,27,45,.05);padding:2px 16px}
+.tz-mut{font-size:12px;color:#5A6575;margin:0;line-height:1.4}
+.tz-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tz-tile{background:#F4F5F7;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6575}
+.tz-tile b{font-size:20px;color:#0F1B2D;font-variant-numeric:tabular-nums}
+.tz-card>.tz-g2 .tz-tile{background:#F4F5F7}
+.tz-in>.tz-g2 .tz-tile{background:#fff;box-shadow:0 1px 2px rgba(15,27,45,.06),0 6px 18px rgba(15,27,45,.05)}
+.tz-btn{min-height:46px;border-radius:12px;border:0;background:#0F1B2D;color:#fff;font:600 14px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:0 14px}
+.tz-btn.l{background:#F4F5F7;color:#0F1B2D}
+.tz-btn.o{background:#fff;border:2px solid #E1E4E9;color:#0F1B2D}
+.tz-btn.s{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.tz-btn:disabled{opacity:.4}
+.tz-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;border:0;border-top:1px solid #E6E8EC;background:none;padding:10px 0 0;font:600 15px Inter,sans-serif;color:#1f4fd6}
+.tz-grn{background:#0B6B4F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tz-grn span{font-size:12px;font-weight:600;opacity:.85}.tz-grn b{font-size:20px;font-variant-numeric:tabular-nums}
+.tz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tz-steps div{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5A6575}
+.tz-steps i{height:4px;border-radius:2px;background:#E1E4E9}
+.tz-steps .on{color:#0B6B4F;font-weight:600}.tz-steps .on i{background:#0B6B4F}
+.tz-steps .cur{color:#C77700;font-weight:700}.tz-steps .cur i{background:#C77700}
+.tz-sec{font-size:13px;font-weight:600;color:#5A6575;padding:4px 2px 0}
+.tz-nav{position:fixed;left:0;right:0;bottom:0;z-index:86;background:#fff;border-top:1px solid #E6E8EC;display:none;padding:6px 8px max(10px,env(safe-area-inset-bottom))}
+.tz-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:48px;justify-content:center;font:500 11px Inter,sans-serif;color:#5A6575}
+.tz-nav button.on{color:#0B6B4F;font-weight:700}
+.tz-nav button:disabled{color:#A3ABB7}
+.tz-amt{display:flex;align-items:baseline;gap:6px;border-bottom:2px solid #0F1B2D;padding-bottom:6px;font-size:28px;font-weight:700;color:#5A6575}
+.tz-amt input{width:100%;border:0;outline:0;background:none;font:700 40px Inter,sans-serif;color:#0F1B2D;padding:0}
+.tz-q{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tz-q button,.tz-chip{min-height:44px;border-radius:12px;border:2px solid #E1E4E9;background:#fff;font:600 15px Inter,sans-serif;color:#0F1B2D}
+.tz-q button.on{background:#0F1B2D;border-color:#0F1B2D;color:#fff}
+.tz-chips{display:flex;gap:8px;flex-wrap:wrap}
+.tz-chip{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px}
+.tz-chip.on{border-color:#0B6B4F;background:#E3F4EC;color:#0B6B4F}
+.tz-f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tz-f label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#5A6575}
+.tz-f label.w{grid-column:1/-1}
+.tz-f input,.tz-f select,.tz-in .tz-inp{min-height:40px;border:1px solid #E1E4E9;border-radius:10px;padding:0 10px;font:500 14px Inter,sans-serif;background:#fff;color:#0F1B2D;width:100%;box-sizing:border-box}
+.tz-sw{width:46px;height:28px;border-radius:14px;border:0;background:#D5D9E0;position:relative;flex:none}
+.tz-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:#fff;transition:left .2s}
+.tz-sw.on{background:#0B6B4F}.tz-sw.on::after{left:21px}
+.tz-it{display:flex;align-items:center;gap:12px;min-height:60px;border-bottom:1px solid #EEF0F3}
+.tz-it:last-child{border-bottom:0}
+.tz-it img{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#F4F5F7}
+.tz-it>div{flex:1;min-width:0;display:flex;flex-direction:column;font-size:14px;font-weight:600}
+.tz-it small{font-size:12px;color:#5A6575;font-weight:400}
+.tz-it>.tz-pm{display:flex;align-items:center;gap:6px;flex:none}
+.tz-pm button{width:34px;height:34px;border-radius:10px;border:1px solid #E1E4E9;background:#fff;font:600 18px Inter,sans-serif;color:#0F1B2D}
+.tz-pm button.p{background:#0F1B2D;border-color:#0F1B2D;color:#fff}
+.tz-pm b{min-width:16px;text-align:center}
+.tz-cart{position:fixed;left:16px;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:87;min-height:54px;border-radius:16px;background:#0F1B2D;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 18px;box-shadow:0 10px 24px rgba(15,27,45,.25);font:600 14px Inter,sans-serif;max-width:428px;margin:0 auto}
+.tz-cart button{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#fff;color:#0F1B2D;font:700 14px Inter,sans-serif}
+.tz-bars{display:flex;align-items:flex-end;gap:4px;height:110px;position:relative}
+.tz-bars i{flex:1;border-radius:3px 3px 0 0;background:#0B6B4F;min-height:2px}
+.tz-bars i.lo{background:#E0A33A}
+.tz-bars em{position:absolute;left:0;right:0;border-top:1.5px dashed #0F1B2D;font:700 10px Inter,sans-serif;font-style:normal;text-align:right;padding-top:2px}
+.tz-stk{display:flex;height:12px;border-radius:6px;overflow:hidden}
+.tz-home{min-height:100%;display:flex;flex-direction:column}
+.tz-home .tz-in{padding-bottom:56px}
+.tz-farm{flex:1;position:relative;background:#FFE9C2;color:#4A2E12;font-family:Nunito,system-ui,sans-serif;padding:24px 18px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.tz-farm>svg{position:absolute;left:0;top:-34px;width:100%;height:36px}
+.tz-farm h2{font-size:26px;font-weight:900;margin:0;display:flex;align-items:center;justify-content:space-between}
+.tz-farm h2 span{font-size:16px;background:#fff;color:#5B3BD6;border-radius:999px;padding:5px 12px}
+.tz-fcard{background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 4px 0 #F0C99A;font-weight:800;font-size:16px;display:flex;flex-direction:column;gap:6px}
+.tz-fcard small{font-size:14px;color:#8A6A45;font-weight:700}
+.tz-play{min-height:56px;border-radius:18px;border:0;background:#FF8A1F;box-shadow:0 5px 0 #D96A00;color:#fff;font:900 20px Nunito,sans-serif}
+.tz-fl{position:fixed;right:10px;bottom:calc(var(--navh,70px) + 10px);z-index:41;border:0;border-radius:999px;padding:9px 14px;background:#0F1B2D;color:#fff;font:700 13px Inter,sans-serif;box-shadow:0 6px 16px rgba(15,27,45,.3)}
+
 :root{--bg:#fff7ec;--card:#fff;--ink:#3b2a1a;--mute:#9a8570;--gold:#ffb020;--fire:#ff6a2b;--green:#3cc46a;--gem:#7b5cff;--ring:#f3e9dc}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0}
 body{background:radial-gradient(120% 60% at 50% 0,#ffe7c4,var(--bg) 60%);color:var(--ink);font-family:Nunito,system-ui,sans-serif;min-height:100vh;padding:14px 14px 30px;overflow-x:hidden}
@@ -935,7 +1023,7 @@ const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHead
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='339';
+const APP_VER='340';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -951,7 +1039,7 @@ document.querySelectorAll('.dm').forEach(e=>e.textContent=DEMO?'демо-реж�
 // ===================== server
 async function call(action,args){
   if(DEMO) return demoCall(action,args||{});
-  const body=JSON.stringify({initData:TG.initData,action,args:args||{},beta:BETA,rid:action==='state'?undefined:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
+  const body=JSON.stringify({initData:TG.initData,action,args:args||{},beta:BETA,as:BETA&&TZAS?TZAS:undefined,rid:action==='state'?undefined:Date.now().toString(36)+Math.random().toString(36).slice(2,7)});
   for(let k=0;k<4;k++){ // 🔁 no answer in 5 s → the same request again (the bot will not do it twice), up to 4 tries
    const ac=new AbortController(),to=setTimeout(()=>ac.abort(),5000);
    try{const r=await fetch(API+(API.indexOf('?')<0?'?':'&')+'app=1',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,signal:ac.signal});
@@ -1023,7 +1111,7 @@ function confirmTG(text){return new Promise(res=>{try{TG.showConfirm(text,ok=>re
 // ===================== render: farm
 const WD=['Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
 function safe(f){try{f()}catch(e){console.error(e);toast('⚠️ '+(e&&e.message||e))}}
-function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderFund()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});}
+function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{if(S.invest)renderInvest()});safe(()=>{renderFund()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});safe(()=>{renderTrust()});}
 const seenTxt=p=>{if(p.id===String(S.me.id))return 'онлайн';const s=p.seen||0;if(!s)return (p.female?'ще не заходила':'ще не заходив');const h=(Date.now()-s)/36e5,w=p.female?'була':'був';return h<.25?'онлайн':h<1?w+' щойно':w+' '+Math.round(h)+' год тому'};
 const FM_BST=[['🛡','Щит'],['😴','Лінощі'],['🐾','Полювання'],['☕','Шоколад']];
 function renderFam(){const el=$('famc');if(!el)return;const L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm));
@@ -2586,6 +2674,138 @@ function rmPanel(room,scene){const H=S.house,key=RM.key,{slot}=hSlot(H,key),item
  if($('rmtree'))$('rmtree').onclick=async()=>{if(!(await confirmTG(`🎄 Ялинка за ${H.xmas.treePrice} 💎?\nВона запускає «Підготовку до Різдва»: сніжинки, святкова крамниця й заряджання ялинок у гостях.`)))return;hap('heavy');const r=await act('house',{op:'buyTree'});if(r&&r.ok!==false){confetti&&confetti();RM.key='pet:tree';renderHouse()}};
  $('rms').onclick=async()=>{if(gem&&!(await confirmTG(`Купити ${ch.filter(c=>!c.own).map(c=>'«'+c.l.name+'»').join(', ')} за ${gem} 💎?`)))return;hap('heavy');
   for(const c of ch){const r=await act('house',{op:c.own?'pick':'buy',key:c.k,look:c.l.id});if(!(r&&r.ok===false))delete RM.prev[c.k]}if(mv)await act('house',{op:'move',pos:RM.pos});RM=null;renderHouse()}}
+// 🏦 12.12 FAMILY TRUST (beta): calm "bank" screens over the game. Home splits the fund (top) and «Пан Врожайчик» (bottom).
+var TZ=BETA?'home':null,TZAS='',TZMEM=[];var TZF={amt:500,src:'Подарунок',form:false,card:false,cart:{},cfg:false};
+const tzM=v=>fmt(Math.round((+v||0)*100)/100),tzE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TZMON=['січ','лют','бер','квіт','трав','черв','лип','серп','вер','жовт','лист','груд'],TZMON2=['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'];
+const TZI={me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',dep:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',shop:'<path d="M4 8h16l-1.5 11h-13z"/><path d="M9 8a3 3 0 0 1 6 0"/>',adm:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',back:'<path d="M15 6l-6 6 6 6"/>',card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',arr:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+const tzIco=(d,w=20)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function tzGo(v){TZ=v;TZF.form=false;TZF.card=false;renderTrust();const w=$('tzw');if(w)w.scrollTop=0}
+function tzLine(P){const v=P.map(p=>p.amt);if(v.length<2)return '<p class="tz-mut">Графік з’явиться після кількох виплат.</p>';
+ const lo=Math.min(...v),hi=Math.max(...v)===lo?lo+1:Math.max(...v),X=i=>6+i*270/(v.length-1),Y=x=>50-(x-lo)/(hi-lo)*34,pts=v.map((x,i)=>[X(i),Y(x)]),d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' '),[sx,sy]=pts[0],[ex,ey]=pts[pts.length-1];
+ const mo=m=>TZMON[+m.slice(5,7)-1];
+ return `<svg width="100%" height="72" viewBox="0 0 310 72" aria-hidden="true"><defs><linearGradient id="tzg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B6B4F" stop-opacity=".22"/><stop offset="1" stop-color="#0B6B4F" stop-opacity="0"/></linearGradient></defs>
+ <line x1="6" y1="${sy}" x2="${ex}" y2="${sy}" stroke="#C9CED6" stroke-dasharray="3 4"/><path d="${d} L${ex} 58 L${sx} 58 Z" fill="url(#tzg)"/><path d="${d}" fill="none" stroke="#0B6B4F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="${sx}" cy="${sy}" r="3.5" fill="#fff" stroke="#8A94A3" stroke-width="2"/><circle cx="${ex}" cy="${ey}" r="9" fill="#0B6B4F" fill-opacity=".15"/><circle cx="${ex}" cy="${ey}" r="4.5" fill="#0B6B4F" stroke="#fff" stroke-width="2"/>
+ <text x="${sx}" y="${sy-8}" font-size="11" fill="#5A6575">${fmt(Math.round(v[0]))} ₴</text><text x="${ex}" y="${Math.min(ey+22,56)}" text-anchor="end" font-size="12" font-weight="700" fill="#0B6B4F">${fmt(Math.round(v[v.length-1]))} ₴</text>
+ <text x="6" y="71" font-size="11" fill="#5A6575">${mo(P[0].m)}</text><text x="${ex}" y="71" text-anchor="end" font-size="11" fill="#5A6575">${mo(P[P.length-1].m)}</text></svg>`}
+function tzHd(title,back){const nm=(S.me.name||'?').trim()[0];return `<div class="tz-hd">${back?`<button class="tz-back" data-tzgo="home">${tzIco(TZI.back)}Головна</button>`:'<span style="min-width:80px"></span>'}<b>${title}</b><button class="tz-av" id="tzas" aria-label="Чий вигляд">${tzE(nm)}</button></div>`}
+function tzPays(me){const P=(me.pays||[]).filter(p=>p.amt>0);return P.slice(-12)}
+function tzHalf(me){const P=tzPays(me);if(P.length<2)return '';const d=P[P.length-1].amt-P[Math.max(0,P.length-7)].amt;return d>0.5?`<span class="tz-pill">+${fmt(Math.round(d))} ₴ за ${P.length>6?'пів року':P.length-1+' міс.'}</span>`:''}
+function tzNext(){const d=new Date();return '1 '+TZMON2[(d.getMonth()+1)%12]}
+function tzImp(T,amt){return (+amt||0)/(T.price||1000)*(T.rate||0)}
+const tzSt=x=>x.st==='ok'?'<b style="color:#0B6B4F;font-size:13px">Зараховано</b>':x.st==='no'?'<b style="color:#5A6575;font-size:13px">Відхилено</b>':x.st==='done'?'<b style="color:#0B6B4F;font-size:13px">Надіслано</b>':'<b style="color:#A15C00;font-size:13px">Обробляється</b>';
+const tzSrc=s=>s==='farm'?'з ферми':String(s||'').toLowerCase();
+function tzHome(T){const me=T.me,cr=(S.farm&&S.farm.crops)||[],rd=cr.filter(c=>leftMs(c)<=0).length;
+ return `<div class="tz-home"><div class="tz-in">${tzHd('Фонд',false)}
+ <div class="tz-card"><div class="tz-cap"><span>Твій щомісячний дохід</span></div><div class="tz-big">${fmt(Math.round(me.monthly))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays(me))}
+ <div class="tz-g2"><div class="tz-tile">Можна витратити<b>${tzM(me.avail)} ₴</b></div><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b></div></div>
+ <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div></div>
+ <div class="tz-farm"><svg viewBox="0 0 390 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 L0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14 L390 36 Z" fill="#FFE9C2"/><path d="M0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14" fill="none" stroke="#6CBF4B" stroke-width="5" stroke-linecap="round"/></svg>
+ <h2>Пан Врожайчик<span>💎 ${fmt(Math.floor(S.me.gems||0))}</span></h2>
+ <div class="tz-fcard">${rd?`🌱 Готово до збору: ${rd}`:'🌱 Усе росте'}<small>Зароблене йде у фонд · накопичено ${tzM(me.farm)} ₴</small></div>
+ <button class="tz-play" data-tzgo="">Грати</button></div></div>`}
+function tzMe(T){const me=T.me,w=(me.dep||[]).filter(x=>x.st==='wait');
+ const H=[...(me.hist||[])].reverse().slice(0,10).map(h=>{const d=new Date(h.at),dd=d.getDate()+' '+TZMON[d.getMonth()];const nm={pay:h.kids?'Виплата · дитячі':'Виплата',dep:'Внесок',card:'На картку',shop:'Смаколики'}[h.t]||h.t;
+  return `<div class="tz-row"><span>${dd} · ${nm}</span><b style="${h.amt>0?'color:#0B6B4F':''}">${h.amt>0?'+':'−'}${tzM(Math.abs(h.amt))} ₴</b></div>`}).join('');
+ return `<div class="tz-in">${tzHd('Фонд',true)}
+ <div class="tz-card"><div class="tz-cap"><span>Твій щомісячний дохід</span></div><div class="tz-big">${fmt(Math.round(me.monthly))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays(me))}
+ <div class="tz-row" style="border-top:1px solid #E6E8EC;border-bottom:0"><span class="tz-mut" style="font-size:14px">Наступна виплата · ${tzNext()}</span><b>${tzM(me.monthly)} ₴</b></div></div>
+ <div class="tz-card"><div class="tz-row" style="border:0;min-height:0"><span class="tz-mut">Можна витратити</span><b style="font-size:26px">${tzM(me.avail)} ₴</b></div>
+ <div class="tz-g2"><button class="tz-btn l" data-tzgo="shop">${tzIco(TZI.shop,18)}Крамниця</button><button class="tz-btn" id="tzcard">${tzIco(TZI.card,18)}На картку</button></div>
+ ${TZF.card?`<div class="tz-amt"><input id="tzcamt" inputmode="decimal" value="${Math.floor(me.avail)||''}" aria-label="Сума на картку">₴</div><button class="tz-btn" id="tzcgo">Надіслати на картку</button>`:''}
+ <div class="tz-row" style="border-top:1px solid #EEF0F3;border-bottom:0"><span>Автоматично на картку<small>виплата 1-го числа одразу йде на картку</small></span><button class="tz-sw ${me.auto?'on':''}" id="tzauto" aria-label="Автоматично на картку"></button></div></div>
+ <div class="tz-g2"><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b></div><div class="tz-tile">${w.length?'Заявка на внесок':'Заявок немає'}<b>${w.length?fmt(w.reduce((a,x)=>a+x.amt,0))+' ₴':'—'}</b>${w.length?'<span style="color:#A15C00;font-weight:600">Обробляється</span>':''}</div></div>
+ ${T.kids?`<div class="tz-card"><div class="tz-cap"><span>Дитячі</span><span>${(T.kids.share*100).toFixed(1).replace('.',',')}%</span></div><div class="tz-big m">${fmt(Math.round(T.kids.monthly))} ₴<small>/ місяць</small></div><p class="tz-mut">Фонд ${fmt(Math.round(T.kids.value))} ₴. Поки нових дітей немає — виплата йде Тані на здоров’я.</p></div>`:''}
+ ${H?`<div class="tz-sec">Історія</div><div class="tz-list">${H}</div>`:''}</div>`}
+function tzSteps(n){return `<div class="tz-steps">${['Накопичується','Продаж · заявка','Зараховано'].map((t,i)=>`<div class="${i<n-1?'on':i===n-1?(n===1?'on':'cur'):''}"><i></i>${i+1}. ${t}</div>`).join('')}</div>`}
+function tzDep(T){const me=T.me;
+ if(TZF.form)return `<div class="tz-in"><div class="tz-hd"><button class="tz-back" id="tzfback">${tzIco(TZI.back)}Назад</button><b>Внести вручну</b><span style="min-width:36px"></span></div>
+ <div class="tz-card"><div class="tz-cap"><span>Сума</span></div><div class="tz-amt"><input id="tzamt" inputmode="decimal" value="${TZF.amt}" aria-label="Сума">₴</div>
+ <div class="tz-q">${[100,200,500,1000].map(v=>`<button data-tzq="${v}" class="${+TZF.amt===v?'on':''}">${fmt(v)}</button>`).join('')}</div></div>
+ <div class="tz-sec">Звідки гроші</div><div class="tz-chips">${['Подарунок','Зарплата','Інше'].map(s=>`<button class="tz-chip ${TZF.src===s?'on':''}" data-tzsrc="${s}">${s}</button>`).join('')}</div>
+ <div class="tz-grn"><span>Твій дохід НАЗАВЖДИ зросте</span><b id="tzimp">+${tzM(tzImp(T,TZF.amt))} ₴ щомісяця</b><span id="tzimp2">${fmt(Math.round(me.monthly))} ₴ → ${fmt(Math.round(me.monthly+tzImp(T,TZF.amt)))} ₴ на місяць</span></div>
+ <button class="tz-btn" id="tzdgo" style="min-height:52px;font-size:16px">Внести ${fmt(+TZF.amt||0)} ₴</button><p class="tz-mut" style="text-align:center">Грошам треба кілька днів на зарахування</p></div>`;
+ const sales=(me.dep||[]).filter(x=>x.src==='farm'&&x.st==='wait'),R=[...(me.dep||[])].reverse().filter(x=>!(x.src==='farm'&&x.st==='wait')).slice(0,6);
+ return `<div class="tz-in">${tzHd('Поповнення',true)}
+ ${sales.map(x=>`<div class="tz-card sale"><div class="tz-cap"><span>Продано золота · ${new Date(x.at).getDate()} ${TZMON[new Date(x.at).getMonth()]}</span><span class="tz-pill w" style="letter-spacing:0;text-transform:none">Обробляється</span></div><div class="tz-big m">${tzM(x.amt)} ₴</div>${tzSteps(2)}<div class="tz-grn"><span>Після зарахування твій дохід НАЗАВЖДИ зросте на</span><b>+${tzM(tzImp(T,x.amt))} ₴ щомісяця</b></div></div>`).join('')}
+ <div class="tz-card"><div class="tz-cap"><span>Зароблене на фермі</span></div><div class="tz-big m">${tzM(me.farm)} ₴<small>накопичено</small></div>${tzSteps(1)}
+ <div class="tz-grn"><span>Після зарахування твій дохід НАЗАВЖДИ зросте на</span><b>+${tzM(tzImp(T,me.farm))} ₴ щомісяця</b></div></div>
+ ${R.length?`<div class="tz-sec">Заявки</div><div class="tz-list">${R.map(x=>`<div class="tz-row"><span>${tzM(x.amt)} ₴ · ${tzE(tzSrc(x.src))}</span>${tzSt(x)}</div>`).join('')}</div>`:''}
+ <button class="tz-btn o" id="tzform" style="min-height:50px">＋ Внести вручну</button></div>`}
+function tzShop(T){const me=T.me,TR=S.treats||{items:[]},C=TZF.cart,ST=TR.stock||{};
+ const n=Object.values(C).reduce((a,x)=>a+x,0),sum=Object.keys(C).reduce((a,k)=>{const t=TR.items.find(x=>x.id===k);return a+(t?t.price*C[k]:0)},0);
+ const O=TR.orders||[];
+ return `<div class="tz-in">${tzHd('Крамниця',true)}
+ <div class="tz-card" style="flex-direction:row;align-items:center;justify-content:space-between"><div style="display:flex;flex-direction:column;gap:2px"><span class="tz-mut">Можна витратити · з виплат</span><b style="font-size:26px">${tzM(me.avail)} ₴</b></div><span class="tz-mut" style="text-align:right">Наступна виплата<br><b style="color:#0F1B2D">${tzNext()} · ${fmt(Math.round(me.monthly))} ₴</b></span></div>
+ ${O.length?`<div class="tz-card"><span class="tz-mut">⏳ Чекає видачі: ${O.map(o=>o.items.map(x=>tzE(x.name.split(' ')[0])+(x.n>1?' ×'+x.n:'')).join(', ')).join(' · ')}</span></div>`:''}
+ <div class="tz-sec">Смаколики</div><div class="tz-list">${TR.items.map(t=>`<div class="tz-it"><img src="${tzE(t.img)}" alt=""><div>${tzE(t.name)}<small>${tzE(t.w)} · ${tzM(t.price)} ₴${ST[t.id]?' · вже вдома':''}</small></div>
+ <div class="tz-pm">${C[t.id]?`<button data-tzm="${t.id}" aria-label="Менше">−</button><b>${C[t.id]}</b>`:''}<button class="p" data-tzp="${t.id}" aria-label="Більше">+</button></div></div>`).join('')}</div>
+ ${n?`<div class="tz-cart"><span>Кошик · ${n} шт · ${tzM(sum)} ₴</span><button id="tzbuy" ${sum>me.avail?'disabled':''}>${sum>me.avail?'Не вистачає':'Купити'}</button></div>`:''}</div>`}
+function tzAdm(T){const A=T.admin;if(!A)return `<div class="tz-in">${tzHd('Управління',true)}<div class="tz-card"><p class="tz-mut">Управління фондом бачить лише Олександр.</p></div></div>`;
+ const nm=k=>(A.people.find(p=>p.k===k)||A.members.find(m=>m.id===k)||{name:k}).name,M0=(A.months||[])[0];
+ const got=M0?M0.c:0,diff=got-T.avg,mx=Math.max(T.avg,...(A.months||[]).map(m=>m.c),1);
+ const F=Object.keys(A.farm||{}).filter(k=>A.farm[k]>0);
+ return `<div class="tz-in">${tzHd('Управління',true)}
+ <div class="tz-card"><div class="tz-cap"><span>Баланс місяця · ${M0?TZMON2[+M0.m.slice(5,7)-1].replace(/я$/,'ь').replace('ого','ий'):''}</span><span style="text-transform:none;letter-spacing:0">виплата ${tzNext()}</span></div>
+ <div class="tz-g2" style="grid-template-columns:repeat(3,1fr)"><div class="tz-tile" style="background:none;padding:0">Купони<b style="font-size:17px">${fmt(Math.round(got))}</b></div><div class="tz-tile" style="background:none;padding:0">Погашення<b style="font-size:17px">${fmt(Math.round(M0?M0.r:0))}</b></div><div class="tz-tile" style="background:none;padding:0">Роздати<b style="font-size:17px">${fmt(Math.round(T.avg))}</b></div></div>
+ ${M0?`<div class="tz-grn" style="${diff<0?'background:#A15C00':''}"><span>${diff>=0?'Надлишок':'Нестача'}</span><b>${diff>=0?'Реінвестуй':'Зніми з тіла'} ${fmt(Math.round(Math.abs(diff)))} ₴</b></div>`:'<p class="tz-mut">Підключи календар облігацій у налаштуваннях — тут з’явиться, скільки реінвестувати чи зняти.</p>'}
+ <div class="tz-g2"><button class="tz-btn l s" id="tzcal">Оновити календар</button><button class="tz-btn l s" id="tzpay">Виплатити зараз</button></div><p class="tz-mut">Остання виплата: ${A.paid||'ще не було'}</p></div>
+ ${A.out.length?`<div class="tz-sec">Переказати на картку</div><div class="tz-list">${A.out.map(o=>`<div class="tz-row"><span>${tzE(nm(o.uid))}${o.kids?' · дитячі':''}<small>${o.auto?'виплата, авто':'з «Можна витратити»'}</small></span><span style="display:flex;align-items:center;gap:10px"><b>${tzM(o.amt)} ₴</b><button class="tz-btn o s" data-tzsent="${o.id}">Переказав</button></span></div>`).join('')}</div>`:''}
+ ${A.dep.length?`<div class="tz-sec">Заявки на внесення</div><div class="tz-list">${A.dep.map(d=>`<div class="tz-row"><span>${tzE(nm(d.uid))} · ${tzM(d.amt)} ₴<small>${tzE(tzSrc(d.src))}</small></span><span style="display:flex;gap:6px"><button class="tz-btn o s" data-tzno="${d.id}" aria-label="Відхилити">✕</button><button class="tz-btn s" data-tzok="${d.id}">Підтвердити</button></span></div>`).join('')}</div><p class="tz-mut">«Підтвердити» = гроші вже в активах. Ціна паю ${tzM(T.price)} ₴.</p>`:''}
+ ${F.length?`<div class="tz-sec">Ферма · накопичено до продажу</div><div class="tz-list">${F.map(k=>`<div class="tz-row"><span>${tzE(nm(k))}<small>${tzM(A.farm[k])} ₴</small></span><span style="display:flex;gap:6px;align-items:center"><input class="tz-inp" style="width:84px" inputmode="decimal" id="tzsell_${k}" value="${Math.floor(A.farm[k])}" aria-label="Продано на суму"><button class="tz-btn s" data-tzsell="${k}">Продано</button></span></div>`).join('')}</div>`:''}
+ ${(A.months||[]).length?`<div class="tz-sec">Надходження · 12 місяців</div><div class="tz-card"><div class="tz-bars">${A.months.map(m=>`<i class="${m.c<T.avg?'lo':''}" style="height:${Math.max(2,m.c/mx*100)}%" title="${m.m}: ${fmt(Math.round(m.c))}"></i>`).join('')}<em style="bottom:${T.avg/mx*100}%">виплата ${fmt(Math.round(T.avg))}</em></div><div style="display:flex;gap:4px">${A.months.map(m=>`<span style="flex:1;text-align:center;font-size:10px;color:#5A6575">${TZMON[+m.m.slice(5,7)-1].slice(0,1)}</span>`).join('')}</div><p class="tz-mut">Зелене — купонів більше за виплату, жовте — виплата з резерву. Погашення сюди не входять.</p></div>`:''}
+ <div class="tz-sec">Частки · ${fmt(Math.round(T.avg))} ₴/міс на всіх · пай ${tzM(T.price)} ₴</div><div class="tz-list">${A.people.map(p=>`<div class="tz-row"><span>${tzE(p.name)}<small>${String(p.units).replace('.',',')} паю · ${(p.share*100).toFixed(1).replace('.',',')}%</small></span><b>${fmt(Math.round(p.monthly))} ₴/міс</b></div>`).join('')||'<p class="tz-mut" style="padding:12px 0">Ще не задано — заповни налаштування нижче.</p>'}</div>
+ <div class="tz-sec">Активи · ${fmt(Math.round(A.cap))} ₴</div><div class="tz-list" style="padding-top:12px">${A.assets.length?`<div class="tz-stk">${A.assets.map((a,i)=>`<i style="width:${a.amt/A.cap*100}%;background:${['#0B6B4F','#4C8DF6','#E0A33A','#8A94A3','#C2492F'][i%5]}"></i>`).join('')}</div>`:''}${A.assets.map(a=>`<div class="tz-row"><span>${tzE(a.name)}<small>${tzE([a.who,a.bank,a.cur].filter(Boolean).join(' · '))}</small></span><b>${fmt(Math.round(a.amt))} ₴</b></div>`).join('')}</div>
+ ${tzSplit('За власником',A.assets,'who')}${tzSplit('За установою',A.assets,'bank')}${tzSplit('За валютою',A.assets,'cur')}
+ <button class="tz-btn o" id="tzcfgb">${TZF.cfg?'Сховати налаштування':'⚙️ Налаштування фонду'}</button>${TZF.cfg?tzCfg(T,A):''}
+ ${BETA?`<div class="tz-sec">🧪 Бета: дивитись як</div><div class="tz-chips">${[{id:'',name:'Я'},...A.members.filter(m=>m.id!==String(S.me.id))].map(m=>`<button class="tz-chip ${TZAS===m.id?'on':''}" data-tzas="${m.id}">${tzE(m.name)}</button>`).join('')}</div>`:''}</div>`}
+function tzSplit(t,L,k){const g={};L.forEach(a=>{const n=a[k]||'не вказано';g[n]=(g[n]||0)+a.amt});const tot=Object.values(g).reduce((a,x)=>a+x,0);if(!tot)return '';const C=['#0F1B2D','#4C8DF6','#0B6B4F','#E0A33A','#8A94A3'];
+ return `<div class="tz-card" style="gap:6px"><b style="font-size:13px">${t}</b><div class="tz-stk">${Object.keys(g).map((n,i)=>`<i style="width:${g[n]/tot*100}%;background:${C[i%5]}"></i>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px">${Object.keys(g).map((n,i)=>`<span class="tz-mut" style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:2px;background:${C[i%5]}"></i>${tzE(n)} · ${(g[n]/tot*100).toFixed(1).replace('.',',')}%</span>`).join('')}</div></div>`}
+function tzCfg(T,A){const mem=[...A.members,{id:'kids',name:'Дитячі'}];
+ return `<div class="tz-card"><b style="font-size:13px">Паї</b><div class="tz-f">${mem.map(m=>`<label>${tzE(m.name)}<input inputmode="decimal" data-tzu="${m.id}" value="${A.units[m.id]!=null?A.units[m.id]:''}"></label>`).join('')}</div>
+ <b style="font-size:13px">Активи</b><div id="tzas_l">${(A.assets.length?A.assets:[{}]).map(a=>tzArow(a)).join('')}</div><button class="tz-btn l s" id="tzaadd">＋ Актив</button>
+ <div class="tz-f"><label>Середній дохід / міс, ₴<input inputmode="decimal" id="tzavg" value="${T.avg||''}"></label><label>Дитячі отримує<select id="tzkids">${A.members.map(m=>`<option value="${m.id}" ${A.kidsTo===m.id?'selected':''}>${tzE(m.name)}</option>`).join('')}</select></label>
+ <label class="w">Календар ovdp.in.ua ${A.ics?'· підключено ✓':''}<input id="tzics" placeholder="${A.ics?'залиш порожнім — не зміниться':'https://ovdp.in.ua/calendar/…'}"></label></div>
+ <button class="tz-btn" id="tzsave">Зберегти</button><p class="tz-mut">Ці цифри зберігаються лише в даних бота, не в коді.</p></div>`}
+function tzArow(a){return `<div class="tz-f" data-tza style="border-bottom:1px solid #EEF0F3;padding-bottom:8px;margin-bottom:8px"><label>Назва<input data-k="name" value="${tzE(a.name||'')}"></label><label>Сума, ₴<input data-k="amt" inputmode="decimal" value="${a.amt||''}"></label><label>На кого<input data-k="who" value="${tzE(a.who||'')}"></label><label>Банк / депозитарій<input data-k="bank" value="${tzE(a.bank||'')}"></label><label>Валюта<input data-k="cur" value="${tzE(a.cur||'UAH')}"></label></div>`}
+async function tzAct(op,x){const r=await act('trust',Object.assign({op},x||{}));return r}
+function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q(s);if(e)e.onclick=f};
+ w.querySelectorAll('[data-tzgo]').forEach(b=>b.onclick=()=>{hap('light');tzGo(b.dataset.tzgo||null)});
+ on('#tzas',()=>{if(T.admin||TZAS)tzGo('adm')});
+ on('#tzcard',()=>{TZF.card=!TZF.card;renderTrust()});
+ on('#tzcgo',async()=>{const v=+String($('tzcamt').value).replace(',','.');if(!(v>0))return;TZF.card=false;await tzAct('out',{amt:v})});
+ on('#tzauto',()=>tzAct('auto',{on:!T.me.auto}));
+ on('#tzform',()=>{TZF.form=true;renderTrust()});on('#tzfback',()=>{TZF.form=false;renderTrust()});
+ w.querySelectorAll('[data-tzq]').forEach(b=>b.onclick=()=>{TZF.amt=+b.dataset.tzq;renderTrust()});
+ w.querySelectorAll('[data-tzsrc]').forEach(b=>b.onclick=()=>{TZF.src=b.dataset.tzsrc;renderTrust()});
+ const ai=q('#tzamt');if(ai)ai.oninput=()=>{TZF.amt=+String(ai.value).replace(',','.')||0;const i=tzImp(T,TZF.amt);$('tzimp').textContent='+'+tzM(i)+' ₴ щомісяця';$('tzimp2').textContent=fmt(Math.round(T.me.monthly))+' ₴ → '+fmt(Math.round(T.me.monthly+i))+' ₴ на місяць';$('tzdgo').textContent='Внести '+fmt(TZF.amt)+' ₴';w.querySelectorAll('[data-tzq]').forEach(b=>b.classList.toggle('on',+b.dataset.tzq===TZF.amt))};
+ on('#tzdgo',async()=>{if(!(TZF.amt>0))return;const r=await tzAct('dep',{amt:TZF.amt,src:TZF.src});if(r&&!r.error){TZF.form=false;renderTrust()}});
+ w.querySelectorAll('[data-tzp]').forEach(b=>b.onclick=()=>{const k=b.dataset.tzp;TZF.cart[k]=(TZF.cart[k]||0)+1;hap('light');renderTrust()});
+ w.querySelectorAll('[data-tzm]').forEach(b=>b.onclick=()=>{const k=b.dataset.tzm;TZF.cart[k]=(TZF.cart[k]||0)-1;if(TZF.cart[k]<=0)delete TZF.cart[k];renderTrust()});
+ on('#tzbuy',async()=>{const r=await tzAct('buy',{cart:TZF.cart});if(r&&!r.error&&!/Не вистачає|порожній/.test(r.toast||'')){TZF.cart={};renderTrust()}});
+ on('#tzcal',()=>tzAct('cal'));on('#tzpay',async()=>{if(await confirmTG('Нарахувати виплату за цей місяць усім зараз?'))tzAct('pay')});
+ w.querySelectorAll('[data-tzsent]').forEach(b=>b.onclick=()=>tzAct('sent',{id:+b.dataset.tzsent}));
+ w.querySelectorAll('[data-tzok]').forEach(b=>b.onclick=()=>tzAct('ok',{id:+b.dataset.tzok}));
+ w.querySelectorAll('[data-tzno]').forEach(b=>b.onclick=async()=>{if(await confirmTG('Відхилити заявку?'))tzAct('no',{id:+b.dataset.tzno})});
+ w.querySelectorAll('[data-tzsell]').forEach(b=>b.onclick=()=>{const k=b.dataset.tzsell,v=+String($('tzsell_'+k).value).replace(',','.');if(v>0)tzAct('sell',{uid:k,amt:v})});
+ on('#tzcfgb',()=>{TZF.cfg=!TZF.cfg;renderTrust()});
+ on('#tzaadd',()=>{$('tzas_l').insertAdjacentHTML('beforeend',tzArow({}))});
+ on('#tzsave',async()=>{const units={};w.querySelectorAll('[data-tzu]').forEach(i=>{const v=+String(i.value).replace(',','.');if(v>0)units[i.dataset.tzu]=v});
+  const assets=[...w.querySelectorAll('[data-tza]')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.dataset.k==='amt'?+String(i.value).replace(/\s/g,'').replace(',','.')||0:i.value.trim());return o}).filter(a=>a.name&&a.amt>0);
+  const x={units,assets,avg:+String($('tzavg').value).replace(/\s/g,'').replace(',','.')||0,kidsTo:$('tzkids').value};const ics=$('tzics').value.trim();if(ics)x.ics=ics;
+  const r=await tzAct('cfg',x);if(r&&!r.error){TZF.cfg=false;renderTrust()}});
+ w.querySelectorAll('[data-tzas]').forEach(b=>b.onclick=async()=>{TZAS=b.dataset.tzas;TZF.cart={};const r=await act('state',{});if(r&&!r.error)tzGo(TZAS?'me':'adm')});
+}
+function renderTrust(){if(!BETA)return;let w=$('tzw');const T=S&&S.trust;
+ if(!T){if(w){w.classList.remove('on');$('tznav').style.display='none';$('tzfl').style.display='none'}document.body.classList.remove('tzon');return}
+ if(!w){document.body.insertAdjacentHTML('beforeend','<div id="tzw"></div><nav class="tz-nav" id="tznav"></nav><button class="tz-fl" id="tzfl">🏦 Фонд</button>');w=$('tzw');$('tzfl').onclick=()=>tzGo('home')}
+ $('tzfl').style.display=TZ?'none':'';w.classList.toggle('on',!!TZ);document.body.classList.toggle('tzon',!!TZ);$('tznav').style.display=TZ&&TZ!=='home'?'flex':'none';
+ if(!TZ)return;
+ w.innerHTML=({home:tzHome,me:tzMe,dep:tzDep,shop:tzShop,adm:tzAdm}[TZ]||tzHome)(T);tzWire(T);
+ $('tznav').innerHTML=[['me','Я'],['dep','Поповнення'],['shop','Крамниця'],['adm','Управління']].map(([k,l])=>{const lk=k==='adm'&&!T.admin&&!TZAS;return `<button data-tzv="${k}" class="${TZ===k?'on':''}" ${lk?'disabled':''}>${tzIco(lk?TZI.lock:TZI[k],22)}${l}</button>`}).join('');
+ $('tznav').querySelectorAll('[data-tzv]').forEach(b=>b.onclick=()=>{hap('light');tzGo(b.dataset.tzv)});
+}
 function renderWinter(){const W=S.winter||{};const on=!!W.design;document.body.classList.toggle('winter',on);
  if(on&&!snowMade){snowMade=true;$('snowfall').innerHTML=[...Array(34)].map(()=>{const s=2+Math.random()*5;return `<i style="--x:${Math.random()*100}%;--s:${s}px;--o:${.5+Math.random()*.5};--t:${7+Math.random()*9}s;--d:-${Math.random()*14}s;--w:${(Math.random()-.5)*60}px"></i>`}).join('')}
  if(on)roll($('hsn'),W.snow||0);const nv=document.querySelector('.nav');if(nv)document.documentElement.style.setProperty('--navh',nv.offsetHeight+'px');const tt=$('treetab');tt.style.display=on?'':'none';$('gdot').textContent=W.gifts||0;$('gdot').style.display=W.gifts?'grid':'none';

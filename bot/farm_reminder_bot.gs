@@ -1315,7 +1315,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '339'; // set by bump.sh on every push
+const BOT_VER = '340'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2344,16 +2344,18 @@ const TREATS = [
   { id: 'jelly', name: 'Желе «Злагода» вишня', w: '120 г', price: 24.4, img: 'img/treats/jelly.jpg' },
   { id: 'juice', name: 'Сік Seniorik мультифруктовий', w: '200 мл', price: 16.7, img: 'img/treats/juice.jpg' },
 ];
-function treatBuy(st, user, cart, q) {
+function treatBuy(st, user, cart, q, fromTrust) { // fromTrust: 🏦 paid from the trust's «Можна витратити»
   const id = String(user.id), lines = [];
   let total = 0;
   Object.keys(cart || {}).forEach(function (k) { const t = TREATS.filter(function (x) { return x.id === k; })[0], n = Math.max(0, Math.min(20, Math.floor(+cart[k] || 0)));
     if (t && n) { lines.push({ id: t.id, name: t.name, w: t.w, n: n, price: t.price }); total += t.price * n; } });
   total = money(total);
   if (!lines.length) { toast(q, 'Кошик порожній'); return; }
+  if (fromTrust) { const T = trustOf(st), have = T.avail[id] || 0; if (have < total) { toast(q, 'Не вистачає ' + money(total - have) + ' грн'); return; } T.avail[id] = money(have - total); trLog(T, id, 'shop', -total); }
+  else {
   if ((st.balance[id] || 0) < total) { toast(q, 'Не вистачає ' + money(total - (st.balance[id] || 0)) + ' грн'); return; }
   st.balance[id] = money(st.balance[id] - total); led(st, 'bal:' + id, 'dad', total, 'treat');
-  dayAdd(st, id, 'shop', total);
+  dayAdd(st, id, 'shop', total); }
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: lines, total: total, at: Date.now(), done: false };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
   if (st.owner) { const r = say(st.owner, treatText(st, o), { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = r && r.result ? r.result.message_id : null; }
@@ -5848,6 +5850,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     T.dep.push({ id: ++T.seq, uid: String(id), amt: amt, src: String(A.src || 'Інше').slice(0, 20), at: Date.now(), st: 'wait' }); toast(q, '📨 Заявку на ' + amt + ' ₴ створено'); return; }
   if (op === 'out') { const amt = n(A.amt), have = T.avail[id] || 0; if (!amt) { toast(q, 'Вкажи суму'); return; } if (amt > have + 0.001) { toast(q, 'Можна витратити лише ' + have + ' ₴'); return; }
     T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + ' ₴ — заявку на картку створено'); return; }
+  if (op === 'buy') { treatBuy(st, { id: id }, A.cart, q, true); return; }
   if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? '💳 Виплати йтимуть одразу на картку' : 'Виплати лишаються в «Можна витратити»'); return; }
   if (!own) { toast(q, 'Лише для управління фондом'); return; }
   if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
@@ -5876,11 +5879,11 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
     dep: T.dep.filter(function (x) { return x.uid === String(uid); }).slice(-10), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
     hist: T.hist.filter(function (x) { return x.uid === String(uid); }).slice(-30), pays: T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }) }; };
-  const v = { on: true, avg: T.avg, price: money(price), me: mine(String(id)) };
+  const v = { on: true, avg: T.avg, price: money(price), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
-  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, ics: !!T.ics, calAt: T.calAt || 0, paid: T.paid,
+  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
-    months: T.cal.length ? trCalMonths(T, mk, 12) : [], people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
+    months: T.cal.length ? trCalMonths(T, mk, 12) : [], ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   return v;
 }
 function appState(st, id) {
