@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '342'; // set by bump.sh on every push
+const BOT_VER = '343'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5807,7 +5807,7 @@ function trustOf(st) {
   T.avg = +T.avg || 0; T.seq = T.seq || 0; T.paid = T.paid || ''; T.kidsTo = T.kidsTo || '';
   return T;
 }
-function trFarmOn(st, uid) { if (!TRUST_ON(st) || String(uid) === String(st.owner)) return false; const T = trustOf(st); return (T.cash || []).indexOf(String(uid)) < 0; } // 🌾 the farm pays 💎 and the UAH go to the fund (Таня stays on UAH: cash)
+function trFarmOn(st, uid) { return TRUST_ON(st) && !!uid; } // 🌾 one system for everyone: the farm pays 💎, the UAH go to the fund
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
 function trCap(T) { return T.assets.reduce(function (a, x) { return a + (+x.amt || 0); }, 0); }
 function trPrice(T) { const u = trUnits(T); return u ? trCap(T) / u : 1000; }
@@ -5863,7 +5863,6 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
-    if (Array.isArray(A.cash)) T.cash = A.cash.map(String);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
     toast(q, '🏦 Фонд збережено'); return; }
   if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, 'Заявки немає'); return; }
