@@ -1881,7 +1881,7 @@ const CONTESTS = {
 };
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
-  earn: [[30, { t: 'gem', n: 12 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
+  earn: [[30, { t: 'gem', n: 5 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
   spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
@@ -2054,7 +2054,7 @@ function claimPrize(st, id, key, q) {
   const x = inv(st, id), got = [];
   list.forEach(function (z) {
     const pz = z.prize;
-    if (pz.t === 'gem') x.gems = money(x.gems + pz.n);
+    if (pz.t === 'gem') { if (!freeGems(st, id, pz.n)) { got.push(cPrizeText(pz) + ' (🐷 у скарбничку дня — відкриється з нормою)'); return; } }
     else if (pz.t === 'food') x.food += pz.n;
     else if (pz.t === 'ice') x.ice += pz.n || 1;
     else if (pz.t === 'aura') { st.temp = st.temp || {}; const t = st.temp[id] = st.temp[id] || {}; t.aura = Math.max(Date.now(), t.aura || 0) + pz.days * 86400000; }
@@ -2064,7 +2064,7 @@ function claimPrize(st, id, key, q) {
     else if (pz.t === 'care') { const h = houseOf(st, id); careOf(h, dayKey(Date.now(), st.cfg)); careAdd(h, pz.n); }
     else if (pz.t === 'snow') { const h = houseOf(st, id), xm = xmOf(h); xm.snow = (xm.snow || 0) + pz.n; }
     else if (pz.t === 'boost') { st.boosts = st.boosts || {}; const bb = st.boosts[id] = st.boosts[id] || {}; bb[pz.k] = { until: Math.max(Date.now(), (bb[pz.k] || {}).until || 0) + 86400000 }; }
-    else if (pz.t === 'crown' && !giveExcl(st, id, 'crown', pz.days)) { x.gems = money(x.gems + 15); got.push('корона зайнята — замість неї +15 💎'); return; }
+    else if (pz.t === 'crown' && !giveExcl(st, id, 'crown', pz.days)) { const gn = freeGems(st, id, 15); got.push('корона зайнята — замість неї +15 💎' + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)')); return; }
     got.push(cPrizeText(pz));
   });
   st.prizes = st.prizes.filter(function (z) { return list.indexOf(z) < 0; });
@@ -4261,6 +4261,7 @@ function fundView(st, id, now) {
     holders: Object.keys(F.lots).map(function (u) { return { id: u, name: nameOf(st, u), n: fundShares(st, u) }; }).filter(function (h) { return h.n > 0; }).sort(function (a, b) { return b.n - a.n; }) };
 }
 function investNorm(st, kind, now) {
+  if (TRUST_ON(st)) return; // 🏦 14.12: the family fund replaced land income (it still leaked in through the fund pot)
   const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {};
   (c.iplots || []).forEach(function (p) {
     if (p.since > day) return;
@@ -6134,8 +6135,8 @@ function appClaim(st, id, key, q) {
   const per = st.cfg.achGem || 1, day = dayKey(Date.now(), st.cfg);
   st.achPaid = st.achPaid || {}; st.achPaid[id] = st.achPaid[id] || {};
   list.forEach(function (k) { st.achPaid[id][k] = day; });
-  inv(st, id).gems = money(inv(st, id).gems + list.length * per);
-  q.out.push('🏅 +' + list.length * per + ' 💎 за ' + list.length + ' ' + plural(list.length, ['досягнення', 'досягнення', 'досягнень']));
+  const gn = freeGems(st, id, list.length * per);
+  q.out.push('🏅 +' + list.length * per + ' 💎 за ' + list.length + ' ' + plural(list.length, ['досягнення', 'досягнення', 'досягнень']) + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)'));
   q.res = { gems: list.length * per };
 }
 // ---------------------------------------------------------------- 🎨 looks: avatar, colour, frame, title (for crystals)
@@ -6274,12 +6275,12 @@ function mailRoll(st, id, h, q) {
     if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + MSG.mailRoll.distaie_z_poshtovoi + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
     return { kind: 'treat', icon: '🍬', text: t.name + '! ' + ownerName(st) + ' скоро видасть 🙂', img: t.img };
   }
-  const g = 5 + Math.floor(Math.random() * 11); x.gems = money(x.gems + g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' };
+  const g = 5 + Math.floor(Math.random() * 11), gn = freeGems(st, id, g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)') };
 }
 // 🎄 «Підготовка до Різдва» (Dec 1 – Jan 7): a tree for 100 💎 in the doghouse. A care act «святковий настрій» starts a
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
-const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 10, max: 3 };
+const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [1, 1], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 10, max: 3 };
 const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
@@ -6364,10 +6365,10 @@ function xmasOp(st, id, h, op, a, q) {
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже ' + verb(st.people[id] || {}, 'зарядив', 'зарядила') + ' цю ялинку ✨'); return; }
     x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
-    x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
+    x.snow = (x.snow || 0) + sn; const gNow = freeGems(st, id, gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
     firstMark(st, id, 'trees', Object.keys(st.house || {}).filter(function (k) { return k !== String(id) && (st.house[k].open || {})['pet:tree']; }).every(function (k) { return x.chTo[k]; }));
     const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); inboxAdd(st, u, '✨', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'зарядила' : 'зарядив') + ' твою ялинку', { snow: hs });
-    q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
+    q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + (gNow ? '' : ' 🐷') + ' · 💛 +' + XM_CHARGE.care);
     return;
   }
   if (op === 'xchg') {
@@ -6499,10 +6500,20 @@ function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.d
 // 🍬 14.12: the daily prize waits for the norm (😴 lazy boost doesn't count); not done by the end of the day → back to Пан Врожайчик
 function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; if (onVacation(st, id, now)) return true; const e = ((st.boosts || {})[id] || {}).easy;
   return doneToday(st, id, now) - (e && e.day === dayKey(now, st.cfg) ? e.uah || 0 : 0) >= p.norm; }
-function dwRelease(st, id, now) { id = String(id); const w = (st.dwheel || {})[id]; // the norm is done: the waiting prize becomes an order
-  if (!w || w.st !== 'wait' || w.day !== dayKey(now, st.cfg) || !dwNormOk(st, id, now)) return null;
-  w.st = 'spun'; const c = wheelTakeW(st, id, w); if (c && st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ': 🎯 норма є — 🍬 ' + esc(c.name) + ' тепер твій смаколик!'); return c; }
+// 🐷 14.12: the day's piggy bank — free 💎 (tree, contest prizes, mail, achievements) wait for the norm, like the wheel's candy
+function piggyOf(st, id, now) { st.piggy = st.piggy || {}; const d = dayKey(now, st.cfg); let p = st.piggy[id];
+  if (!p || p.day !== d) { if (p && p.gems > 0 && ((st.normLog[p.day] || {})[id]) === 1) inv(st, id).gems = money(inv(st, id).gems + p.gems); p = st.piggy[id] = { day: d, gems: 0 }; } return p; }
+function freeGems(st, id, n) { id = String(id); n = money(n); if (n <= 0) return true; const now = Date.now(); // true: paid now · false: into the piggy bank
+  if (dwNormOk(st, id, now)) { inv(st, id).gems = money(inv(st, id).gems + n); return true; } const p = piggyOf(st, id, now); p.gems = money(p.gems + n); return false; }
+function dwRelease(st, id, now) { id = String(id); if (!dwNormOk(st, id, now)) return null; const day = dayKey(now, st.cfg), w = (st.dwheel || {})[id], p = (st.piggy || {})[id], got = []; // the norm is done: the piggy bank opens
+  if (p && p.day === day && p.gems > 0) { inv(st, id).gems = money(inv(st, id).gems + p.gems); got.push('💎 +' + p.gems); p.gems = 0; }
+  if (w && w.st === 'wait' && w.day === day) { w.st = 'spun'; const c = wheelTakeW(st, id, w); if (c) got.push('🍬 ' + esc(c.name)); }
+  if (got.length && st.group) sayK(st, 'wheel:' + id, '🐷 ' + esc(nameOf(st, id)) + ': 🎯 норма є — скарбничка дня відкрилась: ' + got.join(' · '));
+  return got.length ? got : null; }
 function dwSettle(st, now) { const day = dayKey(now, st.cfg), out = []; // the evening: give or burn today's waiting prizes
+  Object.keys(st.piggy || {}).forEach(function (id) { const p = st.piggy[id]; if (!p || p.day !== day || !(p.gems > 0)) return;
+    if (dwNormOk(st, id, now)) { inv(st, id).gems = money(inv(st, id).gems + p.gems); p.gems = 0; return; }
+    out.push('🐷 ' + esc(nameOf(st, id)) + ': ' + p.gems + ' 💎 зі скарбнички дня повертаються до Пана Врожайчика — норми не було'); p.burnt = p.gems; p.gems = 0; });
   Object.keys(st.dwheel || {}).forEach(function (id) { const w = st.dwheel[id]; if (!w || w.day !== day || (w.st !== 'spun' && w.st !== 'wait')) return;
     if (dwNormOk(st, id, now)) { w.st = 'spun'; wheelTakeW(st, id, w); return; }
     const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; w.st = 'lost';
@@ -7215,7 +7226,7 @@ function appState(st, id) {
   const shop = shopFor(st, id);
   dwRelease(st, id, now);
   const dw = candyOn(st).length && houseOn() ? (function () { const w = st.dwheel && st.dwheel[id] && st.dwheel[id].day === dayKey(Date.now(), st.cfg) ? st.dwheel[id] : { st: 'ready' }; // 🎁 the daily free spin
-    return Object.assign(wheelData(st), { nok: dwNormOk(st, id, now), w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
+    return Object.assign(wheelData(st), { nok: dwNormOk(st, id, now), pig: (function () { const pg = (st.piggy || {})[id]; return pg && pg.day === dayKey(now, st.cfg) ? pg.gems || 0 : 0; })(), w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
   return {
     dwheel: dw,
     trust: TRUST_ON(st) ? trustView(st, id) : null,
