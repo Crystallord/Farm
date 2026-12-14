@@ -7113,6 +7113,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
+    if (A.reitPx != null) T.reitPx = n(A.reitPx); if (A.reitDiv != null) T.reitDiv = n(A.reitDiv); // 🏢 IREIT certificate price, REIT dividends ₴ a month
     if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig && TRUST_ON(st)) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
@@ -7181,7 +7182,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
-    months: T.cal.length ? trCalMonths(T, mk, 12) : [], ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
+    months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitDiv: +T.reitDiv || 0, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   return v;
 }
 function appState(st, id) {
