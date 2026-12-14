@@ -1048,7 +1048,7 @@ if(BETA){const g=document.getElementById('tzgd');if(g){let kid=false,n=0;try{kid
   const im=g.querySelector('.tz-gimg');if(im&&(!kid||n%3===0))im.src='img/guide/family.webp?v1';g.classList.add('on')}} // 🧭 the guide shows at once, while the app loads
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='360';
+const APP_VER='361';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2830,7 +2830,7 @@ function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q
   const r=await tzAct('cfg',x);if(r&&!r.error){TZF.cfg=false;renderTrust()}});
  w.querySelectorAll('[data-tzas]').forEach(b=>b.onclick=async()=>{TZAS=b.dataset.tzas;TZF.cart={};const r=await act('state',{});if(r&&!r.error)tzGo(TZAS?'me':'adm')});
 }
-function tzGuideReady(){try{if(S&&S.trust)localStorage.setItem('tzadult',S.trust.kids?'1':'0')}catch(e){}const g=$('tzgd');if(!g||!g.classList.contains('on'))return;g.onclick=()=>{g.classList.add('out');setTimeout(()=>g.classList.remove('on','out'),360)}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
+function tzGuideReady(){try{if(S&&S.trust&&!TZAS)localStorage.setItem('tzadult',S.trust.kids?'1':'0')}catch(e){}const g=$('tzgd');if(!g||!g.classList.contains('on'))return;g.onclick=()=>{g.classList.add('out');setTimeout(()=>g.classList.remove('on','out'),360)}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 function tzFarm(){const on=!!(BETA&&S&&S.me&&S.me.tfarm);document.body.classList.toggle('tzfarm',on);if(!on)return; // 🌾 stage 3: the game pays 💎, the UAH go to the fund
  FHC='gem';
