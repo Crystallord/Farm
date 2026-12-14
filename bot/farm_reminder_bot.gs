@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '361'; // set by bump.sh on every push
+const BOT_VER = '362'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5864,6 +5864,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? '💳 Виплати йтимуть одразу на картку' : 'Виплати лишаються в «Можна витратити»'); return; }
   if (!own) { toast(q, 'Лише для управління фондом'); return; }
   if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
+    if (A.on != null && !SANDBOX) st.cfg.trustOn = !!A.on; // 🚀 the release: the fund for the whole farm
     if (A.units && typeof A.units === 'object') { const U = {}; Object.keys(A.units).forEach(function (k) { const v = +A.units[k]; if (v > 0) U[String(k)] = Math.round(v * 10000) / 10000; }); T.units = U; }
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
@@ -5907,9 +5908,9 @@ function trMigrate(st, M) { // 🏦 14.12: the reset. Balances, investment walle
 function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the numbers never touch the public code. Goes to the farm and to the beta.
   const one = function (S0) { const q = { app: true, out: [] }; appTrust(S0, S0.owner, Object.assign({}, cfg, { op: 'cfg' }), q); const T = trustOf(S0);
     return 'паїв ' + Object.keys(T.units).length + ' · активи ' + money(trCap(T)) + ' ₴ · дохід ' + T.avg + ' ₴/міс · календар ' + (T.cal.length ? '✓ ' + T.cal.length + ' подій' : (T.ics ? 'не прочитався' : '—')); };
-  let t = '🏦 <b>Фонд оновлено</b>\nФерма: ' + one(st);
-  if (!SANDBOX) try { SANDBOX = true; const B = loadState(); if (B && B.owner) { t += '\nБета: ' + one(B); saveState(B); } } catch (e) { t += '\nБета: ⚠️ ' + e.message; } finally { SANDBOX = false; }
-  return t;
+  let tb = ''; // the beta first: loading it resets the ledger's pending lines, so the farm's own changes come after
+  if (!SANDBOX) try { SANDBOX = true; const B = loadState(); if (B && B.owner) { tb = '\nБета: ' + one(B); saveState(B); } } catch (e) { tb = '\nБета: ⚠️ ' + e.message; } finally { SANDBOX = false; }
+  return '🏦 <b>Фонд оновлено</b>\nФерма: ' + one(st) + tb;
 }
 function trPastDeps(T, uid) { // 📒 the deposits from before the app (the owner's table), shown in the history as credited
   return (T.uhist || []).map(function (x, i) { return { x: x, i: i, u: x.k === TR_KIDS ? +((x.by || {})[uid] || 0) : (x.k === uid ? x.u : 0) }; }).filter(function (o) { return o.u > 0; })
