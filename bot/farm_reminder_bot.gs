@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '349'; // set by bump.sh on every push
+const BOT_VER = '350'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5868,6 +5868,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
+    if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0 }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig && TRUST_ON(st)) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
     toast(q, '🏦 Фонд збережено'); return; }
@@ -5910,11 +5911,22 @@ function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the 
   if (!SANDBOX) try { SANDBOX = true; const B = loadState(); if (B && B.owner) { t += '\nБета: ' + one(B); saveState(B); } } catch (e) { t += '\nБета: ⚠️ ' + e.message; } finally { SANDBOX = false; }
   return t;
 }
+function trPaySeries(T, uid) { // 📈 the monthly income line: the real payouts, and before them the units the person had each month × today's income per unit
+  const real = T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }), H = (T.uhist || []).filter(function (x) { return x.k === uid; });
+  if (!H.length) return real;
+  const U = trUnits(T), rate = U ? T.avg / U : 0, first = H.map(function (x) { return x.d.slice(0, 7); }).sort()[0], now = monthKey(Date.now()), out = [];
+  let y = +first.slice(0, 4), m = +first.slice(5, 7);
+  for (let i = 0; i < 120; i++) { const k = y + '-' + (m < 10 ? '0' : '') + m; if (k > now) break;
+    const r = real.filter(function (p) { return p.m === k; })[0];
+    out.push(r && r.amt ? r : { m: k, amt: money(rate * H.filter(function (x) { return x.d.slice(0, 7) <= k; }).reduce(function (a, x) { return a + x.u; }, 0)) });
+    m++; if (m > 12) { m = 1; y++; } }
+  return out;
+}
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
   const T = trustOf(st), own = String(id) === String(st.owner), mk = monthKey(Date.now()), price = trPrice(T), U = trUnits(T);
   const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
     dep: T.dep.filter(function (x) { return x.uid === String(uid); }).slice(-10), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
-    hist: T.hist.filter(function (x) { return x.uid === String(uid); }).slice(-30), pays: T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }) }; };
+    hist: T.hist.filter(function (x) { return x.uid === String(uid); }).slice(-30), pays: trPaySeries(T, String(uid)) }; };
   const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), save: money(st.landSave || 0), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
