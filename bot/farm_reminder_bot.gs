@@ -3261,12 +3261,9 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
   return SHOP.filter(function (it) { return kid || !it.kid; })
     .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? freezeBase(st, id) : (pr[it.id] || it.price), ord: i }); })
     .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
-    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(1 + st.cfg.shopRise / 100, k)) }); });
+    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
-function freezeBase(st, id) { // 14.12: a ❄️ costs an average day with the norm done (💎 in, last 14 days, not today; at least the norm), then +shopRise% each next one this week
-  id = String(id); const p = st.people[id], norm = Math.max(1, Math.round((p && p.norm) || 14)), today = dayKey(Date.now(), st.cfg), L = [];
-  for (let i = 1; i <= 14; i++) { const d = addDays(today, -i); if (((st.normLog[d] || {})[id]) === 1) L.push(((((st.dayLog || {})[d] || {})[id]) || {}).gin || 0); }
-  return L.length ? Math.max(norm, Math.round(L.reduce(function (a, v) { return a + v; }, 0) / L.length)) : norm; }
+function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.norm) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
