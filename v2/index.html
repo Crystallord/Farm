@@ -3,21 +3,11 @@
 <title>Ферма</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-.tz-gd{position:fixed;inset:0;z-index:120;display:none;overflow-y:auto;background:radial-gradient(circle at 18% 22%,#86a54c 0 6%,transparent 7%),radial-gradient(circle at 80% 60%,#86a54c 0 5%,transparent 6%),radial-gradient(circle at 30% 85%,#4f6e2a 0 7%,transparent 8%),linear-gradient(#7c9b45,#5b7a32);transition:opacity .35s}
+.tz-gd{position:fixed;inset:0;z-index:120;display:none;background:linear-gradient(#7E9851 50%,#678449 50%);transition:opacity .35s}
+.tz-gimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:tzpop .45s}
 .tz-gd.on{display:block}
 .tz-gd.out{opacity:0}
-.tz-gw{max-width:430px;margin:0 auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column}
-.tz-cl{width:84%;box-sizing:border-box;position:relative;isolation:isolate;margin:max(14px,2.8vh) 0 max(10px,2vh);background:#F1E9DA;border-radius:70px;filter:drop-shadow(0 6px 0 rgba(40,30,10,.25));padding:4px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:tzpop .5s cubic-bezier(.3,1.5,.5,1) backwards}
-.tz-cl.r{align-self:flex-end}
-.tz-cl img{height:min(150px,15vh);width:auto;max-width:100%;margin-top:-22px}
-.tz-pf{position:absolute;z-index:-1;background:#F1E9DA;border-radius:50%}
-.tz-pf.a{width:42%;aspect-ratio:1;left:6%;top:-24px}.tz-pf.b{width:36%;aspect-ratio:1;left:36%;top:-34px}.tz-pf.c{width:30%;aspect-ratio:1;right:6%;top:-16px}.tz-pf.d{width:34%;aspect-ratio:1;left:10%;bottom:-14px}.tz-pf.e{width:30%;aspect-ratio:1;right:14%;bottom:-18px}
-.tz-cl p{margin:0;display:flex;align-items:center;gap:10px;font:900 clamp(13px,2.05vh,17px)/1.2 Nunito,sans-serif;color:#3b2a1a}
-.tz-cl p i{flex:none;width:30px;height:30px;border-radius:50%;background:#55C03C;border:3px solid #2F7A22;color:#fff;font-style:normal;display:grid;place-items:center;font-size:16px}
-.tz-ga{height:34px;margin:-6px 0;align-self:center;position:relative;z-index:1;animation:tzpop .5s backwards}
-.tz-tap{margin-top:12px;text-align:center;color:rgba(255,255,255,.9);font:900 18px Nunito,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.35);animation:tzblink 1.6s infinite}
 @keyframes tzpop{from{opacity:0;transform:scale(.6)}}
-@keyframes tzblink{50%{opacity:.45}}
 .tz-cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tz-cg button{border:1px solid #E1E4E9;border-radius:14px;background:#fff;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px Inter,sans-serif;color:#0F1B2D;min-height:96px}
 .tz-cg button:disabled{opacity:.45}
@@ -933,7 +923,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .rdy{padding:10px 13px}.rh b{font-size:15px}.xr{padding:7px 0;gap:9px;grid-template-columns:38px 1fr auto}.xi{width:38px;height:38px;font-size:19px;border-radius:12px}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
-<div class="tz-gd" id="tzgd" role="dialog" aria-label="Як це працює"><div class="tz-gw"><div class="tz-cl " style="animation-delay:0.0s"><span class="tz-pf a"></span><span class="tz-pf b"></span><span class="tz-pf c"></span><span class="tz-pf d"></span><span class="tz-pf e"></span><img src="img/guide/2.webp?v1" alt=""><p><i>1</i>Збирай врожай: алмази — для веселощів, гривні — в інвестиції</p></div><svg class="tz-ga" viewBox="0 0 60 30" style="" aria-hidden="true"><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#2F7A22" stroke-width="9" stroke-linecap="round"/><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#6BD04A" stroke-width="5" stroke-linecap="round"/><path d="M36 20 L47 28 L52 15" fill="#6BD04A" stroke="#2F7A22" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="tz-cl r" style="animation-delay:0.2s"><span class="tz-pf a"></span><span class="tz-pf b"></span><span class="tz-pf c"></span><span class="tz-pf d"></span><span class="tz-pf e"></span><img src="img/guide/3.webp?v1" alt=""><p><i>2</i>Інвестиції назавжди збільшують твій пасивний дохід</p></div><svg class="tz-ga" viewBox="0 0 60 30" style="transform:scaleX(-1)" aria-hidden="true"><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#2F7A22" stroke-width="9" stroke-linecap="round"/><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#6BD04A" stroke-width="5" stroke-linecap="round"/><path d="M36 20 L47 28 L52 15" fill="#6BD04A" stroke="#2F7A22" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="tz-cl " style="animation-delay:0.4s"><span class="tz-pf a"></span><span class="tz-pf b"></span><span class="tz-pf c"></span><span class="tz-pf d"></span><span class="tz-pf e"></span><img src="img/guide/4.webp?v1" alt=""><p><i>3</i>Витрачай пасивний дохід на солодощі або отримуй на картку</p></div><div class="tz-tap" id="tzgdt">Завантаження…</div></div></div>
+<div class="tz-gd" id="tzgd" role="dialog" aria-label="Збирай врожай: алмази для веселощів, гривні в інвестиції. Інвестиції назавжди збільшують твій пасивний дохід. Витрачай пасивний дохід на солодощі або отримуй на картку."><img class="tz-gimg" src="img/guide/guide.webp?v1" alt=""></div>
 
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
   <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="dw-chip" id="hdw" style="display:none"><i>🎡</i><b>Крути!</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
@@ -1057,7 +1047,7 @@ const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_AP
 if(BETA){const g=document.getElementById('tzgd');if(g)g.classList.add('on')} // 🧭 the guide shows at once, while the app loads
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='347';
+const APP_VER='348';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2835,7 +2825,7 @@ function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q
   const r=await tzAct('cfg',x);if(r&&!r.error){TZF.cfg=false;renderTrust()}});
  w.querySelectorAll('[data-tzas]').forEach(b=>b.onclick=async()=>{TZAS=b.dataset.tzas;TZF.cart={};const r=await act('state',{});if(r&&!r.error)tzGo(TZAS?'me':'adm')});
 }
-function tzGuideReady(){const g=$('tzgd');if(!g||!g.classList.contains('on'))return;$('tzgdt').textContent='Торкнись, щоб продовжити';g.onclick=()=>{g.classList.add('out');setTimeout(()=>g.classList.remove('on','out'),360)}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
+function tzGuideReady(){const g=$('tzgd');if(!g||!g.classList.contains('on'))return;g.onclick=()=>{g.classList.add('out');setTimeout(()=>g.classList.remove('on','out'),360)}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 function tzFarm(){const on=!!(BETA&&S&&S.me&&S.me.tfarm);document.body.classList.toggle('tzfarm',on);if(!on)return; // 🌾 stage 3: the game pays 💎, the UAH go to the fund
  FHC='gem';$('hsn').textContent=fmt(Math.floor((S.winter||{}).snow||0));
