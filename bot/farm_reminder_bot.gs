@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '343'; // set by bump.sh on every push
+const BOT_VER = '344'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1459,8 +1459,10 @@ function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
   if (harvest) {
     const full = KINDS[kind].full(hcfg(st, kind, now)); // the piggy bank gets its share of founder land only
+    if (TRUST_ON(st)) { const fee = money(full * trTax(st)); uahAmount = money(full - fee); st._own = 0; // 🏦 14.12: one rule — 20% of every harvest buys new plots, no rent, no shares
+      st.landSave = money((st.landSave || 0) + fee); led(st, 'farm', 'save', fee, 'tax'); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); } else {
     const fee0 = Math.max(0, full - payOf(full, st.cfg)), own = landOwn(st, String(user.id)), fee = money(fee0 * (1 - own)); uahAmount = money(uahAmount + fee0 - fee); st._own = money(fee0 - fee); // 🏡 8.12: rent only for the land of others
-    led(st, 'farm', 'tax:' + user.id, fee, kind); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); if (FUND_ON(st)) fundIn(st, fee, now, 'tax', String(user.id)); else { st.bank = money(st.bank + fee); led(st, 'tax', 'bank', fee, 'tax'); }
+    led(st, 'farm', 'tax:' + user.id, fee, kind); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); if (FUND_ON(st)) fundIn(st, fee, now, 'tax', String(user.id)); else { st.bank = money(st.bank + fee); led(st, 'tax', 'bank', fee, 'tax'); } }
     const R = st.race;
     if (R && R.active && day >= R.start && day <= R.end) R.scores[user.id] = (R.scores[user.id] || 0) + 1;
     st._early = (st._early || 0) + earlyBonus(st, user.id, now);
@@ -2928,7 +2930,7 @@ function fundOf(st) {
 function fundShares(st, id) { return ((fundOf(st).lots[id]) || []).reduce(function (a, l) { return a + l.n; }, 0); }
 function fundTotal(st) { const L = fundOf(st).lots; return Object.keys(L).reduce(function (a, id) { return a + fundShares(st, id); }, 0); }
 function landOwn(st, id) { if (!FUND_ON(st)) return 0; const t = fundTotal(st); return t ? Math.min(1, fundShares(st, id) / t) : 0; } // 🏡 the part of the land that is mine
-function persUah(st, id, uah) { const t = (st.cfg.bankPct || 0) / 100; if (!t || t >= 1) return uah; return money(uah * (1 - t * (1 - landOwn(st, id))) / (1 - t)); } // a harvest's pay for this person (rent only for others' land)
+function persUah(st, id, uah) { const t = (st.cfg.bankPct || 0) / 100; if (TRUST_ON(st)) return money(uah / (1 - t) * (1 - trTax(st))); if (!t || t >= 1) return uah; return money(uah * (1 - t * (1 - landOwn(st, id))) / (1 - t)); } // a harvest's pay for this person (rent only for others' land)
 function landGold(st, uah) { return Math.round(uah * 1000 / st.cfg.uahPer1000 / 100) * 100; }
 function fundSave(st, id, n, q) { // 🏠 the owner puts money aside for a new plot: +FUND_GEM_BUY 💎 per ₴; it can only be spent on plots
   const own = String(st.owner); if (String(id) !== own) return; n = Math.floor(+n || 0); const bal = st.balance[own] || 0;
@@ -5808,6 +5810,7 @@ function trustOf(st) {
   return T;
 }
 function trFarmOn(st, uid) { return TRUST_ON(st) && !!uid; } // 🌾 one system for everyone: the farm pays 💎, the UAH go to the fund
+function trTax(st) { return (st.cfg.landTax != null ? +st.cfg.landTax : 20) / 100; } // the share of a harvest for new plots
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
 function trCap(T) { return T.assets.reduce(function (a, x) { return a + (+x.amt || 0); }, 0); }
 function trPrice(T) { const u = trUnits(T); return u ? trCap(T) / u : 1000; }
@@ -5863,6 +5866,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
+    if (A.migrate && typeof A.migrate === 'object' && !T.mig && TRUST_ON(st)) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
     toast(q, '🏦 Фонд збережено'); return; }
   if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, 'Заявки немає'); return; }
@@ -5874,10 +5878,28 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     toast(q, '✅ Зараховано ' + d.amt + ' ₴ · +' + d.units + ' паю'); return; }
   if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, 'Накопичено лише ' + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
     T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, '🪙 Продаж ' + amt + ' ₴ → заявка'); return; }
+  if (op === 'sale') { const gold = Math.round(Math.max(0, +A.gold || 0)), got = n(A.uah), rate = st.cfg.uahPer1000 || 12, val = money(gold * rate / 1000); // 🪙 sold gold for got ₴: every pile pays its share at the real price
+    const ids = Object.keys(T.farm).filter(function (k) { return T.farm[k] > 0; }), tot = ids.reduce(function (a, k) { return a + T.farm[k]; }, 0);
+    if (!gold || !got || !tot) { toast(q, !tot ? 'Нічого не накопичено' : 'Вкажи золото й гривні'); return; }
+    const take = Math.min(val, tot), k2 = got / val; let made = 0;
+    ids.forEach(function (k) { const part = money(take * T.farm[k] / tot); if (!part) return; T.farm[k] = money(Math.max(0, T.farm[k] - part)); const amt = money(part * k2); made = money(made + amt);
+      T.dep.push({ id: ++T.seq, uid: k, amt: amt, src: 'farm', at: Date.now(), st: 'wait', gold: Math.round(gold * part / take), price: money(got / gold * 1000) }); });
+    toast(q, '🪙 Продано ' + gold + ' золота за ' + got + ' ₴ (' + money(got / gold * 1000) + ' за 1000) → заявки на ' + made + ' ₴'); return; }
   if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, 'Немає такого переказу'); return; } o.st = 'done'; o.done = Date.now(); toast(q, '💳 Переказано'); return; }
   if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? '💸 Виплачено ' + s + ' ₴' : 'Немає середнього доходу'); return; }
   if (op === 'cal') { toast(q, trIcsPull(st) ? '📅 Календар оновлено · ' + T.cal.length + ' подій' : 'Не вдалося прочитати календар'); return; }
   toast(q, 'Невідома дія');
+}
+function trMigrate(st, M) { // 🏦 14.12: the reset. Balances, investment wallets and the new-plot account go to zero, land shares end (the owner keeps the land),
+  const T = trustOf(st), own = String(st.owner);        // and each person's pile starts with the sum the owner decided (it must fit the gold he really has)
+  Object.keys(st.people).forEach(function (id) {
+    const b = money(st.balance[id] || 0); if (b) { st.balance[id] = 0; led(st, 'bal:' + id, 'dad', b, 'trust'); }
+    const w = money((st.invWallet || {})[id] || 0); if (w) { st.invWallet[id] = 0; led(st, 'wal:' + id, 'dad', w, 'trust'); }
+    T.farm[id] = money(Math.max(0, +M[id] || 0)); if (T.farm[id]) trLog(T, id, 'mig', T.farm[id]);
+  });
+  const sv = money(st.landSave || 0); if (sv) { st.landSave = 0; led(st, 'save', 'dad', sv, 'trust'); }
+  if (st.fund && st.fund.lots) Object.keys(st.fund.lots).forEach(function (id) { if (id !== own) { (st.fund.lots[own] = st.fund.lots[own] || []).push.apply(st.fund.lots[own], st.fund.lots[id]); delete st.fund.lots[id]; } });
+  T.mig = Date.now();
 }
 function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the numbers never touch the public code. Goes to the farm and to the beta.
   const one = function (S0) { const q = { app: true, out: [] }; appTrust(S0, S0.owner, Object.assign({}, cfg, { op: 'cfg' }), q); const T = trustOf(S0);
@@ -5891,7 +5913,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
     dep: T.dep.filter(function (x) { return x.uid === String(uid); }).slice(-10), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
     hist: T.hist.filter(function (x) { return x.uid === String(uid); }).slice(-30), pays: T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }) }; };
-  const v = { on: true, avg: T.avg, price: money(price), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
+  const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), save: money(st.landSave || 0), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
