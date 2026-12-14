@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '353'; // set by bump.sh on every push
+const BOT_VER = '354'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5928,7 +5928,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
     dep: T.dep.filter(function (x) { return x.uid === String(uid); }).slice(-10), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
     hist: T.hist.filter(function (x) { return x.uid === String(uid); }).slice(-30), pays: trPaySeries(T, String(uid)) }; };
   const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), save: money(st.landSave || 0), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
-  if (String(id) === String(T.kidsTo) || own) v.kids = { units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
+  if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
     months: T.cal.length ? trCalMonths(T, mk, 12) : [], ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
