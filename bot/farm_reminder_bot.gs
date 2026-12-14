@@ -1882,7 +1882,7 @@ const CONTESTS = {
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
   earn: [[30, { t: 'gem', n: 5 }], [30, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
-  spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'bone' }], [8, { t: 'aura', days: 1 }]] // 15.12: 🧩 only for the norm; 🦴 instead (it unlocks what 🧩 are spent on),
+  spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'bone' }], [8, { t: 'aura', days: 1 }]], // 15.12: 🧩 only for the norm; 🦴 instead (it unlocks what 🧩 are spent on)
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
 function xmasDay(day) { const md = day.slice(5); return md >= '12-01' || md <= '01-07'; }
@@ -2531,7 +2531,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '379'; // set by bump.sh on every push
+const BOT_VER = '380'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6253,7 +6253,7 @@ function careView(h, day) {
 const MAIL_H = 72;
 // 📮 mailbox levels (7.12): level L costs 🦴 L+1 (+🧩 L−2 from level 3); every level −4 h of waiting down to 24 h (level 13);
 // after that each level +5% to the wished prize (🧩 / 🎨 / 💎), up to 50%, the others shrink in proportion.
-const MAIL_ODDS = { piece: 0, look: 50, gems: 45, treat: 5 } // 15.12: 🧩 only for the norm, MAIL_LVL24 = 13, MAIL_MAX = 19;
+const MAIL_ODDS = { piece: 0, look: 50, gems: 45, treat: 5 }, MAIL_LVL24 = 13, MAIL_MAX = 19; // 15.12: 🧩 only for the norm
 function mailLvl(h) { return h.open['pet:mail'] ? h.mailLvl || 1 : 0; }
 function mailEvery(h) { return Math.max(24, MAIL_H - 4 * (mailLvl(h) - 1)); }
 function mailUpCost(l) { return { bones: l + 1, pc: Math.max(0, l - 2) }; } // to reach level l
