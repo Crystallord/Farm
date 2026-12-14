@@ -1,10 +1,13 @@
-<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="uk"><head>
+<script>try{if(new URLSearchParams(location.search).get('beta')==='1'||localStorage.getItem('tzon')==='1')document.documentElement.classList.add('tzg')}catch(e){}</script>
+<style>html.tzg body>*:not(#tzgd){visibility:hidden!important}html.tzg,html.tzg body{background:#839A50!important}</style>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Ферма</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 .tz-gd{position:fixed;inset:0;z-index:120;display:none;background:#839A50}
-.tz-gimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%;animation:tzpop .45s}
+.tz-gimg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
 .tz-gd.on{display:block}
 .tz-gd.out{opacity:0}
 @keyframes tzpop{from{opacity:0;transform:scale(.6)}}
@@ -923,9 +926,9 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .rdy{padding:10px 13px}.rh b{font-size:15px}.xr{padding:7px 0;gap:9px;grid-template-columns:38px 1fr auto}.xi{width:38px;height:38px;font-size:19px;border-radius:12px}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
-<div class="tz-gd" id="tzgd" role="dialog" aria-label="Збирай врожай: алмази для веселощів, гривні в інвестиції. Інвестиції назавжди збільшують твій пасивний дохід. Витрачай пасивний дохід на солодощі або отримуй на картку."><img class="tz-gimg" src="img/guide/guide.webp?v4" alt=""></div><script>(function(){var g=document.getElementById('tzgd');try{var q=new URLSearchParams(location.search),on=q.get('beta')==='1'||localStorage.getItem('tzon')==='1';if(!on)return; // 🧭 shown before anything else draws
+<div class="tz-gd" id="tzgd" role="dialog" aria-label="Збирай врожай: алмази для веселощів, гривні в інвестиції. Інвестиції назавжди збільшують твій пасивний дохід. Витрачай пасивний дохід на солодощі або отримуй на картку."><img class="tz-gimg" src="img/guide/guide.webp?v4" alt=""></div><script>(function(){var g=document.getElementById('tzgd');try{var q=new URLSearchParams(location.search),on=q.get('beta')==='1'||localStorage.getItem('tzon')==='1';if(!on){document.documentElement.classList.remove('tzg');return} // 🧭 shown before anything else draws
 var kid=localStorage.getItem('tzadult')==='0',n=+(localStorage.getItem('tzgdn')||0)+1;localStorage.setItem('tzgdn',n);
-if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.style.background='#80994F'}g.classList.add('on')}catch(e){}})()</script>
+if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.style.background='#80994F'}g.classList.add('on');setTimeout(function(){if(!g.onclick)g.onclick=function(){g.classList.remove('on');document.documentElement.classList.remove('tzg')}},8000)}catch(e){document.documentElement.classList.remove('tzg')}})()</script>
 
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
   <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="dw-chip" id="hdw" style="display:none"><i>🎡</i><b>Крути!</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
@@ -1050,7 +1053,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='370';
+const APP_VER='371';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2832,7 +2835,7 @@ function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q
   const r=await tzAct('cfg',x);if(r&&!r.error){TZF.cfg=false;renderTrust()}});
  w.querySelectorAll('[data-tzas]').forEach(b=>b.onclick=async()=>{TZAS=b.dataset.tzas;TZF.cart={};const r=await act('state',{});if(r&&!r.error)tzGo(TZAS?'me':'adm')});
 }
-function tzGuideReady(){try{if(S&&S.trust&&!TZAS)localStorage.setItem('tzadult',S.trust.kids?'1':'0')}catch(e){}const g=$('tzgd');if(!g||!g.classList.contains('on'))return;g.onclick=()=>{g.classList.remove('on');try{renderTrust()}catch(e){}}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
+function tzGuideReady(){try{if(S&&S.trust&&!TZAS)localStorage.setItem('tzadult',S.trust.kids?'1':'0')}catch(e){}const g=$('tzgd');if(!g||!g.classList.contains('on'))return;g.onclick=()=>{g.classList.remove('on');document.documentElement.classList.remove('tzg');try{renderTrust()}catch(e){}}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 function tzFarm(){const on=!!(S&&S.me&&S.me.tfarm);document.body.classList.toggle('tzfarm',on);if(!on)return; // 🌾 stage 3: the game pays 💎, the UAH go to the fund
  FHC='gem';
