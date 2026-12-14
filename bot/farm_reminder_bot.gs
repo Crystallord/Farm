@@ -1646,6 +1646,7 @@ function loadState() {
     st.cfg.pet1201 = true;
   }
   if (!st.cfg.auto1201) { st.cfg.autoGold = 400; st.cfg.auto1201 = true; } // 1.12: an autofarm run is worth 400 gold
+  if (!st.cfg.frz1214) { Object.keys(st.inv || {}).forEach(function (u) { const x = st.inv[u]; if (x && x.freeze > 0) { x.gems = money((x.gems || 0) + x.freeze * ((st.cfg.shopPrices || {}).freeze || 14)); x.freeze = 0; } }); Object.keys(st.shopWeek || {}).forEach(function (u) { delete st.shopWeek[u].freeze; }); st.cfg.frz1214 = true; } // 14.12: ❄️ now costs the norm — old ones melt, their 💎 come back
   if (!st.cfg.isle1210) { st.cfg.ctasks = st.cfg.ctasks || []; st.cfg.ctasks.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: '🏝️', name: 'Райський острів', game: 'am', per: 'day', chars: [], each: true, gs: 0, amt: 133.34, price: 15, uah: 2 }); st.cfg.isle1210 = true; } // 10.12 Сашко: 2 ₴ or 2 💎, no character to pick (the chest ≈ 81 g + 1100 honor ≈ 46 g)
   if (!st.cfg.rate1201) { st.cfg.uahPer1000 = 15; st.cfg.uahPer1000Asia = 14; st.cfg.rate1201 = true; } // 1.12: real FunPay sales — 15 ₴ (America), 14 ₴ (Asia) per 1000 gold
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
@@ -1880,7 +1881,7 @@ const CONTESTS = {
 };
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
-  earn: [[30, { t: 'gem', n: 12 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
+  earn: [[30, { t: 'gem', n: 5 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
   spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
@@ -1958,7 +1959,9 @@ function boostPx(st, k, now) {
   while (e.d < d) { if (!e.n) e.p = Math.max(Math.round(B.price * 0.7), e.p - B.step); e.d++; e.n = 0; }
   return e;
 }
-function boostPrice(st, k, now, id) { if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), dayKey(now || Date.now(), st.cfg)); return boostPx(st, k, now).p; } // 🦮 personal price, the others shared
+function easyN(st, id, day) { const e = ((st.boosts || {})[id] || {}).easy; return e && e.day === day ? e.n || 1 : 0; }
+function boostPrice(st, k, now, id) { const day = dayKey(now || Date.now(), st.cfg); if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), day); const p = boostPx(st, k, now).p;
+  return k === 'easy' ? p * Math.pow(2, easyN(st, String(id), day)) : p; } // 😴 14.12: each next one today ×2 (personal); 🦮 personal price, the others shared
 function easyUah(st) { return normFor(st.cfg, 5); } // 😴 a norm of 5% of the reference (rounded the same way, so it covers such a norm)
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
 function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
@@ -1978,7 +1981,7 @@ function boostState(st, id, now) {
     if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
     if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '×'; }
     if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
-      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
+      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день, кожен наступний ×2' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
     if (k === 'leash') { const n = leashN(st, id, day); on = n ? nextHour(0) : 0; if (n) desc += ' · сьогодні +' + n; if (!petOk(petOf(st, id))) { canBuy = false; note = 'Спершу улюбленець'; } }
     if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { canBuy = false; if (sh.uid === id) on = nextHour(0); else note = '🛡 має ' + nameOf(st, sh.uid); } }
     return { key: k, icon: B.icon, label: B.label, price: boostPrice(st, k, now, id), base: B.own ? boostPrice(st, k, now, id) : B.price, again: k === 'easy' || k === 'leash', desc: desc, until: on, canBuy: canBuy, note: note, step: B.step };
@@ -1993,7 +1996,7 @@ function buyBoost(st, user, k, q) {
   if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { q.out.push(sh.uid === id ? 'Захист уже твій 🛡' : 'Захист уже має ' + nameOf(st, sh.uid) + ' 🛡'); return; } }
   if (k === 'choco' && !XMAS_ON()) { q.out.push('Свято минуло'); return; }
   if ((k === 'hunt' || k === 'leash') && !petOk(petOf(st, id))) { q.out.push('Улюбленця ще немає'); return; }
-  const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = e.p, x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
+  const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = boostPrice(st, k, now, id), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
   if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Ще один крок маршруту відкрито: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
@@ -2051,7 +2054,7 @@ function claimPrize(st, id, key, q) {
   const x = inv(st, id), got = [];
   list.forEach(function (z) {
     const pz = z.prize;
-    if (pz.t === 'gem') x.gems = money(x.gems + pz.n);
+    if (pz.t === 'gem') { if (!freeGems(st, id, pz.n)) { got.push(cPrizeText(pz) + ' (🐷 у скарбничку дня — відкриється з нормою)'); return; } }
     else if (pz.t === 'food') x.food += pz.n;
     else if (pz.t === 'ice') x.ice += pz.n || 1;
     else if (pz.t === 'aura') { st.temp = st.temp || {}; const t = st.temp[id] = st.temp[id] || {}; t.aura = Math.max(Date.now(), t.aura || 0) + pz.days * 86400000; }
@@ -2061,7 +2064,7 @@ function claimPrize(st, id, key, q) {
     else if (pz.t === 'care') { const h = houseOf(st, id); careOf(h, dayKey(Date.now(), st.cfg)); careAdd(h, pz.n); }
     else if (pz.t === 'snow') { const h = houseOf(st, id), xm = xmOf(h); xm.snow = (xm.snow || 0) + pz.n; }
     else if (pz.t === 'boost') { st.boosts = st.boosts || {}; const bb = st.boosts[id] = st.boosts[id] || {}; bb[pz.k] = { until: Math.max(Date.now(), (bb[pz.k] || {}).until || 0) + 86400000 }; }
-    else if (pz.t === 'crown' && !giveExcl(st, id, 'crown', pz.days)) { x.gems = money(x.gems + 15); got.push('корона зайнята — замість неї +15 💎'); return; }
+    else if (pz.t === 'crown' && !giveExcl(st, id, 'crown', pz.days)) { const gn = freeGems(st, id, 15); got.push('корона зайнята — замість неї +15 💎' + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)')); return; }
     got.push(cPrizeText(pz));
   });
   st.prizes = st.prizes.filter(function (z) { return list.indexOf(z) < 0; });
@@ -2501,7 +2504,7 @@ function fire(kind, e) {
       if (st.eveningDone === dayKey(Date.now(), st.cfg)) { saveState(st); return; } // already settled today (the old 23:00 run)
       st.eveningDone = dayKey(Date.now(), st.cfg);
       const at = hourOf(Date.now()) < st.cfg.dayStart ? Date.now() - (hourOf(Date.now()) + 1) * 3600000 : Date.now(); // the summary at 24:00 belongs to the day that just ended
-      const streaks = settleStreaks(st, at), divs = payDividends(st, at), contest = settleContests(st, at);
+      const streaks = settleStreaks(st, at).concat(dwSettle(st, at)), divs = payDividends(st, at), contest = settleContests(st, at);
       saveState(st); postEvening(st, streaks, divs); try { ledDM(st, dayKey(at, st.cfg)); } catch (e) { console.error(e); } if (contest) sayK(st, 'contest', contest); backupToOwner(st); checkAchAll(st); updateTags(st); maybeFinishRace(st); seasonEvening(st); saveState(st); return;
     }
     if (kind === 'warn') { startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR))); saveState(st); postStreakWarn(st); saveState(st); return; }
@@ -2528,7 +2531,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '377'; // set by bump.sh on every push
+const BOT_VER = '378'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3256,10 +3259,11 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
   const kid = String(id) !== String(st.owner);
   const pr = st.cfg.shopPrices || {};
   return SHOP.filter(function (it) { return kid || !it.kid; })
-    .map(function (it, i) { return Object.assign({}, it, { price: pr[it.id] || it.price, ord: i }); })
-    .sort(function (a, b) { return a.price - b.price || a.ord - b.ord; }) // cheapest first: one more opens each streak day
-    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(1 + st.cfg.shopRise / 100, k)) }); });
+    .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? freezeBase(st, id) : (pr[it.id] || it.price), ord: i }); })
+    .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
+    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
+function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.norm) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
@@ -3672,7 +3676,7 @@ function streakOf(st, id, now) { // the streak as it stands today (a missed yest
 function mention(st, id) { return '<a href="tg://user?id=' + id + '">' + esc(nameOf(st, id)) + '</a>'; }
 // The moment the norm is reached, the day counts for the streak (crystals right away). Returns a line or ''.
 function streakNow(st, id, now) {
-  id = String(id);
+  id = String(id); dwRelease(st, id, now);
   const day = dayKey(now, st.cfg), p = st.people[id];
   if (!p || doneToday(st, id, now) < p.norm) return '';
   const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id);
@@ -4257,6 +4261,7 @@ function fundView(st, id, now) {
     holders: Object.keys(F.lots).map(function (u) { return { id: u, name: nameOf(st, u), n: fundShares(st, u) }; }).filter(function (h) { return h.n > 0; }).sort(function (a, b) { return b.n - a.n; }) };
 }
 function investNorm(st, kind, now) {
+  if (TRUST_ON(st)) return; // 🏦 14.12: the family fund replaced land income (it still leaked in through the fund pot)
   const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {};
   (c.iplots || []).forEach(function (p) {
     if (p.since > day) return;
@@ -6130,8 +6135,8 @@ function appClaim(st, id, key, q) {
   const per = st.cfg.achGem || 1, day = dayKey(Date.now(), st.cfg);
   st.achPaid = st.achPaid || {}; st.achPaid[id] = st.achPaid[id] || {};
   list.forEach(function (k) { st.achPaid[id][k] = day; });
-  inv(st, id).gems = money(inv(st, id).gems + list.length * per);
-  q.out.push('🏅 +' + list.length * per + ' 💎 за ' + list.length + ' ' + plural(list.length, ['досягнення', 'досягнення', 'досягнень']));
+  const gn = freeGems(st, id, list.length * per);
+  q.out.push('🏅 +' + list.length * per + ' 💎 за ' + list.length + ' ' + plural(list.length, ['досягнення', 'досягнення', 'досягнень']) + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)'));
   q.res = { gems: list.length * per };
 }
 // ---------------------------------------------------------------- 🎨 looks: avatar, colour, frame, title (for crystals)
@@ -6270,12 +6275,12 @@ function mailRoll(st, id, h, q) {
     if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + MSG.mailRoll.distaie_z_poshtovoi + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
     return { kind: 'treat', icon: '🍬', text: t.name + '! ' + ownerName(st) + ' скоро видасть 🙂', img: t.img };
   }
-  const g = 5 + Math.floor(Math.random() * 11); x.gems = money(x.gems + g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' };
+  const g = 5 + Math.floor(Math.random() * 11), gn = freeGems(st, id, g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' + (gn ? '' : ' (🐷 у скарбничку дня — відкриється з нормою)') };
 }
 // 🎄 «Підготовка до Різдва» (Dec 1 – Jan 7): a tree for 100 💎 in the doghouse. A care act «святковий настрій» starts a
 // 10-minute timer: every family member who comes and taps the tree («charges» it) gets ❄️, 💛 and 💎; the host gets ❄️
 // per guest. ❄️ buy decor in the Christmas shop; every item's bonus is forever (even when its look isn't worn).
-const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [3, 6], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 10, max: 3 };
+const XM_TREE = 1, XM_MOOD = 10, XM_MIN = 10, XM_CHARGE = { snow: 10, care: 10, gem: [1, 1], host: 5 }, XM_CLICKS = 10, XM_CLICK_MAX = 5, XM_EX = { gems: 5, snow: 10, max: 3 };
 const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look — a winter look of an item (+3 💛 to its act); hung — −5% hunger; dbl — +5% double finds
   { id: 'garland', icon: '✨', name: 'Гірлянда', snow: 15, kind: 'orn' },
   { id: 'balls', icon: '🔴', name: 'Кульки', snow: 25, kind: 'orn' },
@@ -6360,10 +6365,10 @@ function xmasOp(st, id, h, op, a, q) {
     const x2 = xmOf(h2); if (!xmMoodLeft(h2)) { q.out.push('Ялинка спить 😴 Заряджати можна, коли улюбленець співає біля неї (10 хв)'); return; }
     x2.chargedBy = x2.chargedBy || {}; if (x2.chargedBy[id]) { q.out.push('Ти вже ' + verb(st.people[id] || {}, 'зарядив', 'зарядила') + ' цю ялинку ✨'); return; }
     x2.chargedBy[id] = Date.now(); const f = xmasFx(h), sn = (XM_CHARGE.snow + f.chSnow) * (chocoOn(st, id) ? 2 : 1), gm = XM_CHARGE.gem[0] + Math.floor(Math.random() * (XM_CHARGE.gem[1] - XM_CHARGE.gem[0] + 1)) + f.chGem;
-    x.snow = (x.snow || 0) + sn; inv0.gems = money(inv0.gems + gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
+    x.snow = (x.snow || 0) + sn; const gNow = freeGems(st, id, gm); x.chDay = day; x.chTo = x.chDay === day && x.chToDay === day ? x.chTo || {} : {}; x.chToDay = day; x.chTo[u] = 1; careOf(h, day); careAdd(h, XM_CHARGE.care);
     firstMark(st, id, 'trees', Object.keys(st.house || {}).filter(function (k) { return k !== String(id) && (st.house[k].open || {})['pet:tree']; }).every(function (k) { return x.chTo[k]; }));
     const hs = XM_CHARGE.host * (chocoOn(st, u) ? 2 : 1); inboxAdd(st, u, '✨', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'зарядила' : 'зарядив') + ' твою ялинку', { snow: hs });
-    q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + ' · 💛 +' + XM_CHARGE.care);
+    q.res = { snow: sn, gems: gm, care: XM_CHARGE.care }; q.out.push('✨ Ялинку заряджено! ❄️ +' + sn + ' · 💎 +' + gm + (gNow ? '' : ' 🐷') + ' · 💛 +' + XM_CHARGE.care);
     return;
   }
   if (op === 'xchg') {
@@ -6491,7 +6496,29 @@ function wheelRes(st, res, ban) { res = String(res || ''); return res && res !==
 function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 // 🎁 7.12 loyalty: one free spin a day for everyone, right when the app opens (the safe pays, like the route's wheels)
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
-  if (!w || w.day !== d) { if (w && w.st === 'spun') wheelTakeW(st, id, w); w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
+  if (!w || w.day !== d) { if (w && (w.st === 'spun' || w.st === 'wait')) { if (((st.normLog[w.day] || {})[id]) === 1) { w.st = 'spun'; wheelTakeW(st, id, w); } else w.st = 'lost'; } w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
+// 🍬 14.12: the daily prize waits for the norm (😴 lazy boost doesn't count); not done by the end of the day → back to Пан Врожайчик
+function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; if (onVacation(st, id, now)) return true; const e = ((st.boosts || {})[id] || {}).easy;
+  return doneToday(st, id, now) - (e && e.day === dayKey(now, st.cfg) ? e.uah || 0 : 0) >= p.norm; }
+// 🐷 14.12: the day's piggy bank — free 💎 (tree, contest prizes, mail, achievements) wait for the norm, like the wheel's candy
+function piggyOf(st, id, now) { st.piggy = st.piggy || {}; const d = dayKey(now, st.cfg); let p = st.piggy[id];
+  if (!p || p.day !== d) { if (p && p.gems > 0 && ((st.normLog[p.day] || {})[id]) === 1) inv(st, id).gems = money(inv(st, id).gems + p.gems); p = st.piggy[id] = { day: d, gems: 0 }; } return p; }
+function freeGems(st, id, n) { id = String(id); n = money(n); if (n <= 0) return true; const now = Date.now(); // true: paid now · false: into the piggy bank
+  if (dwNormOk(st, id, now)) { inv(st, id).gems = money(inv(st, id).gems + n); return true; } const p = piggyOf(st, id, now); p.gems = money(p.gems + n); return false; }
+function dwRelease(st, id, now) { id = String(id); if (!dwNormOk(st, id, now)) return null; const day = dayKey(now, st.cfg), w = (st.dwheel || {})[id], p = (st.piggy || {})[id], got = []; // the norm is done: the piggy bank opens
+  if (p && p.day === day && p.gems > 0) { inv(st, id).gems = money(inv(st, id).gems + p.gems); got.push('💎 +' + p.gems); p.gems = 0; }
+  if (w && w.st === 'wait' && w.day === day) { w.st = 'spun'; const c = wheelTakeW(st, id, w); if (c) got.push('🍬 ' + esc(c.name)); }
+  if (got.length && st.group) sayK(st, 'wheel:' + id, '🐷 ' + esc(nameOf(st, id)) + ': 🎯 норма є — скарбничка дня відкрилась: ' + got.join(' · '));
+  return got.length ? got : null; }
+function dwSettle(st, now) { const day = dayKey(now, st.cfg), out = []; // the evening: give or burn today's waiting prizes
+  Object.keys(st.piggy || {}).forEach(function (id) { const p = st.piggy[id]; if (!p || p.day !== day || !(p.gems > 0)) return;
+    if (dwNormOk(st, id, now)) { inv(st, id).gems = money(inv(st, id).gems + p.gems); p.gems = 0; return; }
+    out.push('🐷 ' + esc(nameOf(st, id)) + ': ' + p.gems + ' 💎 зі скарбнички дня повертаються до Пана Врожайчика — норми не було'); p.burnt = p.gems; p.gems = 0; });
+  Object.keys(st.dwheel || {}).forEach(function (id) { const w = st.dwheel[id]; if (!w || w.day !== day || (w.st !== 'spun' && w.st !== 'wait')) return;
+    if (dwNormOk(st, id, now)) { w.st = 'spun'; wheelTakeW(st, id, w); return; }
+    const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; w.st = 'lost';
+    out.push('🍬 ' + esc(nameOf(st, id)) + ': ' + (c ? esc(c.name) : 'смаколик') + ' повертається до Пана Врожайчика — норми не було'); });
+  return out; }
 function wheelData(st) { return { candies: candyOn(st).map(function (c) { return { id: c.id, name: c.name, price: c.price, img: c.img ? 1 : 0, v: c.v || 0 }; }), odds: wheelOdds(st, '', ''),
   cost: { ban: WHEEL_BAN, want: WHEEL_WANT, re: WHEEL_RE, reStep: WHEEL_RE_STEP, reMax: WHEEL_RE_MAX } }; }
 function wheelTakeW(st, id, w) { // the prize is final: an order for the owner, the fund's safe pays
@@ -6543,6 +6570,7 @@ function wheelOp(st, id, op, a, q) {
   if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
     const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelRes(st, a.res, w.ban) || wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
+  if (op === 'wheelTake' && daily && w.st === 'spun' && !dwNormOk(st, id, Date.now())) { w.st = 'wait'; q.out.push('🍬 Чекає на тебе! Зроби норму — і смаколик твій'); return; }
   if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Скоро видадуть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ': 🍬 ' + esc(c.name)); } return; }
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);
@@ -7196,8 +7224,9 @@ function appState(st, id) {
   const now = Date.now(), p = st.people[id], x = inv(st, id), n = streakOf(st, id, now), today = shopToday(st, id);
   const pet = petOf(st, id), ok = petOk(pet), P = st.cfg.pet;
   const shop = shopFor(st, id);
+  dwRelease(st, id, now);
   const dw = candyOn(st).length && houseOn() ? (function () { const w = st.dwheel && st.dwheel[id] && st.dwheel[id].day === dayKey(Date.now(), st.cfg) ? st.dwheel[id] : { st: 'ready' }; // 🎁 the daily free spin
-    return Object.assign(wheelData(st), { w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
+    return Object.assign(wheelData(st), { nok: dwNormOk(st, id, now), pig: (function () { const pg = (st.piggy || {})[id]; return pg && pg.day === dayKey(now, st.cfg) ? pg.gems || 0 : 0; })(), w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
   return {
     dwheel: dw,
     trust: TRUST_ON(st) ? trustView(st, id) : null,
@@ -7685,7 +7714,7 @@ function onButton(q) {
     const savedLine = (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? ' · 🌅 +' + early + ' ' + GEM : '');
     refreshSeason(st);
     const n = doneToday(st, user.id, now);
-    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : '');
+    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : ''); dwRelease(st, user.id, now); // 🍬 a waiting wheel prize (also when the lazy boost already crossed the norm)
     const payTxt = '+' + (hpay ? Math.round(hpay + gems + hgem) + ' ' + GEM : grn(reward) + (gems + hgem ? ' · +' + money(gems + hgem) + ' ' + GEM : '')); // 14.12: one short line
     stopNag(st);
     toast(q, (hpay ? '+' + hpay + ' ' + GEM + MSG.onButton.za_zbir : '+' + reward + MSG.onButton.hrn) + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
