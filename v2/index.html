@@ -3,6 +3,19 @@
 <title>Ферма</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+.tz-gd{position:fixed;inset:0;z-index:120;display:none;overflow-y:auto;background:radial-gradient(circle at 18% 22%,#86a54c 0 6%,transparent 7%),radial-gradient(circle at 80% 60%,#86a54c 0 5%,transparent 6%),radial-gradient(circle at 30% 85%,#4f6e2a 0 7%,transparent 8%),linear-gradient(#7c9b45,#5b7a32);transition:opacity .35s}
+.tz-gd.on{display:block}
+.tz-gd.out{opacity:0}
+.tz-gw{max-width:430px;margin:0 auto;box-sizing:border-box;padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 12px);display:flex;flex-direction:column}
+.tz-cl{width:86%;box-sizing:border-box;background:#F1E9DA;border-radius:46px 54px 48px 40px/40px 50px 44px 52px;box-shadow:0 6px 0 rgba(40,30,10,.25);padding:6px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:2px;animation:tzpop .5s cubic-bezier(.3,1.5,.5,1) backwards}
+.tz-cl.r{align-self:flex-end}
+.tz-cl img{height:min(130px,13.5vh);width:auto;max-width:100%}
+.tz-cl p{margin:0;display:flex;align-items:center;gap:10px;font:900 clamp(13px,2.05vh,17px)/1.2 Nunito,sans-serif;color:#3b2a1a}
+.tz-cl p i{flex:none;width:30px;height:30px;border-radius:50%;background:#55C03C;border:3px solid #2F7A22;color:#fff;font-style:normal;display:grid;place-items:center;font-size:16px}
+.tz-ga{height:30px;margin:-8px 0;align-self:center;position:relative;z-index:1;animation:tzpop .5s backwards}
+.tz-tap{margin-top:12px;text-align:center;color:rgba(255,255,255,.9);font:900 18px Nunito,sans-serif;text-shadow:0 2px 4px rgba(0,0,0,.35);animation:tzblink 1.6s infinite}
+@keyframes tzpop{from{opacity:0;transform:scale(.6)}}
+@keyframes tzblink{50%{opacity:.45}}
 .tz-cg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tz-cg button{border:1px solid #E1E4E9;border-radius:14px;background:#fff;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px Inter,sans-serif;color:#0F1B2D;min-height:96px}
 .tz-cg button:disabled{opacity:.45}
@@ -918,6 +931,8 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .rdy{padding:10px 13px}.rh b{font-size:15px}.xr{padding:7px 0;gap:9px;grid-template-columns:38px 1fr auto}.xi{width:38px;height:38px;font-size:19px;border-radius:12px}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
 </style></head><body class="loading">
+<div class="tz-gd" id="tzgd" role="dialog" aria-label="Як це працює"><div class="tz-gw"><div class="tz-cl " style="animation-delay:0.00s"><img src="img/guide/1.webp?v1" alt=""><p><i>1</i>Збирай врожай на фермі</p></div><svg class="tz-ga" viewBox="0 0 60 30" style="" aria-hidden="true"><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#2F7A22" stroke-width="9" stroke-linecap="round"/><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#6BD04A" stroke-width="5" stroke-linecap="round"/><path d="M36 20 L47 28 L52 15" fill="#6BD04A" stroke="#2F7A22" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="tz-cl r" style="animation-delay:0.18s"><img src="img/guide/2.webp?v1" alt=""><p><i>2</i>Отримуй алмази для веселощів та гривні в інвестиції</p></div><svg class="tz-ga" viewBox="0 0 60 30" style="transform:scaleX(-1);" aria-hidden="true"><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#2F7A22" stroke-width="9" stroke-linecap="round"/><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#6BD04A" stroke-width="5" stroke-linecap="round"/><path d="M36 20 L47 28 L52 15" fill="#6BD04A" stroke="#2F7A22" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="tz-cl " style="animation-delay:0.36s"><img src="img/guide/3.webp?v1" alt=""><p><i>3</i>Інвестиції назавжди збільшують твій пасивний дохід</p></div><svg class="tz-ga" viewBox="0 0 60 30" style="" aria-hidden="true"><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#2F7A22" stroke-width="9" stroke-linecap="round"/><path d="M8 4 C 26 4, 40 8, 46 22" fill="none" stroke="#6BD04A" stroke-width="5" stroke-linecap="round"/><path d="M36 20 L47 28 L52 15" fill="#6BD04A" stroke="#2F7A22" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="tz-cl r" style="animation-delay:0.54s"><img src="img/guide/4.webp?v1" alt=""><p><i>4</i>Витрачай пасивний дохід на солодощі або отримуй на картку</p></div><div class="tz-tap" id="tzgdt">Завантаження…</div></div></div>
+
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
   <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="dw-chip" id="hdw" style="display:none"><i>🎡</i><b>Крути!</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
 <div class="wrap view on" id="v_farm">
@@ -1037,9 +1052,10 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 // ===================== setup
 const TG=window.Telegram&&Telegram.WebApp; try{TG.ready();TG.expand();TG.setHeaderColor&&TG.setHeaderColor('#ffe7c4');TG.setBackgroundColor&&TG.setBackgroundColor('#fff7ec')}catch(e){}
 const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_API||'', DEMO=qs.get('demo')==='1'||!(TG&&TG.initData), BETA=qs.get('beta')==='1';
+if(BETA){const g=document.getElementById('tzgd');if(g)g.classList.add('on')} // 🧭 the guide shows at once, while the app loads
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='345';
+const APP_VER='346';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2817,6 +2833,7 @@ function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q
   const r=await tzAct('cfg',x);if(r&&!r.error){TZF.cfg=false;renderTrust()}});
  w.querySelectorAll('[data-tzas]').forEach(b=>b.onclick=async()=>{TZAS=b.dataset.tzas;TZF.cart={};const r=await act('state',{});if(r&&!r.error)tzGo(TZAS?'me':'adm')});
 }
+function tzGuideReady(){const g=$('tzgd');if(!g||!g.classList.contains('on'))return;$('tzgdt').textContent='Торкнись, щоб продовжити';g.onclick=()=>{g.classList.add('out');setTimeout(()=>g.classList.remove('on','out'),360)}} // 🧭 14.12 the opening guide (beta): 4 clouds while the app loads
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 function tzFarm(){const on=!!(BETA&&S&&S.me&&S.me.tfarm);document.body.classList.toggle('tzfarm',on);if(!on)return; // 🌾 stage 3: the game pays 💎, the UAH go to the fund
  FHC='gem';$('hsn').textContent=fmt(Math.floor((S.winter||{}).snow||0));
@@ -2824,7 +2841,7 @@ function tzFarm(){const on=!!(BETA&&S&&S.me&&S.me.tfarm);document.body.classList
  if(!$('tztback')){$('v_tasks').insertAdjacentHTML('afterbegin','<button class="tz-tback" id="tztback">✕ Закрити</button>');document.body.insertAdjacentHTML('beforeend','<div id="tzshade"></div>');$('tztback').onclick=$('tzshade').onclick=()=>tzTasks(false)}
  const tb=document.querySelector('.tab[data-v="tasks"]');if(tb&&!tb._tz){tb._tz=tb.onclick;tb.onclick=e=>{if(document.body.classList.contains('tzfarm'))tzTasks(true);else tb._tz.call(tb,e)}}
  if(S.treats&&$('shseg').querySelector('.on')&&$('shseg').querySelector('.on').dataset.sh==='treats')$('shseg').querySelector('[data-sh="main"]').click()}
-function renderTrust(){if(!BETA)return;try{tzFarm()}catch(e){}let w=$('tzw');const T=S&&S.trust;
+function renderTrust(){if(!BETA)return;try{tzFarm()}catch(e){}try{tzGuideReady()}catch(e){}let w=$('tzw');const T=S&&S.trust;
  if(!T){if(w){w.classList.remove('on');$('tznav').style.display='none';$('tzfl').style.display='none'}document.body.classList.remove('tzon');return}
  if(!w){document.body.insertAdjacentHTML('beforeend','<div id="tzw"></div><nav class="tz-nav" id="tznav"></nav><button class="tz-fl" id="tzfl">🏦 Фонд</button>');w=$('tzw');$('tzfl').onclick=()=>tzGo('home')}
  $('tzfl').style.display=TZ?'none':'';w.classList.toggle('on',!!TZ);document.body.classList.toggle('tzon',!!TZ);$('tznav').style.display=TZ&&TZ!=='home'?'flex':'none';
