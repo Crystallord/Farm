@@ -6183,7 +6183,7 @@ function doPost(e) {
     const upd = JSON.parse(e.postData.contents), um = upd.message;
     if (um && um.text && /^\/update(@\w+)?\s*$/.test(um.text)) { // /update runs without the lock: a slow GitHub must not stop the app for everyone
       const own = String((JSON.parse(readState() || '{}')).owner || '');
-      if (own && String(um.from && um.from.id) === own) { try { say(um.chat.id, selfUpdate('')); } catch (err) { say(um.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); } return ok(); }
+      if (own && String(um.from && um.from.id) === own) { try { say(um.chat.id, selfUpdate('')); } catch (err) { say(um.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); } return ok(); }
     }
     handleUpdate(upd);
   } catch (err) {
@@ -6530,8 +6530,9 @@ function onMessage(msg) {
     }
     if (cmd === 'news') { newsPrompt(st); return; }
     if (cmd === 'candy') { say(msg.chat.id, candyText(st), candyKb(st)); return; } // 🍬 the fortune wheel's candies
+    if (cmd === 'backup') { backupToOwner(st); return; } // 💾 the backup file now, not only in the evening
     if (cmd === 'update') { // /update: take the bot's code from GitHub and publish it as a new version
-      try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err)).slice(0, 600)); }
+      try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); }
       return;
     }
     if (cmd === 'beta') { // /beta: the owner's test copy of the app (its own balances, nothing reaches the group) — now: the house & puzzles
