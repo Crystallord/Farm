@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '344'; // set by bump.sh on every push
+const BOT_VER = '345'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5276,16 +5276,17 @@ function goodsItem(st, k) { const p = String(k).split(':');
   if (p[0] === 't') { const t = TREATS.filter(function (x) { return x.id === p[1]; })[0]; return t ? { k: k, name: t.name, price: t.price, icon: '🧁', img: t.img } : null; }
   return null; }
 function goodsView(st) { const G = st.goods || {}; return Object.keys(G).filter(function (k) { return G[k] > 0; }).map(function (k) { const it = goodsItem(st, k); return it ? Object.assign(it, { n: G[k] }) : null; }).filter(Boolean); }
-function goodsOp(st, id, op, a, q) {
+function goodsOp(st, id, op, a, q, fromTrust) { // fromTrust: 🏦 paid from the trust's «Можна витратити»
   const k = String(a.k || ''), it = goodsItem(st, k), own = String(id) === String(st.owner); st.goods = st.goods || {}; if (!it) return;
   if (op === 'goodsAdd') { if (!own) return; const n = Math.max(-st.goods[k] || 0, Math.round(+a.n || 1)); st.goods[k] = (st.goods[k] || 0) + n; if (st.goods[k] <= 0) delete st.goods[k]; q.out.push(it.name + ': ' + (st.goods[k] || 0) + ' шт'); return; }
   if (op === 'goodsBuy') { if (own) { q.out.push('Це твої запаси 🙂'); return; } const n = Math.max(1, Math.round(+a.n || 1)); if ((st.goods[k] || 0) < n) { q.out.push('Стільки немає'); return; }
-    const sum = money(it.price * n); if ((st.balance[id] || 0) < sum) { q.out.push('Не вистачає ' + grn(money(sum - (st.balance[id] || 0)))); return; }
-    st.balance[id] = money(st.balance[id] - sum); st.balance[st.owner] = money((st.balance[st.owner] || 0) + sum); led(st, 'bal:' + id, 'bal:' + st.owner, sum, 'goods'); st.goods[k] -= n; if (!st.goods[k]) delete st.goods[k];
+    const sum = money(it.price * n), T = fromTrust ? trustOf(st) : null, have = T ? (T.avail[id] || 0) : (st.balance[id] || 0); if (have < sum) { q.out.push('Не вистачає ' + grn(money(sum - have))); return; }
+    if (T) { T.avail[id] = money(have - sum); trLog(T, id, 'shop', -sum); }
+    else { st.balance[id] = money(st.balance[id] - sum); st.balance[st.owner] = money((st.balance[st.owner] || 0) + sum); led(st, 'bal:' + id, 'bal:' + st.owner, sum, 'goods'); } st.goods[k] -= n; if (!st.goods[k]) delete st.goods[k];
     const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: k, name: it.name, w: '', n: n, price: it.price }], total: sum, at: Date.now(), done: false, gift: 'stock' };
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + ' тобі на баланс. Видай, будь ласка', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
-    q.out.push('🧺 ' + it.name + '! Тато видасть'); return; }
+    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + (T ? ' з виплат фонду' : ' тобі на баланс') + '. Видай, будь ласка', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
+    q.out.push('🧺 ' + it.name + (T ? '! Скоро видадуть' : '! Тато видасть')); return; }
 }
 function wheelOp(st, id, op, a, q) {
   const x = inv(st, id), daily = a.i === 'd'; let w = null;
@@ -5859,6 +5860,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'out') { const amt = n(A.amt), have = T.avail[id] || 0; if (!amt) { toast(q, 'Вкажи суму'); return; } if (amt > have + 0.001) { toast(q, 'Можна витратити лише ' + have + ' ₴'); return; }
     T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + ' ₴ — заявку на картку створено'); return; }
   if (op === 'buy') { treatBuy(st, { id: id }, A.cart, q, true); return; }
+  if (op === 'goods') { goodsOp(st, id, 'goodsBuy', { k: A.k, n: A.n }, q, true); return; } // 🍬 a candy from the owner's stock
   if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? '💳 Виплати йтимуть одразу на картку' : 'Виплати лишаються в «Можна витратити»'); return; }
   if (!own) { toast(q, 'Лише для управління фондом'); return; }
   if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
