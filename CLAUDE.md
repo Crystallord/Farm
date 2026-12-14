@@ -80,6 +80,17 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 - Money/ledger changes: run the bot in a Node mock of Apps Script on a real backup; ledger warnings must be 0.
 - UI: Playwright on a local `python3 -m http.server`, `app.html?demo=1`.
 
+## Releases (since 15.12.2026)
+- **Fix / rebalance / fund & admin / refactor** → push at once (after «пуш»), no schedule. Rebalance = one line in «Змінено».
+- **Kid-facing feature** (something new the child will notice) → on a schedule: at most one every 3 days, never two at once
+  (the novelty effect lasts ~3 days; a batch burns out).
+- A feature ships to main **dark**: `FEATURES` in the bot (`featOn(k)`, `featView()` → `S.feat`, app `FT(k)`).
+  `on: ''` = hidden, no date; `on: 'YYYY-MM-DD'` = turns on by itself that day, no push or /update needed.
+  Its `changelog.json` entry gets `"f": key` (hidden until on; set `d` to the release day). Items/slots get `feat: key`. Beta sees all.
+- Teaser «🔜» (`ann` by days left) on top of «Сьогодні». Build hype step by step, don't spoil: day −3 only «скоро оновлення»,
+  then a hint (e.g. «накопичуй пазли»), the last day says what it is. The owner writes or approves the texts.
+- The owner sets the dates. Queue (15.12): advent calendar first (16.12, teaser 1 day), then `pzdrag` (date TBD).
+
 ## Release
 `./bump.sh && git add -A && git commit -m "…" && git push origin main`
 - `bump.sh` stamps version = commit count + 1 into the app and the bot (shown as v###) and runs csscheck.

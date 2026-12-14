@@ -726,6 +726,8 @@ body.drag,body.drag *{user-select:none;-webkit-user-select:none}
 @keyframes float{0%{transform:translateY(0) scale(.7);opacity:0}15%{opacity:.9}70%{opacity:.7}100%{transform:translateY(-150px) scale(1.05) rotate(12deg);opacity:0}}
 .tile .mo{position:relative;animation:pulse2 2.2s ease-in-out infinite}@keyframes pulse2{50%{text-shadow:0 0 12px rgba(47,180,92,.45)}}
 
+/* 📅 release teaser */
+.rl-ann{display:flex;gap:10px;align-items:center;margin-bottom:12px;background:linear-gradient(135deg,#fff3d6,#ffe1ec);font-weight:900;font-size:14px;line-height:1.35}.rl-ann>b{font-size:28px;animation:rl-bob 1.6s ease-in-out infinite}@keyframes rl-bob{50%{transform:translateY(-3px) scale(1.08)}}
 /* 🧸 HOUSE */
 .pz-tabs{display:flex;gap:6px;background:#f3ece2;border-radius:14px;padding:4px;margin-bottom:10px}.pz-tabs button{flex:1;border:0;border-radius:11px;padding:9px;background:transparent;font:900 14px Nunito,sans-serif;color:var(--mute);cursor:pointer}.pz-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 #e8d9c4}.pz-have{text-align:center;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:4px}.pz-have b{color:var(--ink)}.pz-next{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}.pz-next small{font-weight:900;color:var(--mute);font-size:12px}.pz-next span{display:flex;align-items:center;gap:10px;background:#f7f1e8;border-radius:12px;padding:6px 10px;font-weight:900;font-size:13px;opacity:.75}.pz-next .pz-q{font-style:normal;width:34px;text-align:center;font-size:22px}.pz-next b{margin-left:auto}.pz-soon{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 10px;text-align:center}.pz-soon div{font-size:48px}.pz-soon small{color:var(--mute);font-weight:800}.pz-gl{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}.pz-go{display:flex;align-items:center;gap:10px;width:100%;border:0;text-align:left;background:#f7f1e8;border-radius:12px;padding:8px 10px;font:inherit;cursor:pointer}.pz-go.ok{background:#e6f6ea}.pz-go span{display:flex;flex-direction:column;flex:1;font-size:13px;text-align:left}.pz-go small{color:var(--mute);font-weight:800;font-size:11px}.pz-go em{font-style:normal;font-weight:900;font-size:12px;white-space:nowrap}
 .fe-box{background:#fff7ec;border-radius:16px;padding:12px;margin:10px 0;display:flex;flex-direction:column;gap:6px}.fe-box>small{font-size:12px;font-weight:800;color:var(--mute)}.fe-row{display:flex;justify-content:space-between;font-weight:900}.fe-buy{width:100%;margin-top:4px}.fe-up{display:flex;align-items:center;gap:6px;border:0;border-radius:12px;padding:10px 12px;background:#f3ece2;font:900 13px Nunito,sans-serif;color:var(--mute);cursor:pointer}.fe-up span{flex:1;text-align:left}.fe-up.ok{background:#2fb45c;color:#fff}.fe-up b.no{color:#c2410c}.fe-up.ok b{color:#fff}.fe-have{text-align:center;font-size:11.5px;font-weight:800;color:var(--mute)}
@@ -1040,7 +1042,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='380';
+const APP_VER='381';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1189,8 +1191,11 @@ const rpLine=r=>r&&r.m==='todo'?`<span class="xs rt-line">🐾 прогулян�
 const rpMark=r=>r&&r.m==='todo'?`<span class="rt-mark">🐾 ${rwTxt(r)}</span>`:r==='todo'?'<span class="rt-mark">🐾</span>':r==='done'?'<span class="rt-mark dn">✓🐾</span>':r==='leash'?'<span class="rt-mark lsh">🦮 прогулянка</span>':'';
 function cropRow(c,pre){return `<div class="xr" id="${pre}${c.id}"><div class="xi">${c.icon.split(/(?=[\uD800-\uDBFF])/)[0]}</div>
  <div><b>${c.name}</b><span class="tag">America</span><span class="xs">${c.crop||''}</span><span class="xs ok cm"></span>${pre==='c_'?rpLine(c.route):''}${pre==='c_'?cropBonus().replace('rw bon','xs bon'):''}</div><button class="hbtn"></button></div>`}
+// 📅 releases (bot FEATURES): a feature not out yet is off; its teaser «🔜» shows on the days before
+const FT=k=>!S||!S.feat||!!S.feat.on[k];
+function rlAnn(){const a=S.feat&&S.feat.ann;return a?`<div class="card rl-ann"><b>🔜</b><span>${esc(a.text).replace(/\n/g,'<br>')}</span></div>`:''}
 function renderCrops(){const L=[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b));
- $('hv').innerHTML=`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}</div>`;
+ $('hv').innerHTML=rlAnn()+`<div class="card rdy"><div class="rh"><b>⚡ Готово зараз</b><small>з усіх ігор</small></div><div id="rdyq"></div>${L.map(c=>cropRow(c,'c_')).join('')}</div>`;
 
  for(const c of S.farm.crops){const el=$('c_'+c.id),b=el.querySelector('button');b.onclick=e=>{e.stopPropagation();harvest(c,el.querySelector('.xi'))};
   b.onpointerenter=()=>preview(c.uah);b.onpointerleave=()=>preview();b.ontouchstart=()=>preview(c.uah)}
@@ -1490,7 +1495,7 @@ function renderMe(){const M=S.my;if(!M)return;safe(()=>renderGoals());const mp=P
 $('achmore').onclick=()=>{achAll=!achAll;renderMe()};
 const clH=t=>{let h=5381;for(const c of t)h=(h*33+c.charCodeAt(0))>>>0;return h.toString(36)};
 function clSeen(){try{return new Set(JSON.parse(ls('clseen2')||'[]'))}catch(e){return new Set()}}
-async function logShow(auto){let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){if(!auto)toast('Не вдалося завантажити','err');return}if(!L.length)return;
+async function logShow(auto){let L=[];try{L=await (await fetch('changelog.json?'+Date.now())).json()}catch(e){if(!auto)toast('Не вдалося завантажити','err');return}L=L.filter(x=>!x.f||FT(x.f));if(!L.length)return;
  const N=x=>x.new||x.g||(x.i?[{t:'',i:x.i}]:[]);
  const mine=h=>!h.for||String(h.for)===String(S.me.id); // a card just for one person
  const all=[];L.forEach(x=>{(x.hl||[]).filter(mine).forEach(h=>all.push(x.d+'|h|'+h.t));N(x).forEach(g=>g.i.forEach(t=>all.push(x.d+'|'+t)));(x.chg||[]).forEach(t=>all.push(x.d+'|c|'+t));(x.fix||[]).forEach(t=>all.push(x.d+'|f|'+t))});
@@ -2399,11 +2404,11 @@ function pzOpen(just){const H=S.house;if(!H)return;if(!H.next){pzWhere();return}
  const fog=P.map((p,i)=>{const on=put.includes(i),isNew=i===fresh;return on&&!isNew?'':`<div class="pzf${isNew?' go':''}" style="${cp(i)}"><img src="${src}"><i></i></div>`}).join('');
  const lines=`<svg viewBox="0 0 100 100" preserveAspectRatio="none">${P.map((p,i)=>`<polygon data-pp="${i}" points="${p.map(q=>q.join(',')).join(' ')}" class="${put.includes(i)?'ok':''}"/>`).join('')}</svg>`;
  const qs=P.map((p,i)=>{const c=pzC(p),on=put.includes(i);return on&&i!==fresh?'':`<b class="pzq${i===fresh?' go':''}" style="left:${c[0]}%;top:${c[1]}%">${i===fresh?'✨':'?'}</b>`}).join('');
- const free=P.map((_,i)=>i).filter(i=>!put.includes(i)),pick=!full&&H.pc>0?free[Math.floor(Math.random()*free.length)]:-1;
+ const free=P.map((_,i)=>i).filter(i=>!put.includes(i)),pick=!full&&H.pc>0&&FT('pzdrag')?free[Math.floor(Math.random()*free.length)]:-1;
  const canBuy=!full&&got+H.pc<need&&H.normToday&&!H.boughtToday;
  const queue=[];H.rooms.forEach(r=>r.slots.forEach(sl=>{const k=r.id+':'+sl.id;if(sl.pieces&&!sl.bones&&!sl.xmas&&!(k in H.open))queue.push({k,sl})}));
  sheet(`<div class="pz-tabs"><button class="on">🪑 Меблі</button><button id="pz-art">🖼 Картини</button></div>
-  <div class="pz-have">Вставлено <b>${got}/${need}</b> · у тебе ще <b>${H.pc} 🧩</b></div>
+  <div class="pz-have">${FT('pzdrag')?`Вставлено <b>${got}/${need}</b> · у тебе ще`:'У тебе'} <b>${H.pc} 🧩</b>${FT('pzdrag')?'':' пазлів'}</div>
   <h3>${full?'🧩 Пазл зібрано!':pick>=0?'🧩 Встав шматочок':'🧩 Таємна річ для будки'}</h3><p>${full?'Відкривай — що ж там? 🎉':pick>=0?'Перетягни шматочок пальцем туди, де йому місце 👆':`Потрібно ще ${need-got} 🧩. Пазли дає закрита норма й турбота.`}</p>
   <div class="pzbox"><div class="pzimg" id="pzimg"><img src="${src}" alt="">${fog}${lines}${qs}${pick>=0?`<div class="pz-pc" id="pzpc"><div style="${cp(pick)}"><img src="${src}" alt=""></div></div>`:''}</div></div>
   ${pick>=0?'<div class="pz-tray" id="pztray"><small>↑ тягни на картинку</small></div>':''}
@@ -2515,7 +2520,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  const nx=H.next?hSlot(H,H.next.key):null,need=H.next?H.next.need:0,pput=H.next&&H.next.put?H.next.put.length:0,full=H.next&&pput>=need,pend=Object.entries(H.open).filter(([,v])=>!v).map(([k])=>k);
  {const mn=mailN(),d=$('hdot');d.textContent=mn?mn:'!';d.style.display=full||pend.length||mn?'grid':'none'}
  const cols=need<=3?need:need<=4?2:need<=6?3:4,rows=Math.ceil(need/cols);
- const pz=nx?`<div class="card hpz2"><b>🧩 ${pput}/${need}</b><div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<pput?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim">🎁 Відкрити</button>':H.pc>0?`<button class="do" id="hput">🧩 Вставити (${H.pc})</button>`:'<small style="color:var(--mute);font-weight:800;font-size:11px;white-space:nowrap">сюрприз 🎁</small>'}</div>`
+ const pz=nx?`<div class="card hpz2"><b>🧩 ${pput}/${need}</b><div class="pzbar">${[...Array(need)].map((_,i)=>`<s class="${i<pput?'on':''}"></s>`).join('')}</div>${full?'<button class="do" id="hclaim">🎁 Відкрити</button>':H.pc>0&&FT('pzdrag')?`<button class="do" id="hput">🧩 Вставити (${H.pc})</button>`:'<small style="color:var(--mute);font-weight:800;font-size:11px;white-space:nowrap">сюрприз 🎁</small>'}</div>`
   :`<div class="card" style="padding:10px;text-align:center;font-weight:900;font-size:13px">🎉 Будку заповнено! Далі — скоро</div>`;
  {xmChip();}{const c=$('hpzc');$('hpz').textContent=full?'Відкрити':nx?`${pput}/${need}`:'Усе';c.querySelector('i').textContent=full?'🎁':nx?'🧩':'🎉';c.classList.toggle('full',!!full);c.onclick=nx?()=>{hap('light');pzOpen(0)}:null}
  hPreload(H);
