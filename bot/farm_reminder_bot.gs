@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '357'; // set by bump.sh on every push
+const BOT_VER = '358'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5856,7 +5856,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   const T = trustOf(st), own = String(id) === String(st.owner), A = a || {}, n = function (v) { return money(Math.max(0, +v || 0)); };
   const op = String(A.op || '');
   if (op === 'dep') { const amt = n(A.amt); if (!amt) { toast(q, 'Вкажи суму'); return; }
-    T.dep.push({ id: ++T.seq, uid: String(id), amt: amt, src: String(A.src || 'Інше').slice(0, 20), at: Date.now(), st: 'wait' }); toast(q, '📨 Заявку на ' + amt + ' ₴ створено'); return; }
+    T.dep.push({ id: ++T.seq, uid: String(id), amt: amt, src: String(A.src || 'Інше').slice(0, 20), to: A.to === TR_KIDS ? TR_KIDS : '', at: Date.now(), st: 'wait' }); toast(q, '📨 Заявку на ' + amt + ' ₴ створено' + (A.to === TR_KIDS ? ' · на майбутніх дітей' : '')); return; }
   if (op === 'out') { const amt = n(A.amt), have = T.avail[id] || 0; if (!amt) { toast(q, 'Вкажи суму'); return; } if (amt > have + 0.001) { toast(q, 'Можна витратити лише ' + have + ' ₴'); return; }
     T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + ' ₴ — заявку на картку створено'); return; }
   if (op === 'buy') { treatBuy(st, { id: id }, A.cart, q, true); return; }
@@ -5868,7 +5868,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
     if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
-    if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0 }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
+    if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig && TRUST_ON(st)) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
     toast(q, '🏦 Фонд збережено'); return; }
@@ -5876,7 +5876,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (op === 'no') { d.st = 'no'; d.done = Date.now(); if (d.src === 'farm') T.farm[d.uid] = money((T.farm[d.uid] || 0) + d.amt); toast(q, 'Заявку відхилено'); return; }
     const price = trPrice(T), u = d.amt / price, as = T.assets.filter(function (x) { return x.id === String(A.asset || ''); })[0] || T.assets[T.assets.length - 1];
     const cap0 = trCap(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old: nobody else's payout shrinks
-    T.units[d.uid] = Math.round(((+T.units[d.uid] || 0) + u) * 10000) / 10000; if (as) as.amt = money(as.amt + d.amt);
+    const key = d.to === TR_KIDS ? TR_KIDS : d.uid; T.units[key] = Math.round(((+T.units[key] || 0) + u) * 10000) / 10000; if (as) as.amt = money(as.amt + d.amt);
     d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src });
     toast(q, '✅ Зараховано ' + d.amt + ' ₴ · +' + d.units + ' паю'); return; }
   if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, 'Накопичено лише ' + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
@@ -5912,8 +5912,8 @@ function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the 
   return t;
 }
 function trPastDeps(T, uid) { // 📒 the deposits from before the app (the owner's table), shown in the history as credited
-  return (T.uhist || []).map(function (x, i) { return { x: x, i: i }; }).filter(function (o) { return o.x.k === uid || (o.x.k === TR_KIDS && uid === String(T.kidsTo)); })
-    .map(function (o) { return { id: 'h' + o.i, uid: uid, amt: money(o.x.amt || o.x.u * 1000), src: (o.x.k === TR_KIDS ? 'дитячі' : '') + (o.x.c ? (o.x.k === TR_KIDS ? ' · ' : '') + o.x.c : (o.x.k === TR_KIDS ? '' : 'внесок')), at: Date.parse(o.x.d + 'T12:00:00'), st: 'ok' }; })
+  return (T.uhist || []).map(function (x, i) { return { x: x, i: i, u: x.k === TR_KIDS ? +((x.by || {})[uid] || 0) : (x.k === uid ? x.u : 0) }; }).filter(function (o) { return o.u > 0; })
+    .map(function (o) { const kid = o.x.k === TR_KIDS; return { id: 'h' + o.i, uid: uid, amt: money(kid || !o.x.amt ? o.u * 1000 : o.x.amt), src: kid ? 'на майбутніх дітей' : (o.x.c || 'внесок'), to: kid ? TR_KIDS : '', at: Date.parse(o.x.d + 'T12:00:00'), st: 'ok' }; })
     .sort(function (a, b) { return a.at - b.at; });
 }
 function trPaySeries(T, uid) { // 📈 the monthly income line: the real payouts, and before them the units the person had each month × today's income per unit
