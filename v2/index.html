@@ -926,7 +926,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 </style></head><body class="loading">
 <div class="tz-gd" id="tzgd" role="dialog" aria-label="Збирай врожай: алмази для веселощів, гривні в інвестиції. Інвестиції назавжди збільшують твій пасивний дохід. Витрачай пасивний дохід на солодощі або отримуй на картку."><img class="tz-gbg" src="img/guide/guide.webp?v3" alt=""><img class="tz-gimg" src="img/guide/guide.webp?v3" alt=""></div><script>(function(){var g=document.getElementById('tzgd');try{var q=new URLSearchParams(location.search),on=q.get('beta')==='1'||localStorage.getItem('tzon')==='1';if(!on)return; // 🧭 shown before anything else draws
 var kid=localStorage.getItem('tzadult')==='0',n=+(localStorage.getItem('tzgdn')||0)+1;localStorage.setItem('tzgdn',n);
-if(!kid||n%3===0)g.querySelectorAll('.tz-gimg,.tz-gbg').forEach(function(im){im.src='img/guide/family.webp?v1'});g.classList.add('on')}catch(e){}})()</script>
+if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.querySelector('.tz-gbg').style.display='none';g.style.background='#80994F'}g.classList.add('on')}catch(e){}})()</script>
 
 <header class="hdr" id="hdr"><span id="hava" class="tapme"></span><div class="hn"><b id="hname">…</b><span id="httl"></span><span id="hbst"></span></div>
   <div class="hb"><span class="hm"><b id="uah">0</b><i>₴</i></span><span class="hpzc" id="hpzc"><b id="hpz">0/?</b><i>🧩</i></span><span class="hg"><b id="gem">0</b><i>💎</i></span><span class="hs"><i class="flame dim" id="flame">🔥</i><b id="hst">0</b></span><span class="dw-chip" id="hdw" style="display:none"><i>🎡</i><b>Крути!</b></span><span class="hxs" id="hxs"><b id="hxsn">0</b><i>❄️</i></span><span class="hsn" id="hsnw"><b id="hsn">0</b><i>❄️</i></span></div></header>
@@ -1051,7 +1051,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='368';
+const APP_VER='369';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
