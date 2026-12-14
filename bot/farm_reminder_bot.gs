@@ -1881,8 +1881,8 @@ const CONTESTS = {
 };
 // Prizes: drawn by the day (the same for everybody), never the same kind two days in a row; ✨ aura is rare.
 const PRIZES = {
-  earn: [[30, { t: 'gem', n: 5 }], [16, { t: 'piece' }], [14, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
-  spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'piece' }], [8, { t: 'aura', days: 1 }]],
+  earn: [[30, { t: 'gem', n: 5 }], [30, { t: 'bone' }], [14, { t: 'care', n: 30 }], [12, { t: 'boost', k: 'hunt' }], [6, { t: 'boost', k: 'choco', xmas: 1 }], [12, { t: 'snow', n: 30, xmas: 1 }], [6, { t: 'aura', days: 1 }]],
+  spend: [[72, { t: 'disc', n: 5, k: 3 }], [20, { t: 'bone' }], [8, { t: 'aura', days: 1 }]] // 15.12: 🧩 only for the norm; 🦴 instead (it unlocks what 🧩 are spent on),
 };
 function dayIdx(day) { return Math.floor(Date.parse(day + 'T12:00:00Z') / 86400000); }
 function xmasDay(day) { const md = day.slice(5); return md >= '12-01' || md <= '01-07'; }
@@ -2033,7 +2033,7 @@ function settleContests(st, at) {
   if (new Date(day + 'T12:00:00Z').getUTCDay() === 0) { // Sunday: the week's champion
     const w = st.cwins[wk], best = Math.max.apply(null, Object.keys(w).map(function (u) { return w[u]; }).concat([0]));
     Object.keys(w).filter(function (u) { return best > 0 && w[u] === best; }).forEach(function (u) {
-      [{ t: 'crown', days: 7 }, { t: 'ice', n: 1 }, { t: 'piece' }].forEach(function (pz) { st.prizeSeq++; st.prizes.push({ id: 'z' + st.prizeSeq, uid: u, day: day, icon: '👑', label: 'Чемпіон тижня (' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + ')', prize: pz }); });
+      [{ t: 'crown', days: 7 }, { t: 'ice', n: 1 }, { t: 'bone' }].forEach(function (pz) { st.prizeSeq++; st.prizes.push({ id: 'z' + st.prizeSeq, uid: u, day: day, icon: '👑', label: 'Чемпіон тижня (' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + ')', prize: pz }); });
       lines.push('👑 ' + b(esc(nameOf(st, u))) + ': чемпіон тижня · ' + best + ' 🥇');
     });
     Object.keys(st.cwins).sort().slice(0, -4).forEach(function (k) { delete st.cwins[k]; });
@@ -6252,12 +6252,12 @@ function careView(h, day) {
 const MAIL_H = 72;
 // 📮 mailbox levels (7.12): level L costs 🦴 L+1 (+🧩 L−2 from level 3); every level −4 h of waiting down to 24 h (level 13);
 // after that each level +5% to the wished prize (🧩 / 🎨 / 💎), up to 50%, the others shrink in proportion.
-const MAIL_ODDS = { piece: 20, look: 30, gems: 45, treat: 5 }, MAIL_LVL24 = 13, MAIL_MAX = 19;
+const MAIL_ODDS = { piece: 0, look: 50, gems: 45, treat: 5 } // 15.12: 🧩 only for the norm, MAIL_LVL24 = 13, MAIL_MAX = 19;
 function mailLvl(h) { return h.open['pet:mail'] ? h.mailLvl || 1 : 0; }
 function mailEvery(h) { return Math.max(24, MAIL_H - 4 * (mailLvl(h) - 1)); }
 function mailUpCost(l) { return { bones: l + 1, pc: Math.max(0, l - 2) }; } // to reach level l
 function mailOdds(h) { const w = h.mailWant, o = Object.assign({}, MAIL_ODDS), add = Math.max(0, mailLvl(h) - MAIL_LVL24) * 5;
-  if (!w || !(w in o) || !add) return o; const want = Math.min(50, Math.max(o[w], o[w] + add)), rest = 100 - o[w];
+  if (!w || !(w in o) || !o[w] || !add) return o; const want = Math.min(50, Math.max(o[w], o[w] + add)), rest = 100 - o[w];
   Object.keys(o).forEach(function (k) { o[k] = k === w ? want : o[k] * (100 - want) / rest; }); return o; }
 function mailRoll(st, id, h, q) {
   const O = mailOdds(h), r0 = Math.random() * 100, x = inv(st, id); let acc = 0, pick = 'gems';
@@ -6735,7 +6735,7 @@ function appHouse(st, user, a, q) {
   if (op === 'mailUp') { const l = mailLvl(h) + 1; if (l < 2) { q.out.push('Спершу потрібна скринька'); return; } if (l > MAIL_MAX) { q.out.push('Скринька вже найкраща 🏆'); return; }
     const c = mailUpCost(l); if ((h.bones || 0) < c.bones || (h.pc || 0) < c.pc) { q.out.push('Потрібно ' + c.bones + ' 🦴' + (c.pc ? ' і ' + c.pc + ' 🧩' : '')); return; }
     h.bones -= c.bones; h.pc -= c.pc; h.mailLvl = l; q.out.push('📮 Скринька ' + l + ' рівня! ' + (l <= MAIL_LVL24 ? 'Посилка раз на ' + mailEvery(h) + ' год' : 'Бажане +5%')); return; }
-  if (op === 'mailWant') { const w = String(a.w || ''); h.mailWant = w in MAIL_ODDS && w !== 'treat' ? w : ''; q.out.push('📮 Бажання записано'); return; }
+  if (op === 'mailWant') { const w = String(a.w || ''); h.mailWant = w in MAIL_ODDS && w !== 'treat' && MAIL_ODDS[w] ? w : ''; q.out.push('📮 Бажання записано'); return; }
   if (op === 'mailOpen') {
     if (!h.open['pet:mail']) { q.out.push('Спершу потрібна скринька'); return; }
     const left = (h.mailAt || 0) + mailEvery(h) * 3600000 - Date.now();
