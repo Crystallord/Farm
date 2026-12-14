@@ -2512,7 +2512,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); if (TRUST_ON(st)) { trPay(st, Date.now()); if (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000) trIcsPull(st); trReitPull(st); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); if (TRUST_ON(st)) { trPay(st, Date.now()); trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -7290,6 +7290,38 @@ function loanView(st, id) { // only the owner and the names in the sheet's «Б�
     rows: c.rows.map(function (x) { const r = usd(x); return [x.m, x.a, r ? money(x.a / r) : 0, x.paid ? 1 : 0]; }),
     ins: L.log.filter(function (x) { return x.ins; }).map(function (x) { const r = L.fx[x.m] || fx; return [x.m, x.a, r ? money(x.a / r) : 0]; }) };
 }
+function trSheetDate(v) { // a cell with a date: a Date, «2027-01-13» or «13.01.2027» → 'yyyy-MM-dd'
+  if (v instanceof Date) return Utilities.formatDate(v, 'Europe/Kiev', 'yyyy-MM-dd');
+  const s = String(v || '').trim(), m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s) || /^(\d{2})\.(\d{2})\.(\d{4})/.exec(s);
+  return !m ? '' : m[1].length === 4 ? m[1] + '-' + m[2] + '-' + m[3] : m[3] + '-' + m[2] + '-' + m[1];
+}
+function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Script Properties FUND_SHEET), tab «Активи»: assets + the coupon calendar
+  const T = trustOf(st), id = props().getProperty('FUND_SHEET'); if (!id) return false;
+  try {
+    const sh = SpreadsheetApp.openById(id).getSheetByName('Активи'); if (!sh) return false;
+    const V = sh.getDataRange().getValues(), H = V[0].map(function (h) { return String(h); });
+    const col = function (re) { for (let i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
+    const c = { id: col(/ISIN/i), t: col(/^Тип/), q: col(/Кількість/), bank: col(/Де лежить/), who: col(/На кого/), cur: col(/Валюта/), px: col(/^Ціна/), mat: col(/Погашення/), cp: col(/Купон/) };
+    if (c.id < 0 || c.q < 0) return false;
+    const num = function (v) { return +String(v).replace(/[\s ]/g, '').replace(',', '.') || 0; }, cell = function (r, k) { return c[k] < 0 ? '' : r[c[k]]; };
+    const today = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM') + '-01', ev = {}, assets = [];
+    V.slice(1).forEach(function (r) {
+      const name = String(cell(r, 'id')).trim(), t = String(cell(r, 't')).trim(), q = num(cell(r, 'q')); if (!name || !(q > 0) || /^РАЗОМ/i.test(name)) return;
+      const bond = /^UA\d{10}$/.test(name), reit = /REIT/i.test(t + name);
+      const px = bond ? 1000 : reit && +T.reitPx > 0 ? +T.reitPx : num(cell(r, 'px')) || 1; // ВЧА: ОВДП at nominal, IREIT at the live price
+      assets.push({ id: 'a' + (assets.length + 1), name: (bond ? 'ОВДП ' : '') + name.slice(0, 34), amt: money(q * px), who: String(cell(r, 'who')).slice(0, 40), bank: String(cell(r, 'bank')).slice(0, 40), cur: String(cell(r, 'cur') || 'UAH').slice(0, 5) });
+      if (!bond) return;
+      const mat = trSheetDate(cell(r, 'mat')), rate = num(cell(r, 'cp')); if (!mat) return;
+      const add = function (d, k, amt) { const key = d + k + name; ev[key] = ev[key] || { d: d, k: k, amt: 0, isin: name }; ev[key].amt = money(ev[key].amt + amt); };
+      if (mat >= today) add(mat, 'r', q * 1000);
+      const m0 = Date.UTC(+mat.slice(0, 4), +mat.slice(5, 7) - 1, +mat.slice(8, 10)); // ОВДП coupons: twice a year, every 182 days back from the maturity
+      for (let k = 0; k < 80; k++) { const d = new Date(m0 - k * 182 * 86400000).toISOString().slice(0, 10); if (d < today) break; if (rate > 0) add(d, 'c', q * 1000 * rate / 200); }
+    });
+    if (!assets.length) return false;
+    T.assets = assets.slice(0, 40); T.cal = Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    T.calAt = T.sheetAt = Date.now(); return true;
+  } catch (e) { console.warn('FUND_SHEET: ' + e); return false; }
+}
 function trCalMonths(T, from, n) { // coupons + redemptions per month, from 'yyyy-MM'
   const out = []; let y = +from.slice(0, 4), m = +from.slice(5, 7);
   for (let i = 0; i < n; i++) { const k = y + '-' + (m < 10 ? '0' : '') + m; out.push({ m: k, c: 0, r: 0 }); m++; if (m > 12) { m = 1; y++; } }
@@ -7336,7 +7368,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     toast(q, MSG.appTrust.prodano + gold + MSG.appTrust.zolota_za + got + ' ₴ (' + money(got / gold * 1000) + MSG.appTrust.za_1000_zaiavky + made + ' ₴'); return; }
   if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, MSG.appTrust.nemaie_takoho_perekazu); return; } o.st = 'done'; o.done = Date.now(); toast(q, MSG.appTrust.perekazano); return; }
   if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? MSG.appTrust.vyplacheno + s + ' ₴' : MSG.appTrust.nemaie_serednoho_dokhodu); return; }
-  if (op === 'cal') { trReitPull(st); loanPull(st); toast(q, trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
+  if (op === 'cal') { trReitPull(st); loanPull(st); toast(q, trSheetPull(st) || trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
   toast(q, MSG.appTrust.nevidoma_diia);
 }
 function trMigrate(st, M) { // 🏦 14.12: the reset. Balances, investment wallets and the new-plot account go to zero, land shares end (the owner keeps the land),
@@ -7380,7 +7412,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
     hist: trPastDeps(T, String(uid)).map(function (x) { return { uid: x.uid, t: 'dep', amt: x.amt, at: x.at, src: x.src }; }).concat(T.hist.filter(function (x) { return x.uid === String(uid); })).slice(-60), pays: trPaySeries(T, String(uid)) }; };
   const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), save: money(st.landSave || 0), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
-  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, paid: T.paid,
+  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   v.loan = loanView(st, id);
