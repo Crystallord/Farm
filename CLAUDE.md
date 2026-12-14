@@ -43,17 +43,17 @@ The test: every changed line traces directly to the user's request.
 ## Project: «Сімейний фонд» + farm «Пан Врожайчик»
 Family capital app (Telegram Mini App) with an ArcheRage farm as one way to earn into the fund.
 
-**Talking to the owner (Сашко / Олександр)**
+**Talking to the owner**
 - Answer in Ukrainian, short. When he only asks or discusses — don't code, don't push.
   Code only after «роби / так / давай / пуш».
 - His facts about his own situation are the starting point; look for the cause in the system.
 - Say plainly what was and wasn't verified.
 
-**People:** owner Олександр (id 7630234935), daughter Марія 8 y.o. (1874903268), wife Таня (144872974).
+**People:** the owner, a child (8 y.o., the main player) and the spouse. Telegram IDs and names live only in bot state, never in docs.
 Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 
 **Hard rules**
-- Never write «Тато» in the fund or the app — it's a family trust.
+- Never call the owner «Тато» in the fund or the app — it's a family trust.
 - Secrets only in Script Properties (BOT_TOKEN etc.). Repo is public: no secrets, no family money figures in code.
   Family data goes in via a trust.json file sent to the bot.
 - Screenshots: no winter theme.
