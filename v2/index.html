@@ -62,6 +62,9 @@ body.tzon{overflow:hidden}
 .tz-btn:disabled{opacity:.4}
 .tz-link{display:flex;align-items:center;justify-content:space-between;min-height:44px;border:0;border-top:1px solid #E6E8EC;background:none;padding:10px 0 0;font:600 15px Inter,sans-serif;color:#1f4fd6}
 .tz-grn{background:#0B6B4F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.bm-tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;align-self:flex-start;background:#E3F3EC;color:#0B6B4F}.bm-tag.lo{background:#FBEFD9;color:#A15C00}
+.bm-st{display:flex;flex-direction:column;gap:8px}.bm-row{display:flex;align-items:center;gap:10px;background:#F4F5F7;border-radius:12px;padding:10px 12px}.bm-row>div{flex:1;display:flex;flex-direction:column}.bm-row small{color:#5A6575;font-size:12px}.bm-row b{font-size:17px;font-variant-numeric:tabular-nums}
+.bm-ic{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-size:16px;flex:none;background:#fff}.bm-ic.g{background:#0B6B4F;color:#fff}.bm-ic.o{background:#A15C00;color:#fff}.bm-row .bm-n{font-size:14px;text-align:right;display:flex;flex-direction:column}
 .tz-grn span{font-size:12px;font-weight:600;opacity:.85}.tz-grn b{font-size:20px;font-variant-numeric:tabular-nums}
 .tz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .tz-steps div{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#5A6575}
@@ -1087,7 +1090,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='388';
+const APP_VER='389';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2741,7 +2744,7 @@ function tzAdm(T){const A=T.admin;if(!A)return `<div class="tz-in">${tzHd('Уп�
  return `<div class="tz-in">${tzHd('Управління',true)}
  <div class="tz-card"><div class="tz-cap"><span>Баланс місяця · ${M0?TZMON2[+M0.m.slice(5,7)-1].replace(/я$/,'ь').replace('ого','ий'):''}</span><span style="text-transform:none;letter-spacing:0">виплата ${tzNext()}</span></div>
  <div class="tz-g2" style="grid-template-columns:repeat(3,1fr)"><div class="tz-tile" style="background:none;padding:0">Купони<b style="font-size:17px">${fmt(Math.round(got))}</b></div><div class="tz-tile" style="background:none;padding:0">Погашення<b style="font-size:17px">${fmt(Math.round(M0?M0.r:0))}</b></div><div class="tz-tile" style="background:none;padding:0">Роздати<b style="font-size:17px">${fmt(Math.round(T.avg))}</b></div></div>
- ${M0?`<div class="tz-grn" style="${diff<0?'background:#A15C00':''}"><span>${diff>=0?'Надлишок':'Нестача'}</span>${diff>=0?`<b style="font-size:17px">Тримай ${fmt(Math.round(T.avg))} ₴ до ${tzNext()}</b><b style="font-size:17px">Реінвестуй ${fmt(Math.round(diff))} ₴ в Інжур REIT${tzCert(A,diff,0)}</b>`:`<b style="font-size:17px">З купонів отримаємо ${fmt(Math.round(got))} ₴</b><b style="font-size:17px">Зніми з REIT ${fmt(Math.round(-diff))} ₴${tzCert(A,-diff,1)}</b>`}</div>`:'<p class="tz-mut">Підключи календар облігацій у налаштуваннях — тут з’явиться, скільки реінвестувати чи зняти.</p>'}
+ ${M0?`<span class="bm-tag ${diff<0?'lo':''}">${diff>=0?'Надлишок +':'Нестача −'}${fmt(Math.round(Math.abs(diff)))} ₴</span><div class="bm-st">${diff>=0?`<div class="bm-row"><span class="bm-ic">🔒</span><div><small>1 · Тримай до ${tzNext()}</small><b>${fmt(Math.round(T.avg))} ₴</b></div></div><div class="bm-row"><span class="bm-ic g">↻</span><div><small>2 · Реінвестуй в Інжур REIT</small><b>${fmt(Math.round(diff))} ₴</b></div>${tzCert(A,diff,0)}</div>`:`<div class="bm-row"><span class="bm-ic">🪙</span><div><small>1 · З купонів отримаємо</small><b>${fmt(Math.round(got))} ₴</b></div></div><div class="bm-row"><span class="bm-ic o">↓</span><div><small>2 · Зніми з Інжур REIT</small><b>${fmt(Math.round(-diff))} ₴</b></div>${tzCert(A,-diff,1)}</div>`}</div>`:'<p class="tz-mut">Підключи календар облігацій у налаштуваннях — тут з’явиться, скільки реінвестувати чи зняти.</p>'}
  <div class="tz-g2"><button class="tz-btn l s" id="tzcal">Оновити календар</button><button class="tz-btn l s" id="tzpay">Виплатити зараз</button></div><p class="tz-mut">Остання виплата: ${A.paid||'ще не було'}</p></div>
  <div class="tz-card" style="flex-direction:row;align-items:center;justify-content:space-between"><span>🏠 На нові ділянки<small class="tz-mut" style="display:block">${Math.round((T.tax||.2)*100)}% з кожного збору</small></span><b style="font-size:20px">${tzM(T.save)} ₴</b></div>
  ${A.out.length?`<div class="tz-sec">Переказати на картку</div><div class="tz-list">${A.out.map(o=>`<div class="tz-row"><span>${tzE(nm(o.uid))}${o.kids?' · дитячі':''}<small>${o.auto?'виплата, авто':'з «Можна витратити»'}</small></span><span style="display:flex;align-items:center;gap:10px"><b>${tzM(o.amt)} ₴</b><button class="tz-btn o s" data-tzsent="${o.id}">Переказав</button></span></div>`).join('')}</div>`:''}
@@ -2754,7 +2757,7 @@ function tzAdm(T){const A=T.admin;if(!A)return `<div class="tz-in">${tzHd('Уп�
  ${tzSplit('За власником',A.assets,'who')}${tzSplit('За установою',A.assets,'bank')}${tzSplit('За валютою',A.assets,'cur')}
  <button class="tz-btn o" id="tzcfgb">${TZF.cfg?'Сховати налаштування':'⚙️ Налаштування фонду'}</button>${TZF.cfg?tzCfg(T,A):''}
  ${BETA?`<div class="tz-sec">🧪 Бета: дивитись як</div><div class="tz-chips">${[{id:'',name:'Я'},...A.members.filter(m=>m.id!==String(S.me.id))].map(m=>`<button class="tz-chip ${TZAS===m.id?'on':''}" data-tzas="${m.id}">${tzE(m.name)}</button>`).join('')}</div>`:''}</div>`}
-function tzCert(A,v,up){const p=+A.reitPx;if(!p)return '';const n=up?Math.ceil(v/p):Math.floor(v/p),r=n%100,d=n%10;return ` (≈${fmt(n)} ${r>10&&r<15||d>4||!d?'сертифікатів':d>1?'сертифікати':'сертифікат'})`} // buy: what fits; sell: enough to cover
+function tzCert(A,v,up){const p=+A.reitPx;if(!p)return '';const n=up?Math.ceil(v/p):Math.floor(v/p);return `<b class="bm-n">≈${fmt(n)}<small>серт.</small></b>`} // buy: what fits; sell: enough to cover
 function tzSplit(t,L,k){const g={};L.forEach(a=>{const n=a[k]||'не вказано';g[n]=(g[n]||0)+a.amt});const tot=Object.values(g).reduce((a,x)=>a+x,0);if(!tot)return '';const C=['#0F1B2D','#4C8DF6','#0B6B4F','#E0A33A','#8A94A3'];
  return `<div class="tz-card" style="gap:6px"><b style="font-size:13px">${t}</b><div class="tz-stk">${Object.keys(g).map((n,i)=>`<i style="width:${g[n]/tot*100}%;background:${C[i%5]}"></i>`).join('')}</div><div style="display:flex;flex-wrap:wrap;gap:4px 12px">${Object.keys(g).map((n,i)=>`<span class="tz-mut" style="display:flex;align-items:center;gap:6px"><i style="width:8px;height:8px;border-radius:2px;background:${C[i%5]}"></i>${tzE(n)} · ${(g[n]/tot*100).toFixed(1).replace('.',',')}%</span>`).join('')}</div></div>`}
 function tzCfg(T,A){const mem=[...A.members,{id:'kids',name:'Дитячі'}];
