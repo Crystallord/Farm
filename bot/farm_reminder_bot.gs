@@ -2504,7 +2504,7 @@ function fire(kind, e) {
       if (st.eveningDone === dayKey(Date.now(), st.cfg)) { saveState(st); return; } // already settled today (the old 23:00 run)
       st.eveningDone = dayKey(Date.now(), st.cfg);
       const at = hourOf(Date.now()) < st.cfg.dayStart ? Date.now() - (hourOf(Date.now()) + 1) * 3600000 : Date.now(); // the summary at 24:00 belongs to the day that just ended
-      const streaks = settleStreaks(st, at), divs = payDividends(st, at), contest = settleContests(st, at);
+      const streaks = settleStreaks(st, at).concat(dwSettle(st, at)), divs = payDividends(st, at), contest = settleContests(st, at);
       saveState(st); postEvening(st, streaks, divs); try { ledDM(st, dayKey(at, st.cfg)); } catch (e) { console.error(e); } if (contest) sayK(st, 'contest', contest); backupToOwner(st); checkAchAll(st); updateTags(st); maybeFinishRace(st); seasonEvening(st); saveState(st); return;
     }
     if (kind === 'warn') { startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR))); saveState(st); postStreakWarn(st); saveState(st); return; }
@@ -3676,7 +3676,7 @@ function streakOf(st, id, now) { // the streak as it stands today (a missed yest
 function mention(st, id) { return '<a href="tg://user?id=' + id + '">' + esc(nameOf(st, id)) + '</a>'; }
 // The moment the norm is reached, the day counts for the streak (crystals right away). Returns a line or ''.
 function streakNow(st, id, now) {
-  id = String(id);
+  id = String(id); dwRelease(st, id, now);
   const day = dayKey(now, st.cfg), p = st.people[id];
   if (!p || doneToday(st, id, now) < p.norm) return '';
   const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id);
@@ -6495,7 +6495,19 @@ function wheelRes(st, res, ban) { res = String(res || ''); return res && res !==
 function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 // 🎁 7.12 loyalty: one free spin a day for everyone, right when the app opens (the safe pays, like the route's wheels)
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
-  if (!w || w.day !== d) { if (w && w.st === 'spun') wheelTakeW(st, id, w); w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
+  if (!w || w.day !== d) { if (w && (w.st === 'spun' || w.st === 'wait')) { if (((st.normLog[w.day] || {})[id]) === 1) { w.st = 'spun'; wheelTakeW(st, id, w); } else w.st = 'lost'; } w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
+// 🍬 14.12: the daily prize waits for the norm (😴 lazy boost doesn't count); not done by the end of the day → back to Пан Врожайчик
+function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; if (onVacation(st, id, now)) return true; const e = ((st.boosts || {})[id] || {}).easy;
+  return doneToday(st, id, now) - (e && e.day === dayKey(now, st.cfg) ? e.uah || 0 : 0) >= p.norm; }
+function dwRelease(st, id, now) { id = String(id); const w = (st.dwheel || {})[id]; // the norm is done: the waiting prize becomes an order
+  if (!w || w.st !== 'wait' || w.day !== dayKey(now, st.cfg) || !dwNormOk(st, id, now)) return null;
+  w.st = 'spun'; const c = wheelTakeW(st, id, w); if (c && st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ': 🎯 норма є — 🍬 ' + esc(c.name) + ' тепер твій смаколик!'); return c; }
+function dwSettle(st, now) { const day = dayKey(now, st.cfg), out = []; // the evening: give or burn today's waiting prizes
+  Object.keys(st.dwheel || {}).forEach(function (id) { const w = st.dwheel[id]; if (!w || w.day !== day || (w.st !== 'spun' && w.st !== 'wait')) return;
+    if (dwNormOk(st, id, now)) { w.st = 'spun'; wheelTakeW(st, id, w); return; }
+    const c = candies(st).filter(function (x) { return x.id === w.res; })[0]; w.st = 'lost';
+    out.push('🍬 ' + esc(nameOf(st, id)) + ': ' + (c ? esc(c.name) : 'смаколик') + ' повертається до Пана Врожайчика — норми не було'); });
+  return out; }
 function wheelData(st) { return { candies: candyOn(st).map(function (c) { return { id: c.id, name: c.name, price: c.price, img: c.img ? 1 : 0, v: c.v || 0 }; }), odds: wheelOdds(st, '', ''),
   cost: { ban: WHEEL_BAN, want: WHEEL_WANT, re: WHEEL_RE, reStep: WHEEL_RE_STEP, reMax: WHEEL_RE_MAX } }; }
 function wheelTakeW(st, id, w) { // the prize is final: an order for the owner, the fund's safe pays
@@ -6547,6 +6559,7 @@ function wheelOp(st, id, op, a, q) {
   if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
     const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelRes(st, a.res, w.ban) || wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
+  if (op === 'wheelTake' && daily && w.st === 'spun' && !dwNormOk(st, id, Date.now())) { w.st = 'wait'; q.out.push('🍬 Чекає на тебе! Зроби норму — і смаколик твій'); return; }
   if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Скоро видадуть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ': 🍬 ' + esc(c.name)); } return; }
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);
@@ -7200,8 +7213,9 @@ function appState(st, id) {
   const now = Date.now(), p = st.people[id], x = inv(st, id), n = streakOf(st, id, now), today = shopToday(st, id);
   const pet = petOf(st, id), ok = petOk(pet), P = st.cfg.pet;
   const shop = shopFor(st, id);
+  dwRelease(st, id, now);
   const dw = candyOn(st).length && houseOn() ? (function () { const w = st.dwheel && st.dwheel[id] && st.dwheel[id].day === dayKey(Date.now(), st.cfg) ? st.dwheel[id] : { st: 'ready' }; // 🎁 the daily free spin
-    return Object.assign(wheelData(st), { w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
+    return Object.assign(wheelData(st), { nok: dwNormOk(st, id, now), w: { st: w.st, res: w.res || '', tries: w.tries || 0, ban: w.ban || '', want: w.want || '' } }); })() : null;
   return {
     dwheel: dw,
     trust: TRUST_ON(st) ? trustView(st, id) : null,
@@ -7689,7 +7703,7 @@ function onButton(q) {
     const savedLine = (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? ' · 🌅 +' + early + ' ' + GEM : '');
     refreshSeason(st);
     const n = doneToday(st, user.id, now);
-    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : '');
+    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : ''); dwRelease(st, user.id, now); // 🍬 a waiting wheel prize (also when the lazy boost already crossed the norm)
     const payTxt = '+' + (hpay ? Math.round(hpay + gems + hgem) + ' ' + GEM : grn(reward) + (gems + hgem ? ' · +' + money(gems + hgem) + ' ' + GEM : '')); // 14.12: one short line
     stopNag(st);
     toast(q, (hpay ? '+' + hpay + ' ' + GEM + MSG.onButton.za_zbir : '+' + reward + MSG.onButton.hrn) + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
