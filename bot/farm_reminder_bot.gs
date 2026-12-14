@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '364'; // set by bump.sh on every push
+const BOT_VER = '365'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6507,6 +6507,17 @@ function startDay(st) {
   if (st.cfg.together) postBoth(st); else { postReminder(st, 'beds'); postReminder(st, 'plots'); }
 }
 
+const CMDS_V = 1; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
+function setCommands(st) {
+  tg('setMyCommands', { scope: { type: 'chat', chat_id: Number(st.owner) }, commands: [
+    { command: 'update', description: 'Оновити бота з GitHub' }, { command: 'backup', description: 'Резервна копія зараз' },
+    { command: 'beta', description: 'Бета — тестова копія' }, { command: 'menu', description: 'Налаштування ферми' },
+    { command: 'news', description: 'Новина для родини' }, { command: 'candy', description: 'Цукерки колеса' },
+    { command: 'gems', description: 'Задати кристали: /gems Ім’я 45' }, { command: 'balance', description: 'Виправити баланс: /balance Ім’я 120' },
+    { command: 'app', description: 'Підключити міні-застосунок' }, { command: 'diag', description: 'Перевірка бота в групі' }] });
+  tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
+    { command: 'menu', description: 'Меню ферми' }, { command: 'stats', description: 'Статистика' }, { command: 'payout', description: 'Виплата' }, { command: 'go', description: 'Почати день' }] });
+}
 function onMessage(msg) {
   const st = loadState();
   const text = msg.text.trim();
@@ -6521,6 +6532,7 @@ function onMessage(msg) {
       return;
     }
     if (!isOwner) { say(msg.chat.id, 'Цей бот уже має власника.'); return; }
+    if (st.cmdsV !== CMDS_V) { setCommands(st); st.cmdsV = CMDS_V; saveState(st); } // the «/» list in Telegram, set once per new list
     if (cmd === 'diag') { // can the bot read plain messages in the group?
       const me = tg('getMe', {}), mem = st.group ? tg('getChatMember', { chat_id: st.group, user_id: me && me.result ? me.result.id : 0 }) : null;
       const status = mem && mem.result ? mem.result.status : '?', all = me && me.result ? me.result.can_read_all_group_messages : '?';
