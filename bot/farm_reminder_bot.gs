@@ -45,6 +45,1220 @@
  *     Each person sends /iam <name> in the group. In the morning: /go.
  */
 
+// ---------------------------------------------------------------- chat texts (MSG.<function>.<key>; only moved here, see the function)
+const MSG = {
+  loadState: {
+    my_onovyly_kolory: '🎨 Ми оновили кольори будки — тепер усі в одному стилі. За куплені раніше кольори повертаємо ',
+    obery_novi_v: ' 💎. Обери нові в 🖌️ Ремонті!'
+  },
+  cPrizeText: {
+    kormiv: ' кормів',
+    aura_na: '✨ Аура на ',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    keshbek: '💸 кешбек ',
+    do: ' (до ',
+    korona_na: '👑 Корона на ',
+    dniv_2: ' днів',
+    morozyvo: '🍦 морозиво',
+    shmatochok_pazla: '🧩 шматочок пазла',
+    na: ' 💎 на ',
+    pokupky_v_kramnytsi: ' покупки в крамниці',
+    kistochka_z_miasom: '🦴 кісточка з м’ясом',
+    turboty: ' турботи',
+    snizhynok: ' сніжинок',
+    hariachyi_shokolad_na: '☕ Гарячий шоколад на 24 год',
+    razom_na_poliuvannia: '🐾 «Разом на полювання!» на 24 год'
+  },
+  buyExcl: {
+    zabrav: 'забрав',
+    zabrala: 'забрала',
+    ekskliuzyv: ' ексклюзив «',
+    na_tyzhden_poky: '» на тиждень! Поки що ні в кого іншого такого не буде 😎'
+  },
+  sendMenu: {
+    meniu_fermy: '🌾 Меню ферми'
+  },
+  inText: {
+    zaraz: 'зараз',
+    cherez: 'через '
+  },
+  nextText: {
+    hotovi_zaraz_chekaiut: 'готові зараз, чекають на «Зібрано!»',
+    na_pauzi_pochaty: 'на паузі (▶️ Почати день)',
+    shcho_dali_n: '⏰ Що далі:\n🌱 Грядки: ',
+    n_pidsumky_dnia: '\n🌙 Підсумки дня: '
+  },
+  whenText: {
+    o: 'о ',
+    zavtra_o: 'завтра о ',
+    pisliazavtra_o: 'післязавтра о '
+  },
+  rewardText: {
+    hrn: ' грн',
+    u_fond: ' ₴ у фонд'
+  },
+  remText: {
+    use_hotovo: '🌱🪱 Усе готово',
+    hriadky_hotovi: '🌱 Грядки готові',
+    khrobaky_hotovi: '🪱 Хробаки готові',
+    n_nichnyi_urozhai: '\n🌙 Нічний урожай — як Cactus/Turmeric'
+  },
+  statsText: {
+    zarobleno_na_fermi: '📊 Зароблено на фермі сьогодні:\n',
+    n_n_tsei: '\n\n📅 Цей тиждень (з ',
+    n_n_mozhna: '\n\n💰 Можна отримати:\n'
+  },
+  postReminder: {
+    hotovi_zbir: ' готові! (збір ',
+    sohodni: ' сьогодні)',
+    n_nahoroda_za: '\n💰 Нагорода за збір: ',
+    nichnyi_urozhai_iak: ' (нічний урожай — як Cactus/Turmeric)'
+  },
+  postBoth: {
+    use_hotovo_razom: '🧺 Усе готово разом! (🌱 збір ',
+    zbir: ' збір ',
+    sohodni: ' сьогодні)',
+    n_nahoroda: '\n💰 Нагорода: ',
+    hriadky_nichnyi_urozhai: ' (грядки: нічний урожай — як Cactus/Turmeric)'
+  },
+  postNag: {
+    fermere: 'фермере',
+    strik: ': стрік ',
+    shche: ' · ще '
+  },
+  postDaily: {
+    shchodenni_spravy: '☀️ Щоденні справи · +',
+    za_personazha: ' за персонажа',
+    shchodenni_spravy_na: '☀️ Щоденні справи на кожному персонажі:\n',
+    zrobyv_la_vse: ' Зробив(ла) все на одному персонажі — +',
+    natyskai_za_kozhnoho: '. Натискай за кожного!'
+  },
+  postEvening: {
+    hrn: ' грн',
+    pidsumky_dnia_n: '🌙 Підсумки дня\n',
+    hriadky: '🌱 Грядки: ',
+    n_norma: '\n🎯 Норма: ',
+    dokhid_vlasnykiv: '💼 Дохід власників',
+    striky_i_krystaly: '🔥 Стріки й кристали',
+    n_vytratyty_krystaly: '\n🛒 Витратити кристали: Магазин у /menu',
+    tyzhden_z: '📅 Тиждень з ',
+    hroshi_za_zoloto: '🏦 Гроші за золото — у Сімейному фонді в додатку.',
+    mozhna_otrymaty_n: '💰 Можна отримати:\n',
+    nkhochete_hroshi_natysnit: '\nХочете гроші? Натисніть кнопку, бот сам побачить, хто натиснув 👇',
+    n_nna_dobranich: '\n\nНа добраніч! Завтра о ',
+    t00_shchodenni_spravy: ':00 щоденні справи.',
+    striky: '🔥 Стріки',
+    tyzhden: '🏆 Тиждень: '
+  },
+  payout: {
+    skyn_hroshi: '💸 Скинь гроші: ',
+    zapyt_o: ' (запит о '
+  },
+  farmText: {
+    hrn: ' грн',
+    sht: ' шт',
+    neitralna_zemlia: '  Нейтральна земля: ',
+    bandl: 'бандл',
+    bandly: 'бандли',
+    bandliv: 'бандлів',
+    neitralna_zemlia_2: '  Нейтральна земля: ~',
+    komposter: 'компостер',
+    kompostery: 'компостери',
+    komposteriv: 'компостерів',
+    u_serednomu_bo: ' (у середньому, бо крадуть)',
+    nasha_ferma_n: '🏡 Наша ферма\n',
+    nroste: '\nРосте: ',
+    hriadka: 'грядка',
+    hriadky: 'грядки',
+    hriadok: 'грядок',
+    i: ' і ',
+    n_n_odyn: '\n\n🌾 Один збір: грядки ',
+    n_iakshcho_vse: '\n📅 Якщо все зібрати за день (грядки ',
+    n_na_misiats: '\n🗓 На місяць (30 днів): ',
+    n_n_vartist: '\n\n💎 Вартість ферми: '
+  },
+  startRace: {
+    perehony: 'ПЕРЕГОНИ!',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    finish: ', фініш: ',
+    o_24_00: ' о 24:00.\n',
+    khto_bilshe_raziv: 'Хто більше разів збере врожай, отримає ',
+    taiemnyi_pryz: '🎁 таємний приз',
+    nshcho_vseredyni_diznaietes: '.\nЩо всередині, дізнаєтесь лише в кінці 😏\n',
+    zibrano_vse_na: '«Зібрано все!» на спільному нагадуванні = 2 збори.\n\nНа старт… увага… ЗБИРАЙ! 🚜'
+  },
+  prizeText: {
+    morozyvo: 'МОРОЗИВО',
+    morozyva: 'МОРОЗИВА',
+    morozyv: 'МОРОЗИВ',
+    oplachuvana_vidpustka: 'ОПЛАЧУВАНА ВІДПУСТКА!',
+    nodyn_den_bez: '\nОдин день без роботи з повною зарплатою (',
+    hroshovyi_pryz: 'ГРОШОВИЙ ПРИЗ: ',
+    hrn: ' грн!'
+  },
+  openPrizes: {
+    tut_nemaie_pryzu: 'Тут немає призу для тебе 😉',
+    vidkryv: 'відкрив',
+    vidkryla: 'відкрила',
+    pryz_n: ' приз…\n'
+  },
+  invText: {
+    nevidkrytyi_pryz: '🎁 Невідкритий приз × ',
+    morozyvo: '🍦 Морозиво × ',
+    oplachuvana_vidpustka: '🏖 Оплачувана відпустка × ',
+    den: ' (день = ',
+    hroshovyi_pryz: '💰 Грошовий приз: ',
+    zamorozka_striku: '❄️ Заморозка стріку × ',
+    spratsiuie_sama: ' (спрацює сама)',
+    korm_dlia_uliublentsia: '🍖 Корм для улюбленця × ',
+    inventar: 'Інвентар: ',
+    krystaly: ' Кристали: ',
+    strik: ' · 🔥 Стрік: ',
+    den_2: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    poky_porozhno_vyhravai: 'Поки порожньо. Вигравай перегони 🏁 і купуй у 🛒 Магазині'
+  },
+  useItem: {
+    tse_ne_tvii: 'Це не твій інвентар. Відкрий свій: 🎒 у /menu',
+    morozyvo: ': морозиво',
+    khoche_morozyvo: ' хоче морозиво → ',
+    kupy_morozyvo_tse: '🍦 Купи морозиво, це приз для: ',
+    t1_sht: ' (1 шт).',
+    ty_vzhe_sohodni: 'Ти вже сьогодні у відпустці 😎',
+    norma: '🏖 Норма ✅',
+    u_vidpusttsi_norma: ' у відпустці · норма ✅',
+    hrn: ' грн',
+    sohodni_u_vidpusttsi: ' сьогодні у відпустці!\nНорма зарахована, +',
+    klychi: '. Кличі ',
+    ioho: 'його',
+    ii: 'її',
+    sohodni_ne_chipaiut: ' сьогодні не чіпають 😎',
+    u_fond_mozhna: ' у фонд «Можна витратити»',
+    do_balansu: ' до балансу ',
+    otrymaty_u_menu: '. Отримати: 💸 у /menu.',
+    tsoho_vzhe_nemaie: 'Цього вже немає'
+  },
+  raceSettingsText: {
+    n_u_banku: '\n🏦 У банку: ',
+    nu_bank_ide: '\nУ банк іде ',
+    z_kozhnoho_zboru: ' з кожного збору (людям видно лише свою частину)',
+    n_rozdilyty_bank: '\n🎁 «Розділити банк» — усе, що в банку, ділиться порівну між усіма (',
+    osib_i_ide: ' осіб) і йде на баланс.',
+    n_morozyvo_koshtuie: '\n🍦 Морозиво коштує банку: ',
+    n_vidpustka_denna: '\n🏖 Відпустка: денна норма людини в гривнях',
+    n_hroshovyi_pryz: '\n💰 Грошовий приз: 10–30% банку',
+    n_perehony: '\n🏁 Перегони: ',
+    uvimkneni: 'увімкнені',
+    vymkneni: 'вимкнені',
+    n_tryvaiut: '\n  тривають ',
+    vidpochynok_mizh_nymy: ', відпочинок між ними ',
+    vypadkovo_v_tsykh: ' (випадково в цих межах)',
+    zaraz_idut_do: ', зараз ідуть до ',
+    nastupni_mozhut_pochatysia: ', наступні можуть початися з '
+  },
+  earnPickText: {
+    zarobyty_krystaly: 'Заробити кристали',
+    n_nde_hraiemo: '\n\nДе граємо?'
+  },
+  earnText: {
+    zarobyty_krystaly_archerage: 'Заробити кристали · ArcheRage',
+    n_chekaie_pidtverdzhennia: '\n⏳ Чекає підтвердження: ',
+    sohodni: ' · сьогодні ×',
+    norma_shchodnia: 'Норма щодня',
+    za_strik_5: ' — за стрік 5–10 ',
+    ponad_normu: 'Понад норму',
+    hrn: ' грн)',
+    za_kozhni: ' за кожні ',
+    hrn_do: ' грн, до ',
+    na_den: ' на день',
+    sohodni_vzhe: ' · сьогодні вже +',
+    n_nzrobyv_la: '\n\nЗробив(ла) — натисни кнопку нижче. На кількох персонажах — натискай за кожного. ',
+    pidtverdzhuie_i_krystaly: ' підтверджує, і кристали твої 👍'
+  },
+  earnWowText: {
+    zarobyty_krystaly_wow: 'Заробити кристали · WoW',
+    n_chekaie_pidtverdzhennia: '\n⏳ Чекає підтвердження: ',
+    danzhi_wow_forever: 'Данжі WoW Forever',
+    n_pershe_prokhodzhennia: '\n🆕 Перше проходження: ',
+    povtorne: ' · 🔁 повторне: ',
+    nproideno_riznykh: '\nПройдено різних: ',
+    z: ' з ',
+    alians_do: ' · Альянс, до ',
+    rivnia: ' рівня',
+    sohodni: ' · сьогодні ×',
+    n_n_novi: '\n━━━━━━━━━━━━━━━━━━━━\n★ — нові в Forever. Пройшов(ла) — натисни данж нижче. ',
+    pidtverdzhuie_i_krystaly: ' підтверджує, і кристали твої 👍'
+  },
+  doTask: {
+    tse_zavdannia_inshoi: 'Це завдання іншої людини. Відкрий свої: 💎 у /menu',
+    takoho_zavdannia_nemaie: 'Такого завдання немає',
+    shchodenni_spravy_na: '✓ Щоденні справи на цих персонажах сьогодні вже відмічені',
+    nadislano_na_pidtverdzhennia: '⏳ Надіслано на підтвердження: '
+  },
+  doIncomeTask: {
+    vidmit_u_dodatku: '📱 Відміть у додатку: Завдання → ',
+    obery_kvest: 'Обери квест',
+    na_tsykh_personazhakh: ' на цих персонажах сьогодні вже зараховано',
+    abo_hs_nyzhche: ' (або ГС нижче ',
+    na_tsykh_personazhakh_2: '🔒 На цих персонажах автоферма вимкнена',
+    hrn: ' грн',
+    nadislano_na_pidtverdzhennia: '⏳ Надіслано на підтвердження: '
+  },
+  doCustomTask: {
+    takoho_zavdannia_nemaie: 'Такого завдання немає',
+    obery_personazha_iakomu: 'Обери персонажа, якому це вже можна',
+    shche_ne_mozhna: '⏳ Ще не можна — дивись таймер',
+    hrn: ' грн',
+    nadislano_na_pidtverdzhennia: '⏳ Надіслано на підтвердження: '
+  },
+  treatBuy: {
+    koshyk_porozhnii: 'Кошик порожній',
+    ne_vystachaie: 'Не вистачає ',
+    hrn: ' грн',
+    oplacheno: '🍬 Оплачено ',
+    hrn_2: ' грн! ',
+    skoro_vydast: ' скоро видасть 🙂'
+  },
+  treatText: {
+    kupyv: 'купив',
+    kupyla: 'купила',
+    smakolyky_vydai_bud: ' смаколики — видай, будь ласка:\n',
+    n_n_oplacheno: '\n\n💰 Оплачено ',
+    hrn: ' грн',
+    z_balansu: ' з балансу',
+    n_n_vydano: '\n\n✅ Видано'
+  },
+  treatGiven: {
+    zamovlennia_ne_znaideno: 'Замовлення не знайдено',
+    vydano: '✅ Видано'
+  },
+  pendingText: {
+    usi_zavdannia_perevireno: ' Усі завдання перевірено ✅',
+    na_pidtverdzhennia: 'На підтвердження: ',
+    n_i_shche: '\n…і ще '
+  },
+  decideTasks: {
+    vzhe_vyrisheno: 'Вже вирішено',
+    zavdannia: 'завдання',
+    zavdan: 'завдань',
+    hrn: ' грн',
+    ne: ' не ',
+    pidtverdyv: 'підтвердив',
+    pidtverdyla: 'підтвердила',
+    iakshcho_tse_pomylka: '. Якщо це помилка — напиши в чат 🙂',
+    zarakhovano: '✅ Зараховано: ',
+    vidkhyleno: '❌ Відхилено: '
+  },
+  streakWarnText: {
+    zrobyv: '{зробив}',
+    zrobyv_2: 'зробив',
+    zrobyla: 'зробила',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    hrn: ' грн',
+    zrobyv_la: 'зробив(ла)'
+  },
+  postStreakWarn: {
+    n_ie_zamorozka: '\n(❄️ Є заморозка, вона врятує, але кристалів за день не буде.)'
+  },
+  shopText: {
+    mahazyn: 'Магазин',
+    strik: ' · 🔥 стрік ',
+    n_krystalnyi_sezon: '\n💎 Кристальний сезон: −',
+    na_vse: '% на все!',
+    ntsyfra_zliva_z: '\nЦифра зліва — з якого дня стріку відкривається товар. Купуєш те саме за тиждень ще раз — дорожче на ',
+    z_ponedilka_tsiny: '% (з понеділка ціни знову звичайні).\n\n',
+    i_raz_tsoho: '-й раз цього тижня (було ',
+    shche: ' · ще ',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    n_shche: '\n🌙 Ще ',
+    tovar: 'товар',
+    tovary: 'товари',
+    tovariv: 'товарів',
+    vidpochyvaiut_z_iavliatsia: ' відпочивають — з\'являться в інші дні'
+  },
+  foodShopText: {
+    korm_dlia_uliublentsia: 'Корм для улюбленця',
+    za_shtuku: ' за штуку',
+    u_tebe: ' · у тебе ',
+    n_sezonna_propozytsiia: '\n💎 Сезонна пропозиція: ',
+    kormu_za: ' корму за ',
+    n_u_krystalnyi: '\n💎 У кристальний сезон — набір ',
+    za: ' за '
+  },
+  buyFood: {
+    nabir_buvaie_lyshe: 'Набір буває лише в 💎 кристальний сезон',
+    ne_vystachaie: 'Не вистачає ',
+    kormu: ' корму',
+    kormu_2: ' корму · '
+  },
+  buy: {
+    tse_mahazyn_inshoi: 'Це магазин іншої людини. Відкрий свій: 🛒 у /menu',
+    takoho_tovaru_nemaie: 'Такого товару немає',
+    vidkryietsia_na: '🔒 Відкриється на ',
+    i_den_striku: '-й день стріку (зараз ',
+    sohodni_tsoho_tovaru: '🌙 Сьогодні цього товару немає — завтра будуть інші',
+    ne_vystachaie: 'Не вистачає ',
+    kupleno: '✅ Куплено'
+  },
+  useCoupon: {
+    tsoho_vzhe_nemaie: 'Цього вже немає',
+    spershu_norma_kupon: '🎯 Спершу норма! Купон спрацює, коли збереш ',
+    hrn_zaraz: ' грн (зараз ',
+    shche: ', ще ',
+    sohodni_vzhe_vykorystano: 'Сьогодні вже використано ',
+    odnu_spravu: 'одну справу',
+    odna_sprava_na: '. Одна справа на день — це завтра 🌙',
+    fukh_ne_sohodni: '🛡 Фух, не сьогодні… Купон згорів 🔥',
+    zakhyshchenyi: 'захищений',
+    zakhyshchena: 'захищена',
+    kupon_zhoriv: ', купон згорів 🔥',
+    khtos: 'хтось'
+  },
+  refreshSeason: {
+    chvert_shliakhu_pozadu: 'Чверть шляху позаду, так тримати! 💪',
+    polovyna_my_vzhe: 'Половина! Ми вже на півдорозі! 🔥',
+    try_chverti_zovsim: 'Три чверті! Зовсім трохи лишилось! 🚀',
+    my_tse_zrobyly: 'Ми це зробили! 🏆'
+  },
+  startSeason: {
+    novyi_sezon: 'НОВИЙ СЕЗОН: ',
+    n_n_khto: '\n\n🎖 Хто виконає умову сезону — отримає сезонний значок у 🏅 Досягненнях!'
+  },
+  finishSeason: {
+    sezon: 'СЕЗОН ',
+    zaversheno: ' ЗАВЕРШЕНО!',
+    sezonnyi_znachok: '🎖 Сезонний значок: ',
+    tsoho_razu_bez: 'Цього разу без значків — наступного сезону вийде! 💪',
+    n_tsil: '\n🤝 Ціль «',
+    ne_vstyhly_ale: '» не встигли, але вона продовжується у фоні — все відкладене на місці.',
+    n_n_zavtra: '\n\n😌 Завтра день відпочинку, а потім — новий сезон!'
+  },
+  seasonEvening: {
+    zavtra_novyi_sezon: 'Завтра новий сезон?',
+    noberit_shcho_bude: '\nОберіть, що буде завтра. Не оберете — завтра ще день відпочинку.'
+  },
+  seasonFitText: {
+    vstyhaiemo_za: '✅ Встигаємо за ',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    potribno: '⚠️ Потрібно ',
+    a_sezon: ', а сезон ',
+    pidnimit_abo_zminit: '. Підніміть % (або змініть бюджет у групі), щоб встигнути.'
+  },
+  onSeasonButton: {
+    iakyi_sezon: 'Який сезон?',
+    zavtra_den_vidpochynku: '😌 Завтра день відпочинку. Запитаю знову ввечері.',
+    sezon: '🎪 Сезон ',
+    skasovano_vidpochyvaiemo: ' скасовано. Відпочиваємо 😌',
+    n_tsil_prodovzhuietsia: '\n🤝 Ціль продовжується у фоні.',
+    perehony_skasovano_vidpochyvaiemo: '🏁 Перегони скасовано. Відпочиваємо 😌',
+    skasovano: 'Скасовано',
+    sezonu_nemaie: 'Сезону немає',
+    sezon_zaversheno: 'Сезон завершено',
+    rannia_ptashka: 'Рання пташка',
+    n_ndo_kotroi: '\n\nДо котрої години збір вважається раннім? Зараз: ',
+    nskilky_dniv: '\nСкільки днів?',
+    n_nskilky_dniv: '\n\nСкільки днів?',
+    iaka_tsil_bude: '🤝 Яка ціль буде сезонною?',
+    dni_nkoly_pochynaiemo: ' дні.\nКоли починаємо?',
+    tsiiei_tsili_vzhe: 'Цієї цілі вже немає',
+    khtos_uzhe_vidkladaie: 'Хтось уже відкладає багато в інших цілях',
+    komandnyi_sezon: 'Командний сезон',
+    dni: ' дні',
+    oberit_sezon: 'Оберіть сезон',
+    zaraz_uzhe_idut: 'Зараз уже йдуть ',
+    sezon_2: 'сезон',
+    perehony: 'перегони',
+    spershu_zavershit_u: '. Спершу завершіть у ⚙️ → 🎪 Сезони',
+    pochaly: '🎪 Почали!',
+    pochavsia_v_simeinomu: ' почався в сімейному чаті!',
+    zavtra_zranku_pochnetsia: '📅 Завтра зранку почнеться сезон ',
+    dni_2: ' дні).'
+  },
+  seasonSettingsText: {
+    sezony: 'Сезони',
+    zaraz_idut_perehony: '🏁 Зараз ідуть перегони (запущені ще до сезонів), фініш ',
+    zaraz: 'Зараз: ',
+    den: ', день ',
+    z: ' з ',
+    zaplanovano_na: 'Заплановано на ',
+    zaraz_vidpochynok: 'Зараз відпочинок 😌',
+    n_nsezon_3: '\n\nСезон 3–4 дні, потім день відпочинку. Увечері дня відпочинку я питаю, що буде завтра; не оберете — ще день відпочинку.',
+    n_bonus_za: '\n🌅 Бонус за збори до ',
+    n_nmynuli: '\n\nМинулі: '
+  },
+  fundOf: {
+    zemlia_fermy_koshtuie: '⚠️ Земля ферми коштує ',
+    a_nerukhomist_liudei: ', а нерухомість людей разом — ',
+    riznytsia: '. Різниця ',
+    treba_rozibratysia: ' — треба розібратися'
+  },
+  fundBuy: {
+    vklav: 'вклав',
+    vklala: 'вклала',
+    u_nerukhomist_fermy: ' ₴ у нерухомість ферми!'
+  },
+  goalForText: {
+    dlia_vsiiei_sim: 'для всієї сім\'ї 👨‍👩‍👧',
+    dlia_sebe: 'для себе',
+    dlia: 'для '
+  },
+  etaText: {
+    zbir: 'збір',
+    zbory: 'збори',
+    zboriv: 'зборів',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    iakshcho_vsi_v: ', якщо всі в цілі робитимуть норму'
+  },
+  finishGoal: {
+    tsil_dosiahnuto: 'Ціль досягнуто!',
+    n_my_razom: '\n💰 Ми разом відклали ',
+    hrn: ' грн',
+    zbir: 'збір',
+    zbory: 'збори',
+    zboriv: 'зборів',
+    razom: ' разом',
+    n_ndiakuiemo_n: '\n\nДякуємо:\n',
+    n_ntse_zrobyly: '\n\nЦе зробили ми всі разом 💪',
+    tsil: '🎉 Ціль «',
+    dosiahnuto: ') досягнуто',
+    vidkladeno: ': відкладено ',
+    hrn_z_nahorod: ' грн з нагород учасників (на баланси не нараховувалось) — час купувати!'
+  },
+  cancelGoal: {
+    tsil: '🤝 Ціль «',
+    skasovano: '» скасовано (',
+    vidkladene_povernulos_kozhnomu: ' Відкладене повернулось кожному на баланс 💰'
+  },
+  onGoalButton: {
+    skasovano: 'Скасовано',
+    zabahato_ty_vzhe: 'Забагато: ти вже відкладаєш ',
+    v_inshykh_tsiliakh: '% в інших цілях (максимум ',
+    dlia_koho_napyshy: '✏️ Для кого? Напиши в чат так:\n',
+    n_mama: '/n Мама',
+    maksymum: 'Максимум ',
+    na_vsi_tsili: '% на всі цілі',
+    hrn: ' грн',
+    zboriv: ' зборів',
+    shche_ne_vse: 'Ще не все заповнено',
+    prydumav: 'придумав',
+    prydumala: 'придумала',
+    novu_tsil_n: ' нову ціль!\n\n',
+    vy_z_namy: ', ви з нами? 👇',
+    tsil_stvoreno: '🎉 Ціль створено!',
+    klyche: 'кличе',
+    tebe_v_tsil: ' тебе в ціль!\n\n',
+    n_niakshcho_pohodyshsia: '\n\nЯкщо погодишся, з кожного твого збору ',
+    vidkladatymetsia_na_tsiu: '% відкладатиметься на цю ціль.',
+    n_ntsil_bezkoshtovna: '\n\nЦіль безкоштовна — нічого не відніматиметься, просто збираємо разом.',
+    tsiiei_tsili_vzhe: 'Цієї цілі вже немає',
+    tebe_ne_klykaly: 'Тебе не кликали в цю ціль 🙂',
+    ty_vzhe_v: 'Ти вже в цілі ✅',
+    ty_vzhe: 'Ти вже ',
+    vidpoviv: 'відповів',
+    vidpovila: 'відповіла',
+    ne_mozhna_razom: 'Не можна: разом з іншими цілями вийде більше ',
+    vidkladan: '% відкладань',
+    ty_v_tsili: '🤝 Ти в цілі!',
+    z_tvoikh_zboriv: ' З твоїх зборів відкладатиметься ',
+    dobre_bez_tebe: 'Добре, без тебе цього разу',
+    tse_mozhe_lyshe: 'Це може лише той, хто придумав ціль',
+    vzhe_vidkladaie_bahato: ' вже відкладає багато в інших цілях',
+    teper: '% → тепер ',
+    pry_povnykh_normakh: ' при повних нормах',
+    tebe_v_tsii: 'Тебе в цій цілі немає',
+    ty_avtor_mozhna: 'Ти автор — можна лише скасувати ціль',
+    vyity_z: '🚪 Вийти з «',
+    nbilshe_nichoho_ne: '»?\nБільше нічого не відкладатиметься з твоїх зборів.',
+    n_nty_vzhe: '\n\nТи вже ',
+    vklav: 'вклав',
+    vklala: 'вклала',
+    hrn_shcho_z: ' грн. Що з ними зробити?',
+    vyishov: 'вийшов',
+    vyishla: 'вийшла',
+    z_tsili: ' з цілі «',
+    i: ' і ',
+    zabrav: 'забрав',
+    zabrala: 'забрала',
+    svoi: ' свої ',
+    hrn_povernulos_na: ' грн повернулось на баланс',
+    ty: 'Ти ',
+    z_tsili_2: ' з цілі',
+    tochno_skasuvaty: '❌ Точно скасувати «',
+    nvidkladeni: '\nВідкладені ',
+    hrn_povernutsia_kozhnomu: ' грн повернуться кожному на баланс.'
+  },
+  onGoalText: {
+    spershu_natysny_spilni: 'Спершу натисни «🤝 Спільні цілі» → «➕ Нова ціль» 🙂',
+    napyshy_chyslo_napryklad: 'Напиши число, наприклад /n 75'
+  },
+  offerIncomeText: {
+    vlasnykam: '📈 Власникам ≈ ',
+    na_misiats: ' на місяць',
+    okupytsia_za: ' · окупиться ≈ за ',
+    dniv: ' днів',
+    n_n_i: '\n\n<i>Деталі за день (еталон):</i>\nДілянка заробляє ≈ ',
+    hrn: ' грн',
+    mists_bandly_clover: ' місць: ⅔ бандли Clover, ⅓ компостери × ',
+    zbir: 'збір',
+    zbory: 'збори',
+    zboriv: 'зборів',
+    po: ' по ≈',
+    hriadky_cactus_turmeric: ' грядки Cactus/Turmeric × ',
+    tomu_khto_zbyraie: '% — тому, хто збирає: ≈ ',
+    vlasnykam_2: '% — власникам: ≈ ',
+    minus_podatok: ' (мінус податок ',
+    hrn_2: ' грн)'
+  },
+  offerText: {
+    ferma_kupuie_novu: 'Ферма купує нову ділянку!',
+    n_tsina: '\n💰 Ціна: ',
+    hrn: ' грн',
+    hrn_mis: ' грн/міс',
+    n_shche_treba: '\n⬜ Ще треба: ',
+    n_nkupymo_koly: '\n\nКупимо, коли разом зберемо 100% 🎯 Вкладай зі свого балансу, мінімум ',
+    hrn_2: ' грн.',
+    zibrano_100: 'Зібрано 100%!',
+    kupuie_dilianku_v: ' купує ділянку в грі. Скоро вона буде наша!'
+  },
+  pledge: {
+    tsei_zbir_uzhe: 'Цей збір уже закрито',
+    ty_shche_nichoho: 'Ти ще нічого не вклала в цю ділянку',
+    hrn_povernuto_na: ' грн повернуто на баланс',
+    zabrav: 'забрав',
+    zabrala: 'забрала',
+    svii_vnesok: ' свій внесок (',
+    hrn_z_dilianky: ' грн) з ділянки «',
+    n_sezonni_krystaly: '\n🏡 Сезонні кристали за внески теж повернулись: −',
+    dilianku_vzhe_povnistiu: 'Ділянку вже повністю зібрано 🎉',
+    minimum: 'Мінімум ',
+    hrn: ' грн',
+    na_balansi_lyshe: 'На балансі лише ',
+    na: '🎉 На «',
+    zibrano_100: '» зібрано 100% (',
+    hrn_kupuite_dilianku: ' грн)! Купуйте ділянку в грі й натисніть «✅ Куплено в грі».',
+    vklav: 'вклав',
+    vklala: 'вклала',
+    u_dilianku: ' у ділянку «',
+    teper_tse: '»! Тепер це ',
+    dilianky_nna_balansi: ' ділянки 🌱\nНа балансі лишилось ',
+    hrn_2: ' грн.',
+    n_sezonnyi_bonus: '\n🏡 Сезонний бонус: +'
+  },
+  closeOffer: {
+    zbir_na: '❌ Збір на «',
+    skasovano_usi_vnesky: '» скасовано. Усі внески повернуто на баланс.',
+    kuplena: '» куплена!',
+    n_nvlasnyky_n: '\n\nВласники:\n',
+    hrn: ' грн)',
+    n_nz_sohodnishnoho: '\n\nЗ сьогоднішнього вечора — перші дивіденди!'
+  },
+  famInvText: {
+    investytsii_rodyny: 'Інвестиції родини',
+    zemlia_v_investytsiiakh: 'Земля в інвестиціях',
+    hrn: ' грн',
+    prynosyt_misiats: 'Приносить / місяць',
+    n_npoky_nemaie: '\n\nПоки немає інвестиційної землі.',
+    persha_vzhe_zbyraietsia: ' Перша вже збирається 👇',
+    skoro_bude: ' Скоро буде! 🏗',
+    z_budynkom: ' з будинком',
+    hrn_mis: ' грн/міс',
+    zbir: ' · збір ',
+    zibrano_skoro_kupymo: '✅ Зібрано! Скоро купимо',
+    shche_treba: 'Ще треба ',
+    hrn_mis_n: ' грн/міс\n'
+  },
+  myInvText: {
+    portfel: 'Портфель · ',
+    vartist_chastok: 'Вартість часток',
+    hrn: ' грн',
+    dokhid_misiats: 'Дохід / місяць',
+    dokhidnist: 'Дохідність',
+    mis: '% / міс',
+    okupnist: 'Окупність',
+    den: 'день',
+    dni: 'дні',
+    dniv: 'днів',
+    vkladeno_v_zbory: 'Вкладено в збори',
+    do_vyplaty: '🏦 До виплати: ',
+    n_na_balansi: '\n💰 На балансі: ',
+    u_zborakh: ' · 🏗 у зборах: ',
+    n_do_vyplaty: '\n🏦 До виплати: ',
+    n_npoky_v: '\n\nПоки в тебе немає своєї землі. ',
+    zaraz_ide_zbir: 'Зараз іде збір на нову ділянку — дивись «🏡 Усі інвестиції ферми» 👇',
+    koly_ferma_vidkryie: 'Коли ферма відкриє збір на нову ділянку, вклади частину гривень — і вона щодня заробляє тобі гроші 🌱',
+    z_budynkom: ' з будинком',
+    hrn_mis: ' грн/міс (',
+    na_den: ' на день)',
+    n_sohodni: '\n   Сьогодні ',
+    uzhe_v: ' (уже в 🏦)',
+    hriadky: ' (грядки ',
+    z: ' з ',
+    bandly: ', бандли ',
+    ide_zbir: ' — йде збір',
+    zibrano: ' зібрано',
+    tvii_vnesok: 'Твій внесок ',
+    hrn_2: ' грн → +',
+    hrn_mis_2: ' грн/міс',
+    t100_hrn: '100 грн → +'
+  },
+  plotDetailText: {
+    nkuplena: '\nКуплена ',
+    vlasnyky: 'Власники',
+    chastka: 'Частка',
+    vartist: 'Вартість',
+    den: 'День',
+    mis: 'Міс',
+    iak_rakhuietsia: 'Як рахується',
+    etalonnyi_den_n: ' (еталонний день)\n',
+    za_den_hriadky: 'За день (грядки ',
+    khrobaky: ', хробаки ',
+    zbir: 'збір',
+    zbory: 'збори',
+    zboriv: 'зборів',
+    u_hryvniakh_n: '), у гривнях:\n',
+    hriadky_cact_turm: ' грядки Cact/Turm',
+    mists_bandl_komp: ' місць ⅔бандл ⅓комп',
+    dilianka_za_den: 'Ділянка за день',
+    tomu_khto_zbyraie: '% тому, хто збирає',
+    podatok_za_den: '− податок за день',
+    vlasnykam_za_den: 'Власникам за день',
+    n_npodatok: '\n\nПодаток: ',
+    sert_tyzh: ' серт./тиж × ',
+    tyzh_7: '/тиж ÷ 7 = ',
+    den_2: '/день',
+    fakt: 'Факт',
+    nsohodni: '\nСьогодні +',
+    t7_dniv: ' · 7 днів +',
+    nvsoho_zarobyla_vlasnykam: '\nВсього заробила власникам: '
+  },
+  sellShare: {
+    tse_ne_tvoia: 'Це не твоя частка',
+    tsiiei_chastky_vzhe: 'Цієї частки вже немає',
+    prodaty_mozhna_z: '⏳ Продати можна з ',
+    zemlia_liubyt_terpinnia: '. Земля любить терпіння 🌱',
+    prodaty_svoiu_chastku: '↩️ Продати свою частку ',
+    dilianky: ' ділянки «',
+    vykupyt_ii_za: ' викупить її за ',
+    ntodi_shchodennyi_dokhid: '.\nТоді щоденний дохід з неї припиниться.\nВже отримано: ',
+    hrn_vony_lyshaiutsia: ' грн — вони лишаються твоїми.',
+    hrn: ' грн',
+    prodav: 'продав',
+    prodala: 'продала',
+    svoiu_chastku_dilianky: ' свою частку ділянки «',
+    za: '» за ',
+    hroshi_vzhe_na: '. Гроші вже на балансі.'
+  },
+  landText: {
+    z_budynkom: ' з будинком',
+    neitralna: 'нейтральна',
+    nasha_zemlia: 'Наша земля',
+    zasnovnytska: 'Засновницька',
+    vlasnyk: ' (власник ',
+    nz_nei: '\nЗ неї: ',
+    tomu_khto_zibrav: '% тому, хто зібрав · ',
+    u_skarbnychku: '% у 🐷 скарбничку',
+    investorska: 'Інвесторська',
+    ndetali_i_chastky: '\nДеталі й частки — у 🏡 Ферма → 💼 Інвестиції.\nЗ неї: ',
+    vlasnykam: '% власникам',
+    npoky_nemaie_skoro: '\nПоки немає. Скоро буде! 🏗',
+    n_n_u: '\n\n🐷 У скарбничці: '
+  },
+  investSettingsText: {
+    ninvestorski_dilianky: '\nІнвесторські ділянки: ',
+    tomu_khto_zibrav: ' тому, хто зібрав · ',
+    vlasnykam_bez_skarbnychky: ' власникам (без скарбнички)',
+    npodatok_16_16: '\nПодаток 16×16 (',
+    sertyfikativ_tyzh_vidnimaietsia: ' сертифікатів/тиж) віднімається з доходу власників.',
+    nminimalnyi_vnesok: '\nМінімальний внесок ',
+    hrn_prodaty_chastku: ' грн, продати частку можна через ',
+    dniv_za_tsinoiu: ' днів за ціною покупки.',
+    zbir: 'Збір «',
+    hrn_n: ' грн\n',
+    zibrano: ' зібрано ',
+    hrn_vlasnykam: ' грн · власникам ≈ ',
+    hrn_mis: ' грн/міс',
+    n_100_mozhna: '\n✅ 100% — можна купувати!',
+    nkupuiemo_lyshe_koly: '\nКупуємо лише коли зберемо 100%.',
+    n_n_insha: '\n\n🏷 Інша ціна? /price 30000',
+    dlia_kilkokh_zboriv: ' — для кількох зборів з номером: /price 2 30000',
+    u_zoloti_iakshcho: ' (у золоті). Якщо грошей уже вистачає — збір завершиться, а зайве повернеться вам.\n\n',
+    vidkryty: '➕ Відкрити ',
+    shche_odyn_zbir: 'ще один збір',
+    zbir_na_novu: 'збір на нову ділянку',
+    napyshit_meni_tut: ' — напишіть мені тут:\n/newplot 16 36000 Сонячна\n(тип 8, 16, 24 або 28 · ціна в золоті, можна 36k · назва як у грі)',
+    z: ', з ',
+    hrn_mis_2: ' грн/міс: '
+  },
+  startAch: {
+    nove_dosiahnennia: 'Нове: досягнення!',
+    n_nkozhen_khto: '\n\nКожен, хто працював на фермі з самого початку, отримує особливий значок 🌅 ',
+    z_pershoho_dnia: '«З першого дня»',
+    nbilshe_ioho_ne: '\nБільше його не отримає ніхто й ніколи 🤫\n\n',
+    n_nreshta_znachkiv: '\n\nРешта значків рахується з сьогодні. Усі досягнення: 🏅 у /menu'
+  },
+  achText: {
+    dosiahnennia: 'Досягнення: ',
+    z: ' з ',
+    z_pershoho_dnia: 'З першого дня',
+    osoblyvyi_znachok_bilshe: ' — особливий значок, більше його не отримає ніхто'
+  },
+  faqText: {
+    pytannia: 'Питання',
+    nobery_temu: '\nОбери тему 👇'
+  },
+  petXpOld: {
+    riven: ' рівень'
+  },
+  petQuestText: {
+    kvest_dovira: 'Квест «Довіра»',
+    n_nbilia_fermy: '\n\nБіля ферми в кущах хтось шарудить… Видно тільки два блискучі оченятка 👀\n',
+    khtos_malenkyi_i: 'Хтось маленький і дуже наляканий. Він боїться людей і довіряє лише дару.\n\nПокажи, що вмієш доглядати за тваринками, а потім стань дару — щоб воно не втекло.',
+    dohliad_za_tvarynkoiu: 'Догляд за тваринкою',
+    pytannia: ' · питання ',
+    z: ' з ',
+    ocheniatka_trokhy_nablyzylys: '🌿 Оченятка трохи наблизились… Хтось уже не тремтить, але все ще ховається в тіні.\n\n',
+    ostannii_krok: '🐾 Останній крок: ',
+    peretvorys_u_hri: 'перетворись у грі на дару',
+    peretvory: '. Перетвори',
+    vsia: 'вся',
+    las: 'лась',
+    natysny_knopku_i: '? Натисни кнопку, і ',
+    pidtverdyt: ' підтвердить.',
+    chekaiemo_poky: '🌿 Чекаємо, поки ',
+    pidtverdyt_shcho_ty: ' підтвердить, що ти ',
+    stav: 'став',
+    stala: 'стала',
+    daru: ' дару… ⏳',
+    ty_teper_daru: '✨ Ти тепер дару. Із кущів обережно виходить… Ти нарешті можеш роздивитись! Це…',
+    malenke: '✨ …маленьке ',
+    vono_obniukhalo_tvoiu: ' Воно обнюхало твою лапку й довірливо лизнуло її.\n\nЦе хлопчик чи дівчинка?',
+    iak_nazvesh: ' Як назвеш ',
+    ioho: 'його',
+    ii: 'її',
+    nnapyshy_v_chat: '?\nНапиши в чат: ',
+    n_im_ia: '/n Ім\'я',
+    napryklad_n_businka: ' (наприклад /n Бусінка)'
+  },
+  petApprove: {
+    shche_ne_bachyt: ' ще не бачить тебе в дару. Перетворись у грі й натисни ще раз 🐾'
+  },
+  petCloth: {
+    obnovka: '👕 Обновка! ',
+    teper_maie: ') тепер має '
+  },
+  onPetButton: {
+    ne_zovsim: '🤔 Не зовсім',
+    pravylno: '✅ Правильно!',
+    pidtverdyt: ' підтвердить',
+    kazhe_shcho_stav: 'каже, що став',
+    kazhe_shcho_stala: 'каже, що стала',
+    daru_kvest_dovira: ' дару (квест «Довіра» для улюбленця). Так?',
+    tse_vzhe_stare: 'Це вже старе питання 🙂',
+    niam: '🍖 Ням!',
+    niam_2: '🍖 Ням! +',
+    sytosti_5: '% ситості, +5 ⭐'
+  },
+  onPetName: {
+    napyshy_im_ia: 'Напиши ім\'я так: /n Бусінка',
+    znaishov: 'знайшов',
+    znaishla: 'знайшла',
+    druha: ' друга: ',
+    hoduvaty_vchyty_v: 'Годувати, вчити в дару — і з 3 рівня ',
+    dopomahatyme_zbyraty: ' допомагатиме збирати 🐾'
+  },
+  petHungryText: {
+    tobi: ' тобі ',
+    doviryvsia: 'довірився',
+    dovirylas: 'довірилась',
+    vin: 'Він',
+    vona: 'Вона',
+    prytulyvsia: 'притулився',
+    prytulylas: 'притулилась',
+    do_tebe_i: ' до тебе й тихенько ',
+    niavknuv: 'нявкнув',
+    niavknula: 'нявкнула',
+    zaskavchav: 'заскавчав',
+    zaskavchala: 'заскавчала',
+    duzhe: ' дуже ',
+    holodnyi: 'голодний',
+    holodna: 'голодна',
+    sytist: ': ситість ',
+    mabut_davno_nichoho: '. Мабуть, давно нічого не ',
+    iv: 'їв',
+    ila: 'їла',
+    v_tykh_kushchakh: ' в тих кущах…\n',
+    nahodui: 'Нагодуй ',
+    ioho: 'його',
+    ii: 'її',
+    korm: ' — корм ',
+    sytosti_vid: '% ситості). Від ',
+    zmozhe_dopomahaty_tobi: ' зможе допомагати тобі 🐾'
+  },
+  petSettingsText: {
+    zaraz_personazha_ne: '🐾 Зараз персонажа не питаємо: будь-який збір у дару дає знахідку (до ',
+    personazhi: 'Персонажі',
+    bonus_kostiuma_daru: ' (бонус костюма дару на Farming; Помічник не дає більше за нього):\n',
+    vminnia_daru: ' · вміння дару ',
+    khto_de_zazvychai: 'Хто де зазвичай збирає',
+    persha_knopka_v: ' (перша кнопка в питанні «на кому?»):\n',
+    n_n_stelia: '\n\n🐾 Стеля Помічника: ',
+    korm: ' · корм ',
+    odiah: ' · одяг ',
+    za_rich: ' за річ',
+    n_korm: '\n🍖 Корм +',
+    nabir_u_sezon: ' · набір у 💎 сезон ',
+    za: ' за ',
+    n_holod: '\n🍖 Голод: −',
+    kozhni: ' кожні ',
+    hod: ' год (≈',
+    na_den_pomichnyk: '% на день) · Помічник працює від ',
+    sytosti_pislia_zboru: ' ситості · після збору в дару −',
+    nuliublentsi: '\nУлюбленці: ',
+    riv: ' рів. (',
+    kvest: 'квест',
+    shche_nemaie: 'ще немає'
+  },
+  petNewsText: {
+    khto_zh_khovaietsia: 'Хто ж ховається в кущах?',
+    n_nbilia_fermy: ' 👀\n\nБіля ферми з\'явився маленький звір. Він боїться людей… і довіряє лише дару.\n\n',
+    podruzhys_i_vin: 'Подружись — і він стане твоїм: росте, вбирається, а згодом допомагає заробляти 💰\n\nШукай: «👤 Я» → «🐾 Улюбленець»'
+  },
+  newsPrompt: {
+    anons_uliublentsiv: '📣 Анонс улюбленців',
+    z_kartynkoiu: ' з картинкою',
+    bez_kartynky_nadishlit: ' (без картинки: надішліть мені її як фото, щоб додати)',
+    nadislaty_v_simeinyi: '. Надіслати в сімейний чат?'
+  },
+  settingsText: {
+    nastupne: ', наступне ',
+    vruchnu: ' (вручну)',
+    iak_roste: ' (як росте)',
+    u: ' (у ',
+    nmahazyn_sam_sortuie: ')\nМагазин сам сортує товари від дешевого до дорогого: кожен день стріку відкриває наступний. У 💎 сезон діє знижка.\n',
+    bulo: ' (було ',
+    lyshe_marii: ' · лише Марії',
+    n_korm: '\n🍖 Корм: ',
+    nabir_u_sezon: ' · набір у 💎 сезон: ',
+    za: ' за ',
+    nzaraz: '\nЗараз: ',
+    vyberit_kulturu: '. Виберіть культуру:',
+    netalonnyi_den_fermy: '\nЕталонний день ферми: ',
+    hrn: ' грн',
+    etalon_hriadky_cactus: ' (еталон: грядки Cactus/Turmeric, ⅔ місць — бандли Clover, ⅓ — компостери, по 6 зборів на день). Не залежить від того, що посаджено сьогодні; росте разом із землею. Норма — частка від нього.\n',
+    na_den: ' на день ',
+    shche_nikoho_nemaie: '  ще нікого немає (/iam у групі)',
+    n_shchob_bot: '\n♀/♂ — щоб бот писав «зібрала» чи «зібрав». Квадратик — колір людини в прогрес-барах (натисни, щоб змінити).',
+    nasha_zasnovnytska_zemlia: ' — наша (засновницька) земля\n',
+    sht: ' шт',
+    n_plius_investorski: '\n🌱 Плюс інвесторські — додаються самі після «Куплено», сюди їх не додавайте:\n',
+    n_razom_zemli: '\n  Разом землі: ',
+    dilianok: ' ділянок',
+    nmists_pid_kompostery: '\nМісць під компостери/бандли на ділянках: ',
+    shcho_na_nykh: '. Що на них стоїть і що на нейтральній землі — ⚙️ → 📦 Що росте.',
+    nnahoroda_za_zbir: '\nНагорода за збір рахується з цього сама: грядки ',
+    pislia: ' (після ',
+    u_bank: '% у банк).',
+    n_hriadky_kozhni: '\n  🌱 Грядки: кожні ',
+    kozhni: ': кожні ',
+    n_razom_iakshcho: '\n🧺 Разом: якщо грядки й ',
+    hotovi_z_riznytseiu: ' готові з різницею до ',
+    khv: ' хв',
+    t0_vymkneno: '0 (вимкнено)',
+    chekaiu_na_piznishe: ', чекаю на пізніше і надсилаю одне нагадування',
+    n_iak_roste: '\n«Як росте» — за часом росту. ±15 хв — вручну, «🔄» — знову як росте.',
+    n_iakshcho_nahaduvannia: '\n  Якщо нагадування висить без реакції ',
+    klychu_kozhnu_khvylynu: ', кличу кожну хвилину',
+    vymkneno: 'вимкнено',
+    n_hifok_i: '\n  Гіфок і стікерів для кличів: ',
+    shchob_dodaty_nadishlit: '. Щоб додати — надішліть їх мені сюди.',
+    n_obmin_1: '\n💱 Обмін: 1 ',
+    za_zbir: ' · 🌾 за збір: ',
+    kultura_1_hod: ' (культура ≤1 год — +',
+    n_n_krystaly: '\n\n💎 Кристали зараз: ',
+    knopky_vnyzu_tochno: ' (кнопки внизу; точно: /gems Сашко 45)',
+    nzavdannia_mozhna_robyty: '\nЗавдання можна робити скільки завгодно разів (на кожному персонажі); кожне ви підтверджуєте тут у приватному чаті. Плюс понад норму: +1 ',
+    za_kozhni: ' за кожні ',
+    hrn_2: ' грн (',
+    vid_etalonnoho_dnia: '% від еталонного дня ферми), до ',
+    na_den_2: ' на день.',
+    na_nashykh_diliankakh: 'На наших ділянках',
+    mists_bandl_zaimaie: ' місць; бандл займає місце компостера):',
+    n_bandliv: '\n  📦 бандлів ',
+    komposteriv: ' · 🪱 компостерів: ',
+    na_neitralnii_zemli: 'На нейтральній землі',
+    u_serednomu_bo: ' (у середньому, бо крадуть)',
+    nrostut_bandly: '\nРостуть: бандли ',
+    kompostery: ', компостери ',
+    nzbir_odyn_na: '\nЗбір один на всіх: нагадую, коли готове те, що росте довше (',
+    n_1_bandl: '\n💰 1 бандл за збір ≈ ',
+    g_1_komposter: 'g, 1 компостер ≈ ',
+    niakyi_bandl_sadzhaiemo: '\nЯкий бандл саджаємо:',
+    n_kurs_1000g: '\n  Курс: 1000g = ',
+    hrn_america: ' грн (America) · ',
+    hrn_asia: ' грн (Asia)',
+    n_zaraz_ne: '\n  «Зараз не можу»: ',
+    n_nahaduiu_z: '\n  Нагадую з ',
+    t00_do: ':00 до ',
+    t00_den_i: ':00 · день і стрік — до 24:00',
+    n_hriadky: '\n🌱 Грядки: ',
+    komposteriv_2: ' · 🪱 компостерів ',
+    bandliv: ' · 📦 бандлів ',
+    n_za_zbir: '\n💰 За збір людям: грядки ',
+    z_dilianok_i: ' (з ділянок і цін), щоденні справи +',
+    za_personazha: ' за персонажа',
+    n_bank: '\n🏦 Банк: ',
+    z_kozhnoho_zboru: '% з кожного збору · 🏁 Перегони: ',
+    uvimkneni: 'увімкнені',
+    vymkneni: 'вимкнені',
+    n_normy: '\n🎯 Норми: ',
+    n_dilianky: '\n🏡 Ділянки: ',
+    neitralna: ', нейтральна — ',
+    komposteriv_3: ' компостерів',
+    n_hriadky_kozhni_2: '\n⏰ Грядки кожні ',
+    kozhni_2: ' кожні ',
+    n_klychi: '\n📣 Кличі: ',
+    cherez: 'через ',
+    khv_movchannia: ' хв мовчання',
+    n_nvyberit_shcho: '\n\nВиберіть, що змінити:'
+  },
+  gemExchange: {
+    stilky_krystaliv_nemaie: 'Стільки кристалів немає',
+    hrn: ' грн',
+    obminiav: 'обміняв',
+    obminiala: 'обміняла',
+    na: ' на '
+  },
+  splitBank: {
+    bank_fermy_rozdileno: 'Банк ферми розділено!',
+    nkozhnomu_na_balans: '\nКожному на баланс: '
+  },
+  appApi: {
+    zabrav: 'забрав',
+    zabrala: 'забрала',
+    dokhid_iz_zemli: ' дохід із землі: '
+  },
+  appLook: {
+    onovyv: 'оновив',
+    onovyla: 'оновила',
+    svii_styl: ' свій стиль: '
+  },
+  mailRoll: {
+    distaie_z_poshtovoi: ' дістає з поштової скриньки смаколик — видай, будь ласка (зі скарбнички):\n• '
+  },
+  xmasMood: {
+    spivaie_koliadky_bilia: ') співає колядки біля ялинки! ',
+    khv_shchob_pryity: ' хв, щоб прийти в гості й зарядити ялинку: ❄️ +',
+    vidkryi_dim_u: '. Відкрий 🧸 Дім → 🚪 У гості'
+  },
+  xmasOp: {
+    prykras: ' прикрас',
+    yla: 'ила',
+    yv: 'ив',
+    budku_do_rizdva: ' будку до Різдва повністю! 🎄'
+  },
+  wheelTakeW: {
+    vyhraie_na_kolesi: ' виграє на колесі фортуни: ',
+    vydai_bud_laska: ' — видай, будь ласка (з рахунку Додатку, ',
+    hrn: ' грн)'
+  },
+  candyText: {
+    tsukerky_kolesa_fortuny: 'Цукерки колеса фортуни',
+    nshans_navpaky_do: '\nШанс — навпаки до ціни: дешевші випадають частіше. Платить сейф фонду.\n\n',
+    hrn: ' грн',
+    dodaty: 'Додати:',
+    nadishly_siudy_foto: ' надішли сюди фото з підписом «Назва — ціна», напр. «Корівка — 4».\nТак само можна замінити картинку чи ціну.'
+  },
+  goodsOp: {
+    kupuie_z_tvoikh: ' купує з твоїх запасів: ',
+    z_vyplat_fondu: ' з виплат фонду',
+    tobi_na_balans: ' тобі на баланс',
+    vydai_bud_laska: '. Видай, будь ласка'
+  },
+  petWalk: {
+    riven: ' рівень'
+  },
+  huntAlong: {
+    riven: ' рівень'
+  },
+  appHouse: {
+    tobi_lyst_u: '📬 Тобі лист у поштовій скриньці 🦴 Відкрий 🧸 Дім'
+  },
+  appTree: {
+    postavyv: 'поставив',
+    postavyla: 'поставила',
+    svoiu_rizdvianu_ialynku: ' свою різдвяну ялинку! Прикрашай сніжинками — щоранку під нею подарунки 🎁',
+    ialynka: '🎄 Ялинка ',
+    vyrosla_do: ' виросла до ',
+    rivnia: ' рівня! ✨'
+  },
+  appTrust: {
+    vkazhy_sumu: 'Вкажи суму',
+    zaiavku_na: '📨 Заявку на ',
+    stvoreno: ' ₴ створено',
+    na_maibutnikh_ditei: ' · на майбутніх дітей',
+    mozhna_vytratyty_lyshe: 'Можна витратити лише ',
+    zaiavku_na_kartku: ' ₴ — заявку на картку створено',
+    vyplaty_itymut_odrazu: '💳 Виплати йтимуть одразу на картку',
+    vyplaty_lyshaiutsia_v: 'Виплати лишаються в «Можна витратити»',
+    lyshe_dlia_upravlinnia: 'Лише для управління фондом',
+    fond_zberezheno: '🏦 Фонд збережено',
+    zaiavky_nemaie: 'Заявки немає',
+    zaiavku_vidkhyleno: 'Заявку відхилено',
+    zarakhovano: '✅ Зараховано ',
+    paiu: ' паю',
+    nakopycheno_lyshe: 'Накопичено лише ',
+    prodazh: '🪙 Продаж ',
+    zaiavka: ' ₴ → заявка',
+    nichoho_ne_nakopycheno: 'Нічого не накопичено',
+    vkazhy_zoloto_i: 'Вкажи золото й гривні',
+    prodano: '🪙 Продано ',
+    zolota_za: ' золота за ',
+    za_1000_zaiavky: ' за 1000) → заявки на ',
+    nemaie_takoho_perekazu: 'Немає такого переказу',
+    perekazano: '💳 Переказано',
+    vyplacheno: '💸 Виплачено ',
+    nemaie_serednoho_dokhodu: 'Немає середнього доходу',
+    kalendar_onovleno: '📅 Календар оновлено · ',
+    podii: ' подій',
+    ne_vdalosia_prochytaty: 'Не вдалося прочитати календар',
+    nevidoma_diia: 'Невідома дія'
+  },
+  onTrade: {
+    spershu_natysny_pochaty: 'Спершу натисни ▶️ Почати день у /menu',
+    nemaie_takoi_liudyny: 'Немає такої людини',
+    zabahato_vidkrytykh_uhod: 'Забагато відкритих угод. Заверши якусь 🙂',
+    tsiiei_uhody_vzhe: 'Цієї угоди вже немає',
+    tse_ne_tvoia: 'Це не твоя угода 🙂',
+    uhodu_skasovano: 'Угоду скасовано',
+    chernetku_vydaleno: 'Чернетку видалено',
+    skasuvav: 'скасував',
+    skasuvala: 'скасувала',
+    uhodu: ' угоду',
+    zaraz_cherha: '⏳ Зараз черга ',
+    uhoda_porozhnia_dodai: 'Угода порожня: додай, що віддаєш або що хочеш',
+    nadislano: '📨 Надіслано ',
+    spershu_nadishly_uhodu: 'Спершу надішли угоду — ',
+    maie_pohodytys: ' має погодитись',
+    ne_vystachaie: 'Не вистачає: ',
+    uhodu_ukladeno: '🤝 Угоду укладено!',
+    za: ' за '
+  },
+  doPost: {
+    onovlennia_ne_vdalosia: '⚠️ Оновлення не вдалося: '
+  },
+  onButton: {
+    nalashtuvannia_miniaie_lyshe: 'Налаштування міняє лише власник',
+    zberezheno: 'Збережено',
+    nemaie_vidkrytoho_zboru: 'Немає відкритого збору',
+    shche_ne_100: 'Ще не 100%: зібрано ',
+    z: ' з ',
+    hrn: ' грн',
+    skasovano: 'Скасовано',
+    sezony_obyraie_vlasnyk: 'Сезони обирає власник',
+    pidtverdzhuie_lyshe_vlasnyk: 'Підтверджує лише власник',
+    pidtverdzheno: '🐾 Підтверджено',
+    ok: 'Ок',
+    vzhe_vyrisheno: 'Вже вирішено',
+    pidtverdzheno_2: '✅ Підтверджено',
+    shche_ni: '❌ Ще ні',
+    lyshe_vlasnyk: 'Лише власник',
+    nadislano: '📣 Надіслано',
+    anons_nadislano_v: '📣 Анонс надіслано в сімейний чат ✅',
+    n_kupleno: '\n✅ Куплено ',
+    morozyvo_chekaie: ': морозиво чекає',
+    zapysav: '✅ Записав',
+    tse_stara_dovidka: 'Це стара довідка — дивись найновішу',
+    tsei_chat_ne: 'Цей чат не прив\'язаний',
+    diakuiu: 'Дякую, ',
+    chekaiu_na_zibrano: '! Чекаю на «Зібрано!»',
+    zbyraie: ' збирає',
+    hroshi_teper_u: '🏦 Гроші тепер у Сімейному фонді в додатку: «На картку»',
+    zaraz_mizh_sezonamy: '😌 Зараз між сезонами — відпочиваємо. Новий сезон скоро!',
+    meniu_shcho_ty: '🌾 Меню: що ти вже ',
+    zibrav: 'зібрав',
+    zibrala: 'зібрала',
+    meniu_zakryto: '🌾 Меню: закрито',
+    pauza_do_zavtra: '😴 Пауза до завтра (',
+    pauza_do_zavtra_2: '😴 Пауза до завтра увімкнена.',
+    krystaly_teper_ne: '💎 Кристали тепер не міняються на гривні',
+    tse_ne_tvoi: 'Це не твої інвестиції',
+    poky_nichoho_zabyraty: 'Поки нічого забирати',
+    hrn_na_balans: ' грн на баланс',
+    zabrav: 'забрав',
+    zabrala: 'забрала',
+    dokhid_iz_zemli: ' дохід із землі: ',
+    hrn_2: ' грн, ',
+    zrobyv: 'зробив',
+    zrobyla: 'зробила',
+    use_o: ' усе о ',
+    nahadaiu: 'Нагадаю ',
+    nahadaiu_2: ': нагадаю ',
+    vzhe_zibrano_nastupne: 'Вже зібрано, наступне ',
+    tse_stare_nahaduvannia: 'Це старе нагадування, дивіться нове нижче',
+    za_zbir: ' за збір',
+    zarakhovano: '✅ Зараховано: +',
+    dali: ' · далі ',
+    cherez: ' — через ',
+    dobre_do_zavtra: 'Добре, до завтра!',
+    na_sohodni_vse: ': на сьогодні все'
+  },
+  pricesNag: {
+    tsiny_na_auktsioni: '💹 Ціни на аукціоні старші за 3 дні',
+    skan: ' (скан ',
+    zroby_scan_v: '. Зроби Scan в аддоні й скинь мені файл history_….json — виплати, норми й автоферма перерахуються.'
+  },
+  onMedia: {
+    hrn_na_kolesi: ' грн, на колесі фортуни ✅\nУсі цукерки: /candy',
+    tsia_vzhe_ie: 'Ця вже є.',
+    dodav_teper_dlia: '🎞 Додав! Тепер для кликів є ',
+    hifka: 'гіфка',
+    hifky: 'гіфки',
+    hifok: 'гіфок',
+    stikeriv: ' / стікерів.'
+  },
+  onMessage: {
+    vy_vlasnyk_bota: 'Ви власник бота. Додайте мене в сімейний чат і напишіть там /bind. Налаштування: /menu',
+    tsei_bot_uzhe: 'Цей бот уже має власника.',
+    bot_u_hrupi: '🩺 Бот у групі: ',
+    zrobit_administratorom: ' ⚠️ (зробіть адміністратором)',
+    vymkneno: 'вимкнено ✅',
+    uvimkneno_bot_bachyt: 'увімкнено (бот бачить звичайні повідомлення лише як адмін)',
+    nhrupa: '\nГрупа: ',
+    onovlennia_ne_vdalosia: '⚠️ Оновлення не вдалося: ',
+    beta_poky_lyshe: 'Бета поки лише для власника ферми',
+    spershu_pidkliuchy_zastosunok: 'Спершу підключи застосунок: /app',
+    beta_budynochok_i: 'Бета: будиночок і пазли',
+    nokrema_kopiia_fermy: '\nОкрема копія ферми з тестовим балансом. Усе, що робиш тут, не змінює справжню ферму й не пише в групу.',
+    napyshit_adresu_storinky: '📱 Напишіть адресу сторінки застосунку: /app https://ваш-нік.github.io/farm/',
+    zastosunok_pidkliucheno: 'Застосунок підключено!',
+    n_nostannii_krok: '\n\nОстанній крок — у @BotFather:\n/mybots → ваш бот → Bot Settings → Configure Mini App → Enable Mini App і вставте цю адресу:\n\n<code>',
+    pislia_tsoho_v: 'Після цього в меню групи з\'явиться кнопка «📱 Відкрити ферму», а тут, у приватному чаті, — кнопка «🌱 Ферма» біля поля вводу.',
+    ne_znaiu: 'Не знаю «',
+    krystaly: '💎 Кристали: ',
+    nzminyty_gems_sashko: '\nЗмінити: /gems Сашко 45',
+    hrupa_onovylas_do: '🔄 Група оновилась до супергрупи — бот перейшов разом з вами. Усе працює як раніше!',
+    pryv_iazaty_chat: 'Прив\'язати чат може лише власник бота.',
+    hotovo_kozhen_napyshit: 'Готово! Кожен напишіть /iam <ім\'я>, наприклад /iam Марія. Далі все через /menu.',
+    napyshit_iam_im: 'Напишіть /iam <ім\'я>, наприклад /iam Марія',
+    pryvit: 'Привіт, ',
+    teper_zbory_rakhuvatymutsia: '! Тепер збори рахуватимуться на вас. Норма: ',
+    hrn_na_den: ' грн на день.'
+  }
+};
+
 // ---------------------------------------------------------------- settings (changed with buttons, see settingsPanel)
 const DEFAULTS = {
   honorPrice: 0.042,   // gold for 1 honor point on the AH (27.11.2026)
@@ -424,7 +1638,7 @@ function loadState() {
     Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; let back = 0;
       Object.keys(h.own || {}).forEach(function (k) { if (/^pet:(walls|roof|floor|frames):/.test(k)) { back += 15; delete h.own[k]; } });
       ['walls', 'roof', 'floor', 'frames'].forEach(function (z) { const k = 'pet:' + z; if (h.open[k] && h.open[k] !== 'v1' && h.open[k] !== 'v7') h.open[k] = 'v1'; });
-      if (back && st.people[u]) { inv(st, u).gems = money(inv(st, u).gems + back); try { say(Number(u), '🎨 Ми оновили кольори будки — тепер усі в одному стилі. За куплені раніше кольори повертаємо ' + back + ' 💎. Обери нові в 🖌️ Ремонті!'); } catch (e) {} } });
+      if (back && st.people[u]) { inv(st, u).gems = money(inv(st, u).gems + back); try { say(Number(u), MSG.loadState.my_onovyly_kolory + back + MSG.loadState.obery_novi_v); } catch (e) {} } });
     st.cfg.pal1201 = true;
   }
   if (!st.cfg.pet1201) { // 1.12: new pet levels (walks/paws), new hunger and the clothes tree — every pet starts as a tiny puppy, with 10 cans of food
@@ -683,17 +1897,17 @@ function contestsOf(day) {
 }
 function cPrizeText(pz, val) {
   if (pz.t === 'gem') return '+' + pz.n + ' 💎';
-  if (pz.t === 'food') return '🍖 ' + pz.n + ' кормів';
-  if (pz.t === 'aura') return '✨ Аура на ' + pz.days + ' ' + plural(pz.days, ['день', 'дні', 'днів']);
-  if (pz.t === 'cash') return '💸 кешбек ' + pz.pct + '%' + (val !== undefined ? ' (+' + Math.min(pz.max, Math.round(val * pz.pct / 100)) + ' 💎)' : ' (до ' + pz.max + ' 💎)');
-  if (pz.t === 'crown') return '👑 Корона на ' + pz.days + ' днів';
-  if (pz.t === 'ice') return '🍦 морозиво';
-  if (pz.t === 'piece') return '🧩 шматочок пазла';
-  if (pz.t === 'disc') return '🏷 −' + pz.n + ' 💎 на ' + pz.k + ' покупки в крамниці';
-  if (pz.t === 'bone') return '🦴 кісточка з м’ясом';
-  if (pz.t === 'care') return '💛 +' + pz.n + ' турботи';
-  if (pz.t === 'snow') return '❄️ +' + pz.n + ' сніжинок';
-  if (pz.t === 'boost') return pz.k === 'choco' ? '☕ Гарячий шоколад на 24 год' : '🐾 «Разом на полювання!» на 24 год';
+  if (pz.t === 'food') return '🍖 ' + pz.n + MSG.cPrizeText.kormiv;
+  if (pz.t === 'aura') return MSG.cPrizeText.aura_na + pz.days + ' ' + plural(pz.days, [MSG.cPrizeText.den, MSG.cPrizeText.dni, MSG.cPrizeText.dniv]);
+  if (pz.t === 'cash') return MSG.cPrizeText.keshbek + pz.pct + '%' + (val !== undefined ? ' (+' + Math.min(pz.max, Math.round(val * pz.pct / 100)) + ' 💎)' : MSG.cPrizeText.do + pz.max + ' 💎)');
+  if (pz.t === 'crown') return MSG.cPrizeText.korona_na + pz.days + MSG.cPrizeText.dniv_2;
+  if (pz.t === 'ice') return MSG.cPrizeText.morozyvo;
+  if (pz.t === 'piece') return MSG.cPrizeText.shmatochok_pazla;
+  if (pz.t === 'disc') return '🏷 −' + pz.n + MSG.cPrizeText.na + pz.k + MSG.cPrizeText.pokupky_v_kramnytsi;
+  if (pz.t === 'bone') return MSG.cPrizeText.kistochka_z_miasom;
+  if (pz.t === 'care') return '💛 +' + pz.n + MSG.cPrizeText.turboty;
+  if (pz.t === 'snow') return '❄️ +' + pz.n + MSG.cPrizeText.snizhynok;
+  if (pz.t === 'boost') return pz.k === 'choco' ? MSG.cPrizeText.hariachyi_shokolad_na : MSG.cPrizeText.razom_na_poliuvannia;
   return '';
 }
 // 🏁 «who is first»: the moment someone finishes; earlier = better (the board shows the order)
@@ -860,7 +2074,7 @@ function buyExcl(st, id, k, q) {
   const x = inv(st, id); if (x.gems < E.price) { q.out.push('Не вистачає ' + money(E.price - x.gems) + ' 💎'); return; }
   x.gems = money(x.gems - E.price); dayAdd(st, id, 'style', E.price); giveExcl(st, id, k, 7);
   q.out.push(E.icon + ' ' + E.label + ' твоя на 7 днів!');
-  const pe = st.people[id]; if (false && pe) sayK(st, 'excl:' + k, E.icon + ' ' + esc(pe.name) + ' ' + verb(pe, 'забрав', 'забрала') + ' ексклюзив «' + E.label + '» на тиждень! Поки що ні в кого іншого такого не буде 😎');
+  const pe = st.people[id]; if (false && pe) sayK(st, 'excl:' + k, E.icon + ' ' + esc(pe.name) + ' ' + verb(pe, MSG.buyExcl.zabrav, MSG.buyExcl.zabrala) + MSG.buyExcl.ekskliuzyv + E.label + MSG.buyExcl.na_tyzhden_poky);
 }
 function appContest(st, id, now) {
   const day = dayKey(now, st.cfg), wk = weekKey(day), w = (st.cwins || {})[wk] || {};
@@ -1192,7 +2406,7 @@ function withBack(kb, kind) {
 // Only one menu in the chat: a new /menu deletes the previous one.
 function sendMenu(st) {
   if (st.menuMsg) tg('deleteMessage', { chat_id: st.group, message_id: st.menuMsg });
-  const r = say(st.group, '🌾 Меню ферми', menuKeyboard(st));
+  const r = say(st.group, MSG.sendMenu.meniu_fermy, menuKeyboard(st));
   st.menuMsg = r && r.result ? r.result.message_id : null;
 }
 // "Я вже зібрав(ла)…": which harvest to count
@@ -1205,16 +2419,16 @@ function earlyKeyboard(st) {
 }
 function inText(ms) { // "через 1 год 25 хв"
   const min = Math.max(0, Math.round((ms - Date.now()) / 60000));
-  return min < 1 ? 'зараз' : 'через ' + dur(min);
+  return min < 1 ? MSG.inText.zaraz : MSG.inText.cherez + dur(min);
 }
 function nextText(st, now) {
   const t = st.timers, open = st.open || {};
   const at = function (k) {
     if (t[k]) return whenText(t[k].due) + ' (' + inText(t[k].due) + ')';
-    return open[k] ? 'готові зараз, чекають на «Зібрано!»' : 'на паузі (▶️ Почати день)';
+    return open[k] ? MSG.nextText.hotovi_zaraz_chekaiut : MSG.nextText.na_pauzi_pochaty;
   };
-  return '⏰ Що далі:\n🌱 Грядки: ' + at('beds') + '\n' + KINDS.plots.title(st.cfg) + ': ' + at('plots') +
-    '\n🌙 Підсумки дня: ' + (t.evening ? whenText(t.evening.due) + ' (' + inText(t.evening.due) + ')' : '—') +
+  return MSG.nextText.shcho_dali_n + at('beds') + '\n' + KINDS.plots.title(st.cfg) + ': ' + at('plots') +
+    MSG.nextText.n_pidsumky_dnia + (t.evening ? whenText(t.evening.due) + ' (' + inText(t.evening.due) + ')' : '—') +
     (normLine(st, now) ? '\n' + normLine(st, now) : '');
 }
 
@@ -1251,7 +2465,7 @@ function nextHour(hour) { // next moment at hour:00
 function whenText(ms) { // "о 12:30", "завтра о 10:00"
   const fmt = function (d) { return Utilities.formatDate(d, tz(), 'yyyy-MM-dd'); };
   const days = Math.round((new Date(fmt(new Date(ms))) - new Date(fmt(new Date()))) / 864e5);
-  return (days <= 0 ? 'о ' : days === 1 ? 'завтра о ' : 'післязавтра о ') + hhmm(ms);
+  return (days <= 0 ? MSG.whenText.o : days === 1 ? MSG.whenText.zavtra_o : MSG.whenText.pisliazavtra_o) + hhmm(ms);
 }
 
 // ---------------------------------------------------------------- timers
@@ -1372,7 +2586,7 @@ function incomeValue(st, x) {
   const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch, x.load), charSrv(c, ch)); }, 0));
   return { uah: uah, gems: money(uah * c.gemPerUah) };
 }
-function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + ' грн' : '+' + x.gems + ' ' + GEM + (x.fund && x.uah ? ' · +' + money(x.uah) + ' ₴ у фонд' : ''); }
+function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + MSG.rewardText.hrn : '+' + x.gems + ' ' + GEM + (x.fund && x.uah ? ' · +' + money(x.uah) + MSG.rewardText.u_fond : ''); }
 function grantIncome(st, x) {
   const c = st.cfg, q = x.task === 'quest' ? questById(x.quest) : null, t = taskDef(x.task);
   if (x.task === 'quest' && !q) return null;
@@ -1417,8 +2631,8 @@ function allNormsDone(st, now) {
 // 14.12: the short reminder — «🪱 Хробаки готові - 11 💎», a line, then whose norm is still open (people with noNorm are not shown)
 function remGems(st, kind) { const u = rewardNow(st, kind); return Math.round((TRUST_ON(st) ? persUah(st, String(st.owner), u) : u) * (st.cfg.gemPerUah || 1)); }
 function remText(st, kind, now) {
-  const head = kind === 'both' ? '🌱🪱 Усе готово' : kind === 'beds' ? '🌱 Грядки готові' : '🪱 Хробаки готові';
-  const night = kindsOf(kind).some(function (k) { return k === 'beds' && nightFirst(st, k, now); }) ? '\n🌙 Нічний урожай — як Cactus/Turmeric' : '';
+  const head = kind === 'both' ? MSG.remText.use_hotovo : kind === 'beds' ? MSG.remText.hriadky_hotovi : MSG.remText.khrobaky_hotovi;
+  const night = kindsOf(kind).some(function (k) { return k === 'beds' && nightFirst(st, k, now); }) ? MSG.remText.n_nichnyi_urozhai : '';
   if (!st.noNormV) { st.noNormV = 1; if (st.people['144872974']) st.people['144872974'].noNorm = true; } // 14.12: Таня asked to be off the norm lines (👁 in ⚙️ Норми)
   const ids = Object.keys(st.people).filter(function (id) { return !st.people[id].noNorm; });
   const norms = ids.map(function (id) {
@@ -1544,9 +2758,9 @@ function gemLog(st, day, id) {
 }
 function statsText(st, now) {
   const day = dayKey(now, st.cfg), monday = weekKey(day);
-  return '📊 Зароблено на фермі сьогодні:\n' + earnedLines(st, st.stats['d:' + day]) +
-    '\n\n📅 Цей тиждень (з ' + shortDate(monday) + '):\n' + earnedLines(st, st.stats['w:' + monday]) +
-    (TRUST_ON(st) ? '' : '\n\n💰 Можна отримати:\n' + balanceLines(st));
+  return MSG.statsText.zarobleno_na_fermi + earnedLines(st, st.stats['d:' + day]) +
+    MSG.statsText.n_n_tsei + shortDate(monday) + '):\n' + earnedLines(st, st.stats['w:' + monday]) +
+    (TRUST_ON(st) ? '' : MSG.statsText.n_n_mozhna + balanceLines(st));
 }
 
 // ---------------------------------------------------------------- messages
@@ -1559,9 +2773,9 @@ function closeReminder(st, kind) {
 function postReminder(st, kind) {
   const c = st.cfg, K = KINDS[kind], now = Date.now(), k = ((st.count[dayKey(now, c)] || {})[kind] || 0) + 1;
   closeReminder(st, kind);
-  const r = sayKS(st, 'rem:' + kind, TRUST_ON(st) ? remText(st, kind, now) : K.title(c) + ' готові! (збір ' + k + ' сьогодні)' +
+  const r = sayKS(st, 'rem:' + kind, TRUST_ON(st) ? remText(st, kind, now) : K.title(c) + MSG.postReminder.hotovi_zbir + k + MSG.postReminder.sohodni +
     '\n👉 ' + K.todo(c, k) +
-    '\n💰 Нагорода за збір: ' + grn(K.reward(hcfg(st, kind, now))) + (nightFirst(st, kind, now) ? ' (нічний урожай — як Cactus/Turmeric)' : '') +
+    MSG.postReminder.n_nahoroda_za + grn(K.reward(hcfg(st, kind, now))) + (nightFirst(st, kind, now) ? MSG.postReminder.nichnyi_urozhai_iak : '') +
     (normLine(st, now) ? '\n' + normLine(st, now) : '') + raceLine(st, now) + (kind === 'plots' ? petRemLine(st) : ''), harvestButtons(kind, st));
   if (r && r.result && r.result.message_id) st.open[kind] = r.result.message_id;
   if (!st.timers.nag) armNag(st, c.nagAfter);
@@ -1571,10 +2785,10 @@ function postBoth(st) {
   const c = st.cfg, now = Date.now(), cnt = st.count[dayKey(now, c)] || {};
   closeReminder(st, 'beds'); closeReminder(st, 'plots');
   const kb = (cnt.beds || 0) + 1, kp = (cnt.plots || 0) + 1;
-  const r = sayKS(st, 'rem:both', TRUST_ON(st) ? remText(st, 'both', now) : '🧺 Усе готово разом! (🌱 збір ' + kb + ', ' + plotType(c).icon + ' збір ' + kp + ' сьогодні)' +
+  const r = sayKS(st, 'rem:both', TRUST_ON(st) ? remText(st, 'both', now) : MSG.postBoth.use_hotovo_razom + kb + ', ' + plotType(c).icon + MSG.postBoth.zbir + kp + MSG.postBoth.sohodni +
     '\n👉 🌱 ' + KINDS.beds.todo(c, kb) +
     '\n👉 ' + plotType(c).icon + ' ' + KINDS.plots.todo(c, kp) +
-    '\n💰 Нагорода: ' + KINDS.beds.reward(hcfg(st, 'beds', now)) + ' + ' + KINDS.plots.reward(c) + ' = ' + grn(rewardNow(st, 'both')) + (nightFirst(st, 'beds', now) ? ' (грядки: нічний урожай — як Cactus/Turmeric)' : '') +
+    MSG.postBoth.n_nahoroda + KINDS.beds.reward(hcfg(st, 'beds', now)) + ' + ' + KINDS.plots.reward(c) + ' = ' + grn(rewardNow(st, 'both')) + (nightFirst(st, 'beds', now) ? MSG.postBoth.hriadky_nichnyi_urozhai : '') +
     (normLine(st, now) ? '\n' + normLine(st, now) : '') + raceLine(st, now) + petRemLine(st), harvestButtons('both', st));
   if (r && r.result && r.result.message_id) { st.open = st.open || {}; st.open.beds = st.open.plots = r.result.message_id; }
   if (!st.timers.nag) armNag(st, c.nagAfter);
@@ -1597,7 +2811,7 @@ function stopNag(st) { cancelTimer(st, 'nag'); clearNags(st); }
 function postNag(st) {
   if (!openKinds(st).length || !inWindow(Date.now(), st.cfg)) { clearNags(st); return; }
   const now = Date.now(), behind = Object.keys(st.people).filter(function (id) { return doneToday(st, id, now) < st.people[id].norm; });
-  const who = behind.length ? st.people[behind[Math.floor(Math.random() * behind.length)]].name : 'фермере';
+  const who = behind.length ? st.people[behind[Math.floor(Math.random() * behind.length)]].name : MSG.postNag.fermere;
   st.nagRecent = st.nagRecent || [];
   let i, tries = 0;
   do { i = Math.floor(Math.random() * NAGS.length); } while (st.nagRecent.indexOf(i) >= 0 && ++tries < 20);
@@ -1606,7 +2820,7 @@ function postNag(st) {
   const risk = atRisk(st, now), late = hourOf(now) >= WARN_HOUR; // in the last 2 hours: tag them
   if (risk.length) text += '\n' + risk.map(function (id) {
     const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
-    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + ': стрік ' + n + ' · ще ' + Math.ceil(left);
+    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + MSG.postNag.strik + n + MSG.postNag.shche + Math.ceil(left);
   }).join('\n');
   if (st.nagEdit && (st.nagMsgs || []).length === 1 && st.nagMsgs[0] === st.nagEdit) { // 14.12: one nag message that changes, not a new one every time
     const e = tg('editMessageText', { chat_id: st.group, message_id: st.nagEdit, text: text, parse_mode: 'HTML', reply_markup: NAG_BUTTON });
@@ -1631,7 +2845,7 @@ function postNag(st) {
   startTimer(st, 'nag', st.cfg.nagEvery);
 }
 function postDaily(st) {
-  sayK(st, 'daily', TRUST_ON(st) ? '☀️ Щоденні справи · +' + st.cfg.taskGems.daily + ' ' + GEM + ' за персонажа' + petMorningLine(st) : '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') + '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' + petMorningLine(st), // 14.12: the list itself is in the app (📋 Завдання → ☀️)
+  sayK(st, 'daily', TRUST_ON(st) ? MSG.postDaily.shchodenni_spravy + st.cfg.taskGems.daily + ' ' + GEM + MSG.postDaily.za_personazha + petMorningLine(st) : MSG.postDaily.shchodenni_spravy_na + DAILY.join('\n') + '\n\n' + GEM + MSG.postDaily.zrobyv_la_vse + st.cfg.taskGems.daily + ' ' + GEM + MSG.postDaily.natyskai_za_kozhnoho + petMorningLine(st), // 14.12: the list itself is in the app (📋 Завдання → ☀️)
     { inline_keyboard: [[button('☀️ Зроблено на моєму персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
       [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день', 'menu:go')]] });
 }
@@ -1641,26 +2855,26 @@ function postEvening(st, streaks, divs) {
   const ids = Object.keys(st.people);
   const norms = ids.map(function (id) {
     const n = doneToday(st, id, now), norm = st.people[id].norm;
-    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : n >= norm ? ' 🔥' : ' ' + Math.floor(n) + '/' + norm + ' грн');
+    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : n >= norm ? ' 🔥' : ' ' + Math.floor(n) + '/' + norm + MSG.postEvening.hrn);
   }).join(', ');
   const anyMoney = !TRUST_ON(st) && Object.keys(st.balance).some(function (id) { return st.balance[id] > 0; });
-  const head = '🌙 Підсумки дня\n' +
-    '🌱 Грядки: ' + times(cnt.beds || 0) + ' · ' + plotType(st.cfg).icon + ' ' + plotType(st.cfg).label + ': ' + times(cnt.plots || 0) + '\n' +
-    earnedLines(st, st.stats['d:' + day]) + (ids.length ? '\n🎯 Норма: ' + norms : '') + raceLine(st, now) + seasonLine(st) + (TRUST_ON(st) ? '' : goalLine(st));
+  const head = MSG.postEvening.pidsumky_dnia_n +
+    MSG.postEvening.hriadky + times(cnt.beds || 0) + ' · ' + plotType(st.cfg).icon + ' ' + plotType(st.cfg).label + ': ' + times(cnt.plots || 0) + '\n' +
+    earnedLines(st, st.stats['d:' + day]) + (ids.length ? MSG.postEvening.n_norma + norms : '') + raceLine(st, now) + seasonLine(st) + (TRUST_ON(st) ? '' : goalLine(st));
   // the long parts fold away in the rich version (tap to open); the plain version shows everything
   const blocks = [];
-  if (divs && divs.length && !TRUST_ON(st)) blocks.push(['💼 Дохід власників', divs.join('\n')]);
-  if (streaks && streaks.length) blocks.push(['🔥 Стріки й кристали', streaks.join('\n') + '\n🛒 Витратити кристали: Магазин у /menu']);
-  blocks.push(['📅 Тиждень з ' + shortDate(monday) + ': ' + money(weekTotal) + ' грн', earnedLines(st, week)]);
-  const tail = (TRUST_ON(st) ? '🏦 Гроші за золото — у Сімейному фонді в додатку.' : '💰 Можна отримати:\n' + balanceLines(st)) + (anyMoney ? '\nХочете гроші? Натисніть кнопку, бот сам побачить, хто натиснув 👇' : '') +
-    '\n\nНа добраніч! Завтра о ' + st.cfg.dayStart + ':00 щоденні справи.';
+  if (divs && divs.length && !TRUST_ON(st)) blocks.push([MSG.postEvening.dokhid_vlasnykiv, divs.join('\n')]);
+  if (streaks && streaks.length) blocks.push([MSG.postEvening.striky_i_krystaly, streaks.join('\n') + MSG.postEvening.n_vytratyty_krystaly]);
+  blocks.push([MSG.postEvening.tyzhden_z + shortDate(monday) + ': ' + money(weekTotal) + MSG.postEvening.hrn, earnedLines(st, week)]);
+  const tail = (TRUST_ON(st) ? MSG.postEvening.hroshi_za_zoloto : MSG.postEvening.mozhna_otrymaty_n + balanceLines(st)) + (anyMoney ? MSG.postEvening.nkhochete_hroshi_natysnit : '') +
+    MSG.postEvening.n_nna_dobranich + st.cfg.dayStart + MSG.postEvening.t00_shchodenni_spravy;
   if (TRUST_ON(st)) { // 14.12: one line per person, the rest folded
     const ppl = ids.filter(function (id) { return !st.people[id].noNorm || earnedOf((st.stats['d:' + day] || {})[id]) > 0; }).map(function (id) {
       const e = earnedOf((st.stats['d:' + day] || {})[id]); return esc(st.people[id].name) + ' ' + (onVacation(st, id, now) ? '🏖' : Math.round(e) + (doneToday(st, id, now) >= st.people[id].norm ? ' ✅' : ''));
     });
     const h2 = '🌙 ' + ppl.join(' · ') + raceLine(st, now) + seasonLine(st), B = [];
-    if (streaks && streaks.length) B.push(['🔥 Стріки', streaks.join('\n')]);
-    B.push(['🏆 Тиждень: ' + Math.round(weekTotal) + ' ₴', Object.keys(week).filter(function (id) { return earnedOf(week[id]) > 0; }).sort(function (x, y) { return earnedOf(week[y]) - earnedOf(week[x]); }).map(function (id) { return esc(nameOf(st, id)) + ' ' + Math.round(earnedOf(week[id])); }).join(' · ') || '—']);
+    if (streaks && streaks.length) B.push([MSG.postEvening.striky, streaks.join('\n')]);
+    B.push([MSG.postEvening.tyzhden + Math.round(weekTotal) + ' ₴', Object.keys(week).filter(function (id) { return earnedOf(week[id]) > 0; }).sort(function (x, y) { return earnedOf(week[y]) - earnedOf(week[x]); }).map(function (id) { return esc(nameOf(st, id)) + ' ' + Math.round(earnedOf(week[id])); }).join(' · ') || '—']);
     const P2 = function (t) { return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '<p>' + l + '</p>'; }).join(''); };
     dropK(st, 'evening'); keepK(st, 'evening', sendView(st.group, { html: P2(h2) + B.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary>' + P2(x[1]) + '</details>'; }).join(''), text: h2 + B.map(function (x) { return '\n\n' + b(x[0]) + '\n' + x[1]; }).join('') }, null));
     return;
@@ -1678,7 +2892,7 @@ function payout(st, user, now) {
   st.payouts.push({ uid: user.id, uah: amount, at: now });
   st.payouts = st.payouts.slice(-50);
   if (String(user.id) === String(st.owner)) return '💸 ' + esc(p.name) + ' ' + verb(p, 'забрав', 'забрала') + ' собі ' + grn(amount) + '.';
-  if (st.owner) say(st.owner, '💸 Скинь гроші: ' + esc(p.name) + ' — ' + grn(amount) + ' (запит о ' + hhmm(now) + ')');
+  if (st.owner) say(st.owner, MSG.payout.skyn_hroshi + esc(p.name) + ' — ' + grn(amount) + MSG.payout.zapyt_o + hhmm(now) + ')');
   return '💸 ' + esc(p.name) + ' отримує ' + grn(amount) + '. ' +
     esc(st.people[st.owner] ? st.people[st.owner].name : 'Власник') + ' скине найближчим часом.';
 }
@@ -1708,19 +2922,19 @@ function toUah(gold, c) { return Math.max(0, money(gold * c.uahPer1000 / 1000));
 function payOf(fullUah, c) { return money(fullUah * (100 - (c.bankPct || 0)) / 100); }
 function farmText(st) {
   const c = st.cfg, f = farmCalc(c);
-  const uah = function (gold) { return b(payOf(toUah(gold, c), c).toLocaleString('uk-UA') + ' грн'); }; // without the bank share
-  const lines = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return '  ' + PLOTS[k].label + ': ' + c[k] + ' шт'; });
+  const uah = function (gold) { return b(payOf(toUah(gold, c), c).toLocaleString('uk-UA') + MSG.farmText.hrn); }; // without the bank share
+  const lines = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return '  ' + PLOTS[k].label + ': ' + c[k] + MSG.farmText.sht; });
   const plotName = plotType(c).label.toLowerCase();
-  if (f.nbundles) lines.push('  Нейтральна земля: ' + f.nbundles + ' ' + plural(f.nbundles, ['бандл', 'бандли', 'бандлів']));
-  if (f.neutral) lines.push('  Нейтральна земля: ~' + f.neutral + ' ' + plural(f.neutral, ['компостер', 'компостери', 'компостерів']) + ' (у середньому, бо крадуть)');
-  return '🏡 Наша ферма\n' + lines.join('\n') +
-    '\nРосте: ' + f.beds + ' ' + plural(f.beds, ['грядка', 'грядки', 'грядок']) + ' (' + bedCrop(c).label + '), ' +
-    (f.comps + f.neutral) + ' ' + plural(f.comps + f.neutral, ['компостер', 'компостери', 'компостерів']) +
-    (f.bundles ? ' і ' + f.bundles + ' ' + plural(f.bundles, ['бандл', 'бандли', 'бандлів']) + ' ' + bundleCrop(c).label : '') +
-    '\n\n🌾 Один збір: грядки ' + uah(f.oneBeds) + ', ' + plotName + ' ' + uah(f.onePlots) +
-    '\n📅 Якщо все зібрати за день (грядки ' + times(f.nBeds) + ', ' + plotName + ' ' + times(f.nPlots) + '): ' + uah(f.day) +
-    '\n🗓 На місяць (30 днів): ' + uah(f.day * 30) +
-    '\n\n💎 Вартість ферми: ' + b(toUah(f.value, c).toLocaleString('uk-UA') + ' грн');
+  if (f.nbundles) lines.push(MSG.farmText.neitralna_zemlia + f.nbundles + ' ' + plural(f.nbundles, [MSG.farmText.bandl, MSG.farmText.bandly, MSG.farmText.bandliv]));
+  if (f.neutral) lines.push(MSG.farmText.neitralna_zemlia_2 + f.neutral + ' ' + plural(f.neutral, [MSG.farmText.komposter, MSG.farmText.kompostery, MSG.farmText.komposteriv]) + MSG.farmText.u_serednomu_bo);
+  return MSG.farmText.nasha_ferma_n + lines.join('\n') +
+    MSG.farmText.nroste + f.beds + ' ' + plural(f.beds, [MSG.farmText.hriadka, MSG.farmText.hriadky, MSG.farmText.hriadok]) + ' (' + bedCrop(c).label + '), ' +
+    (f.comps + f.neutral) + ' ' + plural(f.comps + f.neutral, [MSG.farmText.komposter, MSG.farmText.kompostery, MSG.farmText.komposteriv]) +
+    (f.bundles ? MSG.farmText.i + f.bundles + ' ' + plural(f.bundles, [MSG.farmText.bandl, MSG.farmText.bandly, MSG.farmText.bandliv]) + ' ' + bundleCrop(c).label : '') +
+    MSG.farmText.n_n_odyn + uah(f.oneBeds) + ', ' + plotName + ' ' + uah(f.onePlots) +
+    MSG.farmText.n_iakshcho_vse + times(f.nBeds) + ', ' + plotName + ' ' + times(f.nPlots) + '): ' + uah(f.day) +
+    MSG.farmText.n_na_misiats + uah(f.day * 30) +
+    MSG.farmText.n_n_vartist + b(toUah(f.value, c).toLocaleString('uk-UA') + MSG.farmText.hrn);
 }
 
 // ---------------------------------------------------------------- statistics table (📈 Статистика)
@@ -1875,10 +3089,10 @@ function startRace(st, now) {
   const day = dayKey(now, st.cfg), len = rnd(st.cfg.raceMin, st.cfg.raceMax);
   st.race = { active: true, start: day, end: addDays(day, len - 1), scores: {} };
   const end = st.race.end;
-  sayK(st, 'race', '🏁 ' + b('ПЕРЕГОНИ!') + ' 🏁\n\n' + len + ' ' + plural(len, ['день', 'дні', 'днів']) + ', фініш: ' +
-    DAY_NAMES[new Date(end + 'T00:00:00Z').getUTCDay()] + ' ' + shortDate(end) + ' о 24:00.\n' +
-    'Хто більше разів збере врожай, отримає ' + b('🎁 таємний приз') + '.\nЩо всередині, дізнаєтесь лише в кінці 😏\n' +
-    '«Зібрано все!» на спільному нагадуванні = 2 збори.\n\nНа старт… увага… ЗБИРАЙ! 🚜');
+  sayK(st, 'race', '🏁 ' + b(MSG.startRace.perehony) + ' 🏁\n\n' + len + ' ' + plural(len, [MSG.startRace.den, MSG.startRace.dni, MSG.startRace.dniv]) + MSG.startRace.finish +
+    DAY_NAMES[new Date(end + 'T00:00:00Z').getUTCDay()] + ' ' + shortDate(end) + MSG.startRace.o_24_00 +
+    MSG.startRace.khto_bilshe_raziv + b(MSG.startRace.taiemnyi_pryz) + MSG.startRace.nshcho_vseredyni_diznaietes +
+    MSG.startRace.zibrano_vse_na);
 }
 function maybeStartRace(st) {
   return; // races are a 🎪 season now (the owner starts them)
@@ -1911,9 +3125,9 @@ function drawPrize(st, id) {
   const cash = Math.max(1, Math.round(Math.max(0, st.appBank || 0) * rnd(10, 30) / 100)); st.appBank = money((st.appBank || 0) - cash); led(st, 'app', 'prize', cash, 'race'); return { type: 'cash', uah: cash };
 }
 function prizeText(g) {
-  if (g.type === 'ice') return '🍦 ' + b(g.n + ' ' + plural(g.n, ['МОРОЗИВО', 'МОРОЗИВА', 'МОРОЗИВ']) + '!');
-  if (g.type === 'vac') return '🏖 ' + b('ОПЛАЧУВАНА ВІДПУСТКА!') + '\nОдин день без роботи з повною зарплатою (' + grn(g.uah) + ').';
-  return '💰 ' + b('ГРОШОВИЙ ПРИЗ: ' + money(g.uah) + ' грн!');
+  if (g.type === 'ice') return '🍦 ' + b(g.n + ' ' + plural(g.n, [MSG.prizeText.morozyvo, MSG.prizeText.morozyva, MSG.prizeText.morozyv]) + '!');
+  if (g.type === 'vac') return '🏖 ' + b(MSG.prizeText.oplachuvana_vidpustka) + MSG.prizeText.nodyn_den_bez + grn(g.uah) + ').';
+  return '💰 ' + b(MSG.prizeText.hroshovyi_pryz + money(g.uah) + MSG.prizeText.hrn);
 }
 function inv(st, id) {
   const x = st.inv[id] = st.inv[id] || {};
@@ -1939,7 +3153,7 @@ function maybeFinishRace(st) {
 // The winner opens a hidden prize (from the race message or the inventory); the message shows it to everyone.
 function openPrizes(st, user, q, old, edit) {
   const x = inv(st, user.id);
-  if (!x.gift.length) { toast(q, 'Тут немає призу для тебе 😉'); return; }
+  if (!x.gift.length) { toast(q, MSG.openPrizes.tut_nemaie_pryzu); return; }
   const p = person(st, user), lines = x.gift.map(prizeText);
   x.gift.forEach(function (g) { if (g.type === 'ice') x.ice += g.n; else if (g.type === 'vac') x.vac.push(g.uah); else { x.cash = money(x.cash + g.uah); led(st, 'prize', 'cash:' + user.id, g.uah, 'race'); } });
   x.gift = [];
@@ -1948,21 +3162,21 @@ function openPrizes(st, user, q, old, edit) {
   const fromRace = /^🏆/.test(q.message.text || '');
   const reveal = '\n\n🎁 ' + esc(p.name) + ' відкриває приз…\n' + lines.join('\n') + '\nВже в 🎒 Інвентарі.';
   if (fromRace) edit(old + reveal, waiting ? { inline_keyboard: [[button('🎁 Відкрити приз', 'prize:open')]] } : null);
-  else { sayK(st, 'prize', '🎁 ' + esc(p.name) + ' ' + verb(p, 'відкрив', 'відкрила') + ' приз…\n' + lines.join('\n')); edit(invText(st, user.id), invKeyboard(st, user.id)); }
+  else { sayK(st, 'prize', '🎁 ' + esc(p.name) + ' ' + verb(p, MSG.openPrizes.vidkryv, MSG.openPrizes.vidkryla) + MSG.openPrizes.pryz_n + lines.join('\n')); edit(invText(st, user.id), invKeyboard(st, user.id)); }
 }
 function invText(st, id) {
   const x = inv(st, id), p = st.people[id], name = p ? p.name : nameOf(st, id);
   const items = [];
-  if (x.gift.length) items.push('🎁 Невідкритий приз × ' + x.gift.length);
-  if (x.ice) items.push('🍦 Морозиво × ' + x.ice);
-  if (x.vac.length) items.push('🏖 Оплачувана відпустка × ' + x.vac.length + ' (день = ' + grn(x.vac[0]) + ')');
-  if (x.cash) items.push('💰 Грошовий приз: ' + grn(x.cash));
-  if (x.freeze) items.push('❄️ Заморозка стріку × ' + x.freeze + ' (спрацює сама)');
-  if (x.food) items.push('🍖 Корм для улюбленця × ' + x.food);
+  if (x.gift.length) items.push(MSG.invText.nevidkrytyi_pryz + x.gift.length);
+  if (x.ice) items.push(MSG.invText.morozyvo + x.ice);
+  if (x.vac.length) items.push(MSG.invText.oplachuvana_vidpustka + x.vac.length + MSG.invText.den + grn(x.vac[0]) + ')');
+  if (x.cash) items.push(MSG.invText.hroshovyi_pryz + grn(x.cash));
+  if (x.freeze) items.push(MSG.invText.zamorozka_striku + x.freeze + MSG.invText.spratsiuie_sama);
+  if (x.food) items.push(MSG.invText.korm_dlia_uliublentsia + x.food);
   Object.keys(x.coupons).forEach(function (k) { const it = shopItem(k); if (it) items.push(it.icon + ' ' + it.label + ' × ' + x.coupons[k]); });
   const n = streakOf(st, id, Date.now());
-  return '🎒 ' + b('Інвентар: ' + name) + '\n' + GEM + ' Кристали: ' + b(x.gems) + ' · 🔥 Стрік: ' + b(n + ' ' + plural(n, ['день', 'дні', 'днів'])) +
-    '\n\n' + (items.join('\n') || 'Поки порожньо. Вигравай перегони 🏁 і купуй у 🛒 Магазині');
+  return '🎒 ' + b(MSG.invText.inventar + name) + '\n' + GEM + MSG.invText.krystaly + b(x.gems) + MSG.invText.strik + b(n + ' ' + plural(n, [MSG.invText.den_2, MSG.invText.dni, MSG.invText.dniv])) +
+    '\n\n' + (items.join('\n') || MSG.invText.poky_porozhno_vyhravai);
 }
 function invKeyboard() { return withBack(_invKeyboard.apply(null, arguments), 'my'); }
 function _invKeyboard(st, id) {
@@ -1977,44 +3191,44 @@ function _invKeyboard(st, id) {
   return rows.length ? { inline_keyboard: rows } : null;
 }
 function useItem(st, user, what, owner, q, edit) {
-  if (String(owner) !== String(user.id)) { toast(q, 'Це не твій інвентар. Відкрий свій: 🎒 у /menu'); return; }
+  if (String(owner) !== String(user.id)) { toast(q, MSG.useItem.tse_ne_tvii); return; }
   const x = inv(st, user.id), p = person(st, user), now = Date.now();
   if (what.indexOf('cpn_') === 0) { useCoupon(st, user, what.slice(4), q); edit(invText(st, user.id), invKeyboard(st, user.id)); return; }
   if (what === 'ice' && x.ice > 0) {
     x.ice -= 1; toast(q, '🍦');
-    if (String(user.id) === String(st.owner)) sayK(st, 'ice', '🍦 ' + esc(p.name) + ': морозиво');
+    if (String(user.id) === String(st.owner)) sayK(st, 'ice', '🍦 ' + esc(p.name) + MSG.useItem.morozyvo);
     else {
-      sayK(st, 'ice', '🍦 ' + esc(p.name) + ' хоче морозиво → ' + mention(st, st.owner));
-      if (st.owner) say(st.owner, '🍦 Купи морозиво, це приз для: ' + esc(p.name) + ' (1 шт).', { inline_keyboard: [[button('✅ Купив', 'icebought:' + user.id)]] });
+      sayK(st, 'ice', '🍦 ' + esc(p.name) + MSG.useItem.khoche_morozyvo + mention(st, st.owner));
+      if (st.owner) say(st.owner, MSG.useItem.kupy_morozyvo_tse + esc(p.name) + MSG.useItem.t1_sht, { inline_keyboard: [[button('✅ Купив', 'icebought:' + user.id)]] });
     }
   } else if (what === 'vac' && x.vac.length) {
-    if (onVacation(st, user.id, now)) { toast(q, 'Ти вже сьогодні у відпустці 😎'); return; }
+    if (onVacation(st, user.id, now)) { toast(q, MSG.useItem.ty_vzhe_sohodni); return; }
     const uah = x.vac.shift(), day = dayKey(now, st.cfg);
     st.vacation[day] = st.vacation[day] || {}; st.vacation[day][user.id] = true;
     Object.keys(st.vacation).sort().slice(0, -7).forEach(function (k) { delete st.vacation[k]; });
-    if (TRUST_ON(st)) { credit(st, user, 'vacation', uah, now, false); toast(q, '🏖 Норма ✅'); sayK(st, 'vac', '🏖 ' + esc(p.name) + ' у відпустці · норма ✅'); } // 🏦 14.12: no UAH balance — the vacation closes the norm only
+    if (TRUST_ON(st)) { credit(st, user, 'vacation', uah, now, false); toast(q, MSG.useItem.norma); sayK(st, 'vac', '🏖 ' + esc(p.name) + MSG.useItem.u_vidpusttsi_norma); } // 🏦 14.12: no UAH balance — the vacation closes the norm only
     else { credit(st, user, 'vacation', uah, now);
-    toast(q, '🏖 +' + uah + ' грн');
-    sayK(st, 'vac', '🏖 ' + esc(p.name) + ' сьогодні у відпустці!\nНорма зарахована, +' + grn(uah) + '. Кличі ' + verb(p, 'його', 'її') + ' сьогодні не чіпають 😎'); }
+    toast(q, '🏖 +' + uah + MSG.useItem.hrn);
+    sayK(st, 'vac', '🏖 ' + esc(p.name) + MSG.useItem.sohodni_u_vidpusttsi + grn(uah) + MSG.useItem.klychi + verb(p, MSG.useItem.ioho, MSG.useItem.ii) + MSG.useItem.sohodni_ne_chipaiut); }
   } else if (what === 'cash' && x.cash > 0) {
     const uah = x.cash; x.cash = 0;
-    if (TRUST_ON(st)) { const T = trustOf(st), id = String(user.id); T.avail[id] = money((T.avail[id] || 0) + uah); trLog(T, id, 'prize', uah); led(st, 'cash:' + id, 'dad', uah, 'trust'); toast(q, '+' + uah + ' грн'); sayK(st, 'cash', '💰 ' + esc(p.name) + ': +' + grn(uah) + ' у фонд «Можна витратити»'); } // 🏦 14.12: a cash prize goes where the payouts are
+    if (TRUST_ON(st)) { const T = trustOf(st), id = String(user.id); T.avail[id] = money((T.avail[id] || 0) + uah); trLog(T, id, 'prize', uah); led(st, 'cash:' + id, 'dad', uah, 'trust'); toast(q, '+' + uah + MSG.useItem.hrn); sayK(st, 'cash', '💰 ' + esc(p.name) + ': +' + grn(uah) + MSG.useItem.u_fond_mozhna); } // 🏦 14.12: a cash prize goes where the payouts are
     else { st.balance[user.id] = money((st.balance[user.id] || 0) + uah); led(st, 'cash:' + user.id, 'bal:' + user.id, uah, 'race');
-    toast(q, '+' + uah + ' грн');
-    sayK(st, 'cash', '💰 +' + grn(uah) + ' до балансу ' + esc(p.name) + '. Отримати: 💸 у /menu.'); }
-  } else { toast(q, 'Цього вже немає'); }
+    toast(q, '+' + uah + MSG.useItem.hrn);
+    sayK(st, 'cash', '💰 +' + grn(uah) + MSG.useItem.do_balansu + esc(p.name) + MSG.useItem.otrymaty_u_menu); }
+  } else { toast(q, MSG.useItem.tsoho_vzhe_nemaie); }
   edit(invText(st, user.id), invKeyboard(st, user.id));
 }
 function range(lo, hi) { return (lo === hi ? lo : lo + '–' + hi) + ' ' + plural(hi, ['день', 'дні', 'днів']); }
 function raceSettingsText(st) {
   const c = st.cfg, R = st.race;
-  return PAGES.race + '\n🏦 У банку: ' + grn(st.bank) + '\nУ банк іде ' + b(c.bankPct + '%') + ' з кожного збору (людям видно лише свою частину)' +
-    '\n🎁 «Розділити банк» — усе, що в банку, ділиться порівну між усіма (' + Object.keys(st.people).length + ' осіб) і йде на баланс.' +
-    '\n🍦 Морозиво коштує банку: ' + grn(c.icePrice) + '\n🏖 Відпустка: денна норма людини в гривнях' +
-    '\n💰 Грошовий приз: 10–30% банку' +
-    '\n🏁 Перегони: ' + b(c.races ? 'увімкнені' : 'вимкнені') +
-    '\n  тривають ' + b(range(c.raceMin, c.raceMax)) + ', відпочинок між ними ' + b(range(c.restMin, c.restMax)) + ' (випадково в цих межах)' +
-    (R && R.active ? ', зараз ідуть до ' + shortDate(R.end) : st.raceNext && c.races ? ', наступні можуть початися з ' + shortDate(st.raceNext) : '');
+  return PAGES.race + MSG.raceSettingsText.n_u_banku + grn(st.bank) + MSG.raceSettingsText.nu_bank_ide + b(c.bankPct + '%') + MSG.raceSettingsText.z_kozhnoho_zboru +
+    MSG.raceSettingsText.n_rozdilyty_bank + Object.keys(st.people).length + MSG.raceSettingsText.osib_i_ide +
+    MSG.raceSettingsText.n_morozyvo_koshtuie + grn(c.icePrice) + MSG.raceSettingsText.n_vidpustka_denna +
+    MSG.raceSettingsText.n_hroshovyi_pryz +
+    MSG.raceSettingsText.n_perehony + b(c.races ? MSG.raceSettingsText.uvimkneni : MSG.raceSettingsText.vymkneni) +
+    MSG.raceSettingsText.n_tryvaiut + b(range(c.raceMin, c.raceMax)) + MSG.raceSettingsText.vidpochynok_mizh_nymy + b(range(c.restMin, c.restMax)) + MSG.raceSettingsText.vypadkovo_v_tsykh +
+    (R && R.active ? MSG.raceSettingsText.zaraz_idut_do + shortDate(R.end) : st.raceNext && c.races ? MSG.raceSettingsText.nastupni_mozhut_pochatysia + shortDate(st.raceNext) : '');
 }
 
 // ---------------------------------------------------------------- streaks (🔥), crystals (💎) and the shop (🛒)
@@ -2090,7 +3304,7 @@ function taskDef(id) { // a crystal task, a WoW dungeon ('wd_<id>') or the owner
   return TASKS.filter(function (y) { return y.id === id; })[0] || null;
 }
 function gameOf(t) { return t.game || 'ar'; }
-function earnPickText(st, id) { return GEM + ' ' + b('Заробити кристали') + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM + '\n\nДе граємо?'; }
+function earnPickText(st, id) { return GEM + ' ' + b(MSG.earnPickText.zarobyty_krystaly) + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM + MSG.earnPickText.n_nde_hraiemo; }
 function earnPickKeyboard(st, id) { return withBack({ inline_keyboard: [Object.keys(GAMES).map(function (g) { return button(GAMES[g], 'earng:' + g); })] }, 'play'); }
 function earnText(st, id, game) {
   game = game || (st.earnGame || {})[id] || 'ar';
@@ -2098,25 +3312,25 @@ function earnText(st, id, game) {
   const day = dayKey(Date.now(), st.cfg), g = (st.gemLog[day] || {})[id] || { tasks: {}, bonus: 0, n: {} }, p = st.people[id];
   const n = g.n || {}, wait = (st.pend || []).filter(function (x) { return String(x.uid) === String(id); }).length;
   const tasks = TASKS.filter(function (t) { return gameOf(t) === 'ar'; }).sort(function (a, b) { return st.cfg.taskGems[b.id] - st.cfg.taskGems[a.id]; }); // the biggest reward first
-  return GEM + ' ' + b('Заробити кристали · ArcheRage') + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM +
-    (wait ? '\n⏳ Чекає підтвердження: ' + b(wait) : '') + '\n━━━━━━━━━━━━━━━━━━━━' +
+  return GEM + ' ' + b(MSG.earnText.zarobyty_krystaly_archerage) + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM +
+    (wait ? MSG.earnText.n_chekaie_pidtverdzhennia + b(wait) : '') + '\n━━━━━━━━━━━━━━━━━━━━' +
     tasks.map(function (t) {
-      return '\n\n' + t.icon + ' ' + b(t.label) + '  ' + b('+' + st.cfg.taskGems[t.id] + ' ' + GEM) + ' ' + t.per + (n[t.id] ? ' · сьогодні ×' + n[t.id] : '') +
+      return '\n\n' + t.icon + ' ' + b(t.label) + '  ' + b('+' + st.cfg.taskGems[t.id] + ' ' + GEM) + ' ' + t.per + (n[t.id] ? MSG.earnText.sohodni + n[t.id] : '') +
         (t.note ? '\n      ' + t.note : '') + (t.list ? '\n' + DAILY.map(function (x) { return '      ' + x; }).join('\n') : '');
     }).join('') +
     '\n━━━━━━━━━━━━━━━━━━━━' +
-    '\n🔥 ' + b('Норма щодня') + ' — за стрік 5–10 ' + GEM +
-    '\n🚜 ' + b('Понад норму') + (p ? ' (' + p.norm + ' грн)' : '') + ' — +1 ' + GEM + ' за кожні ' + overStep(st.cfg) + ' грн, до ' + st.cfg.overMax + ' на день' + (g.bonus ? ' · сьогодні вже +' + g.bonus + ' ' + GEM : '') +
-    '\n\nЗробив(ла) — натисни кнопку нижче. На кількох персонажах — натискай за кожного. ' + esc(ownerName(st)) + ' підтверджує, і кристали твої 👍';
+    '\n🔥 ' + b(MSG.earnText.norma_shchodnia) + MSG.earnText.za_strik_5 + GEM +
+    '\n🚜 ' + b(MSG.earnText.ponad_normu) + (p ? ' (' + p.norm + MSG.earnText.hrn : '') + ' — +1 ' + GEM + MSG.earnText.za_kozhni + overStep(st.cfg) + MSG.earnText.hrn_do + st.cfg.overMax + MSG.earnText.na_den + (g.bonus ? MSG.earnText.sohodni_vzhe + g.bonus + ' ' + GEM : '') +
+    MSG.earnText.n_nzrobyv_la + esc(ownerName(st)) + MSG.earnText.pidtverdzhuie_i_krystaly;
 }
 function earnWowText(st, id) {
   const day = dayKey(Date.now(), st.cfg), g = (st.gemLog[day] || {})[id] || { n: {} }, n = g.n || {}, wait = (st.pend || []).filter(function (x) { return String(x.uid) === String(id); }).length;
-  return GEM + ' ' + b('Заробити кристали · WoW') + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM +
-    (wait ? '\n⏳ Чекає підтвердження: ' + b(wait) : '') + '\n━━━━━━━━━━━━━━━━━━━━' +
-    '\n🏰 ' + b('Данжі WoW Forever') + '\n🆕 Перше проходження: ' + b('+' + st.cfg.wowFirst + ' ' + GEM) + ' · 🔁 повторне: ' + b('+' + st.cfg.wowRepeat + ' ' + GEM) +
-    '\nПройдено різних: ' + b(wowList(st).filter(function (d) { return wowDone(st, id, d[0]); }).length + ' з ' + wowList(st).length) + ' · Альянс, до ' + st.cfg.wowMaxLvl + ' рівня' + '\n\n' +
-    wowList(st).map(function (d) { const k = wowDone(st, id, d[0]); return (k ? '✅' : '▫️') + ' ' + esc(d[1]) + ' · ' + d[2] + (k > 1 ? ' ×' + k : '') + (n['wd_' + d[0]] ? ' · сьогодні ×' + n['wd_' + d[0]] : ''); }).join('\n') +
-    '\n━━━━━━━━━━━━━━━━━━━━\n★ — нові в Forever. Пройшов(ла) — натисни данж нижче. ' + esc(ownerName(st)) + ' підтверджує, і кристали твої 👍';
+  return GEM + ' ' + b(MSG.earnWowText.zarobyty_krystaly_wow) + ' · ' + esc(nameOf(st, id)) + ': ' + b(inv(st, id).gems) + ' ' + GEM +
+    (wait ? MSG.earnWowText.n_chekaie_pidtverdzhennia + b(wait) : '') + '\n━━━━━━━━━━━━━━━━━━━━' +
+    '\n🏰 ' + b(MSG.earnWowText.danzhi_wow_forever) + MSG.earnWowText.n_pershe_prokhodzhennia + b('+' + st.cfg.wowFirst + ' ' + GEM) + MSG.earnWowText.povtorne + b('+' + st.cfg.wowRepeat + ' ' + GEM) +
+    MSG.earnWowText.nproideno_riznykh + b(wowList(st).filter(function (d) { return wowDone(st, id, d[0]); }).length + MSG.earnWowText.z + wowList(st).length) + MSG.earnWowText.alians_do + st.cfg.wowMaxLvl + MSG.earnWowText.rivnia + '\n\n' +
+    wowList(st).map(function (d) { const k = wowDone(st, id, d[0]); return (k ? '✅' : '▫️') + ' ' + esc(d[1]) + ' · ' + d[2] + (k > 1 ? ' ×' + k : '') + (n['wd_' + d[0]] ? MSG.earnWowText.sohodni + n['wd_' + d[0]] : ''); }).join('\n') +
+    MSG.earnWowText.n_n_novi + esc(ownerName(st)) + MSG.earnWowText.pidtverdzhuie_i_krystaly;
 }
 function earnKeyboard() { return withBack(_earnKeyboard.apply(null, arguments), 'play'); }
 function _earnKeyboard(st, id, game) {
@@ -2149,9 +3363,9 @@ function grantTask(st, x) {
 }
 function doTask(st, user, taskId, owner, q, edit, a) {
   if (owner === 'me') { owner = String(user.id); edit = function () {}; } // from the morning message in the group
-  if (String(owner) !== String(user.id)) { toast(q, 'Це завдання іншої людини. Відкрий свої: 💎 у /menu'); return; }
+  if (String(owner) !== String(user.id)) { toast(q, MSG.doTask.tse_zavdannia_inshoi); return; }
   const t = taskDef(taskId), p = person(st, user);
-  if (!t) { toast(q, 'Такого завдання немає'); return; }
+  if (!t) { toast(q, MSG.doTask.takoho_zavdannia_nemaie); return; }
   if (isCustom(taskId)) { doCustomTask(st, user, t, a || {}, q); return; }
   if (INCOME_TASKS[taskId]) { doIncomeTask(st, user, t, a || {}, q); return; }
   let dchars = null;
@@ -2160,7 +3374,7 @@ function doTask(st, user, taskId, owner, q, edit, a) {
     const free = function (n) { return ar.indexOf(n) >= 0 && !done[n]; };
     dchars = (Array.isArray((a || {}).chars) ? a.chars : []).map(String).filter(function (n, i, arr) { return arr.indexOf(n) === i && free(n); });
     if (!(a || {}).chars) { const mine = (st.cfg.chars || []).filter(function (c) { return String(c.uid) === String(user.id) && free(c.name); })[0]; if (mine) dchars = [mine.name]; else if (free(myChar(st, String(user.id)))) dchars = [myChar(st, String(user.id))]; }
-    if (!dchars.length) { toast(q, '✓ Щоденні справи на цих персонажах сьогодні вже відмічені'); return; }
+    if (!dchars.length) { toast(q, MSG.doTask.shchodenni_spravy_na); return; }
   }
   const x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: taskId, gems: t.game === 'wow' ? wowGems(st, String(user.id), taskId.slice(3)) : st.cfg.taskGems[taskId] * (dchars ? dchars.length : 1), day: dayKey(Date.now(), st.cfg), at: Date.now() };
   if (dchars) x.chars = dchars;
@@ -2169,7 +3383,7 @@ function doTask(st, user, taskId, owner, q, edit, a) {
     sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + x.gems + ' · ' + t.icon + ' ' + esc(t.label));
   } else {
     st.pend = (st.pend || []).concat([x]);
-    toast(q, '⏳ Надіслано на підтвердження: ' + t.icon + ' +' + x.gems + ' ' + GEM);
+    toast(q, MSG.doTask.nadislano_na_pidtverdzhennia + t.icon + ' +' + x.gems + ' ' + GEM);
     postPending(st);
   }
   edit(earnText(st, user.id, t.game || 'ar'), earnKeyboard(st, user.id, t.game || 'ar'));
@@ -2177,12 +3391,12 @@ function doTask(st, user, taskId, owner, q, edit, a) {
 // ⚔️ a quest or the autofarms: which quest, on which characters, paid in UAH or crystals (the app asks all three)
 function doIncomeTask(st, user, t, a, q) {
   const names = charNames(st.cfg), chars = (Array.isArray(a.chars) ? a.chars : []).map(String).filter(function (ch, i, arr) { return names.indexOf(ch) >= 0 && arr.indexOf(ch) === i; });
-  if (!chars.length) { toast(q, '📱 Відміть у додатку: Завдання → ' + t.label); return; }
-  if (t.id === 'quest' && !questById(String(a.quest))) { toast(q, 'Обери квест'); return; }
+  if (!chars.length) { toast(q, MSG.doIncomeTask.vidmit_u_dodatku + t.label); return; }
+  if (t.id === 'quest' && !questById(String(a.quest))) { toast(q, MSG.doIncomeTask.obery_kvest); return; }
   const qq = t.id === 'quest' ? questById(String(a.quest)) : null, day0 = dayKey(Date.now(), st.cfg), D0 = (st.qlog || {})[day0] || {};
   const times = function (ch) { return (((D0[ch] || {}).n || {})[qq.id] || 0) + (st.pend || []).filter(function (y) { return y.task === 'quest' && y.quest === qq.id && y.day === day0 && (y.chars || []).indexOf(ch) >= 0; }).length; };
   const ok = chars.filter(function (ch) { return canDo(st.cfg, ch, t.id, qq) && (!qq || times(ch) < (qq.max || 1)); }); // a quest at most max times a day per character (Halcyona 3, the rest 1)
-  if (!ok.length) { toast(q, qq ? '✓ ' + qq.label + ' на цих персонажах сьогодні вже зараховано' + (qq.gs ? ' (або ГС нижче ' + qq.gs + ')' : '') : '🔒 На цих персонажах автоферма вимкнена'); return; }
+  if (!ok.length) { toast(q, qq ? '✓ ' + qq.label + MSG.doIncomeTask.na_tsykh_personazhakh + (qq.gs ? MSG.doIncomeTask.abo_hs_nyzhche + qq.gs + ')' : '') : MSG.doIncomeTask.na_tsykh_personazhakh_2); return; }
   chars.length = 0; ok.forEach(function (ch) { chars.push(ch); });
   const p = person(st, user), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, quest: t.id === 'quest' ? String(a.quest) : null, chars: chars,
     cur: a.cur === 'uah' && !trFarmOn(st, user.id) ? 'uah' : 'gem', fund: trFarmOn(st, user.id) ? 1 : 0, day: dayKey(Date.now(), st.cfg), at: Date.now(), load: t.id === 'dog' && FH_LOAD[a.load] ? a.load : undefined };
@@ -2190,11 +3404,11 @@ function doIncomeTask(st, user, t, a, q) {
   const what = t.icon + ' ' + b(incomeLabel(x)) + ' · ' + esc(chars.join(', '));
   if (String(user.id) === String(st.owner)) {
     grantIncome(st, x); toast(q, rewardText(x));
-    sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + ' грн' : x.gems) + ' · ' + t.icon + ' ' + esc(incomeLabel(x)));
+    sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + MSG.doIncomeTask.hrn : x.gems) + ' · ' + t.icon + ' ' + esc(incomeLabel(x)));
   } else {
     if (x.cur === 'uah') x.gems = 0;
     st.pend = (st.pend || []).concat([x]);
-    toast(q, '⏳ Надіслано на підтвердження: ' + incomeLabel(x) + ' ' + rewardText(x));
+    toast(q, MSG.doIncomeTask.nadislano_na_pidtverdzhennia + incomeLabel(x) + ' ' + rewardText(x));
     postPending(st);
   }
 }
@@ -2322,14 +3536,14 @@ function ctUnits(st, ct, chars, now, uid) { // who can do it now: the task's cha
   return chars.filter(function (ch, i, a) { const c = charOf(st.cfg, ch); return a.indexOf(ch) === i && ct.chars.indexOf(ch) >= 0 && c && (+c.gs || 0) >= (ct.gs || 0) && !ctNext(st, ct, ch, now); });
 }
 function doCustomTask(st, user, t, a, q) {
-  const ct = ctById(st, t.id.slice(2)), now = Date.now(); if (!ct) { toast(q, 'Такого завдання немає'); return; }
+  const ct = ctById(st, t.id.slice(2)), now = Date.now(); if (!ct) { toast(q, MSG.doCustomTask.takoho_zavdannia_nemaie); return; }
   const units = ctUnits(st, ct, (Array.isArray(a.chars) ? a.chars : []).map(String), now, String(user.id));
-  if (!units.length) { toast(q, ct.chars.length ? 'Обери персонажа, якому це вже можна' : '⏳ Ще не можна — дивись таймер'); return; }
+  if (!units.length) { toast(q, ct.chars.length ? MSG.doCustomTask.obery_personazha_iakomu : MSG.doCustomTask.shche_ne_mozhna); return; }
   const p = person(st, user), uah = money(ct.uah * units.length), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, chars: units[0].charAt(0) === '_' ? [] : units,
     cur: a.cur === 'uah' && !trFarmOn(st, user.id) ? 'uah' : 'gem', fund: trFarmOn(st, user.id) ? 1 : 0, day: dayKey(now, st.cfg), at: now, uah: uah, gems: a.cur === 'uah' && !trFarmOn(st, user.id) ? 0 : money(uah * st.cfg.gemPerUah) };
   ctMark(st, ct, units, now); // the timer starts at once (also while waiting for approval)
-  if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + ' грн' : x.gems) + ' · ' + ct.icon + ' ' + esc(ct.name)); }
-  else { st.pend = (st.pend || []).concat([x]); toast(q, '⏳ Надіслано на підтвердження: ' + ct.name + ' ' + rewardText(x)); postPending(st); }
+  if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + MSG.doCustomTask.hrn : x.gems) + ' · ' + ct.icon + ' ' + esc(ct.name)); }
+  else { st.pend = (st.pend || []).concat([x]); toast(q, MSG.doCustomTask.nadislano_na_pidtverdzhennia + ct.name + ' ' + rewardText(x)); postPending(st); }
 }
 function ctMark(st, ct, units, now) { const L = st.clast = st.clast || {}, m = L[ct.id] = L[ct.id] || {}; units.forEach(function (u) { m[u] = now; }); }
 function grantCustom(st, x) {
@@ -2381,35 +3595,35 @@ function treatBuy(st, user, cart, q, fromTrust) { // fromTrust: 🏦 paid from t
   Object.keys(cart || {}).forEach(function (k) { const t = TREATS.filter(function (x) { return x.id === k; })[0], n = Math.max(0, Math.min(20, Math.floor(+cart[k] || 0)));
     if (t && n) { lines.push({ id: t.id, name: t.name, w: t.w, n: n, price: t.price }); total += t.price * n; } });
   total = money(total);
-  if (!lines.length) { toast(q, 'Кошик порожній'); return; }
-  if (fromTrust) { const T = trustOf(st), have = T.avail[id] || 0; if (have < total) { toast(q, 'Не вистачає ' + money(total - have) + ' грн'); return; } T.avail[id] = money(have - total); trLog(T, id, 'shop', -total); }
+  if (!lines.length) { toast(q, MSG.treatBuy.koshyk_porozhnii); return; }
+  if (fromTrust) { const T = trustOf(st), have = T.avail[id] || 0; if (have < total) { toast(q, MSG.treatBuy.ne_vystachaie + money(total - have) + MSG.treatBuy.hrn); return; } T.avail[id] = money(have - total); trLog(T, id, 'shop', -total); }
   else {
-  if ((st.balance[id] || 0) < total) { toast(q, 'Не вистачає ' + money(total - (st.balance[id] || 0)) + ' грн'); return; }
+  if ((st.balance[id] || 0) < total) { toast(q, MSG.treatBuy.ne_vystachaie + money(total - (st.balance[id] || 0)) + MSG.treatBuy.hrn); return; }
   st.balance[id] = money(st.balance[id] - total); led(st, 'bal:' + id, 'dad', total, 'treat');
   dayAdd(st, id, 'shop', total); }
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: lines, total: total, at: Date.now(), done: false };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
   if (st.owner) { const r = say(st.owner, treatText(st, o), { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = r && r.result ? r.result.message_id : null; }
-  toast(q, '🍬 Оплачено ' + total + ' грн! ' + esc(ownerName(st)) + ' скоро видасть 🙂');
+  toast(q, MSG.treatBuy.oplacheno + total + MSG.treatBuy.hrn_2 + esc(ownerName(st)) + MSG.treatBuy.skoro_vydast);
 }
 function treatText(st, o) {
-  return '🍬 ' + b(esc(nameOf(st, o.uid))) + ' ' + verb(st.people[o.uid], 'купив', 'купила') + ' смаколики — видай, будь ласка:\n' +
-    o.items.map(function (x) { return '• ' + esc(x.name) + ' (' + x.w + ') × ' + b(x.n); }).join('\n') + '\n\n💰 Оплачено ' + b(o.total + ' грн') + ' з балансу' + (o.done ? '\n\n✅ Видано' : '');
+  return '🍬 ' + b(esc(nameOf(st, o.uid))) + ' ' + verb(st.people[o.uid], MSG.treatText.kupyv, MSG.treatText.kupyla) + MSG.treatText.smakolyky_vydai_bud +
+    o.items.map(function (x) { return '• ' + esc(x.name) + ' (' + x.w + ') × ' + b(x.n); }).join('\n') + MSG.treatText.n_n_oplacheno + b(o.total + MSG.treatText.hrn) + MSG.treatText.z_balansu + (o.done ? MSG.treatText.n_n_vydano : '');
 }
 function treatGiven(st, oid, q, edit) {
   const o = (st.treatOrders || []).filter(function (x) { return x.id === +oid; })[0];
-  if (!o) { toast(q, 'Замовлення не знайдено'); return; }
-  o.done = Date.now(); edit(treatText(st, o), { inline_keyboard: [] }); toast(q, '✅ Видано');
+  if (!o) { toast(q, MSG.treatGiven.zamovlennia_ne_znaideno); return; }
+  o.done = Date.now(); edit(treatText(st, o), { inline_keyboard: [] }); toast(q, MSG.treatGiven.vydano);
 }
 // The owner's private chat: one panel with everything waiting for approval (the old one is deleted).
 function pendingText(st) {
   const list = st.pend || [];
-  if (!list.length) return GEM + ' Усі завдання перевірено ✅';
-  return GEM + ' ' + b('На підтвердження: ' + list.length) + '\n\n' + list.slice(0, 15).map(function (x, i) {
+  if (!list.length) return GEM + MSG.pendingText.usi_zavdannia_perevireno;
+  return GEM + ' ' + b(MSG.pendingText.na_pidtverdzhennia + list.length) + '\n\n' + list.slice(0, 15).map(function (x, i) {
     const t = taskDef(x.task) || { icon: '?', label: x.task };
     if (INCOME_TASKS[x.task] || isCustom(x.task)) return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(incomeLabel(x)) + ' · ' + esc((x.chars || []).join(', ')) + ' · ' + rewardText(x) + ' (' + hhmm(x.at) + ')';
     return (i + 1) + '. ' + esc(nameOf(st, x.uid)) + ' — ' + t.icon + ' ' + esc(t.label) + (x.chars ? ' · ' + esc(x.chars.join(', ')) : '') + ' · +' + x.gems + ' ' + GEM + ' (' + hhmm(x.at) + ')';
-  }).join('\n') + (list.length > 15 ? '\n…і ще ' + (list.length - 15) : '');
+  }).join('\n') + (list.length > 15 ? MSG.pendingText.n_i_shche + (list.length - 15) : '');
 }
 function pendingKeyboard(st) {
   const list = st.pend || [];
@@ -2430,7 +3644,7 @@ function postPending(st) {
 // tok:<id>|all approves, tno:<id>|all rejects; the group gets one short summary, a rejected person a personal note.
 function decideTasks(st, ok, which, q, edit) {
   const list = st.pend || [], pick = list.filter(function (x) { return which === 'all' || String(x.id) === String(which); });
-  if (!pick.length) { toast(q, 'Вже вирішено'); edit(pendingText(st), pendingKeyboard(st)); return; }
+  if (!pick.length) { toast(q, MSG.decideTasks.vzhe_vyrisheno); edit(pendingText(st), pendingKeyboard(st)); return; }
   st.pend = list.filter(function (x) { return pick.indexOf(x) < 0; });
   const per = {};
   pick.forEach(function (x) {
@@ -2438,14 +3652,14 @@ function decideTasks(st, ok, which, q, edit) {
   });
   if (ok && st.group) sayK(st, 'task', Object.keys(per).map(function (id) {
     const p = st.people[id] || { name: nameOf(st, id) };
-    return GEM + ' ' + esc(p.name) + (per[id].gems ? ' +' + money(per[id].gems) : '') + ' · ' + per[id].n + ' ' + plural(per[id].n, ['завдання', 'завдання', 'завдань']) + (per[id].uah ? ' +' + money(per[id].uah) + ' грн' : '');
+    return GEM + ' ' + esc(p.name) + (per[id].gems ? ' +' + money(per[id].gems) : '') + ' · ' + per[id].n + ' ' + plural(per[id].n, [MSG.decideTasks.zavdannia, MSG.decideTasks.zavdannia, MSG.decideTasks.zavdan]) + (per[id].uah ? ' +' + money(per[id].uah) + MSG.decideTasks.hrn : '');
   }).join('\n'));
   if (!ok && st.group) {
     const ids = {}; pick.forEach(function (x) { ids[x.uid] = (ids[x.uid] || 0) + 1; });
-    Object.keys(ids).forEach(function (id) { sayTo(st, id, '❌ ' + esc(ownerName(st)) + ' не ' + ownerVerb(st, 'підтвердив', 'підтвердила') + ' ' + ids[id] + ' ' + plural(ids[id], ['завдання', 'завдання', 'завдань']) + '. Якщо це помилка — напиши в чат 🙂', null, null, 'taskNo'); });
+    Object.keys(ids).forEach(function (id) { sayTo(st, id, '❌ ' + esc(ownerName(st)) + MSG.decideTasks.ne + ownerVerb(st, MSG.decideTasks.pidtverdyv, MSG.decideTasks.pidtverdyla) + ' ' + ids[id] + ' ' + plural(ids[id], [MSG.decideTasks.zavdannia, MSG.decideTasks.zavdannia, MSG.decideTasks.zavdan]) + MSG.decideTasks.iakshcho_tse_pomylka, null, null, 'taskNo'); });
   }
   if (ok) refreshSeason(st);
-  toast(q, ok ? '✅ Зараховано: ' + pick.length : '❌ Відхилено: ' + pick.length);
+  toast(q, ok ? MSG.decideTasks.zarakhovano + pick.length : MSG.decideTasks.vidkhyleno + pick.length);
   edit(pendingText(st), pendingKeyboard(st));
 }
 function shopItem(id) { return SHOP.filter(function (x) { return x.id === id; })[0]; }
@@ -2544,8 +3758,8 @@ function wallet(x) { return ' (всього ' + x.gems + ' ' + GEM + (x.freeze ?
 function streakWarnText(st, id, now) {
   const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
   const t = STREAK_WARN[Math.floor(Math.random() * STREAK_WARN.length)];
-  return t.replace('{name}', mention(st, id)).replace('{зробив}', verb(st.people[id] || {}, 'зробив', 'зробила')).replace('{streak}', b(n + ' ' + plural(n, ['день', 'дні', 'днів'])))
-    .replace('{left}', b(Math.ceil(left) + ' грн')).replace('зробив(ла)', st.people[id].female ? 'зробила' : 'зробив');
+  return t.replace('{name}', mention(st, id)).replace(MSG.streakWarnText.zrobyv, verb(st.people[id] || {}, MSG.streakWarnText.zrobyv_2, MSG.streakWarnText.zrobyla)).replace('{streak}', b(n + ' ' + plural(n, [MSG.streakWarnText.den, MSG.streakWarnText.dni, MSG.streakWarnText.dniv])))
+    .replace('{left}', b(Math.ceil(left) + MSG.streakWarnText.hrn)).replace(MSG.streakWarnText.zrobyv_la, st.people[id].female ? MSG.streakWarnText.zrobyla : MSG.streakWarnText.zrobyv_2);
 }
 function atRisk(st, now) {
   return Object.keys(st.people).filter(function (id) {
@@ -2556,7 +3770,7 @@ function postStreakWarn(st) {
   const now = Date.now(), ids = atRisk(st, now);
   ids.forEach(function (id) {
     const x = inv(st, id);
-    sayK(st, 'warn:' + id, streakWarnText(st, id, now) + (x.freeze ? '\n(❄️ Є заморозка, вона врятує, але кристалів за день не буде.)' : ''));
+    sayK(st, 'warn:' + id, streakWarnText(st, id, now) + (x.freeze ? MSG.postStreakWarn.n_ie_zamorozka : ''));
   });
 }
 function streakLine(st, now) {
@@ -2566,27 +3780,27 @@ function streakLine(st, now) {
 function shopText(st, id) {
   const now = Date.now(), n = streakOf(st, id, now), x = inv(st, id), today = shopToday(st, id);
   const hidden = shopFor(st, id).filter(function (it) { return n >= it.need && today.indexOf(it.id) < 0; }).length;
-  return '🛒 ' + b('Магазин') + '\n' + esc(nameOf(st, id)) + ': ' + GEM + ' ' + b(x.gems) + ' · 🔥 стрік ' + b(n) +
-    (seasonOn(st, 'gems') ? '\n💎 Кристальний сезон: −' + SEASON_BOOST + '% на все!' : '') + '\nЦифра зліва — з якого дня стріку відкривається товар. Купуєш те саме за тиждень ще раз — дорожче на ' + st.cfg.shopRise + '% (з понеділка ціни знову звичайні).\n\n' + shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) {
+  return '🛒 ' + b(MSG.shopText.mahazyn) + '\n' + esc(nameOf(st, id)) + ': ' + GEM + ' ' + b(x.gems) + MSG.shopText.strik + b(n) +
+    (seasonOn(st, 'gems') ? MSG.shopText.n_krystalnyi_sezon + SEASON_BOOST + MSG.shopText.na_vse : '') + MSG.shopText.ntsyfra_zliva_z + st.cfg.shopRise + MSG.shopText.z_ponedilka_tsiny + shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) {
       const open = n >= it.need;
       // a locked item's name is never sent (a spoiler could be tapped open): only a blurred-looking placeholder
-      return lvl(it.need) + ' ' + (open ? it.label : '🔒 ' + '▒'.repeat(Math.min(14, 6 + Math.round(it.label.length / 6)))) + ' — ' + (priceOf(st, it) < it.price ? '<s>' + it.price + '</s> ' + b(priceOf(st, it)) : it.price) + ' ' + GEM + (open && it.times ? ' · ' + (it.times + 1) + '-й раз цього тижня (було ' + it.base + ')' : '') +
-        (open ? '' : ' · ще ' + (it.need - n) + ' ' + plural(it.need - n, ['день', 'дні', 'днів'])) + (it.hint && open ? '\n    ' + it.hint : '');
-    }).join('\n') + (hidden ? '\n🌙 Ще ' + hidden + ' ' + plural(hidden, ['товар', 'товари', 'товарів']) + ' відпочивають — з\'являться в інші дні' : '') + foodShopText(st, id);
+      return lvl(it.need) + ' ' + (open ? it.label : '🔒 ' + '▒'.repeat(Math.min(14, 6 + Math.round(it.label.length / 6)))) + ' — ' + (priceOf(st, it) < it.price ? '<s>' + it.price + '</s> ' + b(priceOf(st, it)) : it.price) + ' ' + GEM + (open && it.times ? ' · ' + (it.times + 1) + MSG.shopText.i_raz_tsoho + it.base + ')' : '') +
+        (open ? '' : MSG.shopText.shche + (it.need - n) + ' ' + plural(it.need - n, [MSG.shopText.den, MSG.shopText.dni, MSG.shopText.dniv])) + (it.hint && open ? '\n    ' + it.hint : '');
+    }).join('\n') + (hidden ? MSG.shopText.n_shche + hidden + ' ' + plural(hidden, [MSG.shopText.tovar, MSG.shopText.tovary, MSG.shopText.tovariv]) + MSG.shopText.vidpochyvaiut_z_iavliatsia : '') + foodShopText(st, id);
 }
 function foodShopText(st, id) {
   const P = st.cfg.pet, x = inv(st, id);
-  return '\n\n🍖 ' + b('Корм для улюбленця') + ' — ' + priceOf(st, { price: P.food }) + ' ' + GEM + ' за штуку' + (x.food ? ' · у тебе ' + x.food : '') +
-    (seasonOn(st, 'gems') ? '\n💎 Сезонна пропозиція: ' + b(P.packN + ' корму за ' + P.pack + ' ' + GEM) : '\n💎 У кристальний сезон — набір ' + P.packN + ' за ' + P.pack + ' ' + GEM);
+  return '\n\n🍖 ' + b(MSG.foodShopText.korm_dlia_uliublentsia) + ' — ' + priceOf(st, { price: P.food }) + ' ' + GEM + MSG.foodShopText.za_shtuku + (x.food ? MSG.foodShopText.u_tebe + x.food : '') +
+    (seasonOn(st, 'gems') ? MSG.foodShopText.n_sezonna_propozytsiia + b(P.packN + MSG.foodShopText.kormu_za + P.pack + ' ' + GEM) : MSG.foodShopText.n_u_krystalnyi + P.packN + MSG.foodShopText.za + P.pack + ' ' + GEM);
 }
 function buyFood(st, user, what, q, edit) {
   const P = st.cfg.pet, x = inv(st, user.id), p = person(st, user), pack = what === 'pack';
-  if (pack && !seasonOn(st, 'gems')) { toast(q, 'Набір буває лише в 💎 кристальний сезон'); return; }
+  if (pack && !seasonOn(st, 'gems')) { toast(q, MSG.buyFood.nabir_buvaie_lyshe); return; }
   const price = pack ? P.pack : priceOf(st, { price: P.food }), n = pack ? P.packN : 1;
-  if (x.gems < price) { toast(q, 'Не вистачає ' + (price - x.gems) + ' ' + GEM); return; }
+  if (x.gems < price) { toast(q, MSG.buyFood.ne_vystachaie + (price - x.gems) + ' ' + GEM); return; }
   x.gems -= price; x.food += n; dayAdd(st, String(user.id), 'shop', price);
-  toast(q, '🍖 +' + n + ' корму');
-  if (pack) sayK(st, 'buy', '🛒 ' + esc(p.name) + ': 🍖 ' + n + ' корму · ' + price + ' ' + GEM);
+  toast(q, '🍖 +' + n + MSG.buyFood.kormu);
+  if (pack) sayK(st, 'buy', '🛒 ' + esc(p.name) + ': 🍖 ' + n + MSG.buyFood.kormu_2 + price + ' ' + GEM);
   edit(shopText(st, user.id), shopKeyboard(st, user.id));
 }
 function shopKeyboard() { return withBack(_shopKeyboard.apply(null, arguments), 'play'); }
@@ -2599,19 +3813,19 @@ function _shopKeyboard(st, id) {
   }).concat([[button('🍖 Корм × 1 · ' + priceOf(st, { price: st.cfg.pet.food }) + ' ' + GEM, 'food:one')].concat(seasonOn(st, 'gems') ? [button('🍖 × ' + st.cfg.pet.packN + ' · ' + st.cfg.pet.pack + ' ' + GEM + ' 💎', 'food:pack')] : [])]) };
 }
 function buy(st, user, itemId, owner, q, edit) {
-  if (String(owner) !== String(user.id)) { toast(q, 'Це магазин іншої людини. Відкрий свій: 🛒 у /menu'); return; }
+  if (String(owner) !== String(user.id)) { toast(q, MSG.buy.tse_mahazyn_inshoi); return; }
   const it = shopFor(st, user.id).filter(function (x) { return x.id === itemId; })[0], x = inv(st, user.id), n = streakOf(st, user.id, Date.now()), p = person(st, user);
-  if (!it) { toast(q, 'Такого товару немає'); return; }
-  if (n < it.need) { toast(q, '🔒 Відкриється на ' + it.need + '-й день стріку (зараз ' + n + ')'); return; }
-  if (shopToday(st, user.id).indexOf(it.id) < 0) { toast(q, '🌙 Сьогодні цього товару немає — завтра будуть інші'); edit(shopText(st, user.id), shopKeyboard(st, user.id)); return; }
+  if (!it) { toast(q, MSG.buy.takoho_tovaru_nemaie); return; }
+  if (n < it.need) { toast(q, MSG.buy.vidkryietsia_na + it.need + MSG.buy.i_den_striku + n + ')'); return; }
+  if (shopToday(st, user.id).indexOf(it.id) < 0) { toast(q, MSG.buy.sohodni_tsoho_tovaru); edit(shopText(st, user.id), shopKeyboard(st, user.id)); return; }
   const dsc = discOf(st, user.id), price = Math.max(0, priceOf(st, it) - dsc);
-  if (x.gems < price) { toast(q, 'Не вистачає ' + (price - x.gems) + ' ' + GEM); return; }
+  if (x.gems < price) { toast(q, MSG.buy.ne_vystachaie + (price - x.gems) + ' ' + GEM); return; }
   x.gems -= price; x.bought = (x.bought || 0) + 1; dayAdd(st, String(user.id), 'shop', price); if (dsc) x.disc.left--;
   const w = weekKey(dayKey(Date.now(), st.cfg)); st.shopWeek = st.shopWeek || {};
   if (!st.shopWeek[user.id] || st.shopWeek[user.id].w !== w) st.shopWeek[user.id] = { w: w };
   st.shopWeek[user.id][it.id] = (st.shopWeek[user.id][it.id] || 0) + 1;
   if (it.id === 'freeze') x.freeze += 1; else x.coupons[it.id] = (x.coupons[it.id] || 0) + 1;
-  toast(q, '✅ Куплено');
+  toast(q, MSG.buy.kupleno);
   sayK(st, 'buy', '🛒 ' + esc(p.name) + ': ' + it.icon + ' ' + esc(it.label) + ' · ' + price + ' ' + GEM);
   edit(shopText(st, user.id), shopKeyboard(st, user.id));
   checkAch(st, String(user.id));
@@ -2620,25 +3834,25 @@ function buy(st, user, itemId, owner, q, edit) {
 const CHORES = ['dishes', 'dogwash', 'dogday', 'lesson', 'clean'];
 function useCoupon(st, user, itemId, q) {
   const it = shopItem(itemId), x = inv(st, user.id), p = person(st, user), day = dayKey(Date.now(), st.cfg), uid = String(user.id);
-  if (!it || !x.coupons[itemId]) { toast(q, 'Цього вже немає'); return false; }
+  if (!it || !x.coupons[itemId]) { toast(q, MSG.useCoupon.tsoho_vzhe_nemaie); return false; }
   const nd = money(doneToday(st, uid, Date.now())); // a coupon works only after today's norm is done
-  if (p.norm && nd < p.norm) { toast(q, '🎯 Спершу норма! Купон спрацює, коли збереш ' + p.norm + ' грн (зараз ' + nd + ', ще ' + money(p.norm - nd) + ')'); return false; }
+  if (p.norm && nd < p.norm) { toast(q, MSG.useCoupon.spershu_norma_kupon + p.norm + MSG.useCoupon.hrn_zaraz + nd + MSG.useCoupon.shche + money(p.norm - nd) + ')'); return false; }
   if (CHORES.indexOf(itemId) >= 0) {
     st.choreDay = st.choreDay || {};
     const used = st.choreDay[uid];
-    if (used && used.day === day) { const u = shopItem(used.item); toast(q, 'Сьогодні вже використано ' + (u ? u.icon + ' ' + u.label : 'одну справу') + '. Одна справа на день — це завтра 🌙'); return false; }
+    if (used && used.day === day) { const u = shopItem(used.item); toast(q, MSG.useCoupon.sohodni_vzhe_vykorystano + (u ? u.icon + ' ' + u.label : MSG.useCoupon.odnu_spravu) + MSG.useCoupon.odna_sprava_na); return false; }
   }
   const sh = shieldOf(st, Date.now());
   if (sh && sh.uid !== uid) { // 🛡 «Фух, не сьогодні…»: the coupon is used up and does nothing
     x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId]; sh.burnt = (sh.burnt || 0) + 1; inboxAdd(st, sh.uid, '🛡', esc(nameOf(st, uid)) + ' ' + verb(p, 'використав', 'використала') + ' купон ' + it.icon + ' ' + esc(it.label) + ' — твій щит його спалив 🔥');
-    toast(q, '🛡 Фух, не сьогодні… Купон згорів 🔥');
-    sayK(st, 'coupon', '🎟 ' + esc(p.name) + ': ' + it.icon + ' ' + esc(it.label) + ' — 🛡 ' + esc(nameOf(st, sh.uid)) + ' ' + verb(st.people[sh.uid] || {}, 'захищений', 'захищена') + ', купон згорів 🔥');
+    toast(q, MSG.useCoupon.fukh_ne_sohodni);
+    sayK(st, 'coupon', '🎟 ' + esc(p.name) + ': ' + it.icon + ' ' + esc(it.label) + ' — 🛡 ' + esc(nameOf(st, sh.uid)) + ' ' + verb(st.people[sh.uid] || {}, MSG.useCoupon.zakhyshchenyi, MSG.useCoupon.zakhyshchena) + MSG.useCoupon.kupon_zhoriv);
     return 'burn';
   }
   if (CHORES.indexOf(itemId) >= 0) st.choreDay[uid] = { day: day, item: itemId };
   x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId];
   toast(q, it.icon);
-  sayK(st, 'coupon', '🎟 ' + esc(p.name) + ' → ' + (String(user.id) === String(st.owner) ? 'хтось' : mention(st, st.owner)) + ': ' + it.icon + ' ' + esc(it.label));
+  sayK(st, 'coupon', '🎟 ' + esc(p.name) + ' → ' + (String(user.id) === String(st.owner) ? MSG.useCoupon.khtos : mention(st, st.owner)) + ': ' + it.icon + ' ' + esc(it.label));
   return true;
 }
 
@@ -2744,7 +3958,7 @@ function refreshSeason(st) {
   hit.slice(-1).forEach(function (m) { // a big jump celebrates only the highest milestone
     {
       const r = sayKS(st, 'season-ms', (m === 100 ? '🎉🎉🎉 ' : '🎉 ') + SEASONS[s.type].icon + ' ' + b(m + '%!') + ' ' +
-        ({ 25: 'Чверть шляху позаду, так тримати! 💪', 50: 'Половина! Ми вже на півдорозі! 🔥', 75: 'Три чверті! Зовсім трохи лишилось! 🚀', 100: 'Ми це зробили! 🏆' })[m]);
+        ({ 25: MSG.refreshSeason.chvert_shliakhu_pozadu, 50: MSG.refreshSeason.polovyna_my_vzhe, 75: MSG.refreshSeason.try_chverti_zovsim, 100: MSG.refreshSeason.my_tse_zrobyly })[m]);
       react(st.group, r && r.result && r.result.message_id, '🎉');
     }
   });
@@ -2756,8 +3970,8 @@ function startSeason(st, type, days, goalId, start) {
   delete st.seasonNext;
   if (!st.group) return;
   const S = SEASONS[type];
-  const r = sayKS(st, 'season', '🎪🎪🎪 ' + b('НОВИЙ СЕЗОН: ' + S.icon + ' ' + S.name.toUpperCase() + '!') + '\n\n' + seasonCard(st).split('\n').slice(1).join('\n') +
-    '\n\n🎖 Хто виконає умову сезону — отримає сезонний значок у 🏅 Досягненнях!');
+  const r = sayKS(st, 'season', '🎪🎪🎪 ' + b(MSG.startSeason.novyi_sezon + S.icon + ' ' + S.name.toUpperCase() + '!') + '\n\n' + seasonCard(st).split('\n').slice(1).join('\n') +
+    MSG.startSeason.n_n_khto);
   st.season.mid = r && r.result ? r.result.message_id : null;
   if (st.season.mid) tg('pinChatMessage', { chat_id: st.group, message_id: st.season.mid, disable_notification: true });
   react(st.group, st.season.mid, '🔥');
@@ -2776,11 +3990,11 @@ function finishSeason(st) {
   const S = SEASONS[s.type], g = s.type === 'team' && !s.won ? goalById(st, s.goalId) : null;
   s.final = true;
   if (s.mid) tg('unpinChatMessage', { chat_id: st.group, message_id: s.mid });
-  sayK(st, 'season', '🏁🎪 ' + b('СЕЗОН ' + S.icon + ' ' + S.name.toUpperCase() + ' ЗАВЕРШЕНО!') + '\n\n' + seasonCard(st).split('\n').slice(3).join('\n') +
-    '\n\n' + (win.length ? '🎖 Сезонний значок: ' + win.map(function (id) { return b(esc(nameOf(st, id))) + ' (' + S.icon + ' ×' + sach(st, id, s.type) + ')'; }).join(', ') + ' 🎉'
-      : 'Цього разу без значків — наступного сезону вийде! 💪') +
-    (g ? '\n🤝 Ціль «' + esc(g.name) + '» не встигли, але вона продовжується у фоні — все відкладене на місці.' : '') +
-    '\n\n😌 Завтра день відпочинку, а потім — новий сезон!');
+  sayK(st, 'season', '🏁🎪 ' + b(MSG.finishSeason.sezon + S.icon + ' ' + S.name.toUpperCase() + MSG.finishSeason.zaversheno) + '\n\n' + seasonCard(st).split('\n').slice(3).join('\n') +
+    '\n\n' + (win.length ? MSG.finishSeason.sezonnyi_znachok + win.map(function (id) { return b(esc(nameOf(st, id))) + ' (' + S.icon + ' ×' + sach(st, id, s.type) + ')'; }).join(', ') + ' 🎉'
+      : MSG.finishSeason.tsoho_razu_bez) +
+    (g ? MSG.finishSeason.n_tsil + esc(g.name) + MSG.finishSeason.ne_vstyhly_ale : '') +
+    MSG.finishSeason.n_n_zavtra);
   st.seasonHist = (st.seasonHist || []).concat([{ type: s.type, start: s.start, end: today, win: win }]).slice(-40);
   st.seasonLastEnd = today;
   delete st.season;
@@ -2799,7 +4013,7 @@ function seasonEvening(st) {
   if (s) { refreshSeason(st); return; }
   if (st.seasonLastEnd === today || st.seasonNext || !st.owner) return;
   st.sPick = {};
-  say(st.owner, '🎪 ' + b('Завтра новий сезон?') + '\nОберіть, що буде завтра. Не оберете — завтра ще день відпочинку.', seasonPickKeyboard(st));
+  say(st.owner, '🎪 ' + b(MSG.seasonEvening.zavtra_novyi_sezon) + MSG.seasonEvening.noberit_shcho_bude, seasonPickKeyboard(st));
 }
 function seasonPickKeyboard(st) {
   return { inline_keyboard: Object.keys(SEASONS).map(function (t) {
@@ -2814,14 +4028,14 @@ function seasonFitText(st) {
   const k = st.sPick, g = goalById(st, k.goalId);
   if (!g) return '';
   const e = goalEta(st, g, true), fits = goalDone(g) || e.d <= k.days;
-  return '\n\n' + goalCard(st, g, true) + pctTable(st, g, true) + '\n\n' + (fits ? '✅ Встигаємо за ' + k.days + ' ' + plural(k.days, ['день', 'дні', 'днів']) + '!'
-    : '⚠️ Потрібно ' + etaShort(st, g, true) + ', а сезон ' + k.days + ' ' + plural(k.days, ['день', 'дні', 'днів']) + '. Підніміть % (або змініть бюджет у групі), щоб встигнути.');
+  return '\n\n' + goalCard(st, g, true) + pctTable(st, g, true) + '\n\n' + (fits ? MSG.seasonFitText.vstyhaiemo_za + k.days + ' ' + plural(k.days, [MSG.seasonFitText.den, MSG.seasonFitText.dni, MSG.seasonFitText.dniv]) + '!'
+    : MSG.seasonFitText.potribno + etaShort(st, g, true) + MSG.seasonFitText.a_sezon + k.days + ' ' + plural(k.days, [MSG.seasonFitText.den, MSG.seasonFitText.dni, MSG.seasonFitText.dniv]) + MSG.seasonFitText.pidnimit_abo_zminit);
 }
 function onSeasonButton(st, parts, q, edit) {
   const what = parts[1], k = st.sPick = st.sPick || {};
   const go = [[button('▶️ Почати зараз', 'sn:ok:now'), button('📅 З завтра', 'sn:ok:tom')]];
-  if (what === 'menu') { st.sPick = {}; toast(q, ''); edit('🎪 ' + b('Який сезон?'), seasonPickKeyboard(st)); return; }
-  if (what === 'skip') { st.sPick = {}; toast(q, '😌'); edit('😌 Завтра день відпочинку. Запитаю знову ввечері.'); return; }
+  if (what === 'menu') { st.sPick = {}; toast(q, ''); edit('🎪 ' + b(MSG.onSeasonButton.iakyi_sezon), seasonPickKeyboard(st)); return; }
+  if (what === 'skip') { st.sPick = {}; toast(q, '😌'); edit(MSG.onSeasonButton.zavtra_den_vidpochynku); return; }
   if (what === 'kill') { // cancel without results: no prizes, no badges (bonuses already paid stay)
     const s = st.season, R = st.race;
     if (R && R.active && (!s || s.type === 'race')) { st.race = { active: false, lastEnd: dayKey(Date.now(), st.cfg) }; }
@@ -2829,63 +4043,63 @@ function onSeasonButton(st, parts, q, edit) {
       if (s.mid) tg('unpinChatMessage', { chat_id: st.group, message_id: s.mid });
       st.seasonHist = (st.seasonHist || []).concat([{ type: s.type, start: s.start, end: dayKey(Date.now(), st.cfg), win: [], cancelled: true }]).slice(-40);
       st.seasonLastEnd = dayKey(Date.now(), st.cfg); delete st.season;
-      sayK(st, 'season', '🎪 Сезон ' + SEASONS[s.type].icon + ' ' + SEASONS[s.type].name + ' скасовано. Відпочиваємо 😌' + (s.type === 'team' ? '\n🤝 Ціль продовжується у фоні.' : ''));
-    } else if (R && R.active) sayK(st, 'raceEnd', '🏁 Перегони скасовано. Відпочиваємо 😌');
-    sendMenu(st); toast(q, 'Скасовано'); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return;
+      sayK(st, 'season', MSG.onSeasonButton.sezon + SEASONS[s.type].icon + ' ' + SEASONS[s.type].name + MSG.onSeasonButton.skasovano_vidpochyvaiemo + (s.type === 'team' ? MSG.onSeasonButton.n_tsil_prodovzhuietsia : ''));
+    } else if (R && R.active) sayK(st, 'raceEnd', MSG.onSeasonButton.perehony_skasovano_vidpochyvaiemo);
+    sendMenu(st); toast(q, MSG.onSeasonButton.skasovano); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return;
   }
   if (what === 'racefin') {
     if (st.race && st.race.active) { st.race.end = dayKey(Date.now(), st.cfg); maybeFinishRace(st); }
     toast(q, '🏁'); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return;
   }
-  if (what === 'unplan') { delete st.seasonNext; toast(q, 'Скасовано'); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return; }
+  if (what === 'unplan') { delete st.seasonNext; toast(q, MSG.onSeasonButton.skasovano); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return; }
   if (what === 'stop') {
-    if (!st.season) { toast(q, 'Сезону немає'); return; }
+    if (!st.season) { toast(q, MSG.onSeasonButton.sezonu_nemaie); return; }
     if (st.season.type === 'race' && st.race && st.race.active) { st.race.end = dayKey(Date.now(), st.cfg); maybeFinishRace(st); }
-    finishSeason(st); toast(q, 'Сезон завершено'); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return;
+    finishSeason(st); toast(q, MSG.onSeasonButton.sezon_zaversheno); edit(settingsText(st, 'season'), settingsKeyboard(st, 'season')); return;
   }
   if (what === 'h') { st.cfg.earlyHour = Math.max(st.cfg.dayStart + 1, Math.min(st.cfg.dayEnd, st.cfg.earlyHour + +parts[2])); parts = ['sn', 't', 'early']; }
   if (what === 't' || what === 'h') {
     st.sPick = { type: parts[2] }; toast(q, '');
-    if (parts[2] === 'early') { edit('🌅 ' + b('Рання пташка') + '\n' + seasonWhat(st, 'early') + '\n\nДо котрої години збір вважається раннім? Зараз: ' + b(st.cfg.earlyHour + ':00') + '\nСкільки днів?',
+    if (parts[2] === 'early') { edit('🌅 ' + b(MSG.onSeasonButton.rannia_ptashka) + '\n' + seasonWhat(st, 'early') + MSG.onSeasonButton.n_ndo_kotroi + b(st.cfg.earlyHour + ':00') + MSG.onSeasonButton.nskilky_dniv,
       { inline_keyboard: [[button('➖ раніше', 'sn:h:-1'), button('🌅 ' + st.cfg.earlyHour + ':00', 'noop'), button('➕ пізніше', 'sn:h:1')], [button('3 дні', 'sn:d:3'), button('4 дні', 'sn:d:4')], [button('⬅️ Інший сезон', 'sn:menu')]] }); return; }
   }
-  if (what === 't') { st.sPick = { type: parts[2] }; toast(q, ''); edit(SEASONS[parts[2]].icon + ' ' + b(SEASONS[parts[2]].name) + '\n' + seasonWhat(st, parts[2]) + '\n\nСкільки днів?', { inline_keyboard: [[button('3 дні', 'sn:d:3'), button('4 дні', 'sn:d:4')], [button('⬅️ Інший сезон', 'sn:menu')]] }); return; }
+  if (what === 't') { st.sPick = { type: parts[2] }; toast(q, ''); edit(SEASONS[parts[2]].icon + ' ' + b(SEASONS[parts[2]].name) + '\n' + seasonWhat(st, parts[2]) + MSG.onSeasonButton.n_nskilky_dniv, { inline_keyboard: [[button('3 дні', 'sn:d:3'), button('4 дні', 'sn:d:4')], [button('⬅️ Інший сезон', 'sn:menu')]] }); return; }
   if (what === 'd') {
     k.days = +parts[2];
     if (k.type === 'team') {
-      toast(q, ''); edit('🤝 Яка ціль буде сезонною?', { inline_keyboard: goalList(st).map(function (g) { return [button('🤝 ' + g.name, 'sn:g:' + g.id)]; }).concat([[button('⬅️ Інший сезон', 'sn:menu')]]) }); return;
+      toast(q, ''); edit(MSG.onSeasonButton.iaka_tsil_bude, { inline_keyboard: goalList(st).map(function (g) { return [button('🤝 ' + g.name, 'sn:g:' + g.id)]; }).concat([[button('⬅️ Інший сезон', 'sn:menu')]]) }); return;
     }
-    toast(q, ''); edit(SEASONS[k.type].icon + ' ' + b(SEASONS[k.type].name) + ', ' + k.days + ' дні.\nКоли починаємо?', { inline_keyboard: go.concat([[button('⬅️ Інший сезон', 'sn:menu')]]) }); return;
+    toast(q, ''); edit(SEASONS[k.type].icon + ' ' + b(SEASONS[k.type].name) + ', ' + k.days + MSG.onSeasonButton.dni_nkoly_pochynaiemo, { inline_keyboard: go.concat([[button('⬅️ Інший сезон', 'sn:menu')]]) }); return;
   }
   if (what === 'g' || what === 'p') {
     if (what === 'g') k.goalId = parts[2];
     const g = goalById(st, k.goalId);
-    if (!g) { toast(q, 'Цієї цілі вже немає'); return; }
+    if (!g) { toast(q, MSG.onSeasonButton.tsiiei_tsili_vzhe); return; }
     if (what === 'p') {
       const n = Math.max(1, Math.min(GOAL_MAX_CUT, g.pct + +parts[2]));
-      if (Object.keys(g.parts).some(function (id) { return gIn(g, id) && cutOf(st, id, g) + n > GOAL_MAX_CUT; })) { toast(q, 'Хтось уже відкладає багато в інших цілях'); return; }
+      if (Object.keys(g.parts).some(function (id) { return gIn(g, id) && cutOf(st, id, g) + n > GOAL_MAX_CUT; })) { toast(q, MSG.onSeasonButton.khtos_uzhe_vidkladaie); return; }
       g.pct = n; refreshGoal(st, g); toast(q, n + '% → ' + etaShort(st, g, true));
     } else toast(q, '');
-    edit('🤝 ' + b('Командний сезон') + ', ' + k.days + ' дні' + seasonFitText(st),
+    edit('🤝 ' + b(MSG.onSeasonButton.komandnyi_sezon) + ', ' + k.days + MSG.onSeasonButton.dni + seasonFitText(st),
       { inline_keyboard: (g.price ? [[button('➖5%', 'sn:p:-5'), button('➖1%', 'sn:p:-1'), button('➕1%', 'sn:p:1'), button('➕5%', 'sn:p:5')]] : []).concat(go).concat([[button('⬅️ Інший сезон', 'sn:menu')]]) });
     return;
   }
   if (what === 'ok') {
-    if (!k.type || !k.days) { toast(q, 'Оберіть сезон'); return; }
-    if (st.season || (st.race && st.race.active)) { toast(q, 'Зараз уже йдуть ' + (st.season ? 'сезон' : 'перегони') + '. Спершу завершіть у ⚙️ → 🎪 Сезони'); return; }
+    if (!k.type || !k.days) { toast(q, MSG.onSeasonButton.oberit_sezon); return; }
+    if (st.season || (st.race && st.race.active)) { toast(q, MSG.onSeasonButton.zaraz_uzhe_idut + (st.season ? MSG.onSeasonButton.sezon_2 : MSG.onSeasonButton.perehony) + MSG.onSeasonButton.spershu_zavershit_u); return; }
     const today = dayKey(Date.now(), st.cfg);
-    if (parts[2] === 'now') { startSeason(st, k.type, k.days, k.goalId, today); toast(q, '🎪 Почали!'); edit('🎪 Сезон ' + SEASONS[k.type].icon + ' ' + SEASONS[k.type].name + ' почався в сімейному чаті!'); }
-    else { st.seasonNext = { type: k.type, days: k.days, goalId: k.goalId || null, start: addDays(today, 1) }; toast(q, '📅'); edit('📅 Завтра зранку почнеться сезон ' + SEASONS[k.type].icon + ' ' + b(SEASONS[k.type].name) + ' (' + k.days + ' дні).'); }
+    if (parts[2] === 'now') { startSeason(st, k.type, k.days, k.goalId, today); toast(q, MSG.onSeasonButton.pochaly); edit(MSG.onSeasonButton.sezon + SEASONS[k.type].icon + ' ' + SEASONS[k.type].name + MSG.onSeasonButton.pochavsia_v_simeinomu); }
+    else { st.seasonNext = { type: k.type, days: k.days, goalId: k.goalId || null, start: addDays(today, 1) }; toast(q, '📅'); edit(MSG.onSeasonButton.zavtra_zranku_pochnetsia + SEASONS[k.type].icon + ' ' + b(SEASONS[k.type].name) + ' (' + k.days + MSG.onSeasonButton.dni_2); }
     st.sPick = {}; return;
   }
 }
 function seasonSettingsText(st) {
   const s = st.season, n = st.seasonNext;
   const oldRace = st.race && st.race.active && !s;
-  return '🎪 ' + b('Сезони') + '\n' + (oldRace ? '🏁 Зараз ідуть перегони (запущені ще до сезонів), фініш ' + shortDate(st.race.end) + '.' : s ? 'Зараз: ' + SEASONS[s.type].icon + ' ' + SEASONS[s.type].name + ', день ' + seasonDayN(st) + ' з ' + s.days : n ? 'Заплановано на ' + shortDate(n.start) + ': ' + SEASONS[n.type].icon + ' ' + SEASONS[n.type].name : 'Зараз відпочинок 😌') +
-    '\n\nСезон 3–4 дні, потім день відпочинку. Увечері дня відпочинку я питаю, що буде завтра; не оберете — ще день відпочинку.' +
-    (seasonOn(st, 'early') ? '\n🌅 Бонус за збори до ' + b(st.cfg.earlyHour + ':00') : '') +
-    '\n\nМинулі: ' + ((st.seasonHist || []).slice(-6).map(function (h) { return SEASONS[h.type].icon; }).join(' ') || '—');
+  return '🎪 ' + b(MSG.seasonSettingsText.sezony) + '\n' + (oldRace ? MSG.seasonSettingsText.zaraz_idut_perehony + shortDate(st.race.end) + '.' : s ? MSG.seasonSettingsText.zaraz + SEASONS[s.type].icon + ' ' + SEASONS[s.type].name + MSG.seasonSettingsText.den + seasonDayN(st) + MSG.seasonSettingsText.z + s.days : n ? MSG.seasonSettingsText.zaplanovano_na + shortDate(n.start) + ': ' + SEASONS[n.type].icon + ' ' + SEASONS[n.type].name : MSG.seasonSettingsText.zaraz_vidpochynok) +
+    MSG.seasonSettingsText.n_nsezon_3 +
+    (seasonOn(st, 'early') ? MSG.seasonSettingsText.n_bonus_za + b(st.cfg.earlyHour + ':00') : '') +
+    MSG.seasonSettingsText.n_nmynuli + ((st.seasonHist || []).slice(-6).map(function (h) { return SEASONS[h.type].icon; }).join(' ') || '—');
 }
 
 // ---------------------------------------------------------------- 💼 investments: land bought with the family's money
@@ -2944,7 +4158,7 @@ function fundOf(st) {
   if (st.fund && st.fund.v === 4) { const F = st.fund, own = String(st.owner), now = fundLand(st), sum = function () { return Object.keys(F.lots).reduce(function (a, u) { return a + F.lots[u].reduce(function (b, l) { return b + l.n; }, 0); }, 0); };
     if (!F.gap) { F.gap = 1; const g = money(now - sum()); if (g > 0) (F.lots[own] = F.lots[own] || []).push({ n: g, at: 0 }); F.land = now; } // 8.12: the 4 old investor plots were in the land at 35k 🪙 but in the lots at their old price — the rest of them is the owner's
     if (now > (F.land || 0)) { (F.lots[own] = F.lots[own] || []).push({ n: money(now - (F.land || 0)), at: 0 }); F.land = now; } // new land added in the settings → the owner's
-    const gap = money(now - sum()), day = dayKey(Date.now(), st.cfg); if (Math.abs(gap) > 1 && F.warn !== day && st.owner) { F.warn = day; say(st.owner, '⚠️ Земля ферми коштує ' + grn(now) + ', а нерухомість людей разом — ' + grn(money(now - gap)) + '. Різниця ' + grn(gap) + ' — треба розібратися'); } }
+    const gap = money(now - sum()), day = dayKey(Date.now(), st.cfg); if (Math.abs(gap) > 1 && F.warn !== day && st.owner) { F.warn = day; say(st.owner, MSG.fundOf.zemlia_fermy_koshtuie + grn(now) + MSG.fundOf.a_nerukhomist_liudei + grn(money(now - gap)) + MSG.fundOf.riznytsia + grn(gap) + MSG.fundOf.treba_rozibratysia); } }
   if (st.fund && st.fund.v === 4) return st.fund; // v4: only our own land is valued — the beta fund is built again
   const c = st.cfg, lots = {}, add = function (id, n, at) { if (n > 0) (lots[id] = lots[id] || []).push({ n: Math.round(n), at: at }); };
   let inv = 0; (c.iplots || []).forEach(function (p) { const at = new Date(p.since + 'T12:00:00').getTime(); Object.keys(p.shares || {}).forEach(function (id) { add(id, p.shares[id], at); inv += p.shares[id]; }); });
@@ -2998,7 +4212,7 @@ function fundBuy(st, id, n, q) {
   const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('Стільки землі зараз немає'); return; }
   const x = inv(st, id); st.balance[id] = money(bal - n); st.balance[own] = money((st.balance[own] || 0) + n); led(st, 'bal:' + id, 'bal:' + own, n, 'buy'); fundMove(st, own, id, n, Date.now());
   const g = money(n * FUND_GEM_BUY); x.gems = money(x.gems + g); q.out.push('🏠 Вкладено ' + n + ' ₴ у нерухомість · 💎 +' + g);
-  sayK(st, 'fundbuy:' + id, '🏠 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), 'вклав', 'вклала') + ' ' + n + ' ₴ у нерухомість ферми!');
+  sayK(st, 'fundbuy:' + id, '🏠 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), MSG.fundBuy.vklav, MSG.fundBuy.vklala) + ' ' + n + MSG.fundBuy.u_nerukhomist_fermy);
 }
 function fundSell(st, id, n, q) {
   n = Math.floor(+n || 0); const F = fundOf(st), L = F.lots[id] || [], lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now();
@@ -3103,9 +4317,9 @@ function gIn(g, id) { return !!g.parts[id] && g.parts[id].s === 'ok'; }
 function goalLeft(g) { return g.price ? Math.max(0, money(g.price - g.fund)) : Math.max(0, g.count - g.n); }
 function goalDone(g) { return g.price ? g.fund >= g.price - 0.005 : g.n >= g.count; }
 function goalForText(st, g) {
-  if (g.for === 'all') return 'для всієї сім\'ї 👨‍👩‍👧';
-  if (g.for.indexOf('p:') === 0) return g.for.slice(2) === String(g.by) ? 'для себе' : 'для ' + esc(nameOf(st, g.for.slice(2))) + ' 🎁';
-  return 'для ' + esc(g.for.slice(2)) + ' 🎁';
+  if (g.for === 'all') return MSG.goalForText.dlia_vsiiei_sim;
+  if (g.for.indexOf('p:') === 0) return g.for.slice(2) === String(g.by) ? MSG.goalForText.dlia_sebe : MSG.goalForText.dlia + esc(nameOf(st, g.for.slice(2))) + ' 🎁';
+  return MSG.goalForText.dlia + esc(g.for.slice(2)) + ' 🎁';
 }
 function cutOf(st, id, except) { // % a person already sets aside in money goals
   return goalList(st).reduce(function (a, g) { return a + (g !== except && g.price && gIn(g, id) ? g.pct : 0); }, 0);
@@ -3122,7 +4336,7 @@ function goalEta(st, g, withWaiting) {
 }
 function etaText(st, g, withWaiting) {
   const e = goalEta(st, g, withWaiting);
-  return '≈ ' + b(e.h + ' ' + plural(e.h, ['збір', 'збори', 'зборів'])) + ' · ≈ ' + b(e.d + ' ' + plural(e.d, ['день', 'дні', 'днів'])) + ', якщо всі в цілі робитимуть норму';
+  return '≈ ' + b(e.h + ' ' + plural(e.h, [MSG.etaText.zbir, MSG.etaText.zbory, MSG.etaText.zboriv])) + ' · ≈ ' + b(e.d + ' ' + plural(e.d, [MSG.etaText.den, MSG.etaText.dni, MSG.etaText.dniv])) + MSG.etaText.iakshcho_vsi_v;
 }
 // How long it takes at different % — shown when choosing or changing the %
 function pctTable(st, g, withWaiting) {
@@ -3179,11 +4393,11 @@ function finishGoal(st, g) {
   if (seasonOn(st, 'team') && String(st.season.goalId) === String(g.id)) { st.season.won = true; st.season.team = ok; }
   const vals = {}; ok.forEach(function (id) { vals[id] = g.price ? g.parts[id].uah : g.parts[id].n; });
   if (g.mid) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: g.mid, reply_markup: { inline_keyboard: [] } });
-  sayK(st, 'goal:' + g.id, '🎉🎉🎉 ' + b('Ціль досягнуто!') + '\n\n🤝 ' + b(esc(g.name)) + ' — ' + goalForText(st, g) + '\n' + shareBar(st, vals, g.price || g.count) + ' 100%' +
-    (g.price ? '\n💰 Ми разом відклали ' + b(g.price + ' грн') : '\n🚜 ' + g.n + ' ' + plural(g.n, ['збір', 'збори', 'зборів']) + ' разом') +
-    '\n\nДякуємо:\n' + ok.sort(function (a, c) { return g.parts[c].n - g.parts[a].n; }).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + g.parts[id].n + ' ' + plural(g.parts[id].n, ['збір', 'збори', 'зборів']); }).join('\n') +
-    '\n\nЦе зробили ми всі разом 💪');
-  if (st.owner) say(st.owner, '🎉 Ціль «' + esc(g.name) + '» (' + goalForText(st, g) + ') досягнуто' + (g.price ? ': відкладено ' + money(g.fund) + ' грн з нагород учасників (на баланси не нараховувалось) — час купувати!' : '.'));
+  sayK(st, 'goal:' + g.id, '🎉🎉🎉 ' + b(MSG.finishGoal.tsil_dosiahnuto) + '\n\n🤝 ' + b(esc(g.name)) + ' — ' + goalForText(st, g) + '\n' + shareBar(st, vals, g.price || g.count) + ' 100%' +
+    (g.price ? MSG.finishGoal.n_my_razom + b(g.price + MSG.finishGoal.hrn) : '\n🚜 ' + g.n + ' ' + plural(g.n, [MSG.finishGoal.zbir, MSG.finishGoal.zbory, MSG.finishGoal.zboriv]) + MSG.finishGoal.razom) +
+    MSG.finishGoal.n_ndiakuiemo_n + ok.sort(function (a, c) { return g.parts[c].n - g.parts[a].n; }).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + g.parts[id].n + ' ' + plural(g.parts[id].n, [MSG.finishGoal.zbir, MSG.finishGoal.zbory, MSG.finishGoal.zboriv]); }).join('\n') +
+    MSG.finishGoal.n_ntse_zrobyly);
+  if (st.owner) say(st.owner, MSG.finishGoal.tsil + esc(g.name) + '» (' + goalForText(st, g) + MSG.finishGoal.dosiahnuto + (g.price ? MSG.finishGoal.vidkladeno + money(g.fund) + MSG.finishGoal.hrn_z_nahorod : '.'));
   ok.forEach(function (id) { gstat(st, id).done++; }); if (g.price) Object.keys(g.parts).forEach(function (id) { led(st, 'goal:' + id, 'dad', (g.parts[id] || {}).uah, 'goal'); });
   gstat(st, g.by).dreams++;
   if (g.for !== 'all' && g.for !== 'p:' + g.by) gstat(st, g.by).gifts++;
@@ -3198,7 +4412,7 @@ function cancelGoal(st, g, who) {
   });
   st.goals2 = goalList(st).filter(function (x) { return x !== g; });
   if (g.mid) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: g.mid, reply_markup: { inline_keyboard: [] } });
-  sayK(st, 'goal:' + g.id, '🤝 Ціль «' + esc(g.name) + '» скасовано (' + esc(nameOf(st, who)) + ').' + (g.fund ? ' Відкладене повернулось кожному на баланс 💰' : ''));
+  sayK(st, 'goal:' + g.id, MSG.cancelGoal.tsil + esc(g.name) + MSG.cancelGoal.skasovano + esc(nameOf(st, who)) + ').' + (g.fund ? MSG.cancelGoal.vidkladene_povernulos_kozhnomu : ''));
 }
 // --- the menu view and the creation wizard (personal messages)
 function goalsView(st, id) {
@@ -3264,37 +4478,37 @@ function onGoalButton(st, user, parts, q, edit, eph) {
     const w = st.wiz[id] = st.wiz[id] || {};
     const what = parts[1], v = parts[2];
     if (what === 'new') { st.wiz[id] = {}; st.wait[id] = 'gname'; toast(q, ''); const x = wizView(st, id); if (eph) show(x); else sayTo(st, id, x.text, x.kb, q); return; }
-    if (what === 'cancel') { delete st.wiz[id]; delete st.wait[id]; toast(q, 'Скасовано'); show(goalsView(st, id)); return; }
+    if (what === 'cancel') { delete st.wiz[id]; delete st.wait[id]; toast(q, MSG.onGoalButton.skasovano); show(goalsView(st, id)); return; }
     if (what === 'idea') { w.name = GOAL_IDEAS[+v] || 'Ціль'; delete st.wait[id]; }
     else if (what === 'price') w.price = +v;
     else if (what === 'count') w.count = +v;
     else if (what === 'pct') {
-      if (cutOf(st, id) + +v > GOAL_MAX_CUT) { toast(q, 'Забагато: ти вже відкладаєш ' + cutOf(st, id) + '% в інших цілях (максимум ' + GOAL_MAX_CUT + '%)'); return; }
+      if (cutOf(st, id) + +v > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.zabahato_ty_vzhe + cutOf(st, id) + MSG.onGoalButton.v_inshykh_tsiliakh + GOAL_MAX_CUT + '%)'); return; }
       w.pct = +v;
     } else if (what === 'for') {
-      if (v === 'other') { st.wait[id] = 'gfor'; toast(q, ''); edit('✏️ Для кого? Напиши в чат так:\n' + b('/n Мама'), { inline_keyboard: [[button('❌ Скасувати', 'gw:cancel')]] }); return; }
+      if (v === 'other') { st.wait[id] = 'gfor'; toast(q, ''); edit(MSG.onGoalButton.dlia_koho_napyshy + b(MSG.onGoalButton.n_mama), { inline_keyboard: [[button('❌ Скасувати', 'gw:cancel')]] }); return; }
       w.for = v === 'all' ? 'all' : 'p:' + (v === 'me' ? id : v);
     } else if (what === 'inv') { w.inv = w.inv || {}; w.inv[v] = !w.inv[v]; }
     else if (what === 'invdone') w.invDone = true;
     else if (what === 'adj') {
       const d = +parts[3];
-      if (v === 'pct') { const n = Math.max(1, Math.min(GOAL_MAX_CUT, w.pct + d)); if (cutOf(st, id) + n > GOAL_MAX_CUT) { toast(q, 'Максимум ' + GOAL_MAX_CUT + '% на всі цілі'); return; } w.pct = n; }
+      if (v === 'pct') { const n = Math.max(1, Math.min(GOAL_MAX_CUT, w.pct + d)); if (cutOf(st, id) + n > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.maksymum + GOAL_MAX_CUT + MSG.onGoalButton.na_vsi_tsili); return; } w.pct = n; }
       if (v === 'price') w.price = Math.max(1, w.price + d);
       if (v === 'count') w.count = Math.max(1, w.count + d);
       const g0 = wizGoal(st, id);
-      toast(q, (w.price ? w.pct + '% · ' + w.price + ' грн' : w.count + ' зборів') + ' → ' + etaShort(st, g0, true)); show(wizView(st, id)); return;
+      toast(q, (w.price ? w.pct + '% · ' + w.price + MSG.onGoalButton.hrn : w.count + MSG.onGoalButton.zboriv) + ' → ' + etaShort(st, g0, true)); show(wizView(st, id)); return;
     } else if (what === 'ok') {
-      if (!w.name || !w.for) { toast(q, 'Ще не все заповнено'); return; }
+      if (!w.name || !w.for) { toast(q, MSG.onGoalButton.shche_ne_vse); return; }
       const g = wizGoal(st, id); g.id = st.goalSeq = (st.goalSeq || 0) + 1; g.at = Date.now();
       goalList(st).push(g); delete st.wiz[id];
       const p = st.people[id];
-      const r = sayKS(st, 'goal:' + g.id, '🎯 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'придумав', 'придумала') + ' нову ціль!\n\n' + goalCard(st, g, true) +
-        (Object.keys(g.parts).length > 1 ? '\n\n' + Object.keys(g.parts).filter(function (k) { return k !== id; }).map(function (k) { return mention(st, k); }).join(', ') + ', ви з нами? 👇' : ''), goalKeyboard(st, g));
+      const r = sayKS(st, 'goal:' + g.id, '🎯 ' + esc(nameOf(st, id)) + ' ' + verb(p, MSG.onGoalButton.prydumav, MSG.onGoalButton.prydumala) + MSG.onGoalButton.novu_tsil_n + goalCard(st, g, true) +
+        (Object.keys(g.parts).length > 1 ? '\n\n' + Object.keys(g.parts).filter(function (k) { return k !== id; }).map(function (k) { return mention(st, k); }).join(', ') + MSG.onGoalButton.vy_z_namy : ''), goalKeyboard(st, g));
       g.mid = r && r.result ? r.result.message_id : null;
-      toast(q, '🎉 Ціль створено!'); show(goalsView(st, id));
+      toast(q, MSG.onGoalButton.tsil_stvoreno); show(goalsView(st, id));
       Object.keys(g.parts).filter(function (k) { return k !== id; }).forEach(function (k) { // a personal invitation too
-        sayTo(st, k, '💌 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'кличе', 'кличе') + ' тебе в ціль!\n\n' + goalCard(st, g, true) +
-          (g.price ? '\n\nЯкщо погодишся, з кожного твого збору ' + g.pct + '% відкладатиметься на цю ціль.' : '\n\nЦіль безкоштовна — нічого не відніматиметься, просто збираємо разом.'),
+        sayTo(st, k, '💌 ' + esc(nameOf(st, id)) + ' ' + verb(p, MSG.onGoalButton.klyche, MSG.onGoalButton.klyche) + MSG.onGoalButton.tebe_v_tsil + goalCard(st, g, true) +
+          (g.price ? MSG.onGoalButton.n_niakshcho_pohodyshsia + g.pct + MSG.onGoalButton.vidkladatymetsia_na_tsiu : MSG.onGoalButton.n_ntsil_bezkoshtovna),
           { inline_keyboard: [[button('✅ Беру участь', 'gj:' + g.id + ':1'), button('🙅 Не цього разу', 'gj:' + g.id + ':0')]] });
       });
       return;
@@ -3302,45 +4516,45 @@ function onGoalButton(st, user, parts, q, edit, eph) {
     toast(q, ''); show(wizView(st, id)); return;
   }
   const g = goalById(st, parts[1]);
-  if (!g) { toast(q, 'Цієї цілі вже немає'); show(goalsView(st, id)); return; }
+  if (!g) { toast(q, MSG.onGoalButton.tsiiei_tsili_vzhe); show(goalsView(st, id)); return; }
   if (a === 'gv') { toast(q, ''); show(goalView(st, g, id)); return; }
   if (a === 'gj') {
     const x = g.parts[id];
-    if (!x) { toast(q, 'Тебе не кликали в цю ціль 🙂'); return; }
-    if (x.s !== 'wait') { toast(q, x.s === 'ok' ? 'Ти вже в цілі ✅' : 'Ти вже ' + verb(st.people[id] || {}, 'відповів', 'відповіла')); return; }
-    if (parts[2] === '1' && g.price && cutOf(st, id) + g.pct > GOAL_MAX_CUT) { toast(q, 'Не можна: разом з іншими цілями вийде більше ' + GOAL_MAX_CUT + '% відкладань'); return; }
+    if (!x) { toast(q, MSG.onGoalButton.tebe_ne_klykaly); return; }
+    if (x.s !== 'wait') { toast(q, x.s === 'ok' ? MSG.onGoalButton.ty_vzhe_v : MSG.onGoalButton.ty_vzhe + verb(st.people[id] || {}, MSG.onGoalButton.vidpoviv, MSG.onGoalButton.vidpovila)); return; }
+    if (parts[2] === '1' && g.price && cutOf(st, id) + g.pct > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.ne_mozhna_razom + GOAL_MAX_CUT + MSG.onGoalButton.vidkladan); return; }
     x.s = parts[2] === '1' ? 'ok' : 'no';
-    toast(q, x.s === 'ok' ? '🤝 Ти в цілі!' + (g.price ? ' З твоїх зборів відкладатиметься ' + g.pct + '%' : '') : 'Добре, без тебе цього разу');
+    toast(q, x.s === 'ok' ? MSG.onGoalButton.ty_v_tsili + (g.price ? MSG.onGoalButton.z_tvoikh_zboriv + g.pct + '%' : '') : MSG.onGoalButton.dobre_bez_tebe);
     refreshGoal(st, g);
     if (eph) show(goalsView(st, id));
     return;
   }
   const boss = id === String(g.by) || id === String(st.owner);
-  if (!boss) { toast(q, 'Це може лише той, хто придумав ціль'); return; }
+  if (!boss) { toast(q, MSG.onGoalButton.tse_mozhe_lyshe); return; }
   if (a === 'gp') {
     const n = Math.max(1, Math.min(GOAL_MAX_CUT, g.pct + +parts[2]));
     const over = Object.keys(g.parts).filter(function (k) { return gIn(g, k) && cutOf(st, k, g) + n > GOAL_MAX_CUT; });
-    if (over.length) { toast(q, esc(nameOf(st, over[0])) + ' вже відкладає багато в інших цілях'); return; }
+    if (over.length) { toast(q, esc(nameOf(st, over[0])) + MSG.onGoalButton.vzhe_vidkladaie_bahato); return; }
     g.pct = n; refreshGoal(st, g);
     const e = goalEta(st, g);
-    toast(q, n + '% → тепер ' + etaShort(st, g) + ' при повних нормах'); show(goalView(st, g, id)); return;
+    toast(q, n + MSG.onGoalButton.teper + etaShort(st, g) + MSG.onGoalButton.pry_povnykh_normakh); show(goalView(st, g, id)); return;
   }
   if (a === 'gq') { // 🚪 a participant leaves: nothing more is set aside; what they put in stays or comes back
     const x = g.parts[id];
-    if (!gIn(g, id)) { toast(q, 'Тебе в цій цілі немає'); return; }
-    if (String(id) === String(g.by)) { toast(q, 'Ти автор — можна лише скасувати ціль'); return; }
+    if (!gIn(g, id)) { toast(q, MSG.onGoalButton.tebe_v_tsii); return; }
+    if (String(id) === String(g.by)) { toast(q, MSG.onGoalButton.ty_avtor_mozhna); return; }
     if (!parts[2]) { toast(q, ''); const put = g.price ? money(x.uah || 0) : 0;
-      edit('🚪 Вийти з «' + esc(g.name) + '»?\nБільше нічого не відкладатиметься з твоїх зборів.' + (put ? '\n\nТи вже ' + verb(st.people[id] || {}, 'вклав', 'вклала') + ' ' + put + ' грн. Що з ними зробити?' : ''),
+      edit(MSG.onGoalButton.vyity_z + esc(g.name) + MSG.onGoalButton.nbilshe_nichoho_ne + (put ? MSG.onGoalButton.n_nty_vzhe + verb(st.people[id] || {}, MSG.onGoalButton.vklav, MSG.onGoalButton.vklala) + ' ' + put + MSG.onGoalButton.hrn_shcho_z : ''),
         { inline_keyboard: (put ? [[button('🎁 Лишити в цілі', 'gq:' + g.id + ':keep')], [button('💰 Повернути ' + put + ' грн собі', 'gq:' + g.id + ':back')]] : [[button('Так, вийти', 'gq:' + g.id + ':keep')]]).concat([[button('⬅️ Назад', 'gv:' + g.id)]]) }); return; }
     let back = 0;
     if (parts[2] === 'back' && g.price && x.uah) { back = money(x.uah); g.fund = Math.max(0, money(g.fund - back)); st.balance[id] = money((st.balance[id] || 0) + back); led(st, 'goal:' + id, 'bal:' + id, back, 'back'); gstat(st, id).saved = Math.max(0, money(gstat(st, id).saved - back)); x.uah = 0; }
     x.s = 'no'; refreshGoal(st, g);
-    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі «' + esc(g.name) + '»' + (back ? ' і ' + verb(st.people[id] || {}, 'забрав', 'забрала') + ' свої ' + back + ' грн' : '') + '.');
-    toast(q, back ? '💰 ' + back + ' грн повернулось на баланс' : 'Ти ' + verb(st.people[id] || {}, 'вийшов', 'вийшла') + ' з цілі'); show(goalsView(st, id)); return;
+    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, MSG.onGoalButton.vyishov, MSG.onGoalButton.vyishla) + MSG.onGoalButton.z_tsili + esc(g.name) + '»' + (back ? MSG.onGoalButton.i + verb(st.people[id] || {}, MSG.onGoalButton.zabrav, MSG.onGoalButton.zabrala) + MSG.onGoalButton.svoi + back + MSG.onGoalButton.hrn : '') + '.');
+    toast(q, back ? '💰 ' + back + MSG.onGoalButton.hrn_povernulos_na : MSG.onGoalButton.ty + verb(st.people[id] || {}, MSG.onGoalButton.vyishov, MSG.onGoalButton.vyishla) + MSG.onGoalButton.z_tsili_2); show(goalsView(st, id)); return;
   }
   if (a === 'gx') {
-    if (parts[2] !== 'ok') { toast(q, ''); edit('❌ Точно скасувати «' + esc(g.name) + '»?' + (g.fund ? '\nВідкладені ' + money(g.fund) + ' грн повернуться кожному на баланс.' : ''), { inline_keyboard: [[button('Так, скасувати', 'gx:' + g.id + ':ok'), button('Ні', 'gv:' + g.id)]] }); return; }
-    cancelGoal(st, g, id); toast(q, 'Скасовано'); show(goalsView(st, id)); return;
+    if (parts[2] !== 'ok') { toast(q, ''); edit(MSG.onGoalButton.tochno_skasuvaty + esc(g.name) + '»?' + (g.fund ? MSG.onGoalButton.nvidkladeni + money(g.fund) + MSG.onGoalButton.hrn_povernutsia_kozhnomu : ''), { inline_keyboard: [[button('Так, скасувати', 'gx:' + g.id + ':ok'), button('Ні', 'gv:' + g.id)]] }); return; }
+    cancelGoal(st, g, id); toast(q, MSG.onGoalButton.skasovano); show(goalsView(st, id)); return;
   }
 }
 // Text typed in the group while the wizard waits for a name
@@ -3349,13 +4563,13 @@ function onGoalText(st, msg, given) {
   const id = String(msg.from.id); let w = (st.wait || {})[id];
   const wz = st.wiz && st.wiz[id], num = String(given !== undefined ? given : msg.text).trim().replace(',', '.');
   if (!w && wz && wz.name && /^\d+(\.\d+)?$/.test(num)) w = 'gnum'; // an exact budget or number of harvests
-  if (!w || !wz) { if (given !== undefined) sayTo(st, id, 'Спершу натисни «🤝 Спільні цілі» → «➕ Нова ціль» 🙂'); return given !== undefined; }
+  if (!w || !wz) { if (given !== undefined) sayTo(st, id, MSG.onGoalText.spershu_natysny_spilni); return given !== undefined; }
   const t = String(given !== undefined ? given : msg.text).trim().slice(0, 40);
   if (!t) return given !== undefined;
   tg('deleteMessage', { chat_id: st.group, message_id: msg.message_id });
   if (w === 'gnum') {
     const x = parseFloat(t.replace(',', '.'));
-    if (!(x > 0)) { sayTo(st, id, 'Напиши число, наприклад /n 75'); return true; }
+    if (!(x > 0)) { sayTo(st, id, MSG.onGoalText.napyshy_chyslo_napryklad); return true; }
     if (wz.price === undefined || wz.price > 0) wz.price = money(x); else wz.count = Math.round(x);
   } else if (w === 'gname') st.wiz[id].name = t; else st.wiz[id].for = 't:' + t;
   delete st.wait[id];
@@ -3377,11 +4591,11 @@ function offerDaily(st, o) { return offerInfo(st, o).owners; }
 function mon(d) { return Math.round(d * 30); } // investments speak in money a month (×30 days); a day only in the details // what the plot pays its owners a day
 function offerIncomeText(st, o) {
   const x = offerInfo(st, o), c = st.cfg, d = x.owners;
-  return '📈 Власникам ≈ ' + grn(mon(d)) + ' на місяць' + (d > 0 ? ' · окупиться ≈ за ' + b(Math.round(o.price / d) + ' днів') : '') +
-    '\n\n<i>Деталі за день (еталон):</i>\nДілянка заробляє ≈ ' + fmtGold(x.gold) + ' = ' + money(x.uah) + ' грн' +
-    '\n   (' + x.spots + ' місць: ⅔ бандли Clover, ⅓ компостери × ' + x.runs + ' ' + plural(x.runs, ['збір', 'збори', 'зборів']) + ' по ≈' + fmtGold(x.perRun) + (x.beds ? '; ' + x.beds + ' грядки Cactus/Turmeric × ' + x.bedRuns : '') + ')' +
-    '\n   ' + c.invWage + '% — тому, хто збирає: ≈ ' + money(x.wage) + ' грн' +
-    '\n   ' + (100 - c.invWage) + '% — власникам: ≈ ' + money(d) + ' грн' + (x.tax > 0 ? ' (мінус податок ' + money(x.tax) + ' грн)' : '');
+  return MSG.offerIncomeText.vlasnykam + grn(mon(d)) + MSG.offerIncomeText.na_misiats + (d > 0 ? MSG.offerIncomeText.okupytsia_za + b(Math.round(o.price / d) + MSG.offerIncomeText.dniv) : '') +
+    MSG.offerIncomeText.n_n_i + fmtGold(x.gold) + ' = ' + money(x.uah) + MSG.offerIncomeText.hrn +
+    '\n   (' + x.spots + MSG.offerIncomeText.mists_bandly_clover + x.runs + ' ' + plural(x.runs, [MSG.offerIncomeText.zbir, MSG.offerIncomeText.zbory, MSG.offerIncomeText.zboriv]) + MSG.offerIncomeText.po + fmtGold(x.perRun) + (x.beds ? '; ' + x.beds + MSG.offerIncomeText.hriadky_cactus_turmeric + x.bedRuns : '') + ')' +
+    '\n   ' + c.invWage + MSG.offerIncomeText.tomu_khto_zbyraie + money(x.wage) + MSG.offerIncomeText.hrn +
+    '\n   ' + (100 - c.invWage) + MSG.offerIncomeText.vlasnykam_2 + money(d) + MSG.offerIncomeText.hrn + (x.tax > 0 ? MSG.offerIncomeText.minus_podatok + money(x.tax) + MSG.offerIncomeText.hrn_2 : '');
 }
 // 10 squares: each person's part in their colour, what is still missing in white. Everyone who put money in
 // gets at least one square, so a small part is still visible.
@@ -3404,14 +4618,14 @@ function typeLabel(t) { return PLOTS[t].label.replace(' гільдії', ''); }
 function offerText(st, o) {
   const sum = offerSum(o), d = offerDaily(st, o), left = money(Math.max(0, o.price - sum));
   const ids = Object.keys(o.pledges).filter(function (id) { return o.pledges[id] > 0; });
-  return '🏗 ' + b('Ферма купує нову ділянку!') + '\n\n🏡 ' + typeLabel(o.type) + ' ' + b('«' + o.name + '»') +
-    '\n💰 Ціна: ' + grn(o.price) +
+  return '🏗 ' + b(MSG.offerText.ferma_kupuie_novu) + '\n\n🏡 ' + typeLabel(o.type) + ' ' + b('«' + o.name + '»') +
+    MSG.offerText.n_tsina + grn(o.price) +
     '\n' + offerIncomeText(st, o) +
     '\n\n' + offerBar(st, o) + ' ' + b(pct(Math.min(1, sum / o.price))) +
-    (ids.length ? '\n' + ids.map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + b(o.pledges[id] + ' грн') + ' (' + pct(o.pledges[id] / o.price) + ') → ≈ ' + mon(d * o.pledges[id] / o.price) + ' грн/міс'; }).join('\n') : '') +
-    (left > 0 ? '\n⬜ Ще треба: ' + b(left + ' грн') +
-      '\n\nКупимо, коли разом зберемо 100% 🎯 Вкладай зі свого балансу, мінімум ' + INV_MIN + ' грн.'
-      : '\n\n🎉 ' + b('Зібрано 100%!') + ' ' + esc(ownerName(st)) + ' купує ділянку в грі. Скоро вона буде наша!');
+    (ids.length ? '\n' + ids.map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + b(o.pledges[id] + MSG.offerText.hrn) + ' (' + pct(o.pledges[id] / o.price) + ') → ≈ ' + mon(d * o.pledges[id] / o.price) + MSG.offerText.hrn_mis; }).join('\n') : '') +
+    (left > 0 ? MSG.offerText.n_shche_treba + b(left + MSG.offerText.hrn) +
+      MSG.offerText.n_nkupymo_koly + INV_MIN + MSG.offerText.hrn_2
+      : '\n\n🎉 ' + b(MSG.offerText.zibrano_100) + ' ' + esc(ownerName(st)) + MSG.offerText.kupuie_dilianku_v);
 }
 function offerKeyboard(st, o) {
   const k = 'iv:' + o.id + ':';
@@ -3458,29 +4672,29 @@ function refreshOffer(st, o) { // one fundraising, or all of them
 }
 function pledge(st, user, oid, what, q) {
   const o = offerById(st, oid), p = person(st, user);
-  if (!o) { toast(q, 'Цей збір уже закрито'); return; }
+  if (!o) { toast(q, MSG.pledge.tsei_zbir_uzhe); return; }
   const id = String(user.id), mine = o.pledges[id] || 0, bal = st.balance[id] || 0;
   if (what === 'back') {
-    if (!mine) { toast(q, 'Ти ще нічого не вклала в цю ділянку'); return; }
+    if (!mine) { toast(q, MSG.pledge.ty_shche_nichoho); return; }
     st.balance[id] = money(bal + mine); delete o.pledges[id]; led(st, 'pl:' + id, 'bal:' + id, mine, 'back');
     const lost = investBonusBack(st, id);
-    toast(q, '↩️ ' + mine + ' грн повернуто на баланс');
-    sayK(st, 'pledge', '↩️ ' + esc(p.name) + ' ' + verb(p, 'забрав', 'забрала') + ' свій внесок (' + mine + ' грн) з ділянки «' + esc(o.name) + '».' +
-      (lost ? '\n🏡 Сезонні кристали за внески теж повернулись: −' + lost + ' ' + GEM : ''));
+    toast(q, '↩️ ' + mine + MSG.pledge.hrn_povernuto_na);
+    sayK(st, 'pledge', '↩️ ' + esc(p.name) + ' ' + verb(p, MSG.pledge.zabrav, MSG.pledge.zabrala) + MSG.pledge.svii_vnesok + mine + MSG.pledge.hrn_z_dilianky + esc(o.name) + '».' +
+      (lost ? MSG.pledge.n_sezonni_krystaly + lost + ' ' + GEM : ''));
     refreshOffer(st, o); refreshSeason(st); return;
   }
   const left = money(o.price - offerSum(o));
   let amt = what === 'all' ? Math.min(bal, left) : +what;
   amt = money(Math.min(amt, left));
-  if (left <= 0) { toast(q, 'Ділянку вже повністю зібрано 🎉'); return; }
-  if (amt < Math.min(INV_MIN, left)) { toast(q, 'Мінімум ' + Math.min(INV_MIN, left) + ' грн'); return; }
-  if (bal < amt) { toast(q, 'На балансі лише ' + money(bal) + ' грн'); return; }
+  if (left <= 0) { toast(q, MSG.pledge.dilianku_vzhe_povnistiu); return; }
+  if (amt < Math.min(INV_MIN, left)) { toast(q, MSG.pledge.minimum + Math.min(INV_MIN, left) + MSG.pledge.hrn); return; }
+  if (bal < amt) { toast(q, MSG.pledge.na_balansi_lyshe + money(bal) + MSG.pledge.hrn); return; }
   st.balance[id] = money(bal - amt); o.pledges[id] = money(mine + amt); led(st, 'bal:' + id, 'pl:' + id, amt, 'plot');
-  toast(q, '💼 +' + amt + ' грн');
-  if (offerSum(o) >= o.price - 0.005 && st.owner) say(st.owner, '🎉 На «' + esc(o.name) + '» зібрано 100% (' + o.price + ' грн)! Купуйте ділянку в грі й натисніть «✅ Куплено в грі».', settingsKeyboard(st, 'invest'));
+  toast(q, '💼 +' + amt + MSG.pledge.hrn);
+  if (offerSum(o) >= o.price - 0.005 && st.owner) say(st.owner, MSG.pledge.na + esc(o.name) + MSG.pledge.zibrano_100 + o.price + MSG.pledge.hrn_kupuite_dilianku, settingsKeyboard(st, 'invest'));
   const bonus = investBonus(st, id);
-  sayK(st, 'pledge', '💼 ' + esc(p.name) + ' ' + verb(p, 'вклав', 'вклала') + ' ' + b(amt + ' грн') + ' у ділянку «' + esc(o.name) + '»! Тепер це ' + pct(o.pledges[id] / o.price) +
-    ' ділянки 🌱\nНа балансі лишилось ' + money(st.balance[id]) + ' грн.' + (bonus ? '\n🏡 Сезонний бонус: +' + bonus + ' ' + GEM + '!' : '') + seasonLine(st));
+  sayK(st, 'pledge', '💼 ' + esc(p.name) + ' ' + verb(p, MSG.pledge.vklav, MSG.pledge.vklala) + ' ' + b(amt + MSG.pledge.hrn) + MSG.pledge.u_dilianku + esc(o.name) + MSG.pledge.teper_tse + pct(o.pledges[id] / o.price) +
+    MSG.pledge.dilianky_nna_balansi + money(st.balance[id]) + MSG.pledge.hrn_2 + (bonus ? MSG.pledge.n_sezonnyi_bonus + bonus + ' ' + GEM + '!' : '') + seasonLine(st));
   refreshOffer(st, o); refreshSeason(st);
 }
 function closeOffer(st, o, bought) {
@@ -3490,7 +4704,7 @@ function closeOffer(st, o, bought) {
   if (st.msgs) delete st.msgs['offer:' + o.id]; // the finished card stays in the chat as a record
   if (!bought) {
     Object.keys(o.pledges).forEach(function (id) { st.balance[id] = money((st.balance[id] || 0) + o.pledges[id]); led(st, 'pl:' + id, 'bal:' + id, o.pledges[id], 'back'); });
-    sayK(st, 'offerEnd', '❌ Збір на «' + esc(o.name) + '» скасовано. Усі внески повернуто на баланс.');
+    sayK(st, 'offerEnd', MSG.closeOffer.zbir_na + esc(o.name) + MSG.closeOffer.skasovano_usi_vnesky);
     return;
   }
   if (seasonOn(st, 'invest')) st.season.bought = dayKey(Date.now(), st.cfg);
@@ -3498,9 +4712,9 @@ function closeOffer(st, o, bought) {
   const shares = Object.assign({}, o.pledges); // bought only at 100%: the shares are exactly what people put in
   const plot = { id: 'p' + Date.now().toString(36), name: o.name, type: o.type, price: o.price, gold: o.gold || null, since: dayKey(Date.now(), st.cfg), shares: shares, got: {}, days: {} };
   st.cfg.iplots = (st.cfg.iplots || []).concat([plot]);
-  dropK(st, 'pledge'); sayK(st, 'offerEnd', '🎉 ' + b('«' + plot.name + '» куплена!') + '\n🏡 ' + typeLabel(plot.type) + '\n\nВласники:\n' +
-    Object.keys(shares).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + pct(shareOf(plot, id)) + ' (' + shares[id] + ' грн)'; }).join('\n') +
-    '\n\nЗ сьогоднішнього вечора — перші дивіденди!');
+  dropK(st, 'pledge'); sayK(st, 'offerEnd', '🎉 ' + b('«' + plot.name + MSG.closeOffer.kuplena) + '\n🏡 ' + typeLabel(plot.type) + MSG.closeOffer.n_nvlasnyky_n +
+    Object.keys(shares).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + pct(shareOf(plot, id)) + ' (' + shares[id] + MSG.closeOffer.hrn; }).join('\n') +
+    MSG.closeOffer.n_nz_sohodnishnoho);
   checkAchAll(st);
 }
 
@@ -3527,18 +4741,18 @@ function plotToday(st, p, id) { // { amt, paid } what the share has earned today
 function famInvText(st) {
   const list = st.cfg.iplots || [];
   const value = list.reduce(function (a, p) { return a + p.price; }, 0), day = list.reduce(function (a, p) { return a + offerDaily(st, p); }, 0);
-  let t = '💼 ' + b('Інвестиції родини');
-  if (list.length) t += '\n' + kpi([['Земля в інвестиціях', num(value) + ' грн'], ['Приносить / місяць', '+' + mon(day) + ' грн']]);
-  else t += '\n\nПоки немає інвестиційної землі.' + (st.offers.length ? ' Перша вже збирається 👇' : ' Скоро буде! 🏗');
+  let t = '💼 ' + b(MSG.famInvText.investytsii_rodyny);
+  if (list.length) t += '\n' + kpi([[MSG.famInvText.zemlia_v_investytsiiakh, num(value) + MSG.famInvText.hrn], [MSG.famInvText.prynosyt_misiats, '+' + mon(day) + MSG.famInvText.hrn]]);
+  else t += MSG.famInvText.n_npoky_nemaie + (st.offers.length ? MSG.famInvText.persha_vzhe_zbyraietsia : MSG.famInvText.skoro_bude);
   list.forEach(function (p) {
-    t += '\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(' з будинком', '') + ' · +' + mon(offerDaily(st, p)) + ' грн/міс' +
+    t += '\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(MSG.famInvText.z_budynkom, '') + ' · +' + mon(offerDaily(st, p)) + MSG.famInvText.hrn_mis +
       '\n   ' + shareBar(st, p.shares, p.price) +
       '\n   ' + Object.keys(p.shares).map(function (id) { return esc(nameOf(st, id)) + ' ' + pct(shareOf(p, id)); }).join(' · ') + '\n';
   });
   st.offers.forEach(function (o) {
-    t += '\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(' з будинком', '') + ' · збір ' + pct(Math.min(1, offerSum(o) / o.price)) +
+    t += '\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(MSG.famInvText.z_budynkom, '') + MSG.famInvText.zbir + pct(Math.min(1, offerSum(o) / o.price)) +
       '\n   ' + offerBar(st, o) +
-      '\n   ' + (offerSum(o) >= o.price - 0.005 ? '✅ Зібрано! Скоро купимо' : 'Ще треба ' + num(o.price - offerSum(o)) + ' грн') + ' → +' + mon(offerDaily(st, o)) + ' грн/міс\n';
+      '\n   ' + (offerSum(o) >= o.price - 0.005 ? MSG.famInvText.zibrano_skoro_kupymo : MSG.famInvText.shche_treba + num(o.price - offerSum(o)) + MSG.famInvText.hrn) + ' → +' + mon(offerDaily(st, o)) + MSG.famInvText.hrn_mis_n;
   });
   return t.replace(/\n+$/, '');
 }
@@ -3553,28 +4767,28 @@ function myInvText(st, id) {
   const value = mine.reduce(function (a, p) { return a + p.shares[id]; }, 0);
   const day = mine.reduce(function (a, p) { return a + offerDaily(st, p) * shareOf(p, id); }, 0);
   const pl = money(st.offers.reduce(function (a, o) { return a + (o.pledges[id] || 0); }, 0));
-  let t = '💼 ' + b('Портфель · ' + nameOf(st, id));
+  let t = '💼 ' + b(MSG.myInvText.portfel + nameOf(st, id));
   if (mine.length) {
-    const rows = [['Вартість часток', num(value) + ' грн'], ['Дохід / місяць', '+' + mon(day) + ' грн']];
-    if (value > 0 && day > 0) rows.push(['Дохідність', Math.round(day * 30 / value * 100) + '% / міс'], ['Окупність', '≈' + Math.round(value / day) + ' ' + plural(Math.round(value / day), ['день', 'дні', 'днів'])]);
-    if (pl) rows.push(['Вкладено в збори', num(pl) + ' грн']);
-    t += '\n' + kpi(rows) + '🏦 До виплати: ' + grn(w);
+    const rows = [[MSG.myInvText.vartist_chastok, num(value) + MSG.myInvText.hrn], [MSG.myInvText.dokhid_misiats, '+' + mon(day) + MSG.myInvText.hrn]];
+    if (value > 0 && day > 0) rows.push([MSG.myInvText.dokhidnist, Math.round(day * 30 / value * 100) + MSG.myInvText.mis], [MSG.myInvText.okupnist, '≈' + Math.round(value / day) + ' ' + plural(Math.round(value / day), [MSG.myInvText.den, MSG.myInvText.dni, MSG.myInvText.dniv])]);
+    if (pl) rows.push([MSG.myInvText.vkladeno_v_zbory, num(pl) + MSG.myInvText.hrn]);
+    t += '\n' + kpi(rows) + MSG.myInvText.do_vyplaty + grn(w);
   } else {
-    t += '\n💰 На балансі: ' + grn(st.balance[id] || 0) + (pl ? ' · 🏗 у зборах: ' + grn(pl) : '') + (w ? '\n🏦 До виплати: ' + grn(w) : '') +
-      '\n\nПоки в тебе немає своєї землі. ' + (st.offers.length ? 'Зараз іде збір на нову ділянку — дивись «🏡 Усі інвестиції ферми» 👇' : 'Коли ферма відкриє збір на нову ділянку, вклади частину гривень — і вона щодня заробляє тобі гроші 🌱');
+    t += MSG.myInvText.n_na_balansi + grn(st.balance[id] || 0) + (pl ? MSG.myInvText.u_zborakh + grn(pl) : '') + (w ? MSG.myInvText.n_do_vyplaty + grn(w) : '') +
+      MSG.myInvText.n_npoky_v + (st.offers.length ? MSG.myInvText.zaraz_ide_zbir : MSG.myInvText.koly_ferma_vidkryie);
   }
   mine.forEach(function (p) {
     const d = offerDaily(st, p) * shareOf(p, id), td = plotToday(st, p, id), x = divSoFar(st, p, Date.now());
-    t += '\n\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(' з будинком', '') +
+    t += '\n\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(MSG.myInvText.z_budynkom, '') +
       '\n   ' + sbar(shareOf(p, id)) + '  ' + pct(shareOf(p, id)) +
-      '\n   +' + mon(d) + ' грн/міс (' + num(d) + ' на день)' +
-      '\n   Сьогодні ' + b('+' + td.amt + ' грн') + (td.paid ? ' (уже в 🏦)' : ' (грядки ' + x.beds + ' з ' + REF.bedRuns + ', бандли ' + x.plots + ' з ' + REF.plotRuns + ')');
+      '\n   +' + mon(d) + MSG.myInvText.hrn_mis + num(d) + MSG.myInvText.na_den +
+      MSG.myInvText.n_sohodni + b('+' + td.amt + MSG.myInvText.hrn) + (td.paid ? MSG.myInvText.uzhe_v : MSG.myInvText.hriadky + x.beds + MSG.myInvText.z + REF.bedRuns + MSG.myInvText.bandly + x.plots + MSG.myInvText.z + REF.plotRuns + ')');
   });
   st.offers.filter(function (o) { return o.pledges[id]; }).forEach(function (o) {
     const my = o.pledges[id] || 0;
-    t += '\n\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(' з будинком', '') + ' — йде збір' +
-      '\n   ' + sbar(Math.min(1, offerSum(o) / o.price)) + '  ' + pct(Math.min(1, offerSum(o) / o.price)) + ' зібрано' +
-      '\n   ' + (my ? 'Твій внесок ' + my + ' грн → +' + mon(offerDaily(st, o) * my / o.price) + ' грн/міс' : '100 грн → +' + mon(offerDaily(st, o) * 100 / o.price) + ' грн/міс');
+    t += '\n\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(MSG.myInvText.z_budynkom, '') + MSG.myInvText.ide_zbir +
+      '\n   ' + sbar(Math.min(1, offerSum(o) / o.price)) + '  ' + pct(Math.min(1, offerSum(o) / o.price)) + MSG.myInvText.zibrano +
+      '\n   ' + (my ? MSG.myInvText.tvii_vnesok + my + MSG.myInvText.hrn_2 + mon(offerDaily(st, o) * my / o.price) + MSG.myInvText.hrn_mis_2 : MSG.myInvText.t100_hrn + mon(offerDaily(st, o) * 100 / o.price) + MSG.myInvText.hrn_mis_2);
   });
   return t;
 }
@@ -3598,20 +4812,20 @@ function plotDetailText(st, p) {
   const got = Object.keys(p.got || {}).reduce(function (a, id) { return a + p.got[id]; }, 0);
   const todayAll = (p.days || {})[day] ? Object.keys(p.days[day]).reduce(function (a, id) { return a + p.days[day][id]; }, 0) : divSoFar(st, p, Date.now()).net;
   return '🏡 ' + b(p.name) + ' · ' + esc(typeLabel(p.type)) +
-    '\nКуплена ' + shortDate(p.since) + ' · ' + fmtGold(plotGold(st, p)) + ' = ' + grn(p.price) +
-    '\n\n👥 ' + b('Власники') + '\n' + shareBar(st, p.shares, p.price) +
-    '\n' + mono(padR('', w) + padL('Частка', 7) + padL('Вартість', 9) + padL('День', 6) + padL('Міс', 5) + '\n' +
+    MSG.plotDetailText.nkuplena + shortDate(p.since) + ' · ' + fmtGold(plotGold(st, p)) + ' = ' + grn(p.price) +
+    '\n\n👥 ' + b(MSG.plotDetailText.vlasnyky) + '\n' + shareBar(st, p.shares, p.price) +
+    '\n' + mono(padR('', w) + padL(MSG.plotDetailText.chastka, 7) + padL(MSG.plotDetailText.vartist, 9) + padL(MSG.plotDetailText.den, 6) + padL(MSG.plotDetailText.mis, 5) + '\n' +
       ids.map(function (id) { const s = shareOf(p, id); return padR(nameOf(st, id), w) + padL(pct(s), 7) + padL(num(p.shares[id]), 9) + padL(num(d * s), 6) + padL(Math.round(d * s * 30), 5); }).join('\n')) +
-    '\n\n📊 ' + b('Як рахується') + ' (еталонний день)\n' + mono(
-      'За день (грядки ' + REF.bedRuns + ', хробаки ' + REF.plotRuns + ' ' + plural(REF.plotRuns, ['збір', 'збори', 'зборів']) + '), у гривнях:\n' +
-      (x.beds ? L(x.beds + ' грядки Cact/Turm', money(gu(bedsG))) + '\n' : '') +
-      L(x.spots + ' місць ⅔бандл ⅓комп', money(gu(plotsG))) + '\n' + line + '\n' +
-      L('Ділянка за день', money(x.uah)) + '\n' +
-      L('− ' + c.invWage + '% тому, хто збирає', '−' + money(x.wage)) + '\n' +
-      (x.tax > 0 ? L('− податок за день', '−' + money(x.tax)) + '\n' : '') + line + '\n' +
-      L('Власникам за день', money(d)) +
-      (x.tax > 0 ? '\n\nПодаток: ' + (TAX_CERTS[p.type] || 0) + ' серт./тиж × ' + CERT_GOLD + 'g = ' + fmtGold(gt * 7) + '/тиж ÷ 7 = ' + fmtGold(gt) + '/день' : '')) +
-    '\n\n📆 ' + b('Факт') + '\nСьогодні +' + money(todayAll) + ' · 7 днів +' + money(week) + '\nВсього заробила власникам: ' + grn(got);
+    '\n\n📊 ' + b(MSG.plotDetailText.iak_rakhuietsia) + MSG.plotDetailText.etalonnyi_den_n + mono(
+      MSG.plotDetailText.za_den_hriadky + REF.bedRuns + MSG.plotDetailText.khrobaky + REF.plotRuns + ' ' + plural(REF.plotRuns, [MSG.plotDetailText.zbir, MSG.plotDetailText.zbory, MSG.plotDetailText.zboriv]) + MSG.plotDetailText.u_hryvniakh_n +
+      (x.beds ? L(x.beds + MSG.plotDetailText.hriadky_cact_turm, money(gu(bedsG))) + '\n' : '') +
+      L(x.spots + MSG.plotDetailText.mists_bandl_komp, money(gu(plotsG))) + '\n' + line + '\n' +
+      L(MSG.plotDetailText.dilianka_za_den, money(x.uah)) + '\n' +
+      L('− ' + c.invWage + MSG.plotDetailText.tomu_khto_zbyraie, '−' + money(x.wage)) + '\n' +
+      (x.tax > 0 ? L(MSG.plotDetailText.podatok_za_den, '−' + money(x.tax)) + '\n' : '') + line + '\n' +
+      L(MSG.plotDetailText.vlasnykam_za_den, money(d)) +
+      (x.tax > 0 ? MSG.plotDetailText.n_npodatok + (TAX_CERTS[p.type] || 0) + MSG.plotDetailText.sert_tyzh + CERT_GOLD + 'g = ' + fmtGold(gt * 7) + MSG.plotDetailText.tyzh_7 + fmtGold(gt) + MSG.plotDetailText.den_2 : '')) +
+    '\n\n📆 ' + b(MSG.plotDetailText.fakt) + MSG.plotDetailText.nsohodni + money(todayAll) + MSG.plotDetailText.t7_dniv + money(week) + MSG.plotDetailText.nvsoho_zarobyla_vlasnykam + grn(got);
 }
 function plotDetailKeyboard(st, p, id) {
   const rows = [];
@@ -3626,45 +4840,45 @@ function offerDetailKeyboard(st, o) {
   return { inline_keyboard: offerKeyboard(st, o).inline_keyboard.concat([[button('👤 Мій портфель', 'menu:myinv'), button('⬅️ 💼 Інвестиції', 'menu:invest')]]) };
 }
 function sellShare(st, user, plotId, owner, confirm, q, edit) {
-  if (String(owner) !== String(user.id)) { toast(q, 'Це не твоя частка'); return; }
+  if (String(owner) !== String(user.id)) { toast(q, MSG.sellShare.tse_ne_tvoia); return; }
   const p = (st.cfg.iplots || []).filter(function (x) { return x.id === plotId; })[0], id = String(user.id), pe = person(st, user);
-  if (!p || !p.shares[id]) { toast(q, 'Цієї частки вже немає'); return; }
+  if (!p || !p.shares[id]) { toast(q, MSG.sellShare.tsiiei_chastky_vzhe); return; }
   const from = addDays(p.since, SELL_AFTER);
-  if (dayKey(Date.now(), st.cfg) < from) { toast(q, '⏳ Продати можна з ' + shortDate(from) + '. Земля любить терпіння 🌱'); return; }
+  if (dayKey(Date.now(), st.cfg) < from) { toast(q, MSG.sellShare.prodaty_mozhna_z + shortDate(from) + MSG.sellShare.zemlia_liubyt_terpinnia); return; }
   const amt = p.shares[id];
   if (!confirm) {
     toast(q, '');
-    edit('↩️ Продати свою частку ' + pct(shareOf(p, id)) + ' ділянки «' + esc(p.name) + '»?\n' + esc(nameOf(st, st.owner)) + ' викупить її за ' + grn(amt) + '.\nТоді щоденний дохід з неї припиниться.\nВже отримано: ' + money((p.got || {})[id] || 0) + ' грн — вони лишаються твоїми.',
+    edit(MSG.sellShare.prodaty_svoiu_chastku + pct(shareOf(p, id)) + MSG.sellShare.dilianky + esc(p.name) + '»?\n' + esc(nameOf(st, st.owner)) + MSG.sellShare.vykupyt_ii_za + grn(amt) + MSG.sellShare.ntodi_shchodennyi_dokhid + money((p.got || {})[id] || 0) + MSG.sellShare.hrn_vony_lyshaiutsia,
       { inline_keyboard: [[button('✅ Так, продати', 'ivsellok:' + p.id + ':' + id), button('❌ Ні, хай працює', 'ivinv:' + id)]] });
     return;
   }
   delete p.shares[id]; p.shares[st.owner] = money((p.shares[st.owner] || 0) + amt);
   st.balance[id] = money((st.balance[id] || 0) + amt); led(st, 'dad', 'bal:' + id, amt, 'sell');
-  toast(q, '+' + amt + ' грн');
-  sayK(st, 'sell', '↩️ ' + esc(pe.name) + ' ' + verb(pe, 'продав', 'продала') + ' свою частку ділянки «' + esc(p.name) + '» за ' + grn(amt) + '. Гроші вже на балансі.');
+  toast(q, '+' + amt + MSG.sellShare.hrn);
+  sayK(st, 'sell', '↩️ ' + esc(pe.name) + ' ' + verb(pe, MSG.sellShare.prodav, MSG.sellShare.prodala) + MSG.sellShare.svoiu_chastku_dilianky + esc(p.name) + MSG.sellShare.za + grn(amt) + MSG.sellShare.hroshi_vzhe_na);
   edit(myInvText(st, id), myInvKeyboard(st, id));
 }
 function landText(st) {
   const c = st.cfg, list = c.iplots || [];
-  const founder = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return c[k] + ' × ' + PLOTS[k].label.replace(' з будинком', ''); });
-  if (c.neutral) founder.push('нейтральна');
-  return '🗺 ' + b('Наша земля') + '\n\n🏡 ' + b('Засновницька') + ' (власник ' + esc(nameOf(st, st.owner)) + ')\n' + founder.join(' · ') +
-    '\nЗ неї: ' + (100 - c.bankPct) + '% тому, хто зібрав · ' + c.bankPct + '% у 🐷 скарбничку' +
-    '\n\n🌱 ' + b('Інвесторська') + (list.length ? '\n' + list.map(function (p) { return plotLabel(p); }).join(' · ') + '\nДеталі й частки — у 🏡 Ферма → 💼 Інвестиції.\nЗ неї: ' + c.invWage + '% тому, хто зібрав · ' + (100 - c.invWage) + '% власникам' : '\nПоки немає. Скоро буде! 🏗') +
-    '\n\n🐷 У скарбничці: ' + grn(st.bank);
+  const founder = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return c[k] + ' × ' + PLOTS[k].label.replace(MSG.landText.z_budynkom, ''); });
+  if (c.neutral) founder.push(MSG.landText.neitralna);
+  return '🗺 ' + b(MSG.landText.nasha_zemlia) + '\n\n🏡 ' + b(MSG.landText.zasnovnytska) + MSG.landText.vlasnyk + esc(nameOf(st, st.owner)) + ')\n' + founder.join(' · ') +
+    MSG.landText.nz_nei + (100 - c.bankPct) + MSG.landText.tomu_khto_zibrav + c.bankPct + MSG.landText.u_skarbnychku +
+    '\n\n🌱 ' + b(MSG.landText.investorska) + (list.length ? '\n' + list.map(function (p) { return plotLabel(p); }).join(' · ') + MSG.landText.ndetali_i_chastky + c.invWage + MSG.landText.tomu_khto_zibrav + (100 - c.invWage) + MSG.landText.vlasnykam : MSG.landText.npoky_nemaie_skoro) +
+    MSG.landText.n_n_u + grn(st.bank);
 }
 function investSettingsText(st) {
   const c = st.cfg, list = st.offers;
-  return PAGES.invest + '\nІнвесторські ділянки: ' + b(c.invWage + '%') + ' тому, хто зібрав · ' + b((100 - c.invWage) + '%') + ' власникам (без скарбнички)' +
-    '\nПодаток 16×16 (' + TAX_CERTS.plots16 + ' сертифікатів/тиж) віднімається з доходу власників.' +
-    '\nМінімальний внесок ' + INV_MIN + ' грн, продати частку можна через ' + SELL_AFTER + ' днів за ціною покупки.' +
+  return PAGES.invest + MSG.investSettingsText.ninvestorski_dilianky + b(c.invWage + '%') + MSG.investSettingsText.tomu_khto_zibrav + b((100 - c.invWage) + '%') + MSG.investSettingsText.vlasnykam_bez_skarbnychky +
+    MSG.investSettingsText.npodatok_16_16 + TAX_CERTS.plots16 + MSG.investSettingsText.sertyfikativ_tyzh_vidnimaietsia +
+    MSG.investSettingsText.nminimalnyi_vnesok + INV_MIN + MSG.investSettingsText.hrn_prodaty_chastku + SELL_AFTER + MSG.investSettingsText.dniv_za_tsinoiu +
     '\n\n' + list.map(function (o, i) {
-      return '🏗 ' + (list.length > 1 ? (i + 1) + '. ' : '') + 'Збір «' + esc(o.name) + '», ' + typeLabel(o.type) + ', ' + b(fmtGold(o.gold || o.price * 1000 / c.uahPer1000)) + ' = ' + o.price + ' грн\n' + offerBar(st, o) + ' зібрано ' + money(offerSum(o)) + ' грн · власникам ≈ ' + mon(offerDaily(st, o)) + ' грн/міс' +
-        Object.keys(o.pledges).map(function (id) { return '\n   ' + esc(nameOf(st, id)) + ' ' + pct(o.pledges[id] / o.price) + ' → ≈ ' + mon(offerDaily(st, o) * o.pledges[id] / o.price) + ' грн/міс'; }).join('') +
-        (offerSum(o) >= o.price - 0.005 ? '\n✅ 100% — можна купувати!' : '\nКупуємо лише коли зберемо 100%.');
-    }).join('\n\n') + (list.length ? '\n\n🏷 Інша ціна? /price 30000' + (list.length > 1 ? ' — для кількох зборів з номером: /price 2 30000' : '') + ' (у золоті). Якщо грошей уже вистачає — збір завершиться, а зайве повернеться вам.\n\n' : '') +
-    '➕ Відкрити ' + (list.length ? 'ще один збір' : 'збір на нову ділянку') + ' — напишіть мені тут:\n/newplot 16 36000 Сонячна\n(тип 8, 16, 24 або 28 · ціна в золоті, можна 36k · назва як у грі)' +
-    ((c.iplots || []).length ? '\n\n' + (c.iplots || []).map(function (p) { const d = offerDaily(st, p); return '• ' + plotLabel(p) + ', з ' + shortDate(p.since) + ', ' + p.price + ' грн · власникам ≈ ' + mon(d) + ' грн/міс: ' +
+      return '🏗 ' + (list.length > 1 ? (i + 1) + '. ' : '') + MSG.investSettingsText.zbir + esc(o.name) + '», ' + typeLabel(o.type) + ', ' + b(fmtGold(o.gold || o.price * 1000 / c.uahPer1000)) + ' = ' + o.price + MSG.investSettingsText.hrn_n + offerBar(st, o) + MSG.investSettingsText.zibrano + money(offerSum(o)) + MSG.investSettingsText.hrn_vlasnykam + mon(offerDaily(st, o)) + MSG.investSettingsText.hrn_mis +
+        Object.keys(o.pledges).map(function (id) { return '\n   ' + esc(nameOf(st, id)) + ' ' + pct(o.pledges[id] / o.price) + ' → ≈ ' + mon(offerDaily(st, o) * o.pledges[id] / o.price) + MSG.investSettingsText.hrn_mis; }).join('') +
+        (offerSum(o) >= o.price - 0.005 ? MSG.investSettingsText.n_100_mozhna : MSG.investSettingsText.nkupuiemo_lyshe_koly);
+    }).join('\n\n') + (list.length ? MSG.investSettingsText.n_n_insha + (list.length > 1 ? MSG.investSettingsText.dlia_kilkokh_zboriv : '') + MSG.investSettingsText.u_zoloti_iakshcho : '') +
+    MSG.investSettingsText.vidkryty + (list.length ? MSG.investSettingsText.shche_odyn_zbir : MSG.investSettingsText.zbir_na_novu) + MSG.investSettingsText.napyshit_meni_tut +
+    ((c.iplots || []).length ? '\n\n' + (c.iplots || []).map(function (p) { const d = offerDaily(st, p); return '• ' + plotLabel(p) + MSG.investSettingsText.z + shortDate(p.since) + ', ' + p.price + MSG.investSettingsText.hrn_vlasnykam + mon(d) + MSG.investSettingsText.hrn_mis_2 +
       Object.keys(p.shares).map(function (id) { return esc(nameOf(st, id)) + ' ' + pct(shareOf(p, id)) + ' → ' + mon(d * shareOf(p, id)); }).join(', '); }).join('\n') : '');
 }
 
@@ -3701,9 +4915,9 @@ function startAch(st) {
   st.achStart = dayKey(Date.now(), st.cfg);
   setBases(st);
   Object.keys(st.people).forEach(function (id) { (st.ach[id] = st.ach[id] || {}).first = st.achStart; });
-  if (st.group && Object.keys(st.people).length) say(st.group, '🌅 ' + b('Нове: досягнення!') + '\n\nКожен, хто працював на фермі з самого початку, отримує особливий значок 🌅 ' + b('«З першого дня»') +
-    '\nБільше його не отримає ніхто й ніколи 🤫\n\n' + Object.keys(st.people).map(function (id) { return '🌅 ' + esc(nameOf(st, id)); }).join('\n') +
-    '\n\nРешта значків рахується з сьогодні. Усі досягнення: 🏅 у /menu');
+  if (st.group && Object.keys(st.people).length) say(st.group, '🌅 ' + b(MSG.startAch.nove_dosiahnennia) + MSG.startAch.n_nkozhen_khto + b(MSG.startAch.z_pershoho_dnia) +
+    MSG.startAch.nbilshe_ioho_ne + Object.keys(st.people).map(function (id) { return '🌅 ' + esc(nameOf(st, id)); }).join('\n') +
+    MSG.startAch.n_nreshta_znachkiv);
 }
 function landEarned(st, id) { return (st.cfg.iplots || []).reduce(function (a, p) { return a + ((p.got || {})[id] || 0); }, 0); }
 function ownsLand(st, id) { return (st.cfg.iplots || []).some(function (p) { return p.shares[id]; }) ? 1 : 0; }
@@ -3809,8 +5023,8 @@ function checkAchAll(st) { Object.keys(st.people).forEach(function (id) { checkA
 function achText(st, id) {
   const mine = st.ach[id] || {}, p = st.people[id];
   const total = ACH_GROUPS.reduce(function (a, g) { return a + g.steps.length; }, 0) + 1, got = Object.keys(mine).length; // +1: "З першого дня"
-  return '🏅 ' + b('Досягнення: ' + nameOf(st, id)) + ' · ' + got + ' з ' + total +
-    (mine.first ? '\n🌅 ' + b('З першого дня') + ' · ' + shortDate(mine.first) + ' — особливий значок, більше його не отримає ніхто' : '') + '\n' + ACH_GROUPS.map(function (g) {
+  return '🏅 ' + b(MSG.achText.dosiahnennia + nameOf(st, id)) + ' · ' + got + MSG.achText.z + total +
+    (mine.first ? '\n🌅 ' + b(MSG.achText.z_pershoho_dnia) + ' · ' + shortDate(mine.first) + MSG.achText.osoblyvyi_znachok_bilshe : '') + '\n' + ACH_GROUPS.map(function (g) {
     const v = g.of(st, id), shown = Math.round(v * 100) / 100;
     const next = g.steps.filter(function (s, i) { return !mine[achId(g, i)]; })[0]; // only the next locked one: the rest is a surprise
     const lines = g.steps.filter(function (s, i) { return mine[achId(g, i)]; }).map(function (s) { return s[1] + ' ' + b(achName(st, id, s)) + ' · ' + shortDate(mine[achId(g, g.steps.indexOf(s))]); });
@@ -3980,7 +5194,7 @@ function sendQuiz(st) {
   keepK(st, 'quiz', tg('sendPoll', { chat_id: st.group, question: fill('🧠 ' + x[0]), options: x[1].map(function (t) { return { text: fill(t) }; }), type: 'quiz',
     correct_option_id: x[2], explanation: fill(x[3]), is_anonymous: false }));
 }
-function faqText() { return '❓ ' + b('Питання') + '\nОбери тему 👇'; }
+function faqText() { return '❓ ' + b(MSG.faqText.pytannia) + MSG.faqText.nobery_temu; }
 function faqKeyboard() {
   return { inline_keyboard: FAQ.map(function (sec, i) { return [button(sec.title, 'faq:s:' + i)]; }).concat([[button('🧠 Перевір себе: вікторина', 'quiz')]]) };
 }
@@ -4068,7 +5282,7 @@ function petXpOld(st, id, n) {
     if (after >= 3 && before < 3) news.push('🐾 Відкрито навичку ' + b('Помічник') + ': тепер ' + pv(pet, 'він', 'вона') + ' допомагає збирати хробаків і бандли, коли ти в дару!');
     PET_SLOTS.forEach(function (s) { if (after >= s.lvl && before < s.lvl) news.push('👕 Відкрито одяг: ' + s.title + ' (+1% до Помічника)'); });
     if (after >= 3) news.push('🐾 Помічник тепер: +' + petPct(st, pet) + '%');
-    sayK(st, 'petlvl:' + id, '🎉 ' + petName(pet) + ' (' + esc(p ? p.name : '') + '): ' + after + ' рівень' + (news.length ? '\n' + news.join('\n') : ''));
+    sayK(st, 'petlvl:' + id, '🎉 ' + petName(pet) + ' (' + esc(p ? p.name : '') + '): ' + after + MSG.petXpOld.riven + (news.length ? '\n' + news.join('\n') : ''));
   }
   return ' +' + n + ' ⭐';
 }
@@ -4093,15 +5307,15 @@ function petKeyboard(st, id) {
 // ---- the quest «Довіра»
 function petQuestText(st, id) {
   const pet = petOf(st, id) || { stage: 'new' }, p = st.people[id];
-  if (pet.stage === 'new') return '🌿 ' + b('Квест «Довіра»') + '\n\nБіля ферми в кущах хтось шарудить… Видно тільки два блискучі оченятка 👀\n' +
-    'Хтось маленький і дуже наляканий. Він боїться людей і довіряє лише дару.\n\nПокажи, що вмієш доглядати за тваринками, а потім стань дару — щоб воно не втекло.';
-  if (pet.stage === 'quiz') { const x = PET_QUIZ[pet.q]; return '🌿 ' + b('Догляд за тваринкою') + ' · питання ' + (pet.q + 1) + ' з ' + PET_QUIZ.length + '\n\n' + x[0]; }
-  if (pet.stage === 'wait') return '🌿 Оченятка трохи наблизились… Хтось уже не тремтить, але все ще ховається в тіні.\n\n' +
-    '🐾 Останній крок: ' + b('перетворись у грі на дару') + '. Перетвори' + verb(p, 'вся', 'лась') + '? Натисни кнопку, і ' + esc(ownerName(st)) + ' підтвердить.';
-  if (pet.stage === 'asked') return '🌿 Чекаємо, поки ' + esc(ownerName(st)) + ' підтвердить, що ти ' + verb(p, 'став', 'стала') + ' дару… ⏳';
-  if (pet.stage === 'pick') return '✨ Ти тепер дару. Із кущів обережно виходить… Ти нарешті можеш роздивитись! Це…';
-  if (pet.stage === 'sex') return '✨ …маленьке ' + PET_KINDS[pet.kind].baby + '! ' + PET_KINDS[pet.kind].icon + ' Воно обнюхало твою лапку й довірливо лизнуло її.\n\nЦе хлопчик чи дівчинка?';
-  if (pet.stage === 'name') return PET_KINDS[pet.kind].icon + ' Як назвеш ' + pv(pet, 'його', 'її') + '?\nНапиши в чат: ' + b('/n Ім\'я') + ' (наприклад /n Бусінка)';
+  if (pet.stage === 'new') return '🌿 ' + b(MSG.petQuestText.kvest_dovira) + MSG.petQuestText.n_nbilia_fermy +
+    MSG.petQuestText.khtos_malenkyi_i;
+  if (pet.stage === 'quiz') { const x = PET_QUIZ[pet.q]; return '🌿 ' + b(MSG.petQuestText.dohliad_za_tvarynkoiu) + MSG.petQuestText.pytannia + (pet.q + 1) + MSG.petQuestText.z + PET_QUIZ.length + '\n\n' + x[0]; }
+  if (pet.stage === 'wait') return MSG.petQuestText.ocheniatka_trokhy_nablyzylys +
+    MSG.petQuestText.ostannii_krok + b(MSG.petQuestText.peretvorys_u_hri) + MSG.petQuestText.peretvory + verb(p, MSG.petQuestText.vsia, MSG.petQuestText.las) + MSG.petQuestText.natysny_knopku_i + esc(ownerName(st)) + MSG.petQuestText.pidtverdyt;
+  if (pet.stage === 'asked') return MSG.petQuestText.chekaiemo_poky + esc(ownerName(st)) + MSG.petQuestText.pidtverdyt_shcho_ty + verb(p, MSG.petQuestText.stav, MSG.petQuestText.stala) + MSG.petQuestText.daru;
+  if (pet.stage === 'pick') return MSG.petQuestText.ty_teper_daru;
+  if (pet.stage === 'sex') return MSG.petQuestText.malenke + PET_KINDS[pet.kind].baby + '! ' + PET_KINDS[pet.kind].icon + MSG.petQuestText.vono_obniukhalo_tvoiu;
+  if (pet.stage === 'name') return PET_KINDS[pet.kind].icon + MSG.petQuestText.iak_nazvesh + pv(pet, MSG.petQuestText.ioho, MSG.petQuestText.ii) + MSG.petQuestText.nnapyshy_v_chat + b(MSG.petQuestText.n_im_ia) + MSG.petQuestText.napryklad_n_businka;
   return '';
 }
 function petQuestKeyboard(st, id) {
@@ -4118,7 +5332,7 @@ function petApprove(st, uid, yes) {
   if (!pet || pet.stage !== 'asked') return false;
   pet.stage = yes ? 'pick' : 'wait';
   if (yes) sayTo(st, uid, petQuestText(st, uid), petQuestKeyboard(st, uid));
-  else sayTo(st, uid, '🌿 ' + esc(ownerName(st)) + ' ще не бачить тебе в дару. Перетворись у грі й натисни ще раз 🐾', petQuestKeyboard(st, uid));
+  else sayTo(st, uid, '🌿 ' + esc(ownerName(st)) + MSG.petApprove.shche_ne_bachyt, petQuestKeyboard(st, uid));
   return true;
 }
 // ---- 🗺️ «Маршрут дня» (3.12): every family member has their own random route of crops for the day.
@@ -4247,7 +5461,7 @@ function petCloth(st, id, slotId, itemId) {
     const x = inv(st, id), price = priceOf(st, { price: st.cfg.pet.cloth });
     if (x.gems < price) return 'Не вистачає ' + (price - x.gems) + ' ' + GEM;
     x.gems -= price; own.push(itemId);
-    sayK(st, 'petcloth:' + id, '👕 Обновка! ' + petFace(pet) + ' ' + b(pet.name) + ' (' + esc(nameOf(st, id)) + ') тепер має ' + it[1] + ' ' + b(it[2]) + '!');
+    sayK(st, 'petcloth:' + id, MSG.petCloth.obnovka + petFace(pet) + ' ' + b(pet.name) + ' (' + esc(nameOf(st, id)) + MSG.petCloth.teper_maie + it[1] + ' ' + b(it[2]) + '!');
   }
   pet.wear[s.id] = itemId; // a bought or tapped item goes on
   checkAch(st, id);
@@ -4266,8 +5480,8 @@ function onPetButton(st, user, parts, q, edit, eph) {
   }
   if (what === 'ans' && pet && pet.stage === 'quiz') {
     const x = PET_QUIZ[pet.q];
-    if (+parts[2] !== x[2]) { toast(q, '🤔 Не зовсім'); show('🤔 Не зовсім! ' + x[3] + '\n\n' + petQuestText(st, id), petQuestKeyboard(st, id)); return; }
-    toast(q, '✅ Правильно!');
+    if (+parts[2] !== x[2]) { toast(q, MSG.onPetButton.ne_zovsim); show('🤔 Не зовсім! ' + x[3] + '\n\n' + petQuestText(st, id), petQuestKeyboard(st, id)); return; }
+    toast(q, MSG.onPetButton.pravylno);
     pet.q += 1;
     if (pet.q >= PET_QUIZ.length) { pet.stage = 'wait'; delete pet.q; }
     show('✅ ' + x[3] + '\n\n' + petQuestText(st, id), petQuestKeyboard(st, id)); return;
@@ -4275,8 +5489,8 @@ function onPetButton(st, user, parts, q, edit, eph) {
   if (what === 'daru' && pet && pet.stage === 'wait') {
     pet.stage = 'asked';
     if (String(id) === String(st.owner)) { toast(q, '🐾'); pet.stage = 'pick'; show(petQuestText(st, id), petQuestKeyboard(st, id)); return; }
-    toast(q, '⏳ ' + ownerName(st) + ' підтвердить');
-    say(st.owner, '🐾 ' + esc(p.name) + ' ' + verb(p, 'каже, що став', 'каже, що стала') + ' дару (квест «Довіра» для улюбленця). Так?',
+    toast(q, '⏳ ' + ownerName(st) + MSG.onPetButton.pidtverdyt);
+    say(st.owner, '🐾 ' + esc(p.name) + ' ' + verb(p, MSG.onPetButton.kazhe_shcho_stav, MSG.onPetButton.kazhe_shcho_stala) + MSG.onPetButton.daru_kvest_dovira,
       { inline_keyboard: [[button('✅ Так, в дару', 'petok:' + id), button('❌ Ще ні', 'petno:' + id)]] });
     show(petQuestText(st, id), null); return;
   }
@@ -4285,18 +5499,18 @@ function onPetButton(st, user, parts, q, edit, eph) {
   if (!petOk(pet)) { toast(q, ''); show(petQuestText(st, id), petQuestKeyboard(st, id)); return; }
   if (what === 'rescue' || what === 'norescue') {
     const m = pet.miss; delete pet.miss;
-    if (!m || now - m.at > 2 * 3600 * 1000) { toast(q, 'Це вже старе питання 🙂'); card(); return; }
+    if (!m || now - m.at > 2 * 3600 * 1000) { toast(q, MSG.onPetButton.tse_vzhe_stare); card(); return; }
     if (what === 'norescue') { toast(q, ''); const r = petRun(st, pet); show('🐾 Добре, наступного разу 🙂' + (r ? '\n' + r : ''), withBack({ inline_keyboard: [[button('🐾 До улюбленця', 'menu:pet')]] }, 'pet')); return; }
     while (pet.fed < st.cfg.pet.min) { const why = petFeed(st, id, now); if (why) { toast(q, why.replace(/<[^>]+>/g, '')); pet.miss = m; return; } }
     const pct = Math.min(petPct(st, pet), charPct(st, m.ci)), uah = Math.max(0.01, money(m.base * pct / 100));
     pet.find = { uah: uah, pct: pct, base: m.base, at: now };
-    toast(q, '🍖 Ням!');
+    toast(q, MSG.onPetButton.niam);
     show(petFace(pet) + ' ' + b(pet.name + ' ' + pv(pet, 'наївся', 'наїлась') + ' (' + pet.fed + '%) і ' + pv(pet, 'приніс', 'принесла') + ' знахідку!') +
       '\nЗнахідка: ' + grn(uah) + ' (' + pct + '% від збору ' + money(m.base) + ' грн)\n' + petRun(st, pet),
       { inline_keyboard: [[button('✅ Прийняти', 'pet:take')]] });
     return;
   }
-  if (what === 'feed') { const why = petFeed(st, id, now); toast(q, why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості, +5 ⭐'); checkAch(st, id); card(); return; }
+  if (what === 'feed') { const why = petFeed(st, id, now); toast(q, why ? why.replace(/<[^>]+>/g, '') : MSG.onPetButton.niam_2 + st.cfg.pet.feed + MSG.onPetButton.sytosti_5); checkAch(st, id); card(); return; }
   if (what === 'wardrobe') { toast(q, ''); const v = petWardrobe(st, id); show(v.text, v.kb); return; }
   if (what === 'cl') { const why = petCloth(st, id, parts[2], parts[3]); toast(q, why || '👕'); const v = petWardrobe(st, id); show(v.text, v.kb); return; }
   if (what === 'dar' || what === 'nodar') {
@@ -4310,12 +5524,12 @@ function onPetName(st, msg, arg) {
   const id = String(msg.from.id), pet = petOf(st, id);
   if (!pet || pet.stage !== 'name') return false;
   const name = String(arg || '').trim().replace(/[<>]/g, '').slice(0, 20);
-  if (!name) { sayTo(st, id, 'Напиши ім\'я так: /n Бусінка'); return true; }
+  if (!name) { sayTo(st, id, MSG.onPetName.napyshy_im_ia); return true; }
   tg('deleteMessage', { chat_id: st.group, message_id: msg.message_id });
   Object.assign(pet, { name: name, stage: 'ok', xp: 0, fed: 10, fedAt: Date.now(), own: {}, wear: {}, meals: 0, finds: 0, found: 0, since: dayKey(Date.now(), st.cfg) });
   const p = st.people[id];
-  sayK(st, 'petnew:' + id, '🎉 ' + esc(p ? p.name : '') + ' ' + verb(p, 'знайшов', 'знайшла') + ' друга: ' + PET_KINDS[pet.kind].icon + ' ' + b(name) + '!\n' +
-    'Годувати, вчити в дару — і з 3 рівня ' + esc(name) + ' допомагатиме збирати 🐾');
+  sayK(st, 'petnew:' + id, '🎉 ' + esc(p ? p.name : '') + ' ' + verb(p, MSG.onPetName.znaishov, MSG.onPetName.znaishla) + MSG.onPetName.druha + PET_KINDS[pet.kind].icon + ' ' + b(name) + '!\n' +
+    MSG.onPetName.hoduvaty_vchyty_v + esc(name) + MSG.onPetName.dopomahatyme_zbyraty);
   sayTo(st, id, petHungryText(st, id), petKeyboard(st, id)); // found in the bushes, hungry: the first meal is the first thing to do
   checkAch(st, id);
   return true;
@@ -4323,9 +5537,9 @@ function onPetName(st, msg, arg) {
 // never fed yet: the bot itself says the pet trusts you, but is hungry
 function petHungryText(st, id) {
   const pet = petOf(st, id), p = st.people[id];
-  return petName(pet) + ' тобі ' + pv(pet, 'довірився', 'довірилась') + '! ' + pv(pet, 'Він', 'Вона') + ' ' + pv(pet, 'притулився', 'притулилась') + ' до тебе й тихенько ' + (pet.kind === 'cat' ? pv(pet, 'нявкнув', 'нявкнула') : pv(pet, 'заскавчав', 'заскавчала')) + '…\n\n' +
-    '🥺 ' + pv(pet, 'Він', 'Вона') + ' дуже ' + pv(pet, 'голодний', 'голодна') + ': ситість ' + b(pet.fed + '%') + '. Мабуть, давно нічого не ' + pv(pet, 'їв', 'їла') + ' в тих кущах…\n' +
-    'Нагодуй ' + pv(pet, 'його', 'її') + ' — корм ' + priceOf(st, { price: st.cfg.pet.food }) + ' ' + GEM + ' (+' + st.cfg.pet.feed + '% ситості). Від ' + st.cfg.pet.min + '% ' + esc(pet.name) + ' зможе допомагати тобі 🐾';
+  return petName(pet) + MSG.petHungryText.tobi + pv(pet, MSG.petHungryText.doviryvsia, MSG.petHungryText.dovirylas) + '! ' + pv(pet, MSG.petHungryText.vin, MSG.petHungryText.vona) + ' ' + pv(pet, MSG.petHungryText.prytulyvsia, MSG.petHungryText.prytulylas) + MSG.petHungryText.do_tebe_i + (pet.kind === 'cat' ? pv(pet, MSG.petHungryText.niavknuv, MSG.petHungryText.niavknula) : pv(pet, MSG.petHungryText.zaskavchav, MSG.petHungryText.zaskavchala)) + '…\n\n' +
+    '🥺 ' + pv(pet, MSG.petHungryText.vin, MSG.petHungryText.vona) + MSG.petHungryText.duzhe + pv(pet, MSG.petHungryText.holodnyi, MSG.petHungryText.holodna) + MSG.petHungryText.sytist + b(pet.fed + '%') + MSG.petHungryText.mabut_davno_nichoho + pv(pet, MSG.petHungryText.iv, MSG.petHungryText.ila) + MSG.petHungryText.v_tykh_kushchakh +
+    MSG.petHungryText.nahodui + pv(pet, MSG.petHungryText.ioho, MSG.petHungryText.ii) + MSG.petHungryText.korm + priceOf(st, { price: st.cfg.pet.food }) + ' ' + GEM + ' (+' + st.cfg.pet.feed + MSG.petHungryText.sytosti_vid + st.cfg.pet.min + '% ' + esc(pet.name) + MSG.petHungryText.zmozhe_dopomahaty_tobi;
 }
 // a hint in the composter/bundle reminder: turn into Daru so the pets learn (or help)
 function petRemLine(st) {
@@ -4347,13 +5561,13 @@ function petMorningLine(st) {
 }
 function petSettingsText(st) {
   const c = st.cfg, P = c.pet;
-  return PAGES.pets + '\n' + (P.anyChar ? '🐾 Зараз персонажа не питаємо: будь-який збір у дару дає знахідку (до ' + P.cap + '%).\n' : '') + b('Персонажі') + ' (бонус костюма дару на Farming; Помічник не дає більше за нього):\n' +
-    c.chars.map(function (ch) { return '  ' + esc(ch.name) + ': ' + b(ch.pct + '%') + ' · вміння дару ' + (ch.daru ? '✅' : '❌'); }).join('\n') +
-    '\n' + b('Хто де зазвичай збирає') + ' (перша кнопка в питанні «на кому?»):\n' +
+  return PAGES.pets + '\n' + (P.anyChar ? MSG.petSettingsText.zaraz_personazha_ne + P.cap + '%).\n' : '') + b(MSG.petSettingsText.personazhi) + MSG.petSettingsText.bonus_kostiuma_daru +
+    c.chars.map(function (ch) { return '  ' + esc(ch.name) + ': ' + b(ch.pct + '%') + MSG.petSettingsText.vminnia_daru + (ch.daru ? '✅' : '❌'); }).join('\n') +
+    '\n' + b(MSG.petSettingsText.khto_de_zazvychai) + MSG.petSettingsText.persha_knopka_v +
     Object.keys(st.people).map(function (id) { return '  ' + esc(st.people[id].name) + ' → ' + esc(c.chars[petChar(st, id)].name); }).join('\n') +
-    '\n\n🐾 Стеля Помічника: ' + b(P.cap + '%') + ' · корм ' + b(P.food + ' ' + GEM) + ' · одяг ' + b(P.cloth + ' ' + GEM) + ' за річ' +
-    '\n🍖 Корм +' + b(P.feed + '%') + ' · набір у 💎 сезон ' + P.packN + ' за ' + P.pack + ' ' + GEM + '\n🍖 Голод: −' + b(P.decay + '%') + ' кожні ' + P.tickH + ' год (≈' + Math.round(P.decay * 24 / P.tickH) + '% на день) · Помічник працює від ' + b(P.min + '%') + ' ситості · після збору в дару −' + b(P.run + '%') +
-    '\nУлюбленці: ' + (Object.keys(st.pets || {}).map(function (id) { const pet = st.pets[id]; return esc(nameOf(st, id)) + ' — ' + (petOk(pet) ? PET_KINDS[pet.kind].icon + ' ' + esc(pet.name) + ' ' + petLevel(pet) + ' рів. (' + pet.xp + ' ⭐)' : 'квест'); }).join(', ') || 'ще немає');
+    MSG.petSettingsText.n_n_stelia + b(P.cap + '%') + MSG.petSettingsText.korm + b(P.food + ' ' + GEM) + MSG.petSettingsText.odiah + b(P.cloth + ' ' + GEM) + MSG.petSettingsText.za_rich +
+    MSG.petSettingsText.n_korm + b(P.feed + '%') + MSG.petSettingsText.nabir_u_sezon + P.packN + MSG.petSettingsText.za + P.pack + ' ' + GEM + MSG.petSettingsText.n_holod + b(P.decay + '%') + MSG.petSettingsText.kozhni + P.tickH + MSG.petSettingsText.hod + Math.round(P.decay * 24 / P.tickH) + MSG.petSettingsText.na_den_pomichnyk + b(P.min + '%') + MSG.petSettingsText.sytosti_pislia_zboru + b(P.run + '%') +
+    MSG.petSettingsText.nuliublentsi + (Object.keys(st.pets || {}).map(function (id) { const pet = st.pets[id]; return esc(nameOf(st, id)) + ' — ' + (petOk(pet) ? PET_KINDS[pet.kind].icon + ' ' + esc(pet.name) + ' ' + petLevel(pet) + MSG.petSettingsText.riv + pet.xp + ' ⭐)' : MSG.petSettingsText.kvest); }).join(', ') || MSG.petSettingsText.shche_nemaie);
 }
 function petSettingsKeyboard(st) {
   const c = st.cfg;
@@ -4394,11 +5608,11 @@ function applyPetSetting(st, parts) {
 
 // ---- the announcement: the owner sends the poster as a photo to the bot (private) or writes /news, then confirms
 function petNewsText(st) {
-  return '🐾 ' + b('Хто ж ховається в кущах?') + ' 👀\n\nБіля ферми з\'явився маленький звір. Він боїться людей… і довіряє лише дару.\n\n' +
-    'Подружись — і він стане твоїм: росте, вбирається, а згодом допомагає заробляти 💰\n\nШукай: «👤 Я» → «🐾 Улюбленець»';
+  return '🐾 ' + b(MSG.petNewsText.khto_zh_khovaietsia) + MSG.petNewsText.n_nbilia_fermy +
+    MSG.petNewsText.podruzhys_i_vin;
 }
 function newsPrompt(st) {
-  return say(st.owner, '📣 Анонс улюбленців' + (st.newsPhoto ? ' з картинкою' : ' (без картинки: надішліть мені її як фото, щоб додати)') + '. Надіслати в сімейний чат?',
+  return say(st.owner, MSG.newsPrompt.anons_uliublentsiv + (st.newsPhoto ? MSG.newsPrompt.z_kartynkoiu : MSG.newsPrompt.bez_kartynky_nadishlit) + MSG.newsPrompt.nadislaty_v_simeinyi,
     { inline_keyboard: [[button('📣 Надіслати анонс', 'news:pets')]] });
 }
 function postPetNews(st) {
@@ -4412,61 +5626,61 @@ const PAGES = { shop: '🛒 Ціни в магазині', main: '⚙️ Нал�
   timers: '⏰ Як часто нагадувати', nag: '📣 Кличі', other: '💰 Інше', race: '🏁 Перегони і банк', bundles: '📦 Що росте: бандли й компостери', gems: '💎 Завдання за кристали', invest: '💼 Інвестиції', season: '🎪 Сезони', pets: '🐾 Улюбленці й персонажі' };
 function settingsText(st, page) {
   const c = st.cfg, t = st.timers, f = farmCalc(c);
-  const next = function (k) { return t[k] ? ', наступне ' + whenText(t[k].due) : ''; };
-  const every = function (manual, auto) { return dur(manual || auto) + (manual ? ' (вручну)' : ' (як росте)'); };
+  const next = function (k) { return t[k] ? MSG.settingsText.nastupne + whenText(t[k].due) : ''; };
+  const every = function (manual, auto) { return dur(manual || auto) + (manual ? MSG.settingsText.vruchnu : MSG.settingsText.iak_roste); };
   const people = Object.keys(st.people);
   page = page || 'main';
-  if (page === 'shop') return PAGES.shop + ' (у ' + GEM + ')\nМагазин сам сортує товари від дешевого до дорогого: кожен день стріку відкриває наступний. У 💎 сезон діє знижка.\n' +
-    SHOP.map(function (it) { const pr = (c.shopPrices || {})[it.id]; return it.icon + ' ' + esc(it.label) + ': ' + b((pr || it.price) + ' ' + GEM) + (pr && pr !== it.price ? ' (було ' + it.price + ')' : '') + (it.kid ? ' · лише Марії' : ''); }).join('\n') +
-    '\n🍖 Корм: ' + b(c.pet.food + ' ' + GEM) + ' · набір у 💎 сезон: ' + b(c.pet.packN + ' за ' + c.pet.pack + ' ' + GEM);
-  if (page === 'crop') return PAGES.crop + '\nЗараз: ' + bedCrop(c).label + '. Виберіть культуру:';
-  if (page === 'norms') return PAGES.norms + '\nЕталонний день ферми: ' + b(farmMax(c) + ' грн') + ' (еталон: грядки Cactus/Turmeric, ⅔ місць — бандли Clover, ⅓ — компостери, по 6 зборів на день). Не залежить від того, що посаджено сьогодні; росте разом із землею. Норма — частка від нього.\n' +
-    (people.map(function (id) { const p = st.people[id]; return '  ' + colorOf(st, id) + ' ' + esc(p.name) + ': ' + p.share + '% → ' + b(p.norm + ' грн') + ' на день ' + (p.female ? '♀' : '♂'); }).join('\n') || '  ще нікого немає (/iam у групі)') +
-    '\n♀/♂ — щоб бот писав «зібрала» чи «зібрав». Квадратик — колір людини в прогрес-барах (натисни, щоб змінити).';
-  if (page === 'plots') return PAGES.plots + ' — наша (засновницька) земля\n' +
-    Object.keys(PLOTS).map(function (k) { return '  ' + PLOTS[k].label + ': ' + b(c[k] + ' шт'); }).join('\n') +
-    ((c.iplots || []).length ? '\n🌱 Плюс інвесторські — додаються самі після «Куплено», сюди їх не додавайте:\n' + Object.keys(PLOTS).map(function (k) {
+  if (page === 'shop') return PAGES.shop + MSG.settingsText.u + GEM + MSG.settingsText.nmahazyn_sam_sortuie +
+    SHOP.map(function (it) { const pr = (c.shopPrices || {})[it.id]; return it.icon + ' ' + esc(it.label) + ': ' + b((pr || it.price) + ' ' + GEM) + (pr && pr !== it.price ? MSG.settingsText.bulo + it.price + ')' : '') + (it.kid ? MSG.settingsText.lyshe_marii : ''); }).join('\n') +
+    MSG.settingsText.n_korm + b(c.pet.food + ' ' + GEM) + MSG.settingsText.nabir_u_sezon + b(c.pet.packN + MSG.settingsText.za + c.pet.pack + ' ' + GEM);
+  if (page === 'crop') return PAGES.crop + MSG.settingsText.nzaraz + bedCrop(c).label + MSG.settingsText.vyberit_kulturu;
+  if (page === 'norms') return PAGES.norms + MSG.settingsText.netalonnyi_den_fermy + b(farmMax(c) + MSG.settingsText.hrn) + MSG.settingsText.etalon_hriadky_cactus +
+    (people.map(function (id) { const p = st.people[id]; return '  ' + colorOf(st, id) + ' ' + esc(p.name) + ': ' + p.share + '% → ' + b(p.norm + MSG.settingsText.hrn) + MSG.settingsText.na_den + (p.female ? '♀' : '♂'); }).join('\n') || MSG.settingsText.shche_nikoho_nemaie) +
+    MSG.settingsText.n_shchob_bot;
+  if (page === 'plots') return PAGES.plots + MSG.settingsText.nasha_zasnovnytska_zemlia +
+    Object.keys(PLOTS).map(function (k) { return '  ' + PLOTS[k].label + ': ' + b(c[k] + MSG.settingsText.sht); }).join('\n') +
+    ((c.iplots || []).length ? MSG.settingsText.n_plius_investorski + Object.keys(PLOTS).map(function (k) {
       const n = c.iplots.filter(function (p) { return p.type === k; });
-      return n.length ? '  ' + typeLabel(k) + ': ' + b(n.length + ' шт') + ' (' + n.map(function (p) { return '«' + esc(p.name) + '»'; }).join(', ') + ')' : '';
-    }).filter(Boolean).join('\n') + '\n  Разом землі: ' + b(Object.keys(PLOTS).reduce(function (a, k) { return a + c[k]; }, 0) + c.iplots.length + ' ділянок') : '') +
-    '\nМісць під компостери/бандли на ділянках: ' + farmCalc(c).spots + '. Що на них стоїть і що на нейтральній землі — ⚙️ → 📦 Що росте.' +
-    '\nНагорода за збір рахується з цього сама: грядки ' + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + ' (після ' + c.bankPct + '% у банк).';
-  if (page === 'timers') return PAGES.timers + '\n  🌱 Грядки: кожні ' + every(c.bedTimer, bedCrop(c).min) + next('beds') +
-    '\n  ' + plotType(c).icon + ' ' + plotType(c).label + ': кожні ' + every(c.plotTimer, plotType(c).min) + next('plots') +
-    '\n🧺 Разом: якщо грядки й ' + plotType(c).label.toLowerCase() + ' готові з різницею до ' + b(c.together ? c.together + ' хв' : '0 (вимкнено)') + ', чекаю на пізніше і надсилаю одне нагадування' +
-    '\n«Як росте» — за часом росту. ±15 хв — вручну, «🔄» — знову як росте.';
-  if (page === 'nag') return PAGES.nag + '\n  Якщо нагадування висить без реакції ' + (c.nagAfter ? b(c.nagAfter + ' хв') + ', кличу кожну хвилину' : b('вимкнено')) +
-    '\n  Гіфок і стікерів для кличів: ' + (st.gifs || []).length + '. Щоб додати — надішліть їх мені сюди.';
+      return n.length ? '  ' + typeLabel(k) + ': ' + b(n.length + MSG.settingsText.sht) + ' (' + n.map(function (p) { return '«' + esc(p.name) + '»'; }).join(', ') + ')' : '';
+    }).filter(Boolean).join('\n') + MSG.settingsText.n_razom_zemli + b(Object.keys(PLOTS).reduce(function (a, k) { return a + c[k]; }, 0) + c.iplots.length + MSG.settingsText.dilianok) : '') +
+    MSG.settingsText.nmists_pid_kompostery + farmCalc(c).spots + MSG.settingsText.shcho_na_nykh +
+    MSG.settingsText.nnahoroda_za_zbir + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + MSG.settingsText.pislia + c.bankPct + MSG.settingsText.u_bank;
+  if (page === 'timers') return PAGES.timers + MSG.settingsText.n_hriadky_kozhni + every(c.bedTimer, bedCrop(c).min) + next('beds') +
+    '\n  ' + plotType(c).icon + ' ' + plotType(c).label + MSG.settingsText.kozhni + every(c.plotTimer, plotType(c).min) + next('plots') +
+    MSG.settingsText.n_razom_iakshcho + plotType(c).label.toLowerCase() + MSG.settingsText.hotovi_z_riznytseiu + b(c.together ? c.together + MSG.settingsText.khv : MSG.settingsText.t0_vymkneno) + MSG.settingsText.chekaiu_na_piznishe +
+    MSG.settingsText.n_iak_roste;
+  if (page === 'nag') return PAGES.nag + MSG.settingsText.n_iakshcho_nahaduvannia + (c.nagAfter ? b(c.nagAfter + MSG.settingsText.khv) + MSG.settingsText.klychu_kozhnu_khvylynu : b(MSG.settingsText.vymkneno)) +
+    MSG.settingsText.n_hifok_i + (st.gifs || []).length + MSG.settingsText.shchob_dodaty_nadishlit;
   if (page === 'race') return raceSettingsText(st);
   if (page === 'invest') return investSettingsText(st);
   if (page === 'season') return seasonSettingsText(st);
   if (page === 'pets') return petSettingsText(st);
-  if (page === 'gems') return PAGES.gems + '\n💱 Обмін: 1 ' + GEM + ' = ' + b(c.gemUah + ' грн') + ' · 🌾 за збір: ' + b('+' + c.harvestGem + ' ' + GEM) + ' (культура ≤1 год — +' + c.harvestGem / 2 + ')' + '\n' + TASKS.map(function (t) { return t.icon + ' ' + t.label + ': ' + b(c.taskGems[t.id] + ' ' + GEM); }).join('\n') +
-    '\n\n💎 Кристали зараз: ' + (people.map(function (id) { return esc(st.people[id].name) + ' ' + b(inv(st, id).gems); }).join(', ') || '—') + ' (кнопки внизу; точно: /gems Сашко 45)' +
-    '\nЗавдання можна робити скільки завгодно разів (на кожному персонажі); кожне ви підтверджуєте тут у приватному чаті. Плюс понад норму: +1 ' + GEM + ' за кожні ' + overStep(c) + ' грн (' + c.overPct + '% від еталонного дня ферми), до ' + c.overMax + ' на день.';
+  if (page === 'gems') return PAGES.gems + MSG.settingsText.n_obmin_1 + GEM + ' = ' + b(c.gemUah + MSG.settingsText.hrn) + MSG.settingsText.za_zbir + b('+' + c.harvestGem + ' ' + GEM) + MSG.settingsText.kultura_1_hod + c.harvestGem / 2 + ')' + '\n' + TASKS.map(function (t) { return t.icon + ' ' + t.label + ': ' + b(c.taskGems[t.id] + ' ' + GEM); }).join('\n') +
+    MSG.settingsText.n_n_krystaly + (people.map(function (id) { return esc(st.people[id].name) + ' ' + b(inv(st, id).gems); }).join(', ') || '—') + MSG.settingsText.knopky_vnyzu_tochno +
+    MSG.settingsText.nzavdannia_mozhna_robyty + GEM + MSG.settingsText.za_kozhni + overStep(c) + MSG.settingsText.hrn_2 + c.overPct + MSG.settingsText.vid_etalonnoho_dnia + c.overMax + MSG.settingsText.na_den_2;
   if (page === 'bundles') {
     const f = farmCalc(c), B = bundleCrop(c);
     return PAGES.bundles +
-      '\n🏡 ' + b('На наших ділянках') + ' (' + f.spots + ' місць; бандл займає місце компостера):' +
-      '\n  📦 бандлів ' + B.label + ': ' + b(f.pbundles) + ' · 🪱 компостерів: ' + b(f.comps) +
-      '\n🌍 ' + b('На нейтральній землі') + ':' +
-      '\n  📦 бандлів ' + B.label + ': ' + b(f.nbundles) + ' · 🪱 компостерів: ' + b(f.neutral) + ' (у середньому, бо крадуть)' +
-      '\nРостуть: бандли ' + B.label + ' ' + dur(B.min) + ', компостери ' + dur(COMPOSTER_MIN) + '.' +
-      '\nЗбір один на всіх: нагадую, коли готове те, що росте довше (' + dur(plotType(c).min) + ').' +
-      '\n💰 1 бандл за збір ≈ ' + bundleHarvest(c).gold.toFixed(2).replace('.', ',') + 'g, 1 компостер ≈ ' + composterHarvest().gold.toFixed(2).replace('.', ',') + 'g' +
-      '\nЯкий бандл саджаємо:';
+      '\n🏡 ' + b(MSG.settingsText.na_nashykh_diliankakh) + ' (' + f.spots + MSG.settingsText.mists_bandl_zaimaie +
+      MSG.settingsText.n_bandliv + B.label + ': ' + b(f.pbundles) + MSG.settingsText.komposteriv + b(f.comps) +
+      '\n🌍 ' + b(MSG.settingsText.na_neitralnii_zemli) + ':' +
+      MSG.settingsText.n_bandliv + B.label + ': ' + b(f.nbundles) + MSG.settingsText.komposteriv + b(f.neutral) + MSG.settingsText.u_serednomu_bo +
+      MSG.settingsText.nrostut_bandly + B.label + ' ' + dur(B.min) + MSG.settingsText.kompostery + dur(COMPOSTER_MIN) + '.' +
+      MSG.settingsText.nzbir_odyn_na + dur(plotType(c).min) + ').' +
+      MSG.settingsText.n_1_bandl + bundleHarvest(c).gold.toFixed(2).replace('.', ',') + MSG.settingsText.g_1_komposter + composterHarvest().gold.toFixed(2).replace('.', ',') + 'g' +
+      MSG.settingsText.niakyi_bandl_sadzhaiemo;
   }
-  if (page === 'other') return PAGES.other + '\n  Курс: 1000g = ' + c.uahPer1000 + ' грн (America) · ' + (c.uahPer1000Asia || c.uahPer1000) + ' грн (Asia)' +
-    '\n  «Зараз не можу»: ' + dur(c.snooze) + '\n  Нагадую з ' + c.dayStart + ':00 до ' + c.dayEnd + ':00 · день і стрік — до 24:00';
+  if (page === 'other') return PAGES.other + MSG.settingsText.n_kurs_1000g + c.uahPer1000 + MSG.settingsText.hrn_america + (c.uahPer1000Asia || c.uahPer1000) + MSG.settingsText.hrn_asia +
+    MSG.settingsText.n_zaraz_ne + dur(c.snooze) + MSG.settingsText.n_nahaduiu_z + c.dayStart + MSG.settingsText.t00_do + c.dayEnd + MSG.settingsText.t00_den_i;
   return PAGES.main +
-    '\n🌱 Грядки: ' + bedCrop(c).label + ' · 🪱 компостерів ' + (farmCalc(c).comps + farmCalc(c).neutral) + ' · 📦 бандлів ' + farmCalc(c).bundles + ' ' + bundleCrop(c).label +
-    '\n💰 За збір людям: грядки ' + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + ' (з ділянок і цін), щоденні справи +' + c.taskGems.daily + ' ' + GEM + ' за персонажа' +
-    '\n🏦 Банк: ' + grn(st.bank) + ', ' + c.bankPct + '% з кожного збору · 🏁 Перегони: ' + (c.races ? 'увімкнені' : 'вимкнені') +
-    '\n🎯 Норми: ' + (people.map(function (id) { return esc(st.people[id].name) + ' ' + st.people[id].norm + ' грн'; }).join(', ') || '—') +
-    '\n🏡 Ділянки: ' + Object.keys(PLOTS).map(function (k) { return PLOTS[k].label.split(' ')[0] + ' — ' + c[k]; }).join(', ') + ', нейтральна — ' + (c.neutral || 0) + ' компостерів' +
-    '\n⏰ Грядки кожні ' + every(c.bedTimer, bedCrop(c).min) + ', ' + plotType(c).label.toLowerCase() + ' кожні ' + every(c.plotTimer, plotType(c).min) +
-    '\n📣 Кличі: ' + (c.nagAfter ? 'через ' + c.nagAfter + ' хв мовчання' : 'вимкнено') +
-    '\n\nВиберіть, що змінити:';
+    MSG.settingsText.n_hriadky + bedCrop(c).label + MSG.settingsText.komposteriv_2 + (farmCalc(c).comps + farmCalc(c).neutral) + MSG.settingsText.bandliv + farmCalc(c).bundles + ' ' + bundleCrop(c).label +
+    MSG.settingsText.n_za_zbir + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + MSG.settingsText.z_dilianok_i + c.taskGems.daily + ' ' + GEM + MSG.settingsText.za_personazha +
+    MSG.settingsText.n_bank + grn(st.bank) + ', ' + c.bankPct + MSG.settingsText.z_kozhnoho_zboru + (c.races ? MSG.settingsText.uvimkneni : MSG.settingsText.vymkneni) +
+    MSG.settingsText.n_normy + (people.map(function (id) { return esc(st.people[id].name) + ' ' + st.people[id].norm + MSG.settingsText.hrn; }).join(', ') || '—') +
+    MSG.settingsText.n_dilianky + Object.keys(PLOTS).map(function (k) { return PLOTS[k].label.split(' ')[0] + ' — ' + c[k]; }).join(', ') + MSG.settingsText.neitralna + (c.neutral || 0) + MSG.settingsText.komposteriv_3 +
+    MSG.settingsText.n_hriadky_kozhni_2 + every(c.bedTimer, bedCrop(c).min) + ', ' + plotType(c).label.toLowerCase() + MSG.settingsText.kozhni_2 + every(c.plotTimer, plotType(c).min) +
+    MSG.settingsText.n_klychi + (c.nagAfter ? MSG.settingsText.cherez + c.nagAfter + MSG.settingsText.khv_movchannia : MSG.settingsText.vymkneno) +
+    MSG.settingsText.n_nvyberit_shcho;
 }
 function settingsKeyboard(st, page) {
   const c = st.cfg, back = [button('◂ Назад', 'set:page:main')];
@@ -4649,11 +5863,11 @@ function gemExchange(st, user, what, q, edit, eph) {
   if (eph === true) { q.out.push('Обміну з ботом немає — міняйся в 🔁 Торгівлі'); return; }
   toast(q, ''); show(gxView(st, id)); return;
   const n = what === 'all' ? x.gems : Math.floor(+what);
-  if (!(n > 0) || n > x.gems) { toast(q, 'Стільки кристалів немає'); show(gxView(st, id)); return; }
+  if (!(n > 0) || n > x.gems) { toast(q, MSG.gemExchange.stilky_krystaliv_nemaie); show(gxView(st, id)); return; }
   const uah = money(n * st.cfg.gemUah);
   x.gems -= n; st.balance[id] = money((st.balance[id] || 0) + uah);
-  toast(q, '💱 ' + n + ' ' + GEM + ' → +' + uah + ' грн');
-  sayK(st, 'gx', '💱 ' + esc(p.name) + ' ' + verb(p, 'обміняв', 'обміняла') + ' ' + n + ' ' + GEM + ' на ' + grn(uah));
+  toast(q, '💱 ' + n + ' ' + GEM + ' → +' + uah + MSG.gemExchange.hrn);
+  sayK(st, 'gx', '💱 ' + esc(p.name) + ' ' + verb(p, MSG.gemExchange.obminiav, MSG.gemExchange.obminiala) + ' ' + n + ' ' + GEM + MSG.gemExchange.na + grn(uah));
   show(gxView(st, id));
 }
 // 🎁 The whole bank, split equally between everyone, onto their balances
@@ -4662,7 +5876,7 @@ function splitBank(st) {
   if (!(each > 0)) return;
   ids.forEach(function (id) { st.balance[id] = money((st.balance[id] || 0) + each); led(st, 'bank', 'bal:' + id, each, 'split'); });
   st.bank = money(st.bank - each * ids.length);
-  sayK(st, 'banksplit', '🎁 ' + b('Банк ферми розділено!') + '\nКожному на баланс: ' + grn(each) + '\n' + ids.map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)); }).join(' · ') + ' 💰');
+  sayK(st, 'banksplit', '🎁 ' + b(MSG.splitBank.bank_fermy_rozdileno) + MSG.splitBank.nkozhnomu_na_balans + grn(each) + '\n' + ids.map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)); }).join(' · ') + ' 💰');
 }
 
 // ================================================================ 📱 MINI APP
@@ -4776,9 +5990,9 @@ function appApi(e) {
         const w = money((st.invWallet || {})[id] || 0);
         if (w <= 0) q.out.push('Поки нічого забирати');
         else if (a.cur === 'gem') { const g = money(w * (st.cfg.gemPerUah || 1)); st.invWallet[id] = 0; ledGem(st, 'wal:' + id, id, w, 'wallet'); const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g + ' кристалів');
-          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + g + ' 💎! 🌱'); checkAch(st, id); }
+          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), MSG.appApi.zabrav, MSG.appApi.zabrala) + MSG.appApi.dokhid_iz_zemli + g + ' 💎! 🌱'); checkAch(st, id); }
         else { st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); led(st, 'wal:' + id, 'bal:' + id, w, 'wallet'); q.out.push('💰 +' + w + ' грн на баланс');
-          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), 'забрав', 'забрала') + ' дохід із землі: ' + grn(w) + '! 🌱'); checkAch(st, id); }
+          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), MSG.appApi.zabrav, MSG.appApi.zabrala) + MSG.appApi.dokhid_iz_zemli + grn(w) + '! 🌱'); checkAch(st, id); }
       }
       else if (body.action === 'sell') sellShare(st, user, String(a.pid), id, true, q, noop);
       else if (body.action === 'decide') { if (String(id) !== String(st.owner)) q.out.push('Підтверджує лише власник'); else { decideTasks(st, !!a.ok, String(a.which), q, noop); postPending(st); } }
@@ -4965,7 +6179,7 @@ function appLook(st, id, a, q) {
     x.gems = money(x.gems - L[1]); dayAdd(st, id, 'style', L[1]);
     st.lookOwn = st.lookOwn || {}; st.lookOwn[id] = st.lookOwn[id] || {}; st.lookOwn[id][kind + ':' + key] = dayKey(Date.now(), st.cfg);
     q.out.push('✨ Куплено за ' + L[1] + ' 💎 і вдягнуто!');
-    const pe = st.people[id]; if (false && pe && L[1] >= 30) sayK(st, 'look:' + id, '✨ ' + esc(pe.name) + ' ' + verb(pe, 'оновив', 'оновила') + ' свій стиль: ' + (kind === 'av' ? key : (L[2] || '')) + ' 💅');
+    const pe = st.people[id]; if (false && pe && L[1] >= 30) sayK(st, 'look:' + id, '✨ ' + esc(pe.name) + ' ' + verb(pe, MSG.appLook.onovyv, MSG.appLook.onovyla) + MSG.appLook.svii_styl + (kind === 'av' ? key : (L[2] || '')) + ' 💅');
   } else q.out.push('👌 Вдягнуто');
   st.look[id][kind] = key;
 }
@@ -5053,7 +6267,7 @@ function mailRoll(st, id, h, q) {
     const t = TREATS[Math.floor(Math.random() * TREATS.length)];
     const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: id, items: [{ id: t.id, name: t.name, w: t.w, n: 1, price: t.price }], total: 0, at: Date.now(), done: false, gift: 'mail' }; st.appBank = money((st.appBank || 0) - (+t.price || 0)); led(st, 'app', 'dad', +t.price || 0, 'mail');
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-    if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + ' дістає з поштової скриньки смаколик — видай, будь ласка (зі скарбнички):\n• ' + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
+    if (st.owner) { const rr = say(st.owner, '📮 ' + b(esc(nameOf(st, id))) + MSG.mailRoll.distaie_z_poshtovoi + esc(t.name) + ' (' + t.w + ')', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] }); o.msg = rr && rr.result ? rr.result.message_id : null; }
     return { kind: 'treat', icon: '🍬', text: t.name + '! ' + ownerName(st) + ' скоро видасть 🙂', img: t.img };
   }
   const g = 5 + Math.floor(Math.random() * 11); x.gems = money(x.gems + g); return { kind: 'gems', icon: '💎', text: '+' + g + ' кристалів!' };
@@ -5107,7 +6321,7 @@ function xmMoodLeft(h) { const t = (h.xmas || {}).moodAt || 0; return Math.max(0
 function xmasMood(st, id, h) { // the pet sings by the tree: 10 minutes for the family to come and charge it
   const x = xmOf(h); x.moodAt = Date.now(); x.chargedBy = {};
   const dn = (h.dog || {}).name || 'Цуценя', who = nameOf(st, id);
-  Object.keys(st.people || {}).forEach(function (u) { if (u === String(id)) return; try { say(Number(u), '🎄 ' + esc(dn) + ' (' + esc(who) + ') співає колядки біля ялинки! ' + XM_MIN + ' хв, щоб прийти в гості й зарядити ялинку: ❄️ +' + XM_CHARGE.snow + ', 💛 +' + XM_CHARGE.care + ', 💎 +' + XM_CHARGE.gem[0] + '–' + XM_CHARGE.gem[1] + '. Відкрий 🧸 Дім → 🚪 У гості'); } catch (e) {} });
+  Object.keys(st.people || {}).forEach(function (u) { if (u === String(id)) return; try { say(Number(u), '🎄 ' + esc(dn) + ' (' + esc(who) + MSG.xmasMood.spivaie_koliadky_bilia + XM_MIN + MSG.xmasMood.khv_shchob_pryity + XM_CHARGE.snow + ', 💛 +' + XM_CHARGE.care + ', 💎 +' + XM_CHARGE.gem[0] + '–' + XM_CHARGE.gem[1] + MSG.xmasMood.vidkryi_dim_u); } catch (e) {} });
 }
 function xmasGuest(st, me, h2) { const x = h2.xmas || {}, o = x.own || {}; return { orn: XMAS.filter(function (i) { return i.kind === 'orn' && o[i.id]; }).map(function (i) { return i.id; }), roof: !!o.roof, mood: xmMoodLeft(h2), charged: !!((x.chargedBy || {})[me]), on: XMAS_ON() }; }
 function xmasView(st, id, h) {
@@ -5171,7 +6385,7 @@ function xmasOp(st, id, h, op, a, q) {
     else if (it.look) { const k = 'pet:' + it.slot; h.own[k + ':' + it.look] = 1; if (!h.open[k]) { h.newKey = k; h.newAt = Date.now(); } h.open[k] = it.look; } // a new look goes on at once
     else if (it.slot) { h.open['pet:' + it.slot] = 'v1'; h.newKey = 'pet:' + it.slot; h.newAt = Date.now(); }
     xSync(st, id); q.out.push('🎉 ' + it.icon + ' ' + it.name + '! ' + xmFx(it));
-    if (!it.ext && xmasFx(h).set) { h.pc++; h.n++; /* the scarf: once, when the first set is complete */ q.out.push('🧣 Уся колекція! Шарф: +1 зупинка на маршруті щодня і +1–3 💎 до скрині. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + ' прикрас' + ((st.people[id] || {}).female ? 'ила' : 'ив') + ' будку до Різдва повністю! 🎄'); }
+    if (!it.ext && xmasFx(h).set) { h.pc++; h.n++; /* the scarf: once, when the first set is complete */ q.out.push('🧣 Уся колекція! Шарф: +1 зупинка на маршруті щодня і +1–3 💎 до скрині. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + MSG.xmasOp.prykras + ((st.people[id] || {}).female ? MSG.xmasOp.yla : MSG.xmasOp.yv) + MSG.xmasOp.budku_do_rizdva); }
     return;
   }
 }
@@ -5285,13 +6499,13 @@ function wheelTakeW(st, id, w) { // the prize is final: an order for the owner, 
   st.appBank = money((st.appBank || 0) - c.price); led(st, 'app', 'dad', c.price, 'wheel'); // 8.12: the app's money pays every prize
   const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: 'candy_' + c.id, name: c.name, w: '1 шт', n: 1, price: c.price }], total: 0, at: Date.now(), done: false, gift: 'wheel' };
   st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-  if (st.owner) say(st.owner, '🎡 ' + b(esc(nameOf(st, id))) + ' виграє на колесі фортуни: ' + b(esc(c.name)) + ' — видай, будь ласка (з рахунку Додатку, ' + c.price + ' грн)', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
+  if (st.owner) say(st.owner, '🎡 ' + b(esc(nameOf(st, id))) + MSG.wheelTakeW.vyhraie_na_kolesi + b(esc(c.name)) + MSG.wheelTakeW.vydai_bud_laska + c.price + MSG.wheelTakeW.hrn, { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
   return c;
 }
 function candyText(st) { const L = candies(st), on = candyOn(st), t = on.reduce(function (a, c) { return a + 1 / c.price; }, 0);
-  return '🍬 ' + b('Цукерки колеса фортуни') + '\nШанс — навпаки до ціни: дешевші випадають частіше. Платить сейф фонду.\n\n' +
-    L.map(function (c) { return (c.on ? '✅ ' : '⏸ ') + esc(c.name) + ' — ' + c.price + ' грн' + (c.on ? ' · ' + Math.round(100 / c.price / t) + '%' : '') + (c.img ? ' 🖼' : ''); }).join('\n') +
-    '\n\n➕ ' + b('Додати:') + ' надішли сюди фото з підписом «Назва — ціна», напр. «Корівка — 4».\nТак само можна замінити картинку чи ціну.'; }
+  return '🍬 ' + b(MSG.candyText.tsukerky_kolesa_fortuny) + MSG.candyText.nshans_navpaky_do +
+    L.map(function (c) { return (c.on ? '✅ ' : '⏸ ') + esc(c.name) + ' — ' + c.price + MSG.candyText.hrn + (c.on ? ' · ' + Math.round(100 / c.price / t) + '%' : '') + (c.img ? ' 🖼' : ''); }).join('\n') +
+    '\n\n➕ ' + b(MSG.candyText.dodaty) + MSG.candyText.nadishly_siudy_foto; }
 function candyKb(st) { return { inline_keyboard: candies(st).map(function (c) { return [button((c.on ? '⏸ Вимкнути ' : '▶️ Увімкнути ') + c.name, 'cdy:tog:' + c.id), button('🗑', 'cdy:del:' + c.id)]; }) }; }
 function candyImg(st, cid) { // the picture for the app, through the bot (the token stays on the server); cached for 6 h
   const c = candies(st).filter(function (x) { return x.id === cid; })[0]; if (!c || !c.img || SANDBOX && !c.img) return '';
@@ -5315,7 +6529,7 @@ function goodsOp(st, id, op, a, q, fromTrust) { // fromTrust: 🏦 paid from the
     else { st.balance[id] = money(st.balance[id] - sum); st.balance[st.owner] = money((st.balance[st.owner] || 0) + sum); led(st, 'bal:' + id, 'bal:' + st.owner, sum, 'goods'); } st.goods[k] -= n; if (!st.goods[k]) delete st.goods[k];
     const o = { id: (st.treatSeq = (st.treatSeq || 0) + 1), uid: String(id), items: [{ id: k, name: it.name, w: '', n: n, price: it.price }], total: sum, at: Date.now(), done: false, gift: 'stock' };
     st.treatOrders = (st.treatOrders || []).concat([o]).slice(-50);
-    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + ' купує з твоїх запасів: ' + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + (T ? ' з виплат фонду' : ' тобі на баланс') + '. Видай, будь ласка', { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
+    if (st.owner) say(st.owner, '🧺 ' + b(esc(nameOf(st, id))) + MSG.goodsOp.kupuie_z_tvoikh + b(esc(it.name)) + (n > 1 ? ' ×' + n : '') + ' — ' + grn(sum) + (T ? MSG.goodsOp.z_vyplat_fondu : MSG.goodsOp.tobi_na_balans) + MSG.goodsOp.vydai_bud_laska, { inline_keyboard: [[button('✅ ' + verb(st.people[st.owner] || {}, 'Видав', 'Видала'), 'trt:' + o.id)]] });
     q.out.push('🧺 ' + it.name + (T ? '! Скоро видадуть' : '! Тато видасть')); return; }
 }
 function wheelOp(st, id, op, a, q) {
@@ -5368,7 +6582,7 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const need = WALK_LAPS[l - 1];
   if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0;
     out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + (routeWheelsFor(pe.lvl) > routeWheelsFor(l) ? ' Тепер маршрут доходить до ' + routeWheelsFor(pe.lvl) + '-го колеса 🎡' : ''));
-    if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + '): ' + pe.lvl + ' рівень'); }
+    if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + '): ' + pe.lvl + MSG.petWalk.riven); }
   else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
   huntAlong(st, id, now, out);
   return { ok: true, text: out.join('\n') };
@@ -5384,7 +6598,7 @@ function huntAlong(st, id, now, out) { // 🐾 «Разом на полюван�
     const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { care: HUNT_ALONG_CARE });
     out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_ALONG_CARE);
     const need = WALK_LAPS[l - 1];
-    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + '): ' + pe.lvl + ' рівень'); }
+    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + '): ' + pe.lvl + MSG.huntAlong.riven); }
   });
 }
 function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫 food (inventory / 2 💎)
@@ -5480,7 +6694,7 @@ function appHouse(st, user, a, q) {
     const h2 = houseOf(st, u), c2 = careOf(h2, day); if ((c2.got || 0) >= BONES_DAY) { q.out.push(nameOf(st, u) + ' сьогодні вже має ' + BONES_DAY + ' кісточки 🦴'); return; }
     c2.got = (c2.got || 0) + 1; inboxAdd(st, u, '🦴', esc(nameOf(st, id)) + ' ' + ((st.people[id] || {}).female ? 'подарувала' : 'подарував') + ' кісточку з м\'ясом' + ((h2.dog || {}).name ? ' для ' + esc(h2.dog.name) : ''), { bones: 1, meat: 1 }); // 🍖 meat on the bone: food now, the bone stays h2.boneFrom = (h2.boneFrom || []).concat([{ name: nameOf(st, id), at: Date.now() }]).slice(-5);
     c.gave++; c.gaveTo[u] = 1; firstMark(st, id, 'bones', Object.keys(st.people).filter(function (k) { return k !== String(id) && petOk(petOf(st, k)); }).every(function (k) { return c.gaveTo[k]; })); careAdd(h, CARE_GIVE, q); q.out.unshift('🦴 Кісточка для ' + nameOf(st, u) + '!');
-    try { say(Number(u), '📬 Тобі лист у поштовій скриньці 🦴 Відкрий 🧸 Дім'); } catch (e) {}
+    try { say(Number(u), MSG.appHouse.tobi_lyst_u); } catch (e) {}
     return;
   }
   if (op === 'buyMail') {
@@ -5598,7 +6812,7 @@ function appTree(st, user, a, q) {
     if (x.gems < SNOW.tree) { q.out.push('Не вистачає ' + money(SNOW.tree - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - SNOW.tree); dayAdd(st, id, 'shop', SNOW.tree); st.tree[id] = { lvl: 1, at: now, opened: {} }; if (hourOf(now) >= GIFT_HOUR && !SANDBOX) st.tree[id].opened[dayKey(now, st.cfg)] = 1; // the first gift: tomorrow morning
     q.out.push('🎄 Ялинка твоя! Завтра о ' + GIFT_HOUR + ':00 під нею буде перший подарунок');
-    const pe = st.people[id]; if (false && pe) sayK(st, 'tree:' + id, '🎄 ' + esc(pe.name) + ' ' + verb(pe, 'поставив', 'поставила') + ' свою різдвяну ялинку! Прикрашай сніжинками — щоранку під нею подарунки 🎁');
+    const pe = st.people[id]; if (false && pe) sayK(st, 'tree:' + id, '🎄 ' + esc(pe.name) + ' ' + verb(pe, MSG.appTree.postavyv, MSG.appTree.postavyla) + MSG.appTree.svoiu_rizdvianu_ialynku);
     return;
   }
   const t = treeOf(st, id); if (!t) { q.out.push('Спершу купи ялинку'); return; }
@@ -5607,7 +6821,7 @@ function appTree(st, user, a, q) {
     const c = TREE_UP[t.lvl]; if ((st.snow[id] || 0) < c) { q.out.push('Не вистачає ' + (c - (st.snow[id] || 0)) + ' ❄️'); return; }
     st.snow[id] -= c; t.lvl++; dayAdd(st, id, 'tree', c);
     q.out.push('🎄 Ялинка ' + t.lvl + ' рівня! Тепер ' + t.lvl + ' ' + plural(t.lvl, ['подарунок', 'подарунки', 'подарунків']) + ' щоранку');
-    const pe = st.people[id]; if (false && pe && t.lvl >= 5) sayK(st, 'tree:' + id, '🎄 Ялинка ' + esc(pe.name) + ' виросла до ' + t.lvl + ' рівня! ✨');
+    const pe = st.people[id]; if (false && pe && t.lvl >= 5) sayK(st, 'tree:' + id, MSG.appTree.ialynka + esc(pe.name) + MSG.appTree.vyrosla_do + t.lvl + MSG.appTree.rivnia);
     return;
   }
   if (op === 'gift') {
@@ -5885,14 +7099,14 @@ function trCalMonths(T, from, n) { // coupons + redemptions per month, from 'yyy
 function appTrust(st, id, a, q) { // all trust actions from the app
   const T = trustOf(st), own = String(id) === String(st.owner), A = a || {}, n = function (v) { return money(Math.max(0, +v || 0)); };
   const op = String(A.op || '');
-  if (op === 'dep') { const amt = n(A.amt); if (!amt) { toast(q, 'Вкажи суму'); return; }
-    T.dep.push({ id: ++T.seq, uid: String(id), amt: amt, src: String(A.src || 'Інше').slice(0, 20), to: A.to === TR_KIDS ? TR_KIDS : '', at: Date.now(), st: 'wait' }); toast(q, '📨 Заявку на ' + amt + ' ₴ створено' + (A.to === TR_KIDS ? ' · на майбутніх дітей' : '')); return; }
-  if (op === 'out') { const amt = n(A.amt), have = T.avail[id] || 0; if (!amt) { toast(q, 'Вкажи суму'); return; } if (amt > have + 0.001) { toast(q, 'Можна витратити лише ' + have + ' ₴'); return; }
-    T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + ' ₴ — заявку на картку створено'); return; }
+  if (op === 'dep') { const amt = n(A.amt); if (!amt) { toast(q, MSG.appTrust.vkazhy_sumu); return; }
+    T.dep.push({ id: ++T.seq, uid: String(id), amt: amt, src: String(A.src || 'Інше').slice(0, 20), to: A.to === TR_KIDS ? TR_KIDS : '', at: Date.now(), st: 'wait' }); toast(q, MSG.appTrust.zaiavku_na + amt + MSG.appTrust.stvoreno + (A.to === TR_KIDS ? MSG.appTrust.na_maibutnikh_ditei : '')); return; }
+  if (op === 'out') { const amt = n(A.amt), have = T.avail[id] || 0; if (!amt) { toast(q, MSG.appTrust.vkazhy_sumu); return; } if (amt > have + 0.001) { toast(q, MSG.appTrust.mozhna_vytratyty_lyshe + have + ' ₴'); return; }
+    T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + MSG.appTrust.zaiavku_na_kartku); return; }
   if (op === 'buy') { treatBuy(st, { id: id }, A.cart, q, true); return; }
   if (op === 'goods') { goodsOp(st, id, 'goodsBuy', { k: A.k, n: A.n }, q, true); return; } // 🍬 a candy from the owner's stock
-  if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? '💳 Виплати йтимуть одразу на картку' : 'Виплати лишаються в «Можна витратити»'); return; }
-  if (!own) { toast(q, 'Лише для управління фондом'); return; }
+  if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? MSG.appTrust.vyplaty_itymut_odrazu : MSG.appTrust.vyplaty_lyshaiutsia_v); return; }
+  if (!own) { toast(q, MSG.appTrust.lyshe_dlia_upravlinnia); return; }
   if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
     if (A.on != null && !SANDBOX) st.cfg.trustOn = !!A.on; // 🚀 the release: the fund for the whole farm
     if (A.units && typeof A.units === 'object') { const U = {}; Object.keys(A.units).forEach(function (k) { const v = +A.units[k]; if (v > 0) U[String(k)] = Math.round(v * 10000) / 10000; }); T.units = U; }
@@ -5902,27 +7116,27 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig && TRUST_ON(st)) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
-    toast(q, '🏦 Фонд збережено'); return; }
-  if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, 'Заявки немає'); return; }
-    if (op === 'no') { d.st = 'no'; d.done = Date.now(); if (d.src === 'farm') T.farm[d.uid] = money((T.farm[d.uid] || 0) + d.amt); toast(q, 'Заявку відхилено'); return; }
+    toast(q, MSG.appTrust.fond_zberezheno); return; }
+  if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, MSG.appTrust.zaiavky_nemaie); return; }
+    if (op === 'no') { d.st = 'no'; d.done = Date.now(); if (d.src === 'farm') T.farm[d.uid] = money((T.farm[d.uid] || 0) + d.amt); toast(q, MSG.appTrust.zaiavku_vidkhyleno); return; }
     const price = trPrice(T), u = d.amt / price, as = T.assets.filter(function (x) { return x.id === String(A.asset || ''); })[0] || T.assets[T.assets.length - 1];
     const cap0 = trCap(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old: nobody else's payout shrinks
     const key = d.to === TR_KIDS ? TR_KIDS : d.uid; T.units[key] = Math.round(((+T.units[key] || 0) + u) * 10000) / 10000; if (as) as.amt = money(as.amt + d.amt);
     d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src });
-    toast(q, '✅ Зараховано ' + d.amt + ' ₴ · +' + d.units + ' паю'); return; }
-  if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, 'Накопичено лише ' + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
-    T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, '🪙 Продаж ' + amt + ' ₴ → заявка'); return; }
+    toast(q, MSG.appTrust.zarakhovano + d.amt + ' ₴ · +' + d.units + MSG.appTrust.paiu); return; }
+  if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, MSG.appTrust.nakopycheno_lyshe + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
+    T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, MSG.appTrust.prodazh + amt + MSG.appTrust.zaiavka); return; }
   if (op === 'sale') { const gold = Math.round(Math.max(0, +A.gold || 0)), got = n(A.uah), rate = st.cfg.uahPer1000 || 12, val = money(gold * rate / 1000); // 🪙 sold gold for got ₴: every pile pays its share at the real price
     const ids = Object.keys(T.farm).filter(function (k) { return T.farm[k] > 0; }), tot = ids.reduce(function (a, k) { return a + T.farm[k]; }, 0);
-    if (!gold || !got || !tot) { toast(q, !tot ? 'Нічого не накопичено' : 'Вкажи золото й гривні'); return; }
+    if (!gold || !got || !tot) { toast(q, !tot ? MSG.appTrust.nichoho_ne_nakopycheno : MSG.appTrust.vkazhy_zoloto_i); return; }
     const take = Math.min(val, tot), k2 = got / val; let made = 0;
     ids.forEach(function (k) { const part = money(take * T.farm[k] / tot); if (!part) return; T.farm[k] = money(Math.max(0, T.farm[k] - part)); const amt = money(part * k2); made = money(made + amt);
       T.dep.push({ id: ++T.seq, uid: k, amt: amt, src: 'farm', at: Date.now(), st: 'wait', gold: Math.round(gold * part / take), price: money(got / gold * 1000) }); });
-    toast(q, '🪙 Продано ' + gold + ' золота за ' + got + ' ₴ (' + money(got / gold * 1000) + ' за 1000) → заявки на ' + made + ' ₴'); return; }
-  if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, 'Немає такого переказу'); return; } o.st = 'done'; o.done = Date.now(); toast(q, '💳 Переказано'); return; }
-  if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? '💸 Виплачено ' + s + ' ₴' : 'Немає середнього доходу'); return; }
-  if (op === 'cal') { toast(q, trIcsPull(st) ? '📅 Календар оновлено · ' + T.cal.length + ' подій' : 'Не вдалося прочитати календар'); return; }
-  toast(q, 'Невідома дія');
+    toast(q, MSG.appTrust.prodano + gold + MSG.appTrust.zolota_za + got + ' ₴ (' + money(got / gold * 1000) + MSG.appTrust.za_1000_zaiavky + made + ' ₴'); return; }
+  if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, MSG.appTrust.nemaie_takoho_perekazu); return; } o.st = 'done'; o.done = Date.now(); toast(q, MSG.appTrust.perekazano); return; }
+  if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? MSG.appTrust.vyplacheno + s + ' ₴' : MSG.appTrust.nemaie_serednoho_dokhodu); return; }
+  if (op === 'cal') { toast(q, trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
+  toast(q, MSG.appTrust.nevidoma_diia);
 }
 function trMigrate(st, M) { // 🏦 14.12: the reset. Balances, investment wallets and the new-plot account go to zero, land shares end (the owner keeps the land),
   const T = trustOf(st), own = String(st.owner);        // and each person's pile starts with the sum the owner decided (it must fit the gold he really has)
@@ -6133,7 +7347,7 @@ function trMove(st, from, to, key, n) {
 function trClose(st, t) { st.trades = st.trades.filter(function (x) { return x !== t; }); }
 function onTrade(st, user, parts, q, edit, eph) {
   const id = String(user.id), act = parts[1], show = function (v) { if (eph) edit(v.text, v.kb); else sayTo(st, id, v.text, v.kb, q, 'trade'); };
-  if (!st.people[id]) { toast(q, 'Спершу натисни ▶️ Почати день у /menu'); return; }
+  if (!st.people[id]) { toast(q, MSG.onTrade.spershu_natysny_pochaty); return; }
   if (act === 'new') {
     toast(q, '');
     const others = Object.keys(st.people).filter(function (k) { return k !== id; });
@@ -6141,25 +7355,25 @@ function onTrade(st, user, parts, q, edit, eph) {
     return;
   }
   if (act === 'to') {
-    if (!st.people[parts[2]] || parts[2] === id) { toast(q, 'Немає такої людини'); return; }
+    if (!st.people[parts[2]] || parts[2] === id) { toast(q, MSG.onTrade.nemaie_takoi_liudyny); return; }
     const open = st.trades.filter(function (t) { return String(t.a) === id; }).length;
-    if (open >= TRADE_MAX) { toast(q, 'Забагато відкритих угод. Заверши якусь 🙂'); return; }
+    if (open >= TRADE_MAX) { toast(q, MSG.onTrade.zabahato_vidkrytykh_uhod); return; }
     st.tradeSeq = (st.tradeSeq || 0) + 1;
     const t = { id: 't' + st.tradeSeq, a: id, b: String(parts[2]), give: {}, turn: id, agreed: {}, sent: false, at: Date.now() };
     t.give[t.a] = {}; t.give[t.b] = {};
     st.trades.push(t); toast(q, ''); show(tradeView(st, t, id)); return;
   }
   const t = trById(st, parts[2]);
-  if (!t) { toast(q, 'Цієї угоди вже немає'); show(tradeHome(st, id)); return; }
-  if (String(t.a) !== id && String(t.b) !== id) { toast(q, 'Це не твоя угода 🙂'); return; }
+  if (!t) { toast(q, MSG.onTrade.tsiiei_uhody_vzhe); show(tradeHome(st, id)); return; }
+  if (String(t.a) !== id && String(t.b) !== id) { toast(q, MSG.onTrade.tse_ne_tvoia); return; }
   const o = trOther(t, id), my = String(t.turn) === id, pe = person(st, user);
   if (act === 'v') { toast(q, ''); show(tradeView(st, t, id)); return; }
   if (act === 'no') {
-    trClose(st, t); toast(q, t.sent ? 'Угоду скасовано' : 'Чернетку видалено');
-    if (t.sent) { dropK(st, 'trade:' + t.id); sayTo(st, String(o), '🔁 ' + esc(pe.name) + ' ' + verb(pe, 'скасував', 'скасувала') + ' угоду'); }
+    trClose(st, t); toast(q, t.sent ? MSG.onTrade.uhodu_skasovano : MSG.onTrade.chernetku_vydaleno);
+    if (t.sent) { dropK(st, 'trade:' + t.id); sayTo(st, String(o), '🔁 ' + esc(pe.name) + ' ' + verb(pe, MSG.onTrade.skasuvav, MSG.onTrade.skasuvala) + MSG.onTrade.uhodu); }
     show(tradeHome(st, id)); return;
   }
-  if (!my) { toast(q, '⏳ Зараз черга ' + nameOf(st, o)); show(tradeView(st, t, id)); return; }
+  if (!my) { toast(q, MSG.onTrade.zaraz_cherha + nameOf(st, o)); show(tradeView(st, t, id)); return; }
   const side = parts[3], key = parts[4], u = side === 'm' ? id : o;
   if (act === 'add') { toast(q, ''); show(tradeAddView(st, t, id, side)); return; }
   if (act === 'pick') {
@@ -6174,23 +7388,23 @@ function onTrade(st, user, parts, q, edit, eph) {
     if (d === 'zero') show(tradeView(st, t, id)); else show(tradeAmtView(st, t, id, side, key)); return;
   }
   if (act === 'send') {
-    if (trEmpty(t)) { toast(q, 'Угода порожня: додай, що віддаєш або що хочеш'); return; }
+    if (trEmpty(t)) { toast(q, MSG.onTrade.uhoda_porozhnia_dodai); return; }
     const first = !t.sent;
     t.sent = true; t.agreed = {}; t.agreed[id] = true; t.turn = o; t.at = Date.now();
-    toast(q, '📨 Надіслано ' + nameOf(st, o));
+    toast(q, MSG.onTrade.nadislano + nameOf(st, o));
     trNotice(st, t, '🔁 ' + esc(pe.name) + (first ? ' пропонує угоду' : ' ' + verb(pe, 'змінив', 'змінила') + ' угоду') + ':\n📥 тобі: ' + esc(trShort(st, t, id)) + '\n📤 від тебе: ' + esc(trShort(st, t, o)) +
       (t.msg && t.msg.t && String(t.msg.from) === id ? '\n💬 «' + esc(t.msg.t) + '»' : ''));
     show(tradeView(st, t, id)); return;
   }
   if (act === 'ok') {
-    if (!t.agreed[o]) { toast(q, 'Спершу надішли угоду — ' + nameOf(st, o) + ' має погодитись'); return; }
+    if (!t.agreed[o]) { toast(q, MSG.onTrade.spershu_nadishly_uhodu + nameOf(st, o) + MSG.onTrade.maie_pohodytys); return; }
     const lack = [];
     [t.a, t.b].forEach(function (g) { Object.keys(t.give[g]).forEach(function (k) { if (t.give[g][k] > trHave(st, g, k) + 0.004) lack.push(nameOf(st, g) + ': ' + trName(st, k)); }); });
-    if (lack.length) { toast(q, 'Не вистачає: ' + lack.join(', ')); show(tradeView(st, t, id)); return; }
+    if (lack.length) { toast(q, MSG.onTrade.ne_vystachaie + lack.join(', ')); show(tradeView(st, t, id)); return; }
     [t.a, t.b].forEach(function (g) { const r = trOther(t, g); Object.keys(t.give[g]).forEach(function (k) { if (t.give[g][k] > 0) trMove(st, g, r, k, t.give[g][k]); }); });
-    trClose(st, t); toast(q, '🤝 Угоду укладено!');
+    trClose(st, t); toast(q, MSG.onTrade.uhodu_ukladeno);
     const ga = Object.keys(t.give[t.a] || {}).some(function (k) { return t.give[t.a][k] > 0; }), gb = Object.keys(t.give[t.b] || {}).some(function (k) { return t.give[t.b][k] > 0; });
-    sayK(st, 'trade:' + t.id, ga && gb ? '🤝 ' + esc(nameOf(st, t.a)) + ' ⇄ ' + esc(nameOf(st, t.b)) + ': ' + esc(trShort(st, t, t.a)) + ' за ' + esc(trShort(st, t, t.b))
+    sayK(st, 'trade:' + t.id, ga && gb ? '🤝 ' + esc(nameOf(st, t.a)) + ' ⇄ ' + esc(nameOf(st, t.b)) + ': ' + esc(trShort(st, t, t.a)) + MSG.onTrade.za + esc(trShort(st, t, t.b))
       : '🎁 ' + esc(nameOf(st, ga ? t.a : t.b)) + ' → ' + esc(nameOf(st, ga ? t.b : t.a)) + ': ' + esc(trShort(st, t, ga ? t.a : t.b)));
     refreshOffer(st); show(tradeHome(st, id)); return;
   }
@@ -6215,7 +7429,7 @@ function doPost(e) {
     const upd = JSON.parse(e.postData.contents), um = upd.message;
     if (um && um.text && /^\/update(@\w+)?\s*$/.test(um.text)) { // /update runs without the lock: a slow GitHub must not stop the app for everyone
       const own = String((JSON.parse(readState() || '{}')).owner || '');
-      if (own && String(um.from && um.from.id) === own) { try { say(um.chat.id, selfUpdate('')); } catch (err) { say(um.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); } return ok(); }
+      if (own && String(um.from && um.from.id) === own) { try { say(um.chat.id, selfUpdate('')); } catch (err) { say(um.chat.id, MSG.doPost.onovlennia_ne_vdalosia + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); } return ok(); }
     }
     handleUpdate(upd);
   } catch (err) {
@@ -6276,46 +7490,46 @@ function onButton(q) {
 
   if (action === 'noop') { toast(q, ''); return; }
   if (action === 'set') { // settings panel in the owner's private chat
-    if (!isOwner) { toast(q, 'Налаштування міняє лише власник'); return; }
+    if (!isOwner) { toast(q, MSG.onButton.nalashtuvannia_miniaie_lyshe); return; }
     const page = applySetting(st, parts);
-    saveState(st); toast(q, parts[1] === 'page' ? '' : 'Збережено'); edit(settingsText(st, page), settingsKeyboard(st, page)); return;
+    saveState(st); toast(q, parts[1] === 'page' ? '' : MSG.onButton.zberezheno); edit(settingsText(st, page), settingsKeyboard(st, page)); return;
   }
   if (action === 'ivdone' || action === 'ivcancel') { // the owner, private chat
     const o = offerById(st, parts[1]);
-    if (!isOwner || !o) { toast(q, 'Немає відкритого збору'); return; }
-    if (action === 'ivdone' && offerSum(o) < o.price - 0.005) { toast(q, 'Ще не 100%: зібрано ' + money(offerSum(o)) + ' з ' + o.price + ' грн'); return; }
-    closeOffer(st, o, action === 'ivdone'); saveState(st); toast(q, action === 'ivdone' ? '🎉' : 'Скасовано');
+    if (!isOwner || !o) { toast(q, MSG.onButton.nemaie_vidkrytoho_zboru); return; }
+    if (action === 'ivdone' && offerSum(o) < o.price - 0.005) { toast(q, MSG.onButton.shche_ne_100 + money(offerSum(o)) + MSG.onButton.z + o.price + MSG.onButton.hrn); return; }
+    closeOffer(st, o, action === 'ivdone'); saveState(st); toast(q, action === 'ivdone' ? '🎉' : MSG.onButton.skasovano);
     edit(settingsText(st, 'invest'), settingsKeyboard(st, 'invest')); return;
   }
   if (action === 'sn') { // seasons, the owner's private chat
-    if (!isOwner) { toast(q, 'Сезони обирає власник'); return; }
+    if (!isOwner) { toast(q, MSG.onButton.sezony_obyraie_vlasnyk); return; }
     onSeasonButton(st, parts, q, edit); saveState(st); return;
   }
   if (action === 'tok' || action === 'tno') { // crystal tasks, the owner's private chat
-    if (!isOwner) { toast(q, 'Підтверджує лише власник'); return; }
+    if (!isOwner) { toast(q, MSG.onButton.pidtverdzhuie_lyshe_vlasnyk); return; }
     decideTasks(st, action === 'tok', parts[1], q, edit); saveState(st); return;
   }
   if (action === 'petok' || action === 'petno') { // the pet quest: the owner confirms the Daru form, private chat
-    if (!isOwner) { toast(q, 'Підтверджує лише власник'); return; }
+    if (!isOwner) { toast(q, MSG.onButton.pidtverdzhuie_lyshe_vlasnyk); return; }
     const done = petApprove(st, parts[1], action === 'petok');
-    toast(q, done ? (action === 'petok' ? '🐾 Підтверджено' : 'Ок') : 'Вже вирішено');
-    edit(old + '\n' + (done ? (action === 'petok' ? '✅ Підтверджено' : '❌ Ще ні') : '—')); saveState(st); return;
+    toast(q, done ? (action === 'petok' ? MSG.onButton.pidtverdzheno : MSG.onButton.ok) : MSG.onButton.vzhe_vyrisheno);
+    edit(old + '\n' + (done ? (action === 'petok' ? MSG.onButton.pidtverdzheno_2 : MSG.onButton.shche_ni) : '—')); saveState(st); return;
   }
   if (action === 'cdy') { // 🍬 the owner switches candies on/off or removes them
-    if (!isOwner) { toast(q, 'Лише власник'); return; } const L = candies(st), c = L.filter(function (x) { return x.id === parts[2]; })[0];
+    if (!isOwner) { toast(q, MSG.onButton.lyshe_vlasnyk); return; } const L = candies(st), c = L.filter(function (x) { return x.id === parts[2]; })[0];
     if (c && parts[1] === 'tog') c.on = c.on ? 0 : 1; if (c && parts[1] === 'del') st.candies = L.filter(function (x) { return x !== c; });
-    saveState(st); toast(q, 'Збережено'); edit(candyText(st), candyKb(st)); return; }
+    saveState(st); toast(q, MSG.onButton.zberezheno); edit(candyText(st), candyKb(st)); return; }
   if (action === 'news') { // the owner publishes the announcement
-    if (!isOwner || !st.group) { toast(q, 'Лише власник'); return; }
-    postPetNews(st); toast(q, '📣 Надіслано'); edit('📣 Анонс надіслано в сімейний чат ✅'); return;
+    if (!isOwner || !st.group) { toast(q, MSG.onButton.lyshe_vlasnyk); return; }
+    postPetNews(st); toast(q, MSG.onButton.nadislano); edit(MSG.onButton.anons_nadislano_v); return;
   }
-  if (action === 'icebought') { toast(q, '😋'); edit(old + '\n✅ Куплено ' + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + ': морозиво чекає'); return; }
+  if (action === 'icebought') { toast(q, '😋'); edit(old + MSG.onButton.n_kupleno + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + MSG.onButton.morozyvo_chekaie); return; }
   if (action === 'pet') { onPetButton(st, user, parts, q, edit, eph); saveState(st); return; } // the pet works in the private chat too
   if (action === 'led') { if (String(user.id) !== String(st.owner)) { toast(q, ''); return; } const L = ledOf(st); // ✅ the owner moved the gold as the last report said
-    if (parts[1] === 'ok' && L.offer && L.offer._day === parts[2]) { L.plan = L.offer; toast(q, '✅ Записав'); if (q.message) tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[button('✅ Переклав · записано', 'led:noop')]] } }); }
-    else toast(q, parts[1] === 'ok' ? 'Це стара довідка — дивись найновішу' : ''); saveState(st); return; }
+    if (parts[1] === 'ok' && L.offer && L.offer._day === parts[2]) { L.plan = L.offer; toast(q, MSG.onButton.zapysav); if (q.message) tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[button('✅ Переклав · записано', 'led:noop')]] } }); }
+    else toast(q, parts[1] === 'ok' ? MSG.onButton.tse_stara_dovidka : ''); saveState(st); return; }
   if (action === 'trt') { if (String(user.id) === String(st.owner)) treatGiven(st, parts[1], q, edit); saveState(st); return; } // ✅ these buttons live in the owner's private chat
-  if (String(chat) !== String(st.group)) { toast(q, 'Цей чат не прив\'язаний'); return; }
+  if (String(chat) !== String(st.group)) { toast(q, MSG.onButton.tsei_chat_ne); return; }
   if (/^g[wvjpxq]$/.test(action)) { onGoalButton(st, user, parts, q, edit, eph); saveState(st); return; }
   const p = person(st, user);
   const kind = parts[1] === 'slot' ? 'plots' : parts[1];
@@ -6324,24 +7538,24 @@ function onButton(q) {
   if (action === 'here') { // "Я ТУТ! ЗАРАЗ ЗРОБЛЮ!"
     stopNag(st);
     armNag(st, st.cfg.snooze); // nobody harvested by then: nag again
-    toast(q, 'Дякую, ' + p.name + '! Чекаю на «Зібрано!»');
-    sayK(st, 'here', '🙋 ' + b(p.name) + ' збирає');
+    toast(q, MSG.onButton.diakuiu + p.name + MSG.onButton.chekaiu_na_zibrano);
+    sayK(st, 'here', '🙋 ' + b(p.name) + MSG.onButton.zbyraie);
     saveState(st); return;
   }
   if (action === 'payout') {
-    if (TRUST_ON(st)) { toast(q, '🏦 Гроші тепер у Сімейному фонді в додатку: «На картку»'); return; }
+    if (TRUST_ON(st)) { toast(q, MSG.onButton.hroshi_teper_u); return; }
     const text = payout(st, user, now);
     saveState(st); toast(q, text.replace(/<[^>]+>/g, '')); sayTo(st, user.id, text, withBack(null, 'payout'), q, 'payout'); return;
   }
   if (action === 'menu') {
     toast(q, '');
     if (FOLDERS[kind]) { const v = folderView(kind, st, user.id); if (eph) edit(v.text, v.kb); else sayTo(st, user.id, v.text, v.kb, q); }
-    else if (kind === 'season') sayTo(st, user.id, st.season ? seasonCard(st) : '😌 Зараз між сезонами — відпочиваємо. Новий сезон скоро!', null, q);
+    else if (kind === 'season') sayTo(st, user.id, st.season ? seasonCard(st) : MSG.onButton.zaraz_mizh_sezonamy, null, q);
     else if (kind === 'close') { if (eph) tg('deleteEphemeralMessage', { chat_id: chat, receiver_user_id: user.id, ephemeral_message_id: eph }); }
     else if (kind === 'go') startDay(st);
     else if (kind === 'next') sayTo(st, user.id, nextText(st, now), null, q, 'next');
-    else if (kind === 'early') sayTo(st, user.id, '🌾 Меню: що ти вже ' + verb(st.people[String(user.id)] || {}, 'зібрав', 'зібрала') + '?', earlyKeyboard(st), q, 'early');
-    else if (kind === 'back') { if (eph) edit('🌾 Меню: закрито', null); else edit(old, menuKeyboard(st)); }
+    else if (kind === 'early') sayTo(st, user.id, MSG.onButton.meniu_shcho_ty + verb(st.people[String(user.id)] || {}, MSG.onButton.zibrav, MSG.onButton.zibrala) + '?', earlyKeyboard(st), q, 'early');
+    else if (kind === 'back') { if (eph) edit(MSG.onButton.meniu_zakryto, null); else edit(old, menuKeyboard(st)); }
     else if (kind === 'stats') sayTo(st, user.id, statsText(st, now), withBack(TRUST_ON(st) ? null : MONEY_BUTTON, 'stats'), q, 'stats');
     else if (kind === 'farm') sayTo(st, user.id, farmText(st) + '\n\n' + landText(st) + goalList(st).map(function (g) { return '\n\n' + goalCard(st, g); }).join(''), withBack(null, 'farm'), q, 'farm');
     else if (kind === 'pet') { if (eph) edit(petCard(st, String(user.id)), petKeyboard(st, String(user.id))); else sayTo(st, user.id, petCard(st, String(user.id)), petKeyboard(st, String(user.id)), q); }
@@ -6359,8 +7573,8 @@ function onButton(q) {
     else if (kind === 'pause') {
       ['beds', 'plots'].forEach(function (k) { cancelTimer(st, k); closeReminder(st, k); });
       stopNag(st);
-      sayK(st, 'pause', '😴 Пауза до завтра (' + esc(p.name) + ')');
-      if (eph) edit('😴 Пауза до завтра увімкнена.', withBack(null, 'farmg'));
+      sayK(st, 'pause', MSG.onButton.pauza_do_zavtra + esc(p.name) + ')');
+      if (eph) edit(MSG.onButton.pauza_do_zavtra_2, withBack(null, 'farmg'));
     } else if (kind === 'settings') { // old menus still have this button
       if (isOwner) say(st.owner, settingsText(st), settingsKeyboard(st));
     }
@@ -6377,7 +7591,7 @@ function onButton(q) {
   if (action === 'prize') { openPrizes(st, user, q, old, edit); saveState(st); return; }
   if (action === 'inv') { useItem(st, user, parts[1], parts[2], q, edit); saveState(st); return; }
   if (action === 'food') { buyFood(st, user, parts[1], q, edit); saveState(st); return; }
-  if (action === 'gemx' && TRUST_ON(st)) { toast(q, '💎 Кристали тепер не міняються на гривні'); return; }
+  if (action === 'gemx' && TRUST_ON(st)) { toast(q, MSG.onButton.krystaly_teper_ne); return; }
   if (action === 'gemx') { gemExchange(st, user, parts[1], q, edit, eph); saveState(st); return; }
   if (action === 'buy') { buy(st, user, parts[1], parts[2], q, edit); saveState(st); return; }
 
@@ -6407,11 +7621,11 @@ function onButton(q) {
   if (action === 'ivsell' || action === 'ivsellok') { sellShare(st, user, parts[1], parts[2], action === 'ivsellok', q, edit); saveState(st); return; }
   if (action === 'ivtake') { // move the land income from 💼 to the balance
     const id = String(user.id), w = money((st.invWallet || {})[id] || 0), pe = person(st, user);
-    if (parts[1] !== id) { toast(q, 'Це не твої інвестиції'); return; }
-    if (w <= 0) { toast(q, 'Поки нічого забирати'); edit(myInvText(st, id), myInvKeyboard(st, id)); return; }
+    if (parts[1] !== id) { toast(q, MSG.onButton.tse_ne_tvoi); return; }
+    if (w <= 0) { toast(q, MSG.onButton.poky_nichoho_zabyraty); edit(myInvText(st, id), myInvKeyboard(st, id)); return; }
     st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); led(st, 'wal:' + id, 'bal:' + id, w, 'wallet');
-    toast(q, '💰 +' + w + ' грн на баланс');
-    sayK(st, 'ivtake', '🏦 ' + esc(pe.name) + ' ' + verb(pe, 'забрав', 'забрала') + ' дохід із землі: ' + grn(w) + '! 🌱');
+    toast(q, '💰 +' + w + MSG.onButton.hrn_na_balans);
+    sayK(st, 'ivtake', '🏦 ' + esc(pe.name) + ' ' + verb(pe, MSG.onButton.zabrav, MSG.onButton.zabrala) + MSG.onButton.dokhid_iz_zemli + grn(w) + '! 🌱');
     edit(myInvText(st, id), myInvKeyboard(st, id)); checkAch(st, id); saveState(st); return;
   }
   if (action === 'ivinv') { toast(q, ''); edit(myInvText(st, String(user.id)), myInvKeyboard(st, String(user.id))); return; }
@@ -6419,12 +7633,12 @@ function onButton(q) {
     if (parts[1] === 'done') {
       startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); // drop a pending "later", wait for tomorrow morning
       const r = 0; // old morning messages: dailies pay crystals now (task:daily)
-      toast(q, (r ? '+' + r + ' грн, ' : 'Дякую, ') + p.name + '!');
-      edit(old + '\n\n✅ ' + esc(p.name) + ' ' + verb(p, 'зробив', 'зробила') + ' усе о ' + hhmm(now) + (r ? ' (+' + grn(r) + ')' : ''));
+      toast(q, (r ? '+' + r + MSG.onButton.hrn_2 : MSG.onButton.diakuiu) + p.name + '!');
+      edit(old + '\n\n✅ ' + esc(p.name) + ' ' + verb(p, MSG.onButton.zrobyv, MSG.onButton.zrobyla) + MSG.onButton.use_o + hhmm(now) + (r ? ' (+' + grn(r) + ')' : ''));
     } else {
       startTimer(st, 'daily', 60);
-      toast(q, 'Нагадаю ' + whenText(st.timers.daily.due));
-      edit(old + '\n⏳ ' + esc(p.name) + ': нагадаю ' + whenText(st.timers.daily.due) + '.');
+      toast(q, MSG.onButton.nahadaiu + whenText(st.timers.daily.due));
+      edit(old + '\n⏳ ' + esc(p.name) + MSG.onButton.nahadaiu_2 + whenText(st.timers.daily.due) + '.');
     }
     saveState(st); return;
   }
@@ -6436,7 +7650,7 @@ function onButton(q) {
   // a reminder that is no longer the open one (already harvested, or replaced by a newer one): ignore its buttons
   if (!fromMenu && !kinds.some(isOpen)) {
     const t = kinds.map(function (k) { return st.timers[k]; }).filter(Boolean)[0];
-    toast(q, action === 'done' && t ? 'Вже зібрано, наступне ' + whenText(t.due) : 'Це старе нагадування, дивіться нове нижче');
+    toast(q, action === 'done' && t ? MSG.onButton.vzhe_zibrano_nastupne + whenText(t.due) : MSG.onButton.tse_stare_nahaduvannia);
     if (action === 'done') edit(old);
     return;
   }
@@ -6466,7 +7680,7 @@ function onButton(q) {
     const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : '');
     const payTxt = '+' + (hpay ? Math.round(hpay + gems + hgem) + ' ' + GEM : grn(reward) + (gems + hgem ? ' · +' + money(gems + hgem) + ' ' + GEM : '')); // 14.12: one short line
     stopNag(st);
-    toast(q, (hpay ? '+' + hpay + ' ' + GEM + ' за збір' : '+' + reward + ' грн') + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
+    toast(q, (hpay ? '+' + hpay + ' ' + GEM + MSG.onButton.za_zbir : '+' + reward + MSG.onButton.hrn) + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
     if (!fromMenu && !eph) react(chat, mid, before < p.norm && n >= p.norm ? '🔥' : '👍'); // 🔥 when this harvest completed the norm
     checkAch(st, String(user.id));
     const petAsk = petAfterHarvest(st, String(user.id), rc, now); // 🗺️ a route stop = a walk
@@ -6478,25 +7692,25 @@ function onButton(q) {
         if (shared) { const o = k === 'beds' ? 'plots' : 'beds'; delete st.open[o]; postReminder(st, o); } // the other part still waits
       });
       armNag(st, st.cfg.nagAfter);
-      if (eph) edit('✅ Зараховано: +' + grn(reward), null); else edit(old, menuKeyboard(st));
-      sayK(st, 'harvest', '✅ ' + esc(p.name) + ' · ' + (kind === 'beds' ? '🌱' : kind === 'both' ? '🌱🪱' : '🪱') + ' ' + payTxt + savedLine + (nextLine() ? ' · далі ' + nextLine() : '') + normDone);
+      if (eph) edit(MSG.onButton.zarakhovano + grn(reward), null); else edit(old, menuKeyboard(st));
+      sayK(st, 'harvest', '✅ ' + esc(p.name) + ' · ' + (kind === 'beds' ? '🌱' : kind === 'both' ? '🌱🪱' : '🪱') + ' ' + payTxt + savedLine + (nextLine() ? MSG.onButton.dali + nextLine() : '') + normDone);
       petSay('✅ Зараховано: +' + grn(reward) + '\n\n');
       saveState(st); return;
     }
     mine.forEach(function (k) { delete st.open[k]; });
     armNag(st, st.cfg.nagAfter); // the other kind may still wait
-    edit('✅ ' + esc(p.name) + ' · ' + mine.map(function (k) { return k === 'beds' ? '🌱' : '🪱'; }).join('') + ' ' + payTxt + savedLine + (nextLine() ? ' · далі ' + nextLine() : '') + normDone); // 14.12: the reminder itself becomes the result — no new message
+    edit('✅ ' + esc(p.name) + ' · ' + mine.map(function (k) { return k === 'beds' ? '🌱' : '🪱'; }).join('') + ' ' + payTxt + savedLine + (nextLine() ? MSG.onButton.dali + nextLine() : '') + normDone); // 14.12: the reminder itself becomes the result — no new message
     petSay('');
   } else if (action === 'later') {
     mine.forEach(function (k) { startTimer(st, k, st.cfg.snooze); });
     stopNag(st); armNag(st, st.cfg.snooze + st.cfg.nagAfter);
-    toast(q, 'Нагадаю ' + whenText(st.timers[mine[0]].due));
-    edit(base + '\n⏳ ' + esc(p.name) + ' — через ' + minutesWords(st.cfg.snooze), harvestButtons(kind, st));
+    toast(q, MSG.onButton.nahadaiu + whenText(st.timers[mine[0]].due));
+    edit(base + '\n⏳ ' + esc(p.name) + MSG.onButton.cherez + minutesWords(st.cfg.snooze), harvestButtons(kind, st));
   } else if (action === 'stop') {
     mine.forEach(function (k) { cancelTimer(st, k); delete st.open[k]; });
     stopNag(st); armNag(st, st.cfg.nagAfter);
-    toast(q, 'Добре, до завтра!');
-    edit(base + '\n🛑 ' + esc(p.name) + ': на сьогодні все');
+    toast(q, MSG.onButton.dobre_do_zavtra);
+    edit(base + '\n🛑 ' + esc(p.name) + MSG.onButton.na_sohodni_vse);
   } else {
     return;
   }
@@ -6504,7 +7718,7 @@ function onButton(q) {
 }
 
 // The owner sends GIFs or stickers to the bot in a private chat: they go into the pool for nag messages.
-function pricesNag(st) { const at = (st.prices || {}).at || 0, days = Math.floor((Date.now() - at) / 86400000); if (at && days < 3) return; if (st.owner) say(st.owner, '💹 Ціни на аукціоні старші за 3 дні' + (at ? ' (скан ' + st.prices.date + ')' : '') + '. Зроби Scan в аддоні й скинь мені файл history_….json — виплати, норми й автоферма перерахуються.'); }
+function pricesNag(st) { const at = (st.prices || {}).at || 0, days = Math.floor((Date.now() - at) / 86400000); if (at && days < 3) return; if (st.owner) say(st.owner, MSG.pricesNag.tsiny_na_auktsioni + (at ? MSG.pricesNag.skan + st.prices.date + ')' : '') + MSG.pricesNag.zroby_scan_v); }
 function onScanFile(msg) { // 💹 the owner sends the addon's auction scan: new prices for everything
   const st = loadState(); if (msg.chat.type !== 'private' || String(msg.from.id) !== String(st.owner)) return;
   let t; try { t = pricesFromScan(st, msg.document); } catch (e) { t = '⚠️ ' + e.message; }
@@ -6519,13 +7733,13 @@ function onMedia(msg) {
     let c = L.filter(function (x) { return x.name.toLowerCase() === name.toLowerCase(); })[0];
     if (!c) { c = { id: 'c' + Date.now().toString(36), name: name, price: price, on: 1 }; L.push(c); }
     c.price = price; c.img = ph.file_id; c.v = Date.now(); c.on = 1; saveState(st);
-    say(msg.chat.id, '🍬 ' + b(esc(name)) + ' — ' + price + ' грн, на колесі фортуни ✅\nУсі цукерки: /candy'); return; }
+    say(msg.chat.id, '🍬 ' + b(esc(name)) + ' — ' + price + MSG.onMedia.hrn_na_kolesi); return; }
   if (msg.photo) { st.newsPhoto = msg.photo[msg.photo.length - 1].file_id; newsPrompt(st); saveState(st); return; } // a poster for the announcement
   st.gifs = st.gifs || [];
   const item = msg.animation ? { type: 'animation', id: msg.animation.file_id } : { type: 'sticker', id: msg.sticker.file_id };
-  if (st.gifs.some(function (g) { return g.id === item.id; })) { say(msg.chat.id, 'Ця вже є.'); return; }
+  if (st.gifs.some(function (g) { return g.id === item.id; })) { say(msg.chat.id, MSG.onMedia.tsia_vzhe_ie); return; }
   st.gifs.push(item); st.gifs = st.gifs.slice(-50); saveState(st);
-  say(msg.chat.id, '🎞 Додав! Тепер для кликів є ' + st.gifs.length + ' ' + plural(st.gifs.length, ['гіфка', 'гіфки', 'гіфок']) + ' / стікерів.');
+  say(msg.chat.id, MSG.onMedia.dodav_teper_dlia + st.gifs.length + ' ' + plural(st.gifs.length, [MSG.onMedia.hifka, MSG.onMedia.hifky, MSG.onMedia.hifok]) + MSG.onMedia.stikeriv);
 }
 
 function startDay(st) {
@@ -6555,46 +7769,46 @@ function onMessage(msg) {
   if (msg.chat.type === 'private') {
     if (cmd === 'start' && !st.owner) {
       st.owner = msg.from.id; person(st, msg.from); saveState(st);
-      say(msg.chat.id, 'Ви власник бота. Додайте мене в сімейний чат і напишіть там /bind. Налаштування: /menu');
+      say(msg.chat.id, MSG.onMessage.vy_vlasnyk_bota);
       return;
     }
-    if (!isOwner) { say(msg.chat.id, 'Цей бот уже має власника.'); return; }
+    if (!isOwner) { say(msg.chat.id, MSG.onMessage.tsei_bot_uzhe); return; }
     if (st.cmdsV !== CMDS_V) { setCommands(st); st.cmdsV = CMDS_V; saveState(st); } // the «/» list in Telegram, set once per new list
     if (cmd === 'diag') { // can the bot read plain messages in the group?
       const me = tg('getMe', {}), mem = st.group ? tg('getChatMember', { chat_id: st.group, user_id: me && me.result ? me.result.id : 0 }) : null;
       const status = mem && mem.result ? mem.result.status : '?', all = me && me.result ? me.result.can_read_all_group_messages : '?';
-      say(msg.chat.id, '🩺 Бот у групі: ' + b(status) + (status === 'administrator' ? ' ✅' : ' ⚠️ (зробіть адміністратором)') +
-        '\nPrivacy mode: ' + (all === true ? 'вимкнено ✅' : 'увімкнено (бот бачить звичайні повідомлення лише як адмін)') +
-        '\nГрупа: ' + st.group); return;
+      say(msg.chat.id, MSG.onMessage.bot_u_hrupi + b(status) + (status === 'administrator' ? ' ✅' : MSG.onMessage.zrobit_administratorom) +
+        '\nPrivacy mode: ' + (all === true ? MSG.onMessage.vymkneno : MSG.onMessage.uvimkneno_bot_bachyt) +
+        MSG.onMessage.nhrupa + st.group); return;
     }
     if (cmd === 'news') { newsPrompt(st); return; }
     if (cmd === 'candy') { say(msg.chat.id, candyText(st), candyKb(st)); return; } // 🍬 the fortune wheel's candies
     if (cmd === 'backup') { backupToOwner(st); return; } // 💾 the backup file now, not only in the evening
     if (cmd === 'update') { // /update: take the bot's code from GitHub and publish it as a new version
-      try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, '⚠️ Оновлення не вдалося: ' + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); }
+      try { say(msg.chat.id, selfUpdate('')); } catch (err) { say(msg.chat.id, MSG.onMessage.onovlennia_ne_vdalosia + esc(String(err.message || err).split(props().getProperty('BOT_TOKEN') || '\u0000').join('‹token›')).slice(0, 600)); }
       return;
     }
     if (cmd === 'beta') { // /beta: the owner's test copy of the app (its own balances, nothing reaches the group) — now: the house & puzzles
-      if (String(msg.from.id) !== String(st.owner)) { say(msg.chat.id, 'Бета поки лише для власника ферми'); return; }
-      const u = appFullUrl(); if (!u) { say(msg.chat.id, 'Спершу підключи застосунок: /app'); return; }
-      say(msg.chat.id, '🧪 ' + b('Бета: будиночок і пазли') + '\nОкрема копія ферми з тестовим балансом. Усе, що робиш тут, не змінює справжню ферму й не пише в групу.',
+      if (String(msg.from.id) !== String(st.owner)) { say(msg.chat.id, MSG.onMessage.beta_poky_lyshe); return; }
+      const u = appFullUrl(); if (!u) { say(msg.chat.id, MSG.onMessage.spershu_pidkliuchy_zastosunok); return; }
+      say(msg.chat.id, '🧪 ' + b(MSG.onMessage.beta_budynochok_i) + MSG.onMessage.nokrema_kopiia_fermy,
         { inline_keyboard: [[{ text: '🧸 Відкрити бету', web_app: { url: u + (u.indexOf('?') < 0 ? '?' : '&') + 'beta=1' } }]] });
       return;
     }
     if (cmd === 'app') { // /app https://<you>.github.io/farm/ : connect the 📱 Mini App
       if (arg) props().setProperty('APP_URL', arg.trim().replace(/\?.*$/, ''));
       const full = appFullUrl();
-      if (!full) { say(msg.chat.id, '📱 Напишіть адресу сторінки застосунку: /app https://ваш-нік.github.io/farm/'); return; }
+      if (!full) { say(msg.chat.id, MSG.onMessage.napyshit_adresu_storinky); return; }
       const me = tg('getMe', {}); if (me && me.result) props().setProperty('BOT_USERNAME', me.result.username);
       tg('setChatMenuButton', { menu_button: { type: 'web_app', text: '🌱 Ферма', web_app: { url: full } } });
-      say(msg.chat.id, '📱 ' + b('Застосунок підключено!') + '\n\nОстанній крок — у @BotFather:\n/mybots → ваш бот → Bot Settings → Configure Mini App → Enable Mini App і вставте цю адресу:\n\n<code>' + esc(full) + '</code>\n\n' +
-        'Після цього в меню групи з\'явиться кнопка «📱 Відкрити ферму», а тут, у приватному чаті, — кнопка «🌱 Ферма» біля поля вводу.');
+      say(msg.chat.id, '📱 ' + b(MSG.onMessage.zastosunok_pidkliucheno) + MSG.onMessage.n_nostannii_krok + esc(full) + '</code>\n\n' +
+        MSG.onMessage.pislia_tsoho_v);
       return;
     }
     if (cmd === 'gems') { // /gems Сашко 45: set someone's crystals exactly
       const m = arg.match(/^(.+?)\s+(\d+)$/), id = m && Object.keys(st.people).find(function (k) { return st.people[k].name.toLowerCase() === m[1].trim().toLowerCase(); });
       if (id) { inv(st, id).gems = +m[2]; saveState(st); }
-      say(msg.chat.id, (m && !id ? 'Не знаю «' + esc(m[1]) + '». ' : '') + '💎 Кристали: ' + Object.keys(st.people).map(function (k) { return esc(st.people[k].name) + ' ' + b(inv(st, k).gems); }).join(', ') + '\nЗмінити: /gems Сашко 45'); return;
+      say(msg.chat.id, (m && !id ? MSG.onMessage.ne_znaiu + esc(m[1]) + '». ' : '') + MSG.onMessage.krystaly + Object.keys(st.people).map(function (k) { return esc(st.people[k].name) + ' ' + b(inv(st, k).gems); }).join(', ') + MSG.onMessage.nzminyty_gems_sashko); return;
     }
     if (st.setMsg) tg('deleteMessage', { chat_id: msg.chat.id, message_id: st.setMsg }); // one settings panel
     tg('deleteMessage', { chat_id: msg.chat.id, message_id: msg.message_id });
@@ -6607,22 +7821,22 @@ function onMessage(msg) {
   if ((to && String(msg.chat.id) === String(st.group)) || (from && String(from) === String(st.group))) {
     st.group = to || msg.chat.id; saveState(st);
     console.log('group migrated to ' + st.group);
-    { say(st.group, '🔄 Група оновилась до супергрупи — бот перейшов разом з вами. Усе працює як раніше!'); sendMenu(st); saveState(st); }
+    { say(st.group, MSG.onMessage.hrupa_onovylas_do); sendMenu(st); saveState(st); }
     return;
   }
   if (cmd === 'bind') {
-    if (!isOwner) { say(msg.chat.id, 'Прив\'язати чат може лише власник бота.'); return; }
+    if (!isOwner) { say(msg.chat.id, MSG.onMessage.pryv_iazaty_chat); return; }
     st.group = msg.chat.id; scheduleDayEvents(st); saveState(st);
-    say(msg.chat.id, 'Готово! Кожен напишіть /iam <ім\'я>, наприклад /iam Марія. Далі все через /menu.');
+    say(msg.chat.id, MSG.onMessage.hotovo_kozhen_napyshit);
     sendMenu(st); saveState(st);
     return;
   }
   if (String(msg.chat.id) !== String(st.group)) return;
   if (cmd === 'iam') {
-    if (!arg) { say(st.group, 'Напишіть /iam <ім\'я>, наприклад /iam Марія'); return; }
+    if (!arg) { say(st.group, MSG.onMessage.napyshit_iam_im); return; }
     const p = person(st, msg.from);
     p.name = arg.slice(0, 30); p.female = isFemale(p.name); saveState(st);
-    sayK(st, 'iam', 'Привіт, ' + esc(p.name) + '! Тепер збори рахуватимуться на вас. Норма: ' + p.norm + ' грн на день.'); return;
+    sayK(st, 'iam', MSG.onMessage.pryvit + esc(p.name) + MSG.onMessage.teper_zbory_rakhuvatymutsia + p.norm + MSG.onMessage.hrn_na_den); return;
   }
   if (cmd === 'n') { if (!onPetName(st, msg, arg)) onGoalText(st, msg, arg); saveState(st); return; }
   if (!cmd && (onPetName(st, msg, text) || onGoalText(st, msg))) { saveState(st); return; }
