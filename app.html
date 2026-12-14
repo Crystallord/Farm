@@ -1037,7 +1037,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='372';
+const APP_VER='373';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2575,7 +2575,7 @@ function tzHome(T){const me=T.me,cr=(S.farm&&S.farm.crops)||[],rd=cr.filter(c=>l
  <div class="tz-fcard">${rd?`🌱 Готово до збору: ${rd}`:'🌱 Усе росте'}<small>Зароблене йде у фонд · накопичено ≈ ${tzM(me.farm)} ₴</small></div>
  <button class="tz-play" data-tzgo="">Грати</button></div></div>`}
 function tzMe(T){const me=T.me,w=(me.dep||[]).filter(x=>x.st==='wait');
- const H=[...(me.hist||[])].sort((a,b)=>a.at-b.at).reverse().slice(0,20).map(h=>{const d=new Date(h.at),dd=d.getDate()+' '+TZMON[d.getMonth()];const nm={pay:h.kids?'Виплата · дитячі':'Виплата',dep:'Внесок',card:'На картку',shop:'Смаколики',mig:'Перенесено в накопичене'}[h.t]||h.t;
+ const H=[...(me.hist||[])].sort((a,b)=>a.at-b.at).reverse().slice(0,20).map(h=>{const d=new Date(h.at),dd=d.getDate()+' '+TZMON[d.getMonth()];const nm={pay:h.kids?'Виплата · дитячі':'Виплата',dep:'Внесок',card:'На картку',shop:'Смаколики',mig:'Перенесено в накопичене',prize:'Приз'}[h.t]||h.t;
   return `<div class="tz-row"><span>${dd} · ${nm}</span><b style="${h.amt>0?'color:#0B6B4F':''}">${h.amt>0?'+':'−'}${tzM(Math.abs(h.amt))} ₴</b></div>`}).join('');
  return `<div class="tz-in">${tzHd('Фонд',true)}
  <div class="tz-card"><div class="tz-cap"><span>Твій щомісячний дохід</span></div><div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays(me))}${tzKidsLine(T)}

@@ -789,7 +789,7 @@ function buyBoost(st, user, k, q) {
   if (k === 'choco') b.choco = { until: Math.max(now, (b.choco || {}).until || 0) + 86400000 };
   if (k === 'hunt') b.hunt = { until: Math.max(now, (b.hunt || {}).until || 0) + 86400000 };
   q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму' : ' — увімкнено!'));
-  if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 ' + esc(p.name) + ': норму виконано — Пан врожайчик підкуплений!' + line); }
+  if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 🎯 ' + esc(p.name) + ' ✅' + line); }
 }
 function settleContests(st, at) {
   const day = dayKey(at, st.cfg); st.contestDone = st.contestDone || {};
@@ -803,26 +803,26 @@ function settleContests(st, at) {
   Object.keys(st.contestLog).sort().slice(0, -7).forEach(function (k) { delete st.contestLog[k]; });
   contestsOf(day).forEach(function (c) {
     const vals = Object.keys(st.people).map(function (u) { return { u: u, v: contestVal(st, c.id, u, day) }; }), max = Math.max.apply(null, vals.map(function (x) { return x.v; }).concat([0]));
-    if (max <= 0) { lines.push(c.icon + ' ' + c.label + ': ніхто не взяв участь 😴'); return; }
+    if (max <= 0) return; // 14.12: nobody played — nothing to say
     vals.filter(function (x) { return x.v === max; }).forEach(function (x) {
       const pz = Object.assign({}, c.prize); if (pz.t === 'cash') { pz.t = 'gem'; pz.n = Math.max(1, Math.min(c.prize.max, Math.round(x.v * c.prize.pct / 100))); }
       st.prizeSeq = (st.prizeSeq || 0) + 1;
       st.prizes.push({ id: 'z' + st.prizeSeq, uid: x.u, day: day, icon: c.icon, label: c.label, prize: pz });
       st.cwins[wk][x.u] = (st.cwins[wk][x.u] || 0) + 1;
       const ft = c.first ? (((st.firstLog || {})[day] || {})[c.id] || {})[x.u] : 0;
-      lines.push('🏆 ' + c.icon + ' ' + c.label + ': ' + b(nameOf(st, x.u)) + ' (' + (c.first ? 'о ' + hhmm(ft) : x.v + ' ' + c.unit) + ') → ' + cPrizeText(pz));
+      lines.push('🏁 ' + c.icon + ' ' + b(nameOf(st, x.u)) + ' 🥇 · ' + cPrizeText(pz));
     });
   });
   if (new Date(day + 'T12:00:00Z').getUTCDay() === 0) { // Sunday: the week's champion
     const w = st.cwins[wk], best = Math.max.apply(null, Object.keys(w).map(function (u) { return w[u]; }).concat([0]));
     Object.keys(w).filter(function (u) { return best > 0 && w[u] === best; }).forEach(function (u) {
       [{ t: 'crown', days: 7 }, { t: 'ice', n: 1 }, { t: 'piece' }].forEach(function (pz) { st.prizeSeq++; st.prizes.push({ id: 'z' + st.prizeSeq, uid: u, day: day, icon: '👑', label: 'Чемпіон тижня (' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + ')', prize: pz }); });
-      lines.push('👑 ' + b('Чемпіон тижня: ' + esc(nameOf(st, u))) + ' — ' + best + ' ' + plural(best, ['перемога', 'перемоги', 'перемог']) + '! Корона на 7 днів і 🍦');
+      lines.push('👑 ' + b(esc(nameOf(st, u))) + ': чемпіон тижня · ' + best + ' 🥇');
     });
     Object.keys(st.cwins).sort().slice(0, -4).forEach(function (k) { delete st.cwins[k]; });
   }
   st.prizes = st.prizes.filter(function (z) { return z.day >= addDays(day, -14); }); // unclaimed for 2 weeks: gone
-  return lines.length ? '🏆 ' + b('Змагання дня') + '\n' + lines.join('\n') + '\n🎁 Нагороди — забирай у 📱 застосунку' : '';
+  return lines.join('\n');
 }
 // ✨ temporary looks: st.temp[uid] = { aura: until }; exclusives (one holder for the whole family): st.excl[key] = { uid, until }
 const EXCL = { crown: { icon: '👑', label: 'Корона', price: 38 }, sparkle: { icon: '🌟', label: 'Сяючий фон', price: 25 }, rainbow: { icon: '🌈', label: 'Веселкове ім’я', price: 32 } };
@@ -860,7 +860,7 @@ function buyExcl(st, id, k, q) {
   const x = inv(st, id); if (x.gems < E.price) { q.out.push('Не вистачає ' + money(E.price - x.gems) + ' 💎'); return; }
   x.gems = money(x.gems - E.price); dayAdd(st, id, 'style', E.price); giveExcl(st, id, k, 7);
   q.out.push(E.icon + ' ' + E.label + ' твоя на 7 днів!');
-  const pe = st.people[id]; if (pe) sayK(st, 'excl:' + k, E.icon + ' ' + esc(pe.name) + ' ' + verb(pe, 'забрав', 'забрала') + ' ексклюзив «' + E.label + '» на тиждень! Поки що ні в кого іншого такого не буде 😎');
+  const pe = st.people[id]; if (false && pe) sayK(st, 'excl:' + k, E.icon + ' ' + esc(pe.name) + ' ' + verb(pe, 'забрав', 'забрала') + ' ексклюзив «' + E.label + '» на тиждень! Поки що ні в кого іншого такого не буде 😎');
 }
 function appContest(st, id, now) {
   const day = dayKey(now, st.cfg), wk = weekKey(day), w = (st.cwins || {})[wk] || {};
@@ -1115,7 +1115,7 @@ function nightFirst(st, kind, now) { return kind === 'beds' && st.cfg.bedCrop !=
 function hcfg(st, kind, now) { if (st._crop && kind === 'beds') return Object.assign({}, st.cfg, { bedCrop: st._crop }); return nightFirst(st, kind, now) ? Object.assign({}, st.cfg, { bedCrop: 'tc' }) : st.cfg; }
 function rewardNow(st, kind) { return money(kindsOf(kind).reduce(function (a, k) { return a + KINDS[k].reward(hcfg(st, k)); }, 0)); }
 function harvestButtons(kind, st) {
-  const rows = [[button((kind === 'both' ? '✅ Зібрано все! (отримати ' : '✅ Зібрано! (отримати ') + rewardNow(st, kind) + ' грн)', 'done:' + kind)],
+  const rows = [[button(TRUST_ON(st) ? (kind === 'both' ? '✅ Зібрано все! +' : '✅ Зібрано! +') + remGems(st, kind) + ' ' + GEM : (kind === 'both' ? '✅ Зібрано все! (отримати ' : '✅ Зібрано! (отримати ') + rewardNow(st, kind) + ' грн)', 'done:' + kind)],
                 [button('⏳ Зараз не можу (+' + dur(st.cfg.snooze) + ')', 'later:' + kind)]];
   if (allNormsDone(st, Date.now())) rows.push([button('🛑 На сьогодні все', 'stop:' + kind)]);
   return { inline_keyboard: rows };
@@ -1314,7 +1314,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '372'; // set by bump.sh on every push
+const BOT_VER = '373'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -1414,6 +1414,19 @@ function allNormsDone(st, now) {
   const ids = Object.keys(st.people);
   return ids.length > 0 && ids.every(function (id) { return doneToday(st, id, now) >= st.people[id].norm; });
 }
+// 14.12: the short reminder — «🪱 Хробаки готові - 11 💎», a line, then whose norm is still open (people with noNorm are not shown)
+function remGems(st, kind) { const u = rewardNow(st, kind); return Math.round((TRUST_ON(st) ? persUah(st, String(st.owner), u) : u) * (st.cfg.gemPerUah || 1)); }
+function remText(st, kind, now) {
+  const head = kind === 'both' ? '🌱🪱 Усе готово' : kind === 'beds' ? '🌱 Грядки готові' : '🪱 Хробаки готові';
+  const night = kindsOf(kind).some(function (k) { return k === 'beds' && nightFirst(st, k, now); }) ? '\n🌙 Нічний урожай — як Cactus/Turmeric' : '';
+  if (!st.noNormV) { st.noNormV = 1; if (st.people['144872974']) st.people['144872974'].noNorm = true; } // 14.12: Таня asked to be off the norm lines (👁 in ⚙️ Норми)
+  const ids = Object.keys(st.people).filter(function (id) { return !st.people[id].noNorm; });
+  const norms = ids.map(function (id) {
+    const n = doneToday(st, id, now), norm = st.people[id].norm;
+    return esc(st.people[id].name) + ': ' + (onVacation(st, id, now) ? '🏖' : Math.floor(n) + '/' + norm + (n >= norm ? ' ✅' : ''));
+  });
+  return head + ' - ' + remGems(st, kind) + ' ' + GEM + night + (norms.length ? '\n—————————\n' + norms.join('\n') : '') + raceLine(st, now) + (kind !== 'beds' ? petRemLine(st) : '');
+}
 function normLine(st, now) {
   const ids = Object.keys(st.people);
   if (!ids.length) return '';
@@ -1505,7 +1518,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     delete st._gm;
   }
   if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg));
-    if (!harvest && st.group) { const sl = streakNow(st, String(user.id), now); if (sl) sayK(st, 'streakNow', '🎯 ' + esc((st.people[user.id] || {}).name || '') + ': норму на сьогодні виконано!' + sl); } } // 🧩 the norm is closed: a puzzle piece
+    if (!harvest && st.group) { const sl = streakNow(st, String(user.id), now); if (sl) sayK(st, 'streakNow', '🎯 ' + esc((st.people[user.id] || {}).name || '') + ' ✅' + sl); } } // 🧩 the norm is closed: a puzzle piece
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
   const keys = Object.keys(st.stats).sort(); // keep ~70 days, 12 weeks and 13 months
   [['d', 70], ['w', 12], ['m', 13]].forEach(function (p) {
@@ -1546,7 +1559,7 @@ function closeReminder(st, kind) {
 function postReminder(st, kind) {
   const c = st.cfg, K = KINDS[kind], now = Date.now(), k = ((st.count[dayKey(now, c)] || {})[kind] || 0) + 1;
   closeReminder(st, kind);
-  const r = sayKS(st, 'rem:' + kind, K.title(c) + ' готові! (збір ' + k + ' сьогодні)' +
+  const r = sayKS(st, 'rem:' + kind, TRUST_ON(st) ? remText(st, kind, now) : K.title(c) + ' готові! (збір ' + k + ' сьогодні)' +
     '\n👉 ' + K.todo(c, k) +
     '\n💰 Нагорода за збір: ' + grn(K.reward(hcfg(st, kind, now))) + (nightFirst(st, kind, now) ? ' (нічний урожай — як Cactus/Turmeric)' : '') +
     (normLine(st, now) ? '\n' + normLine(st, now) : '') + raceLine(st, now) + (kind === 'plots' ? petRemLine(st) : ''), harvestButtons(kind, st));
@@ -1558,7 +1571,7 @@ function postBoth(st) {
   const c = st.cfg, now = Date.now(), cnt = st.count[dayKey(now, c)] || {};
   closeReminder(st, 'beds'); closeReminder(st, 'plots');
   const kb = (cnt.beds || 0) + 1, kp = (cnt.plots || 0) + 1;
-  const r = sayKS(st, 'rem:both', '🧺 Усе готово разом! (🌱 збір ' + kb + ', ' + plotType(c).icon + ' збір ' + kp + ' сьогодні)' +
+  const r = sayKS(st, 'rem:both', TRUST_ON(st) ? remText(st, 'both', now) : '🧺 Усе готово разом! (🌱 збір ' + kb + ', ' + plotType(c).icon + ' збір ' + kp + ' сьогодні)' +
     '\n👉 🌱 ' + KINDS.beds.todo(c, kb) +
     '\n👉 ' + plotType(c).icon + ' ' + KINDS.plots.todo(c, kp) +
     '\n💰 Нагорода: ' + KINDS.beds.reward(hcfg(st, 'beds', now)) + ' + ' + KINDS.plots.reward(c) + ' = ' + grn(rewardNow(st, 'both')) + (nightFirst(st, 'beds', now) ? ' (грядки: нічний урожай — як Cactus/Turmeric)' : '') +
@@ -1589,13 +1602,17 @@ function postNag(st) {
   let i, tries = 0;
   do { i = Math.floor(Math.random() * NAGS.length); } while (st.nagRecent.indexOf(i) >= 0 && ++tries < 20);
   st.nagRecent = st.nagRecent.concat([i]).slice(-10); // no repeats among the last 10
-  let text = esc(NAGS[i]).replace('{name}', b(who)) + '\n(' + openKinds(st).map(function (k) { return KINDS[k].title(st.cfg); }).join(', ') + ' чекають)';
+  let text = esc(NAGS[i]).replace('{name}', b(who));
   const risk = atRisk(st, now), late = hourOf(now) >= WARN_HOUR; // in the last 2 hours: tag them
   if (risk.length) text += '\n' + risk.map(function (id) {
     const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
-    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + ', на кону стрік ' + n + ' ' + plural(n, ['день', 'дні', 'днів']) + '! Ще ' + Math.ceil(left) + ' грн до норми.';
+    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + ': стрік ' + n + ' · ще ' + Math.ceil(left);
   }).join('\n');
-  clearNags(st); // only the newest nag stays in the chat
+  if (st.nagEdit && (st.nagMsgs || []).length === 1 && st.nagMsgs[0] === st.nagEdit) { // 14.12: one nag message that changes, not a new one every time
+    const e = tg('editMessageText', { chat_id: st.group, message_id: st.nagEdit, text: text, parse_mode: 'HTML', reply_markup: NAG_BUTTON });
+    if (e && e.ok) { startTimer(st, 'nag', st.cfg.nagEvery); return; }
+  }
+  clearNags(st); st.nagEdit = null; // only the newest nag stays in the chat
   const gifs = st.gifs || [];
   if (gifs.length && Math.random() < 0.4) { // sometimes with a GIF or sticker the owner gave the bot
     const g = gifs[Math.floor(Math.random() * gifs.length)];
@@ -1609,16 +1626,14 @@ function postNag(st) {
     }
   }
   const r = say(st.group, text, NAG_BUTTON);
-  if (r && r.result) st.nagMsgs.push(r.result.message_id);
+  if (r && r.result) { st.nagMsgs.push(r.result.message_id); st.nagEdit = r.result.message_id; }
   st.nagMsgs = st.nagMsgs.slice(-80);
   startTimer(st, 'nag', st.cfg.nagEvery);
 }
 function postDaily(st) {
-  sayK(st, 'daily', '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') +
-    '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' +
-    (TRUST_ON(st) ? '\n🐃 Запустив(ла) автоферму — до +' + autoMaxUah(st.cfg) + ' ' + GEM + ' за персонажа: у додатку → 📋 Завдання → 🐃.' : '\n🐃 Запустив(ла) автоферму — до +' + autoMaxUah(st.cfg) + ' грн за персонажа: Завдання → 🐃 у додатку.') + petMorningLine(st),
+  sayK(st, 'daily', TRUST_ON(st) ? '☀️ Щоденні справи · +' + st.cfg.taskGems.daily + ' ' + GEM + ' за персонажа' + petMorningLine(st) : '☀️ Щоденні справи на кожному персонажі:\n' + DAILY.join('\n') + '\n\n' + GEM + ' Зробив(ла) все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. Натискай за кожного!' + petMorningLine(st), // 14.12: the list itself is in the app (📋 Завдання → ☀️)
     { inline_keyboard: [[button('☀️ Зроблено на моєму персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
-      [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день: нагадування про землю', 'menu:go')]] });
+      [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день', 'menu:go')]] });
 }
 function postEvening(st, streaks, divs) {
   const now = Date.now(), day = dayKey(now, st.cfg), monday = weekKey(day), cnt = st.count[day] || {};
@@ -1639,6 +1654,17 @@ function postEvening(st, streaks, divs) {
   blocks.push(['📅 Тиждень з ' + shortDate(monday) + ': ' + money(weekTotal) + ' грн', earnedLines(st, week)]);
   const tail = (TRUST_ON(st) ? '🏦 Гроші за золото — у Сімейному фонді в додатку.' : '💰 Можна отримати:\n' + balanceLines(st)) + (anyMoney ? '\nХочете гроші? Натисніть кнопку, бот сам побачить, хто натиснув 👇' : '') +
     '\n\nНа добраніч! Завтра о ' + st.cfg.dayStart + ':00 щоденні справи.';
+  if (TRUST_ON(st)) { // 14.12: one line per person, the rest folded
+    const ppl = ids.filter(function (id) { return !st.people[id].noNorm || earnedOf((st.stats['d:' + day] || {})[id]) > 0; }).map(function (id) {
+      const e = earnedOf((st.stats['d:' + day] || {})[id]); return esc(st.people[id].name) + ' ' + (onVacation(st, id, now) ? '🏖' : Math.round(e) + (doneToday(st, id, now) >= st.people[id].norm ? ' ✅' : ''));
+    });
+    const h2 = '🌙 ' + ppl.join(' · ') + raceLine(st, now) + seasonLine(st), B = [];
+    if (streaks && streaks.length) B.push(['🔥 Стріки', streaks.join('\n')]);
+    B.push(['🏆 Тиждень: ' + Math.round(weekTotal) + ' ₴', Object.keys(week).filter(function (id) { return earnedOf(week[id]) > 0; }).sort(function (x, y) { return earnedOf(week[y]) - earnedOf(week[x]); }).map(function (id) { return esc(nameOf(st, id)) + ' ' + Math.round(earnedOf(week[id])); }).join(' · ') || '—']);
+    const P2 = function (t) { return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '<p>' + l + '</p>'; }).join(''); };
+    dropK(st, 'evening'); keepK(st, 'evening', sendView(st.group, { html: P2(h2) + B.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary>' + P2(x[1]) + '</details>'; }).join(''), text: h2 + B.map(function (x) { return '\n\n' + b(x[0]) + '\n' + x[1]; }).join('') }, null));
+    return;
+  }
   const P = function (t) { return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '<p>' + l + '</p>'; }).join(''); };
   const html = P(head) + blocks.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary>' + P(x[1]) + '</details>'; }).join('') + P(tail);
   const text = head + blocks.map(function (x) { return '\n\n' + b(x[0]) + '\n' + x[1]; }).join('') + '\n\n' + tail;
@@ -1956,9 +1982,9 @@ function useItem(st, user, what, owner, q, edit) {
   if (what.indexOf('cpn_') === 0) { useCoupon(st, user, what.slice(4), q); edit(invText(st, user.id), invKeyboard(st, user.id)); return; }
   if (what === 'ice' && x.ice > 0) {
     x.ice -= 1; toast(q, '🍦');
-    if (String(user.id) === String(st.owner)) sayK(st, 'ice', '🍦 ' + esc(p.name) + ' пригощається призовим морозивом! 😋');
+    if (String(user.id) === String(st.owner)) sayK(st, 'ice', '🍦 ' + esc(p.name) + ': морозиво');
     else {
-      sayK(st, 'ice', '🍦 ' + esc(p.name) + ' хоче морозиво! ' + esc(nameOf(st, st.owner)) + ', з тебе одне 😋');
+      sayK(st, 'ice', '🍦 ' + esc(p.name) + ' хоче морозиво → ' + mention(st, st.owner));
       if (st.owner) say(st.owner, '🍦 Купи морозиво, це приз для: ' + esc(p.name) + ' (1 шт).', { inline_keyboard: [[button('✅ Купив', 'icebought:' + user.id)]] });
     }
   } else if (what === 'vac' && x.vac.length) {
@@ -1966,13 +1992,16 @@ function useItem(st, user, what, owner, q, edit) {
     const uah = x.vac.shift(), day = dayKey(now, st.cfg);
     st.vacation[day] = st.vacation[day] || {}; st.vacation[day][user.id] = true;
     Object.keys(st.vacation).sort().slice(0, -7).forEach(function (k) { delete st.vacation[k]; });
-    credit(st, user, 'vacation', uah, now);
+    if (TRUST_ON(st)) { credit(st, user, 'vacation', uah, now, false); toast(q, '🏖 Норма ✅'); sayK(st, 'vac', '🏖 ' + esc(p.name) + ' у відпустці · норма ✅'); } // 🏦 14.12: no UAH balance — the vacation closes the norm only
+    else { credit(st, user, 'vacation', uah, now);
     toast(q, '🏖 +' + uah + ' грн');
-    sayK(st, 'vac', '🏖 ' + esc(p.name) + ' сьогодні у відпустці!\nНорма зарахована, +' + grn(uah) + '. Кличі ' + verb(p, 'його', 'її') + ' сьогодні не чіпають 😎');
+    sayK(st, 'vac', '🏖 ' + esc(p.name) + ' сьогодні у відпустці!\nНорма зарахована, +' + grn(uah) + '. Кличі ' + verb(p, 'його', 'її') + ' сьогодні не чіпають 😎'); }
   } else if (what === 'cash' && x.cash > 0) {
-    const uah = x.cash; x.cash = 0; st.balance[user.id] = money((st.balance[user.id] || 0) + uah); led(st, 'cash:' + user.id, 'bal:' + user.id, uah, 'race');
+    const uah = x.cash; x.cash = 0;
+    if (TRUST_ON(st)) { const T = trustOf(st), id = String(user.id); T.avail[id] = money((T.avail[id] || 0) + uah); trLog(T, id, 'prize', uah); led(st, 'cash:' + id, 'dad', uah, 'trust'); toast(q, '+' + uah + ' грн'); sayK(st, 'cash', '💰 ' + esc(p.name) + ': +' + grn(uah) + ' у фонд «Можна витратити»'); } // 🏦 14.12: a cash prize goes where the payouts are
+    else { st.balance[user.id] = money((st.balance[user.id] || 0) + uah); led(st, 'cash:' + user.id, 'bal:' + user.id, uah, 'race');
     toast(q, '+' + uah + ' грн');
-    sayK(st, 'cash', '💰 +' + grn(uah) + ' до балансу ' + esc(p.name) + '. Отримати: 💸 у /menu.');
+    sayK(st, 'cash', '💰 +' + grn(uah) + ' до балансу ' + esc(p.name) + '. Отримати: 💸 у /menu.'); }
   } else { toast(q, 'Цього вже немає'); }
   edit(invText(st, user.id), invKeyboard(st, user.id));
 }
@@ -2137,7 +2166,7 @@ function doTask(st, user, taskId, owner, q, edit, a) {
   if (dchars) x.chars = dchars;
   if (String(user.id) === String(st.owner)) { // the owner approves himself
     grantTask(st, x); toast(q, '+' + x.gems + ' ' + GEM);
-    sayK(st, 'task', GEM + ' ' + esc(p.name) + ' ' + verb(p, 'виконав', 'виконала') + ': ' + t.icon + ' ' + b(t.label) + ' · +' + x.gems + ' ' + GEM);
+    sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + x.gems + ' · ' + t.icon + ' ' + esc(t.label));
   } else {
     st.pend = (st.pend || []).concat([x]);
     toast(q, '⏳ Надіслано на підтвердження: ' + t.icon + ' +' + x.gems + ' ' + GEM);
@@ -2161,7 +2190,7 @@ function doIncomeTask(st, user, t, a, q) {
   const what = t.icon + ' ' + b(incomeLabel(x)) + ' · ' + esc(chars.join(', '));
   if (String(user.id) === String(st.owner)) {
     grantIncome(st, x); toast(q, rewardText(x));
-    sayK(st, 'task', '⚔️ ' + esc(p.name) + ': ' + what + ' · ' + rewardText(x));
+    sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + ' грн' : x.gems) + ' · ' + t.icon + ' ' + esc(incomeLabel(x)));
   } else {
     if (x.cur === 'uah') x.gems = 0;
     st.pend = (st.pend || []).concat([x]);
@@ -2299,7 +2328,7 @@ function doCustomTask(st, user, t, a, q) {
   const p = person(st, user), uah = money(ct.uah * units.length), x = { id: (st.pendSeq = (st.pendSeq || 0) + 1), uid: String(user.id), task: t.id, chars: units[0].charAt(0) === '_' ? [] : units,
     cur: a.cur === 'uah' && !trFarmOn(st, user.id) ? 'uah' : 'gem', fund: trFarmOn(st, user.id) ? 1 : 0, day: dayKey(now, st.cfg), at: now, uah: uah, gems: a.cur === 'uah' && !trFarmOn(st, user.id) ? 0 : money(uah * st.cfg.gemPerUah) };
   ctMark(st, ct, units, now); // the timer starts at once (also while waiting for approval)
-  if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', '➕ ' + esc(p.name) + ': ' + ct.icon + ' ' + b(esc(ct.name)) + (x.chars.length ? ' · ' + esc(x.chars.join(', ')) : '') + ' · ' + rewardText(x)); }
+  if (String(user.id) === String(st.owner)) { grantCustom(st, x); toast(q, rewardText(x)); sayK(st, 'task', GEM + ' ' + esc(p.name) + ' +' + (x.cur === 'uah' ? money(x.uah) + ' грн' : x.gems) + ' · ' + ct.icon + ' ' + esc(ct.name)); }
   else { st.pend = (st.pend || []).concat([x]); toast(q, '⏳ Надіслано на підтвердження: ' + ct.name + ' ' + rewardText(x)); postPending(st); }
 }
 function ctMark(st, ct, units, now) { const L = st.clast = st.clast || {}, m = L[ct.id] = L[ct.id] || {}; units.forEach(function (u) { m[u] = now; }); }
@@ -2409,7 +2438,7 @@ function decideTasks(st, ok, which, q, edit) {
   });
   if (ok && st.group) sayK(st, 'task', Object.keys(per).map(function (id) {
     const p = st.people[id] || { name: nameOf(st, id) };
-    return GEM + ' ' + esc(p.name) + ': ' + verb(p, 'підтверджено', 'підтверджено') + ' ' + per[id].n + ' ' + plural(per[id].n, ['завдання', 'завдання', 'завдань']) + ' ·' + (per[id].gems ? ' +' + per[id].gems + ' ' + GEM : '') + (per[id].uah ? ' +' + money(per[id].uah) + ' грн' : '') + wallet(inv(st, id));
+    return GEM + ' ' + esc(p.name) + (per[id].gems ? ' +' + money(per[id].gems) : '') + ' · ' + per[id].n + ' ' + plural(per[id].n, ['завдання', 'завдання', 'завдань']) + (per[id].uah ? ' +' + money(per[id].uah) + ' грн' : '');
   }).join('\n'));
   if (!ok && st.group) {
     const ids = {}; pick.forEach(function (x) { ids[x.uid] = (ids[x.uid] || 0) + 1; });
@@ -2442,19 +2471,19 @@ function streakNow(st, id, now) {
     else return '';
     s.best = Math.max(s.best || 0, s.n); const g2 = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g2; s.gems = g2;
     st.normLog[day] = st.normLog[day] || {}; st.normLog[day][id] = 1;
-    return '\n🔥 ' + esc(p.name) + ': норма після підсумку дня — стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд!' + (g2 ? ' +' + g2 + ' ' + GEM : '');
+    return ' · 🔥' + s.n + (g2 ? ' · +' + g2 + ' ' + GEM : ''); // 14.12: short — callers put «🎯 Ім'я ✅» before it
   }
   const cont = s.last === addDays(day, -1);
   s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
   const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g;
   st.normLog[day] = st.normLog[day] || {}; st.normLog[day][id] = 1;
-  return '\n🔥 ' + esc(p.name) + ': стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд!' + (g ? ' +' + g + ' ' + GEM : '');
+  return ' · 🔥' + s.n + (g ? ' · +' + g + ' ' + GEM : '');
 }
 // Catch-up: someone reached the norm but the day was not counted yet (e.g. before an update) — count it now.
 function catchUpStreaks(st, now) {
   if (!st.group || !st.people) return false;
-  const lines = Object.keys(st.people).map(function (id) { return streakNow(st, id, now); }).filter(String);
-  if (lines.length) sayK(st, 'streakNow', lines.join('').replace(/^\n/, ''));
+  const lines = Object.keys(st.people).map(function (id) { const l = streakNow(st, id, now); return l ? '🎯 ' + esc(nameOf(st, id)) + ' ✅' + l : ''; }).filter(String);
+  if (lines.length) sayK(st, 'streakNow', lines.join('\n'));
   return lines.length > 0;
 }
 // Evening: settle today for everyone; returns lines for the summary.
@@ -2464,21 +2493,21 @@ function settleStreaks(st, now) {
   Object.keys(st.people).forEach(function (id) {
     const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id), name = esc(nameOf(st, id));
     if (s.last === day) { // counted already during the day, when the norm was reached
-      if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (s.gems ? ' · +' + s.gems + ' ' + GEM : '') + extraGems(st, day, id) + wallet(x));
+      if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (s.gems ? ' · +' + s.gems + ' ' + GEM : '') + extraGems(st, day, id));
       return;
     }
     const cont = s.last === addDays(day, -1), done = doneToday(st, id, now) >= st.people[id].norm;
     if (done) {
       s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
       const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g; st.normLog[day][id] = 1;
-      out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (g ? ' · +' + g + ' ' + GEM : '') + extraGems(st, day, id) + wallet(x));
+      out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (g ? ' · +' + g + ' ' + GEM : '') + extraGems(st, day, id));
     } else if (cont && s.n > 0 && x.freeze > 0) {
       x.freeze -= 1; s.last = day; st.normLog[day][id] = 2; // the streak stays, without crystals
-      out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + '' + extraGems(st, day, id) + wallet(x));
+      out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + '' + extraGems(st, day, id));
     } else {
       st.normLog[day][id] = 0; s.lost = { day: day, n: s.n, cont: cont }; // kept: if the norm still comes before midnight, the streak is restored
-      out.push(cont && s.n > 0 ? '💔 ' + name + ': стрік ' + s.n + ' ' + plural(s.n, ['день', 'дні', 'днів']) + ' обнулився' + extraGems(st, day, id) + wallet(x) + '\n    Завтра починаємо знову!'
-        : '▫️ ' + name + ': норму не виконано, стріку немає' + extraGems(st, day, id) + wallet(x));
+      out.push(cont && s.n > 0 ? '💔 ' + name + ': стрік ' + s.n + ' ' + plural(s.n, ['день', 'дні', 'днів']) + ' обнулився' + extraGems(st, day, id)
+        : '▫️ ' + name + ': норму не виконано, стріку немає' + extraGems(st, day, id));
       s.n = 0; s.last = day;
     }
   });
@@ -2557,7 +2586,7 @@ function buyFood(st, user, what, q, edit) {
   if (x.gems < price) { toast(q, 'Не вистачає ' + (price - x.gems) + ' ' + GEM); return; }
   x.gems -= price; x.food += n; dayAdd(st, String(user.id), 'shop', price);
   toast(q, '🍖 +' + n + ' корму');
-  if (pack) sayK(st, 'buy', '🛒 ' + esc(p.name) + ' ' + verb(p, 'купив', 'купила') + ' 🍖 ' + b(n + ' корму') + ' за ' + price + ' ' + GEM + ' (сезонна пропозиція 💎)');
+  if (pack) sayK(st, 'buy', '🛒 ' + esc(p.name) + ': 🍖 ' + n + ' корму · ' + price + ' ' + GEM);
   edit(shopText(st, user.id), shopKeyboard(st, user.id));
 }
 function shopKeyboard() { return withBack(_shopKeyboard.apply(null, arguments), 'play'); }
@@ -2583,7 +2612,7 @@ function buy(st, user, itemId, owner, q, edit) {
   st.shopWeek[user.id][it.id] = (st.shopWeek[user.id][it.id] || 0) + 1;
   if (it.id === 'freeze') x.freeze += 1; else x.coupons[it.id] = (x.coupons[it.id] || 0) + 1;
   toast(q, '✅ Куплено');
-  sayK(st, 'buy', '🛒 ' + esc(p.name) + ' ' + verb(p, 'купив', 'купила') + ': ' + it.icon + ' ' + b(it.label) + ' за ' + price + ' ' + GEM + (price < it.price ? ' (сезонна знижка 💎)' : ''));
+  sayK(st, 'buy', '🛒 ' + esc(p.name) + ': ' + it.icon + ' ' + esc(it.label) + ' · ' + price + ' ' + GEM);
   edit(shopText(st, user.id), shopKeyboard(st, user.id));
   checkAch(st, String(user.id));
 }
@@ -2603,14 +2632,13 @@ function useCoupon(st, user, itemId, q) {
   if (sh && sh.uid !== uid) { // 🛡 «Фух, не сьогодні…»: the coupon is used up and does nothing
     x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId]; sh.burnt = (sh.burnt || 0) + 1; inboxAdd(st, sh.uid, '🛡', esc(nameOf(st, uid)) + ' ' + verb(p, 'використав', 'використала') + ' купон ' + it.icon + ' ' + esc(it.label) + ' — твій щит його спалив 🔥');
     toast(q, '🛡 Фух, не сьогодні… Купон згорів 🔥');
-    sayK(st, 'coupon', '🎟 ' + mention(st, user.id) + ' ' + verb(p, 'використав', 'використала') + ' купон: ' + it.icon + ' ' + b(it.label) + '…\n🛡 Але ' + mention(st, sh.uid) + ' ' + verb(st.people[sh.uid] || {}, 'мав', 'мала') + ' захист «Фух, не сьогодні…» — купон згорів 🔥');
+    sayK(st, 'coupon', '🎟 ' + esc(p.name) + ': ' + it.icon + ' ' + esc(it.label) + ' — 🛡 ' + esc(nameOf(st, sh.uid)) + ' ' + verb(st.people[sh.uid] || {}, 'захищений', 'захищена') + ', купон згорів 🔥');
     return 'burn';
   }
   if (CHORES.indexOf(itemId) >= 0) st.choreDay[uid] = { day: day, item: itemId };
   x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId];
   toast(q, it.icon);
-  sayK(st, 'coupon', '🎟 ' + mention(st, user.id) + ' ' + verb(p, 'використав', 'використала') + ' купон: ' + it.icon + ' ' + b(it.label) + '!\n' +
-    (String(user.id) === String(st.owner) ? 'Хтось сьогодні працює замість власника ферми 😎' : mention(st, st.owner) + ', це тепер твоя справа 😄'));
+  sayK(st, 'coupon', '🎟 ' + esc(p.name) + ' → ' + (String(user.id) === String(st.owner) ? 'хтось' : mention(st, st.owner)) + ': ' + it.icon + ' ' + esc(it.label));
   return true;
 }
 
@@ -3753,8 +3781,7 @@ function checkAch(st, id) {
   });
   if (fresh.length && st.group) {
     const p = st.people[id];
-    const m = sayKS(st, 'ach:' + id, fresh.map(function (s) { return '🏅 ' + esc(p.name) + ' ' + verb(p, 'отримав', 'отримала') + ' досягнення ' + s[1] + ' ' + b('«' + achName(st, id, s) + '»') + '!'; }).join('\n') +
-      '\n💎 Нагорода +' + (st.cfg.achGem || 1) + ' за кожне — забирай у 📱 застосунку (вкладка «Я»)');
+    const m = sayKS(st, 'ach:' + id, fresh.map(function (s) { return '🏅 ' + esc(p.name) + ': ' + s[1] + ' «' + achName(st, id, s) + '»'; }).join('\n'));
     react(st.group, m && m.result && m.result.message_id, '🎉');
   }
 }
@@ -4041,7 +4068,7 @@ function petXpOld(st, id, n) {
     if (after >= 3 && before < 3) news.push('🐾 Відкрито навичку ' + b('Помічник') + ': тепер ' + pv(pet, 'він', 'вона') + ' допомагає збирати хробаків і бандли, коли ти в дару!');
     PET_SLOTS.forEach(function (s) { if (after >= s.lvl && before < s.lvl) news.push('👕 Відкрито одяг: ' + s.title + ' (+1% до Помічника)'); });
     if (after >= 3) news.push('🐾 Помічник тепер: +' + petPct(st, pet) + '%');
-    sayK(st, 'petlvl:' + id, '🎉 ' + petName(pet) + ' (' + esc(p ? p.name : '') + ') ' + pv(pet, 'досяг', 'досягла') + ' ' + b(after + ' рівня') + '!' + (news.length ? '\n' + news.join('\n') : ''));
+    sayK(st, 'petlvl:' + id, '🎉 ' + petName(pet) + ' (' + esc(p ? p.name : '') + '): ' + after + ' рівень' + (news.length ? '\n' + news.join('\n') : ''));
   }
   return ' +' + n + ' ⭐';
 }
@@ -4184,13 +4211,14 @@ function petTake(st, user, treat, now) {
   if (!petOk(pet) || !pet.find) return { err: 'Знахідку вже забрано' };
   if (treat) { const why = petFeed(st, id, now); if (why && !/не голодн/.test(why)) return { err: why }; if (why) treat = false; } // full: no treat needed
   const f = pet.find; delete pet.find;
-  credit(st, user, 'pet', f.uah, now);
+  const fg = TRUST_ON(st) ? money(f.uah * (st.cfg.gemPerUah || 1)) : 0; // 🏦 14.12: no more UAH balance — the find pays crystals (still counts for the norm)
+  if (fg) { credit(st, user, 'pet', f.uah, now, false); inv(st, id).gems = money(inv(st, id).gems + fg); } else credit(st, user, 'pet', f.uah, now);
   pet.finds = (pet.finds || 0) + 1; pet.found = money((pet.found || 0) + f.uah);
   petXp(st, id, 5);
   const p = st.people[id];
-  sayK(st, 'petfind', '🐾 ' + petName(pet) + ' (' + esc(p.name) + ') ' + pv(pet, 'знайшов', 'знайшла') + ' ' + grn(f.uah) + (treat ? ' і ' + pv(pet, 'отримав', 'отримала') + ' смаколик 🍖' : '') + '!');
+  sayK(st, 'petfind', '🐾 ' + petName(pet) + ' (' + esc(p.name) + '): +' + (fg ? fg + ' ' + GEM : grn(f.uah)) + (treat ? ' 🍖' : ''));
   checkAch(st, id);
-  return { text: '✅ +' + grn(f.uah) + ' на баланс' + (treat ? '\n🍖 ' + esc(pet.name) + ' ' + pv(pet, 'задоволений', 'задоволена') + '! Ситість ' + pet.fed + '%' : '') + '\n⭐ +5 досвіду' };
+  return { text: '✅ +' + (fg ? fg + ' ' + GEM : grn(f.uah) + ' на баланс') + (treat ? '\n🍖 ' + esc(pet.name) + ' ' + pv(pet, 'задоволений', 'задоволена') + '! Ситість ' + pet.fed + '%' : '') + '\n⭐ +5 досвіду' };
 }
 function petWardrobe(st, id) {
   const pet = petOf(st, id), l = petLevel(pet), price = priceOf(st, { price: st.cfg.pet.cloth });
@@ -4315,7 +4343,7 @@ function petRemLine(st) {
 // a short line for the morning: whose pet is hungry
 function petMorningLine(st) {
   const now = Date.now(), hungry = Object.keys(st.pets || {}).filter(function (id) { const pet = st.pets[id]; petTick(st, pet, now); return petOk(pet) && pet.fed < st.cfg.pet.min; });
-  return hungry.length ? '\n\n🥺 Голодні улюбленці: ' + hungry.map(function (id) { return petFace(st.pets[id]) + ' ' + esc(st.pets[id].name) + ' (' + Math.round(st.pets[id].fed) + '%)'; }).join(', ') + ' — 🍖 у «👤 Я» → «🐾 Улюбленець»' : '';
+  return hungry.length ? '\n🥺 ' + hungry.map(function (id) { return esc(st.pets[id].name) + ' ' + Math.round(st.pets[id].fed) + '%'; }).join(', ') : '';
 }
 function petSettingsText(st) {
   const c = st.cfg, P = c.pet;
@@ -4449,7 +4477,7 @@ function settingsKeyboard(st, page) {
   }).concat([back]) };
   if (page === 'norms') return { inline_keyboard: people.map(function (id) {
     const n = st.people[id].name;
-    return [button('➖5% ' + n, 'set:norm:' + id + ':-1'), button('➕5% ' + n, 'set:norm:' + id + ':1'), button(st.people[id].female ? '♀' : '♂', 'set:gender:' + id), button(colorOf(st, id), 'set:color:' + id)];
+    return [button('➖5% ' + n, 'set:norm:' + id + ':-1'), button('➕5% ' + n, 'set:norm:' + id + ':1'), button(st.people[id].female ? '♀' : '♂', 'set:gender:' + id), button(colorOf(st, id), 'set:color:' + id), button(st.people[id].noNorm ? '🙈' : '👁', 'set:noNorm:' + id)];
   }).concat([back]) };
   if (page === 'plots') return { inline_keyboard: Object.keys(PLOTS).map(function (k) {
     const n = PLOTS[k].label.split(' ')[0];
@@ -4594,6 +4622,7 @@ function applySetting(st, parts) {
   if (what === 'raceNow') { if (st.group && !(st.race && st.race.active)) startRace(st, Date.now()); return 'race'; }
   if (what === 'norm' && st.people[parts[2]]) { const p = st.people[parts[2]]; p.share = clamp(p.share + 5 * +parts[3], 0, 100); p.norm = normFor(c, p.share); return 'norms'; }
   if (what === 'gems' && st.people[parts[2]]) { const x = inv(st, parts[2]); x.gems = Math.max(0, x.gems + +parts[3]); return 'gems'; }
+  if (what === 'noNorm' && st.people[parts[2]]) { st.people[parts[2]].noNorm = !st.people[parts[2]].noNorm; return 'norms'; } // 👁 shown in the reminders' norm lines or not
   if (what === 'gender' && st.people[parts[2]]) { st.people[parts[2]].female = !st.people[parts[2]].female; return 'norms'; }
   if (what === 'color' && st.people[parts[2]]) { const cur = colorOf(st, parts[2]); st.people[parts[2]].color = COLORS[(COLORS.indexOf(cur) + 1) % COLORS.length]; refreshOffer(st); return 'norms'; }
   return 'main';
@@ -4936,7 +4965,7 @@ function appLook(st, id, a, q) {
     x.gems = money(x.gems - L[1]); dayAdd(st, id, 'style', L[1]);
     st.lookOwn = st.lookOwn || {}; st.lookOwn[id] = st.lookOwn[id] || {}; st.lookOwn[id][kind + ':' + key] = dayKey(Date.now(), st.cfg);
     q.out.push('✨ Куплено за ' + L[1] + ' 💎 і вдягнуто!');
-    const pe = st.people[id]; if (pe && L[1] >= 30) sayK(st, 'look:' + id, '✨ ' + esc(pe.name) + ' ' + verb(pe, 'оновив', 'оновила') + ' свій стиль: ' + (kind === 'av' ? key : (L[2] || '')) + ' 💅');
+    const pe = st.people[id]; if (false && pe && L[1] >= 30) sayK(st, 'look:' + id, '✨ ' + esc(pe.name) + ' ' + verb(pe, 'оновив', 'оновила') + ' свій стиль: ' + (kind === 'av' ? key : (L[2] || '')) + ' 💅');
   } else q.out.push('👌 Вдягнуто');
   st.look[id][kind] = key;
 }
@@ -5300,7 +5329,7 @@ function wheelOp(st, id, op, a, q) {
   if (op === 'wheelRe') { if (w.st !== 'spun') return; if ((w.tries || 0) >= WHEEL_RE_MAX) { q.out.push('Більше перекрутів немає'); return; }
     const cost = WHEEL_RE + WHEEL_RE_STEP * (w.tries || 0); if (x.gems < cost) { q.out.push('Не вистачає ' + money(cost - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - cost); dayAdd(st, id, 'home', cost); w.tries = (w.tries || 0) + 1; w.res = wheelRes(st, a.res, w.ban) || wheelPick(st, w.ban, w.want); q.res = { res: w.res }; return; }
-  if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Тато скоро видасть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ' виграє на колесі фортуни: ' + esc(c.name) + '! 🍬'); } return; }
+  if (op === 'wheelTake') { const c = wheelTakeW(st, id, w); if (c) { q.out.push('🍬 ' + c.name + '! Скоро видадуть'); if (st.group) sayK(st, 'wheel:' + id, '🎡 ' + esc(nameOf(st, id)) + ': 🍬 ' + esc(c.name)); } return; }
 }
 function routeView(st, id, pe, now) { const r = routeOf(st, id, now), lim = routeAllow(st, id, pe);
   return { v: 2, allow: lim, base: routeBase(pe.lvl || 1), lvl: pe.lvl || 1, leash: leashN(st, id, r.day), wheelsFor: routeWheelsFor(pe.lvl || 1),
@@ -5339,7 +5368,7 @@ function petWalk(st, id, now, stop) { // stop: the route stop, or null for an ex
   const need = WALK_LAPS[l - 1];
   if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0;
     out.push('🎉 ' + b(esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' — ' + pe.lvl + ' рівень!') + (routeWheelsFor(pe.lvl) > routeWheelsFor(l) ? ' Тепер маршрут доходить до ' + routeWheelsFor(pe.lvl) + '-го колеса 🎡' : ''));
-    if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
+    if (st.group) sayK(st, 'petlvl:' + id, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, id)) + '): ' + pe.lvl + ' рівень'); }
   else if (need) out.push('🐾 До ' + (l + 1) + ' рівня: ' + pe.laps + '/' + need);
   huntAlong(st, id, now, out);
   return { ok: true, text: out.join('\n') };
@@ -5355,7 +5384,7 @@ function huntAlong(st, id, now, out) { // 🐾 «Разом на полюван�
     const me = petOf(st, id) || {}; inboxAdd(st, u, '🐾', esc(pe.name) + ' ' + pv(pe, 'ходив', 'ходила') + ' на полювання з ' + esc(me.name || 'цуценям') + ' (' + esc(nameOf(st, id)) + ') · ½ прогулянки', { care: HUNT_ALONG_CARE });
     out.push('🐾 З вами ' + pv(pe, 'пішов', 'пішла') + ' ' + esc(pe.name) + ' (' + esc(nameOf(st, u)) + ') — разом на полювання! 💛 +' + HUNT_ALONG_CARE);
     const need = WALK_LAPS[l - 1];
-    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + ') ' + pv(pe, 'підріс', 'підросла') + ' до ' + b(pe.lvl + ' рівня') + '!'); }
+    if (need && pe.laps >= need) { pe.lvl = l + 1; pe.laps = 0; inboxAdd(st, u, '🎉', esc(pe.name) + ' ' + pv(pe, 'підріс', 'підросла') + ' до ' + pe.lvl + ' рівня на спільній прогулянці!'); if (st.group) sayK(st, 'petlvl:' + u, '🎉 ' + petName(pe) + ' (' + esc(nameOf(st, u)) + '): ' + pe.lvl + ' рівень'); }
   });
 }
 function petFeedKind(st, id, kind, now) { // 🍖 meat (a friend's gift) or 🥫 food (inventory / 2 💎)
@@ -5569,7 +5598,7 @@ function appTree(st, user, a, q) {
     if (x.gems < SNOW.tree) { q.out.push('Не вистачає ' + money(SNOW.tree - x.gems) + ' 💎'); return; }
     x.gems = money(x.gems - SNOW.tree); dayAdd(st, id, 'shop', SNOW.tree); st.tree[id] = { lvl: 1, at: now, opened: {} }; if (hourOf(now) >= GIFT_HOUR && !SANDBOX) st.tree[id].opened[dayKey(now, st.cfg)] = 1; // the first gift: tomorrow morning
     q.out.push('🎄 Ялинка твоя! Завтра о ' + GIFT_HOUR + ':00 під нею буде перший подарунок');
-    const pe = st.people[id]; if (pe) sayK(st, 'tree:' + id, '🎄 ' + esc(pe.name) + ' ' + verb(pe, 'поставив', 'поставила') + ' свою різдвяну ялинку! Прикрашай сніжинками — щоранку під нею подарунки 🎁');
+    const pe = st.people[id]; if (false && pe) sayK(st, 'tree:' + id, '🎄 ' + esc(pe.name) + ' ' + verb(pe, 'поставив', 'поставила') + ' свою різдвяну ялинку! Прикрашай сніжинками — щоранку під нею подарунки 🎁');
     return;
   }
   const t = treeOf(st, id); if (!t) { q.out.push('Спершу купи ялинку'); return; }
@@ -5578,7 +5607,7 @@ function appTree(st, user, a, q) {
     const c = TREE_UP[t.lvl]; if ((st.snow[id] || 0) < c) { q.out.push('Не вистачає ' + (c - (st.snow[id] || 0)) + ' ❄️'); return; }
     st.snow[id] -= c; t.lvl++; dayAdd(st, id, 'tree', c);
     q.out.push('🎄 Ялинка ' + t.lvl + ' рівня! Тепер ' + t.lvl + ' ' + plural(t.lvl, ['подарунок', 'подарунки', 'подарунків']) + ' щоранку');
-    const pe = st.people[id]; if (pe && t.lvl >= 5) sayK(st, 'tree:' + id, '🎄 Ялинка ' + esc(pe.name) + ' виросла до ' + t.lvl + ' рівня! ✨');
+    const pe = st.people[id]; if (false && pe && t.lvl >= 5) sayK(st, 'tree:' + id, '🎄 Ялинка ' + esc(pe.name) + ' виросла до ' + t.lvl + ' рівня! ✨');
     return;
   }
   if (op === 'gift') {
@@ -6039,7 +6068,7 @@ function tradeHome(st, id) {
     return [button((my ? '🔔 ' : '⏳ ') + nameOf(st, o) + ': ' + (t.sent ? (my ? 'чекає тебе' : 'чекаю відповідь') : 'чернетка'), 'tr:v:' + t.id)];
   });
   rows.push([button('➕ Нова угода', 'tr:new')]);
-  return { text: '🔁 ' + b('Торгівля') + '\nОбмінюйся з родиною: гривні, кристали, речі з інвентаря чи частка ділянки. Можна і просто подарувати 🎁\n\n' +
+  return { text: '🔁 ' + b('Торгівля') + '\nОбмінюйся з родиною: кристали й речі з інвентаря. Можна і просто подарувати 🎁\n\n' +
     (mine.length ? 'Твої угоди:\n🔔 — твоя черга відповісти · ⏳ — чекаємо іншого' : 'Поки угод немає.'), kb: withBack({ inline_keyboard: rows }, 'trade') };
 }
 function tradeView(st, t, id) {
@@ -6082,8 +6111,9 @@ function tradeAmtView(st, t, id, side, key) {
   return { text: (side === 'm' ? '📤 Ти віддаєш' : '📥 Ти отримуєш від ' + esc(nameOf(st, u))) + '\n' + trName(st, key) + '\n\nЗараз: ' + (n > 0 ? trLabel(st, key, n) : '0') +
     '\nЄ у ' + (side === 'm' ? 'тебе' : esc(nameOf(st, u))) + ': ' + (p ? pct1(have / p.price) + ' (' + money(have) + ' грн)' : have + (key === 'uah' || key === 'cash' ? ' грн' : '')), kb: { inline_keyboard: rows } };
 }
-function trNotice(st, t, text) { // a short note in the chat with a button for both sides
-  sayK(st, 'trade:' + t.id, text, { inline_keyboard: [[button('👀 Відкрити угоду', 'tr:v:' + t.id)]] });
+function trNotice(st, t, text) { // 14.12: only the one whose turn it is sees it (a personal message in the chat), not the whole family
+  dropK(st, 'trade:' + t.id);
+  sayTo(st, String(t.turn || t.b), text, { inline_keyboard: [[button('👀 Відкрити угоду', 'tr:v:' + t.id)]] });
 }
 function trMove(st, from, to, key, n) {
   const x = inv(st, from), y = inv(st, to), p = trPlot(st, key);
@@ -6126,7 +6156,7 @@ function onTrade(st, user, parts, q, edit, eph) {
   if (act === 'v') { toast(q, ''); show(tradeView(st, t, id)); return; }
   if (act === 'no') {
     trClose(st, t); toast(q, t.sent ? 'Угоду скасовано' : 'Чернетку видалено');
-    if (t.sent) sayK(st, 'trade:' + t.id, '🔁 ' + esc(pe.name) + ' ' + verb(pe, 'скасував', 'скасувала') + ' угоду з ' + esc(nameOf(st, o)) + '.');
+    if (t.sent) { dropK(st, 'trade:' + t.id); sayTo(st, String(o), '🔁 ' + esc(pe.name) + ' ' + verb(pe, 'скасував', 'скасувала') + ' угоду'); }
     show(tradeHome(st, id)); return;
   }
   if (!my) { toast(q, '⏳ Зараз черга ' + nameOf(st, o)); show(tradeView(st, t, id)); return; }
@@ -6148,8 +6178,8 @@ function onTrade(st, user, parts, q, edit, eph) {
     const first = !t.sent;
     t.sent = true; t.agreed = {}; t.agreed[id] = true; t.turn = o; t.at = Date.now();
     toast(q, '📨 Надіслано ' + nameOf(st, o));
-    trNotice(st, t, '🔁 ' + esc(pe.name) + (first ? ' пропонує угоду ' : ' ' + verb(pe, 'змінив', 'змінила') + ' угоду з ') + esc(nameOf(st, o)) + ':\n📤 ' + esc(trShort(st, t, id)) + '\n📥 ' + esc(trShort(st, t, o)) +
-      (t.msg && t.msg.t && String(t.msg.from) === id ? '\n💬 «' + esc(t.msg.t) + '»' : '') + '\n\n' + esc(nameOf(st, o)) + ', твоя черга: прийняти, змінити або відмовитись.');
+    trNotice(st, t, '🔁 ' + esc(pe.name) + (first ? ' пропонує угоду' : ' ' + verb(pe, 'змінив', 'змінила') + ' угоду') + ':\n📥 тобі: ' + esc(trShort(st, t, id)) + '\n📤 від тебе: ' + esc(trShort(st, t, o)) +
+      (t.msg && t.msg.t && String(t.msg.from) === id ? '\n💬 «' + esc(t.msg.t) + '»' : ''));
     show(tradeView(st, t, id)); return;
   }
   if (act === 'ok') {
@@ -6159,8 +6189,9 @@ function onTrade(st, user, parts, q, edit, eph) {
     if (lack.length) { toast(q, 'Не вистачає: ' + lack.join(', ')); show(tradeView(st, t, id)); return; }
     [t.a, t.b].forEach(function (g) { const r = trOther(t, g); Object.keys(t.give[g]).forEach(function (k) { if (t.give[g][k] > 0) trMove(st, g, r, k, t.give[g][k]); }); });
     trClose(st, t); toast(q, '🤝 Угоду укладено!');
-    sayK(st, 'trade:' + t.id, '🤝 ' + b('Угоду укладено!') + '\n' + esc(nameOf(st, t.a)) + ' → ' + esc(nameOf(st, t.b)) + ': ' + esc(trShort(st, t, t.a)) +
-      '\n' + esc(nameOf(st, t.b)) + ' → ' + esc(nameOf(st, t.a)) + ': ' + esc(trShort(st, t, t.b)));
+    const ga = Object.keys(t.give[t.a] || {}).some(function (k) { return t.give[t.a][k] > 0; }), gb = Object.keys(t.give[t.b] || {}).some(function (k) { return t.give[t.b][k] > 0; });
+    sayK(st, 'trade:' + t.id, ga && gb ? '🤝 ' + esc(nameOf(st, t.a)) + ' ⇄ ' + esc(nameOf(st, t.b)) + ': ' + esc(trShort(st, t, t.a)) + ' за ' + esc(trShort(st, t, t.b))
+      : '🎁 ' + esc(nameOf(st, ga ? t.a : t.b)) + ' → ' + esc(nameOf(st, ga ? t.b : t.a)) + ': ' + esc(trShort(st, t, ga ? t.a : t.b)));
     refreshOffer(st); show(tradeHome(st, id)); return;
   }
 }
@@ -6278,7 +6309,7 @@ function onButton(q) {
     if (!isOwner || !st.group) { toast(q, 'Лише власник'); return; }
     postPetNews(st); toast(q, '📣 Надіслано'); edit('📣 Анонс надіслано в сімейний чат ✅'); return;
   }
-  if (action === 'icebought') { toast(q, '😋'); edit(old + '\n✅ Куплено ' + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + ', морозиво вже чекає! 😋'); return; }
+  if (action === 'icebought') { toast(q, '😋'); edit(old + '\n✅ Куплено ' + hhmm(now)); if (st.group) sayK(st, 'ice', '🍦 ' + esc(nameOf(st, parts[1])) + ': морозиво чекає'); return; }
   if (action === 'pet') { onPetButton(st, user, parts, q, edit, eph); saveState(st); return; } // the pet works in the private chat too
   if (action === 'led') { if (String(user.id) !== String(st.owner)) { toast(q, ''); return; } const L = ledOf(st); // ✅ the owner moved the gold as the last report said
     if (parts[1] === 'ok' && L.offer && L.offer._day === parts[2]) { L.plan = L.offer; toast(q, '✅ Записав'); if (q.message) tg('editMessageReplyMarkup', { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [[button('✅ Переклав · записано', 'led:noop')]] } }); }
@@ -6294,7 +6325,7 @@ function onButton(q) {
     stopNag(st);
     armNag(st, st.cfg.snooze); // nobody harvested by then: nag again
     toast(q, 'Дякую, ' + p.name + '! Чекаю на «Зібрано!»');
-    sayK(st, 'here', '🙋 ' + b(p.name) + ' тут і зараз зробить! Якщо за ' + minutesWords(st.cfg.snooze) + ' ніхто не збере, я знову почну кликати 😉');
+    sayK(st, 'here', '🙋 ' + b(p.name) + ' збирає');
     saveState(st); return;
   }
   if (action === 'payout') {
@@ -6328,8 +6359,7 @@ function onButton(q) {
     else if (kind === 'pause') {
       ['beds', 'plots'].forEach(function (k) { cancelTimer(st, k); closeReminder(st, k); });
       stopNag(st);
-      sayK(st, 'pause', '😴 ' + esc(p.name) + ' ' + verb(p, 'поставив', 'поставила') + ' паузу: нагадувань про землю до завтра не буде. ' +
-        'Щоб продовжити — ▶️ Почати день у /menu. Щоденні справи і підсумки дня прийдуть як завжди.');
+      sayK(st, 'pause', '😴 Пауза до завтра (' + esc(p.name) + ')');
       if (eph) edit('😴 Пауза до завтра увімкнена.', withBack(null, 'farmg'));
     } else if (kind === 'settings') { // old menus still have this button
       if (isOwner) say(st.owner, settingsText(st), settingsKeyboard(st));
@@ -6430,11 +6460,11 @@ function onButton(q) {
     const early = st._early || 0; delete st._early;
     const hgem = st._hgem || 0; delete st._hgem;
     const hpay = st._hpay || 0; delete st._hpay; if (hpay) reward = 0;
-    const savedLine = (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? '\n🌅 Рання пташка: +' + early + ' ' + GEM + '!' : '');
+    const savedLine = (saved ? '\n🐷 ' + grn(saved) + ' відкладено на цілі' : '') + (early ? ' · 🌅 +' + early + ' ' + GEM : '');
     refreshSeason(st);
     const n = doneToday(st, user.id, now);
-    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ': норму на сьогодні виконано!' + streakNow(st, user.id, now) : '') +
-      (gems ? '\n' + GEM + ' ' + esc(p.name) + ': +' + gems + ' ' + GEM + ' за заробіток понад норму' : '') + (hgem ? '\n' + GEM + ' +' + hgem + ' за збір' : '');
+    const normDone = (before < p.norm && n >= p.norm ? '\n🎯 ' + esc(p.name) + ' ✅' + streakNow(st, user.id, now) : '');
+    const payTxt = '+' + (hpay ? Math.round(hpay + gems + hgem) + ' ' + GEM : grn(reward) + (gems + hgem ? ' · +' + money(gems + hgem) + ' ' + GEM : '')); // 14.12: one short line
     stopNag(st);
     toast(q, (hpay ? '+' + hpay + ' ' + GEM + ' за збір' : '+' + reward + ' грн') + (gems + hgem ? ', +' + (gems + hgem) + ' ' + GEM : '') + ', ' + p.name + '!');
     if (!fromMenu && !eph) react(chat, mid, before < p.norm && n >= p.norm ? '🔥' : '👍'); // 🔥 when this harvest completed the norm
@@ -6449,30 +6479,24 @@ function onButton(q) {
       });
       armNag(st, st.cfg.nagAfter);
       if (eph) edit('✅ Зараховано: +' + grn(reward), null); else edit(old, menuKeyboard(st));
-      sayK(st, 'harvest', '✅ ' + esc(p.name) + ' ' + verb(p, 'зібрав', 'зібрала') + ' ' + (kind === 'beds' ? 'грядки' : KINDS.plots.title(st.cfg).replace(/^\S+ /, '').toLowerCase()) +
-        ' о ' + hhmm(now) + ' (+' + grn(reward) + ')' + normDone + savedLine + goalLine(st) + seasonLine(st) +
-        '\n⏰ Наступне нагадування ' + nextLine() + '\n\n📊 Сьогодні:\n' + earnedLines(st, today(st, now)));
+      sayK(st, 'harvest', '✅ ' + esc(p.name) + ' · ' + (kind === 'beds' ? '🌱' : kind === 'both' ? '🌱🪱' : '🪱') + ' ' + payTxt + savedLine + (nextLine() ? ' · далі ' + nextLine() : '') + normDone);
       petSay('✅ Зараховано: +' + grn(reward) + '\n\n');
       saveState(st); return;
     }
     mine.forEach(function (k) { delete st.open[k]; });
     armNag(st, st.cfg.nagAfter); // the other kind may still wait
-    edit(base + '\n\n✅ ' + esc(p.name) + ' ' + verb(p, 'зібрав', 'зібрала') + (mine.length > 1 ? ' все' : '') + ' о ' + hhmm(now) +
-      ' (+' + grn(reward) + (mine.length > 1 ? ', 2 збори' : '') + ')' + normDone + savedLine + goalLine(st) + seasonLine(st) +
-      '\n⏰ Наступне нагадування ' + nextLine() +
-      '\n\n📊 Сьогодні:\n' + earnedLines(st, today(st, now)));
+    edit('✅ ' + esc(p.name) + ' · ' + mine.map(function (k) { return k === 'beds' ? '🌱' : '🪱'; }).join('') + ' ' + payTxt + savedLine + (nextLine() ? ' · далі ' + nextLine() : '') + normDone); // 14.12: the reminder itself becomes the result — no new message
     petSay('');
   } else if (action === 'later') {
     mine.forEach(function (k) { startTimer(st, k, st.cfg.snooze); });
     stopNag(st); armNag(st, st.cfg.snooze + st.cfg.nagAfter);
     toast(q, 'Нагадаю ' + whenText(st.timers[mine[0]].due));
-    edit(base + '\n⏳ ' + esc(p.name) + ' ' + verb(p, 'готовий', 'готова') + ' зробити через ' + minutesWords(st.cfg.snooze) +
-      '. Інші можуть збирати зараз! 💰💰💰', harvestButtons(kind, st));
+    edit(base + '\n⏳ ' + esc(p.name) + ' — через ' + minutesWords(st.cfg.snooze), harvestButtons(kind, st));
   } else if (action === 'stop') {
     mine.forEach(function (k) { cancelTimer(st, k); delete st.open[k]; });
     stopNag(st); armNag(st, st.cfg.nagAfter);
     toast(q, 'Добре, до завтра!');
-    edit(base + '\n\n🛑 ' + esc(p.name) + ': ' + title + ' на сьогодні все. Завтра «▶️ Почати день» у /menu.');
+    edit(base + '\n🛑 ' + esc(p.name) + ': на сьогодні все');
   } else {
     return;
   }
