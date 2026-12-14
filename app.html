@@ -1047,7 +1047,7 @@ const qs=new URLSearchParams(location.search), API=qs.get('api')||window.FARM_AP
 if(BETA){const g=document.getElementById('tzgd');if(g)g.classList.add('on')} // 🧭 the guide shows at once, while the app loads
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='355';
+const APP_VER='356';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2714,10 +2714,10 @@ function tzLine(P){const v=P.map(p=>p.amt);if(v.length<2)return '<p class="tz-mu
  ${flat?'':`<text x="${sx+8}" y="${v[1]>v[0]?sy+14:sy-8}" font-size="11" fill="#5A6575">${fmt(Math.round(v[0]))} ₴</text>`}<text x="${ex}" y="${ey<30?ey+22:ey-12}" text-anchor="end" font-size="12" font-weight="700" fill="#0B6B4F">${fmt(Math.round(v[v.length-1]))} ₴</text>
  <text x="6" y="80" font-size="11" fill="#5A6575">${mo(P[0].m)}</text><text x="${ex}" y="80" text-anchor="end" font-size="11" fill="#5A6575">${mo(P[P.length-1].m)}</text></svg>`}
 function tzHd(title,back){const nm=(S.me.name||'?').trim()[0];return `<div class="tz-hd">${back?`<button class="tz-back" data-tzgo="home">${tzIco(TZI.back)}Головна</button>`:'<span style="min-width:80px"></span>'}<b>${title}</b><button class="tz-av" id="tzas" aria-label="Чий вигляд">${tzE(nm)}</button></div>`}
-function tzPays(me){const P=(me.pays||[]).filter(p=>p.amt>0);return P.slice(-12)}
+function tzPays(me){return (me.pays||[]).slice(-12)}
 function tzHalf(me){const P=tzPays(me);if(P.length<2)return '';const d=P[P.length-1].amt-P[Math.max(0,P.length-7)].amt;return d>0.5?`<span class="tz-pill">+${fmt(Math.round(d))} ₴ за ${P.length>6?'пів року':P.length-1+' міс.'}</span>`:''}
 function tzTot(T){return T.me.monthly+(T.kids&&T.kids.mine?T.kids.monthly:0)}
-function tzKidsLine(T){const K=T.kids;if(!K)return '';const P=(K.pays||[]).filter(p=>p.amt>0).slice(-12);return `<div style="border-top:1px solid #EEF0F3;padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tz-cap"><span>Дитячі${K.mine?' · частина твого доходу':''}</span><span style="text-transform:none;letter-spacing:0;color:#0F1B2D;font-size:15px;white-space:nowrap">${fmt(Math.round(K.monthly))} ₴/міс</span></div>${tzLine(P).replace(/tzg/g,'tzk')}<p class="tz-mut">Поки нових дітей немає — виплата йде Тані на здоров’я.</p></div>`}
+function tzKidsLine(T){const K=T.kids;if(!K)return '';const P=(K.pays||[]).slice(-12);return `<div style="border-top:1px solid #EEF0F3;padding-top:10px;display:flex;flex-direction:column;gap:6px"><div class="tz-cap"><span>Дитячі${K.mine?' · частина твого доходу':''}</span><span style="text-transform:none;letter-spacing:0;color:#0F1B2D;font-size:15px;white-space:nowrap">${fmt(Math.round(K.monthly))} ₴/міс</span></div>${tzLine(P).replace(/tzg/g,'tzk')}<p class="tz-mut">Поки нових дітей немає — виплата йде Тані на здоров’я.</p></div>`}
 function tzNext(){const d=new Date();return '1 '+TZMON2[(d.getMonth()+1)%12]}
 function tzImp(T,amt){return (+amt||0)/(T.price||1000)*(T.rate||0)}
 const tzSt=x=>x.st==='ok'?'<b style="color:#0B6B4F;font-size:13px">Зараховано</b>':x.st==='no'?'<b style="color:#5A6575;font-size:13px">Відхилено</b>':x.st==='done'?'<b style="color:#0B6B4F;font-size:13px">Надіслано</b>':'<b style="color:#A15C00;font-size:13px">Обробляється</b>';

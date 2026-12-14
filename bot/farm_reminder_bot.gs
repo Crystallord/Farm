@@ -1316,7 +1316,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '355'; // set by bump.sh on every push
+const BOT_VER = '356'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5914,7 +5914,7 @@ function trImport(st, cfg) { // 🏦 the owner sends trust.json to the bot: the 
 function trPaySeries(T, uid) { // 📈 the monthly income line: the real payouts, and before them the units the person had each month × today's income per unit
   const real = T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }), H = (T.uhist || []).filter(function (x) { return x.k === uid; });
   if (!H.length) return real;
-  const U = trUnits(T), rate = U ? T.avg / U : 0, first = H.map(function (x) { return x.d.slice(0, 7); }).sort()[0], now = monthKey(Date.now()), out = [];
+  const U = trUnits(T), rate = U ? T.avg / U : 0, first = (T.uhist || []).map(function (x) { return x.d.slice(0, 7); }).sort()[0], now = monthKey(Date.now()), out = [];
   let y = +first.slice(0, 4), m = +first.slice(5, 7);
   for (let i = 0; i < 120; i++) { const k = y + '-' + (m < 10 ? '0' : '') + m; if (k > now) break;
     const r = real.filter(function (p) { return p.m === k; })[0];
