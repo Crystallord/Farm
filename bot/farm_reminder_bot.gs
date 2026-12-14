@@ -1646,6 +1646,7 @@ function loadState() {
     st.cfg.pet1201 = true;
   }
   if (!st.cfg.auto1201) { st.cfg.autoGold = 400; st.cfg.auto1201 = true; } // 1.12: an autofarm run is worth 400 gold
+  if (!st.cfg.frz1214) { Object.keys(st.inv || {}).forEach(function (u) { const x = st.inv[u]; if (x && x.freeze > 0) { x.gems = money((x.gems || 0) + x.freeze * ((st.cfg.shopPrices || {}).freeze || 14)); x.freeze = 0; } }); Object.keys(st.shopWeek || {}).forEach(function (u) { delete st.shopWeek[u].freeze; }); st.cfg.frz1214 = true; } // 14.12: ❄️ now costs the norm — old ones melt, their 💎 come back
   if (!st.cfg.isle1210) { st.cfg.ctasks = st.cfg.ctasks || []; st.cfg.ctasks.push({ id: 't' + ((st.cfg.ctSeq = (st.cfg.ctSeq || 0) + 1)), icon: '🏝️', name: 'Райський острів', game: 'am', per: 'day', chars: [], each: true, gs: 0, amt: 133.34, price: 15, uah: 2 }); st.cfg.isle1210 = true; } // 10.12 Сашко: 2 ₴ or 2 💎, no character to pick (the chest ≈ 81 g + 1100 honor ≈ 46 g)
   if (!st.cfg.rate1201) { st.cfg.uahPer1000 = 15; st.cfg.uahPer1000Asia = 14; st.cfg.rate1201 = true; } // 1.12: real FunPay sales — 15 ₴ (America), 14 ₴ (Asia) per 1000 gold
   if (!st.cfg.fixGm1130) { // 30.11: the day's own tasks were done before the games were tracked — put them under their game and task
@@ -1958,7 +1959,9 @@ function boostPx(st, k, now) {
   while (e.d < d) { if (!e.n) e.p = Math.max(Math.round(B.price * 0.7), e.p - B.step); e.d++; e.n = 0; }
   return e;
 }
-function boostPrice(st, k, now, id) { if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), dayKey(now || Date.now(), st.cfg)); return boostPx(st, k, now).p; } // 🦮 personal price, the others shared
+function easyN(st, id, day) { const e = ((st.boosts || {})[id] || {}).easy; return e && e.day === day ? e.n || 1 : 0; }
+function boostPrice(st, k, now, id) { const day = dayKey(now || Date.now(), st.cfg); if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), day); const p = boostPx(st, k, now).p;
+  return k === 'easy' ? p * Math.pow(2, easyN(st, String(id), day)) : p; } // 😴 14.12: each next one today ×2 (personal); 🦮 personal price, the others shared
 function easyUah(st) { return normFor(st.cfg, 5); } // 😴 a norm of 5% of the reference (rounded the same way, so it covers such a norm)
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
 function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
@@ -1978,7 +1981,7 @@ function boostState(st, id, now) {
     if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
     if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '×'; }
     if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
-      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
+      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день, кожен наступний ×2' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
     if (k === 'leash') { const n = leashN(st, id, day); on = n ? nextHour(0) : 0; if (n) desc += ' · сьогодні +' + n; if (!petOk(petOf(st, id))) { canBuy = false; note = 'Спершу улюбленець'; } }
     if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { canBuy = false; if (sh.uid === id) on = nextHour(0); else note = '🛡 має ' + nameOf(st, sh.uid); } }
     return { key: k, icon: B.icon, label: B.label, price: boostPrice(st, k, now, id), base: B.own ? boostPrice(st, k, now, id) : B.price, again: k === 'easy' || k === 'leash', desc: desc, until: on, canBuy: canBuy, note: note, step: B.step };
@@ -1993,7 +1996,7 @@ function buyBoost(st, user, k, q) {
   if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { q.out.push(sh.uid === id ? 'Захист уже твій 🛡' : 'Захист уже має ' + nameOf(st, sh.uid) + ' 🛡'); return; } }
   if (k === 'choco' && !XMAS_ON()) { q.out.push('Свято минуло'); return; }
   if ((k === 'hunt' || k === 'leash') && !petOk(petOf(st, id))) { q.out.push('Улюбленця ще немає'); return; }
-  const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = e.p, x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
+  const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = boostPrice(st, k, now, id), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
   const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
   if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Ще один крок маршруту відкрито: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
@@ -3256,10 +3259,11 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
   const kid = String(id) !== String(st.owner);
   const pr = st.cfg.shopPrices || {};
   return SHOP.filter(function (it) { return kid || !it.kid; })
-    .map(function (it, i) { return Object.assign({}, it, { price: pr[it.id] || it.price, ord: i }); })
-    .sort(function (a, b) { return a.price - b.price || a.ord - b.ord; }) // cheapest first: one more opens each streak day
+    .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? freezeBase(st, id) : (pr[it.id] || it.price), ord: i }); })
+    .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
     .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(1 + st.cfg.shopRise / 100, k)) }); });
 }
+function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.norm) || 14)); } // 14.12: a ❄️ costs the person's daily norm (then +shopRise% each next one this week)
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
