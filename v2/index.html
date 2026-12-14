@@ -929,6 +929,41 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 #dgames{margin-bottom:8px}
 .rdy{padding:10px 13px}.rh b{font-size:15px}.xr{padding:7px 0;gap:9px;grid-template-columns:38px 1fr auto}.xi{width:38px;height:38px;font-size:19px;border-radius:12px}
 .xr b{font-size:14px}.xr .xs{font-size:11.5px}.hbtn{padding:7px 12px;font-size:13px;border-radius:12px}
+
+/* 🗓 ADVENT CALENDAR (adv-) */
+.adv-w{position:fixed;inset:0;z-index:98;background:#27304f;display:none;align-items:center;justify-content:center;flex-direction:column}
+.adv-w.on{display:flex}
+.adv-c{position:relative;width:min(100vw,calc((100vh - 70px) * .6667));aspect-ratio:832/1248;background:url(img/advent/bg.jpg?a1) center/cover}
+.adv-top{position:absolute;left:0;right:0;top:calc(6px + env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:center;padding:0 10px;z-index:3}
+.adv-top b{background:rgba(255,248,230,.92);border-radius:14px;padding:5px 10px;font:900 14px Nunito,sans-serif;color:#7a3b22}
+.adv-x{border:0;background:rgba(255,248,230,.92);border-radius:50%;width:34px;height:34px;font-size:16px;font-weight:900;color:#7a3b22}
+.adv-hint{color:#fff6e0;font:800 13px Nunito,sans-serif;text-align:center;padding:8px 14px calc(8px + env(safe-area-inset-bottom));max-width:420px}
+.adv-d{position:absolute;perspective:260px;cursor:pointer}
+.adv-in{position:absolute;inset:0;border-radius:inherit;background:radial-gradient(#fffaf0,#f6e2bf);box-shadow:inset 0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font-size:20px;overflow:hidden}
+.adv-in img{width:86%;height:86%;object-fit:contain}
+.adv-lf,.adv-lf2{position:absolute;inset:0;border-radius:inherit;background:var(--adv-c);border:2px solid #f3d27a;box-shadow:0 2px 3px rgba(0,0,0,.3);display:grid;place-items:center;transform-origin:left center;transition:transform .7s ease-in,opacity .7s}
+.adv-lf b{color:#fff8e0;font:900 16px/1 Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.adv-d.adv-lt .adv-lf b{color:#9b3a2f;text-shadow:none}
+.adv-d.adv-sq,.adv-d.adv-sq .adv-in,.adv-d.adv-sq .adv-lf{border-radius:5px}
+.adv-d.adv-ar,.adv-d.adv-ar .adv-in,.adv-d.adv-ar .adv-lf{border-radius:40% 40% 5px 5px/30% 30% 5px 5px}
+.adv-d.adv-rd,.adv-d.adv-rd .adv-in,.adv-d.adv-rd .adv-lf{border-radius:50%}
+.adv-d.adv-big .adv-in{font-size:34px}
+.adv-d.adv-big .adv-lf{right:50%;border-radius:6px;background:linear-gradient(135deg,#d9443f,#a52f2b);z-index:2}
+.adv-d.adv-big .adv-lf2{left:50%;transform-origin:right center;border-radius:6px;background:linear-gradient(135deg,#d9443f,#a52f2b)}
+.adv-d.adv-big .adv-lf b{position:absolute;left:100%;top:50%;transform:translate(-50%,-50%);z-index:3;background:#f3d27a;color:#9b3a2f;text-shadow:none;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;font-size:14px;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+.adv-d.adv-big .adv-lf i{position:absolute;left:100%;transform:translateX(-50%);top:3px;font-style:normal;font-size:14px;z-index:3}
+.adv-d.adv-big:not(.adv-op) .adv-in{visibility:hidden}
+.adv-d.adv-op .adv-lf,.adv-d.adv-op .adv-lf2{display:none}
+.adv-d.adv-op .adv-in{border:2px solid #f3d27a}
+.adv-d.adv-go .adv-lf{transform:rotateY(-105deg);opacity:0}.adv-d.adv-go .adv-lf2{transform:rotateY(105deg);opacity:0}
+.adv-d.adv-go .adv-in{visibility:visible}
+.adv-k{position:absolute;right:-1px;bottom:-1px;font:900 10px Nunito,sans-serif;color:#2f7d4f;z-index:4}
+.adv-d.adv-glow .adv-lf,.adv-d.adv-glow.adv-op .adv-in{animation:adv-gl 1.1s infinite alternate}
+@keyframes adv-gl{to{box-shadow:0 0 14px 5px #ffe066}}
+.adv-d.adv-key::after{content:"🔑";position:absolute;right:-8px;top:-10px;font-size:15px;z-index:5}
+.adv-d.adv-ms .adv-lf{filter:saturate(.6) brightness(1.06)}
+.adv-btn{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 10px;padding:11px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#d9443f,#1f8a4c);color:#fff;font:900 15px Nunito,sans-serif;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.adv-btn small{font-weight:800;opacity:.9;margin-left:auto;font-size:12px}
 </style></head><body class="loading">
 <div class="tz-gd" id="tzgd" role="dialog" aria-label="Збирай врожай: алмази для веселощів, гривні в інвестиції. Інвестиції назавжди збільшують твій пасивний дохід. Витрачай пасивний дохід на солодощі або отримуй на картку."><img class="tz-gimg" src="img/guide/guide.webp?v4" alt=""></div><script>(function(){var g=document.getElementById('tzgd');try{var q=new URLSearchParams(location.search),on=q.get('beta')==='1'||localStorage.getItem('tzon')==='1';if(!on){document.documentElement.classList.remove('tzg');return} // 🧭 shown before anything else draws
 var kid=localStorage.getItem('tzadult')==='0',n=+(localStorage.getItem('tzgdn')||0)+1;localStorage.setItem('tzgdn',n);
@@ -1042,7 +1077,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='381';
+const APP_VER='382';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1659,7 +1694,7 @@ function styleSheet(){const L=S.looks,mp=P(S.me.id),cur=Object.assign({},mp.look
  const xmBlock=()=>{const X=L[stab].filter(o=>o.winter),R=L[stab].filter(o=>!o.winter);return (X.length?`<div class="xm-box"><div class="xm-h"><b>🎄 Різдвяна колекція</b>${XD()?`<span class="xm-t">ще ${XD()} ${plural(XD(),['день','дні','днів'])}</span>`:''}</div><small>${XD()?'Купити можна лише зараз — носити назавжди':'Продаж закінчився — твоє лишається назавжди'}</small>${grid(X)}</div>`:'')+grid(R)};
  sheet(`<div class="prev">${ava(cur,96)}<b style="font-size:19px">${nm(mp)}</b>${cur.ti?`<span class="ttl">${cur.ti}</span>`:''}<small style="color:var(--mute);font-weight:800">у тебе ${fmt(S.me.gems)} 💎</small></div>
  <div class="stabs">${tabs.map(([k,l])=>`<button data-t="${k}" class="${k===stab?'on':''}">${l}</button>`).join('')}</div>
- ${stab==='ex'?`<p>Тиждень лише в однієї людини на всю родину. Купиш — і в інших такого не буде 7 днів.</p><div class="exl">${(S.excl||[]).map(e=>{const mine=e.holder===String(S.me.id),busy2=e.holder&&!mine,d=new Date(e.until);const dd=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+ ${stab==='ex'?`<p>Ексклюзив твій на 7 днів. Купиш ще раз — додасться тиждень.</p><div class="exl">${(S.excl||[]).map(e=>{const mine=e.holder===String(S.me.id),busy2=e.holder&&!mine,d=new Date(e.until);const dd=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
   const pv=e.key==='crown'?ava(Object.assign({},cur,{crown:true}),46):e.key==='sparkle'?ava(Object.assign({},cur,{sparkle:true}),46):`<b class="rbn" style="font-size:17px">${S.me.name}</b>`;
   return `<div class="exr">${pv}<div class="tx"><b>${e.icon} ${e.label}</b><small>${mine?'твоє до '+dd:busy2?'зайнято: '+P(e.holder).name+' до '+dd:'вільне · 7 днів'}</small></div>${busy2?'':`<button class="buy" data-x="${e.key}">${mine?'+7 днів · ':''}${e.price} 💎</button>`}</div>`}).join('')}</div>`:`${xmBlock()}`}
  <button class="ghostb" onclick="unsheet()">Готово</button>`);
@@ -1987,7 +2022,7 @@ $('refb').onclick=()=>{RI=null;refSheet()};
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room
-const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:24,b:22,w:10},'pet:xbone':{l:40,t:23,w:15,wall:1},'pet:shelf':{l:13,t:31,w:23,wall:1},'pet:curtain':{l:18,t:42,w:33,wall:1},'pet:picture':{l:69,t:44,w:9.5,wall:1},'pet:wshelf':{l:62,t:61,w:17.5,wall:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
+const HLAY={'pet:rug':{l:28,b:8,w:50,flat:1,sy:.62},'pet:bed':{l:6,b:9,w:35},'pet:toys':{l:13,b:22,w:20},'pet:bowl':{l:71,b:8,w:14},'pet:lamp':{l:41,t:14,w:18,hang:1},'pet:mail':{l:0,b:4,w:10},'pet:tree':{l:66,b:19,w:28},'pet:gifts':{l:57,b:16,w:11},'pet:sock':{l:86,t:44,w:7,wall:1},'pet:fire':{l:38,b:22,w:24},'pet:snowman':{l:24,b:22,w:10},'pet:snowman2':{l:13,b:21,w:10},'pet:snowman3':{l:4,b:23,w:7.5},'pet:xbone':{l:40,t:23,w:15,wall:1},'pet:shelf':{l:13,t:31,w:23,wall:1},'pet:curtain':{l:18,t:42,w:33,wall:1},'pet:picture':{l:69,t:44,w:9.5,wall:1},'pet:wshelf':{l:62,t:61,w:17.5,wall:1}}; // where items stand, % of the scene (doghouse inside) // where items stand, % of the scene
 const hArt=(room,slot,look,emo,cls='art')=>look?`<img class="${cls}" src="img/house/${room}_${slot}_${look}.png?w20" alt="" onerror="this.outerHTML='<span class=&quot;${cls}&quot;>${emo}</span>'">`:`<span class="${cls}">${emo}</span>`;
 // fit the doghouse into the visible screen (only when the tab is shown: a hidden tab has no size)
 let VIS=null,GPET=null,GG=0,LIVE=null,GSNIFF=false;
@@ -2480,7 +2515,7 @@ async function xmCall(args){try{const r=await call('house',args);if(!r)return nu
 function xmMood(){const H=S.house;if(VIS)return GXMU>Date.now();if(!H||!H.xmas)return false;if(H.xmas!==XMO){XMO=H.xmas;XMU=Date.now()+(H.xmas.mood||0)}return XMU>Date.now()}
 function xmOrn(){const o=XMH().orn||[];return o.map(id=>`<img class="art orn" src="img/house/pet_tree_${id}.png?w21" alt="" onerror="this.remove()">`).join('')}
 function xmRoof(){return !!XMH().roof}
-function xmTodo(H){const X=H.xmas;if(!X)return 0;let n=0;if(!X.moodDone)n++;if(X.shop.some(i=>!i.own&&i.snow<=X.snow))n++;return n}
+function xmTodo(H){const X=H.xmas;if(!X)return 0;let n=advTodo(X);if(!X.moodDone)n++;if(X.shop.some(i=>!i.own&&i.snow<=X.snow))n++;return n}
 function xmDays(){const n=new Date(Date.now()+OFF),y=n.getMonth()===0?n.getFullYear()-1:n.getFullYear(),t=new Date(y,11,25);return Math.max(0,Math.ceil((t-n)/864e5))}
 function xmNotes(){const el=document.querySelector('#houseview [data-hk="pet:tree"]');if(!el)return;for(let i=0;i<4;i++)setTimeout(()=>{const n=document.createElement('span');n.className='xnote';n.textContent=pick(['🎵','🎶','✨']);n.style.left=(20+Math.random()*60)+'%';el.appendChild(n);setTimeout(()=>n.remove(),2200)},i*450)}
 function xmStars(el){for(let i=0;i<6;i++)setTimeout(()=>{const n=document.createElement('span');n.className='xstar';n.textContent=pick(['⭐','✨','🌟','⭐']);n.style.left=(15+Math.random()*70)+'%';n.style.fontSize=(12+Math.random()*10)+'px';n.style.animationDuration=(1.4+Math.random()*.9)+'s';el.appendChild(n);setTimeout(()=>n.remove(),2400)},i*90)}
@@ -2489,22 +2524,46 @@ async function xmTap(el){if(RM)return;hap('light');el.classList.remove('wig');vo
  if(VIS){if(el._busy)return;el._busy=1;const r=await xmCall({op:'charge',uid:VIS.uid});el._busy=0;if(r&&r.res){GXMU=0;el.classList.remove('tglow');const hn=document.querySelector('.xhint');hn&&hn.remove();confetti();SFX.done&&SFX.done();xmFloat(el,'+'+r.res.snow+' ❄️');sheet(`<div style="text-align:center"><div style="font-size:60px">✨🎄✨</div><h3>Ялинку заряджено!</h3><p style="font-size:17px;font-weight:900">❄️ +${r.res.snow} · 💎 +${r.res.gems} · 💛 +${r.res.care}</p><p>Ходи заряджати й до інших, поки їхні улюбленці співають 🎶</p><button class="do" style="width:100%;padding:12px" onclick="unsheet()">Ура! 🎉</button></div>`)}return}
  const X=S.house.xmas;if(!X||!X.on)return;if(X.clicks>=X.clickMax){xmStars(el);return}
  TCL++;xmFloat(el,TCL>=X.perClick?'+1 ❄️':TCL+'/'+X.perClick);if(TCL>=X.perClick){TCL=0;await xmCall({op:'tclick'})}}
+
+// 🗓 ADVENT CALENDAR (15.12): the owner's painted house; doors placed by code, numbers mixed, 25/27/31 big double doors
+const ADVL=[[10, 0, 0, 1], [6, 1, 0, 1], [23, 2, 0, 1], [9, 3, 0, 1], [8, 0, 1, 1], [29, 1, 1, 1], [15, 2, 1, 1], [20, 3, 1, 1], [30, 2, 2, 1], [26, 4, 2, 1], [14, 5, 2, 1], [28, 2, 3, 1], [16, 3, 3, 1], [22, 4, 3, 1], [1, 5, 3, 1], [7, 0, 4, 1], [17, 1, 4, 1], [24, 2, 4, 1], [19, 3, 4, 1], [12, 4, 4, 1], [4, 5, 4, 1], [18, 0, 5, 1], [3, 1, 5, 1], [2, 4, 5, 1], [21, 5, 5, 1], [13, 1, 6, 1], [5, 4, 6, 1], [11, 5, 6, 1], [25, 0, 2, 2], [27, 4, 0, 2], [31, 2, 5, 2]]; // [window, column (0–5), row (0–6), size 1|2] on the front wall
+const ADVC=['#c8463d','#3f7d4e','#e9d3a8','#2f5f8a','#b5653c'];
+function advTodo(X){const A=X&&X.adv;if(!A)return 0;let n=A.keys>0&&A.next?1:0;A.w.forEach(w=>{if((w.gift&&!w.open&&w.n<=A.today)||(w.open&&w.b&&!w.got))n++});return n}
+function advCan(A,w){return (w.open&&w.b&&!w.got)||(A.test&&!w.open)||(!w.open&&w.n<=A.today&&(w.gift||(w.n===A.next&&A.keys>0)))}
+function advOpen(){let e=$('advw');if(!e){document.body.insertAdjacentHTML('beforeend','<div class="adv-w" id="advw"></div>');e=$('advw')}e.classList.add('on');$('toasts').style.zIndex=120;$('cf').style.zIndex=119;advDraw()}
+function advClose(){const e=$('advw');e&&e.classList.remove('on');$('toasts').style.zIndex='';$('cf').style.zIndex=''}
+function advDraw(){const e=$('advw'),X=S.house&&S.house.xmas,A=X&&X.adv;if(!e||!e.classList.contains('on'))return;if(!A){advClose();return}
+ const X0=19.23,Y0=42.87,CW=10.26,CH=5.49;
+ const doors=ADVL.map(([n,c,r,s])=>{const w=A.w[n-1],x=X0+c*CW,y=Y0+r*CH,bw=CW*s-CW*.2,bh=CH*s-CH*.16,big=s===2,sh=big?'adv-sq':n%3===0?'adv-ar':n%5===0?'adv-rd':'adv-sq',col=ADVC[n%ADVC.length];
+  const pic=w.it?`<img src="img/advent/w${n}.png?a1" alt="" onerror="this.replaceWith('${w.icon}')">`:`<span>${w.bi}</span>`;
+  const cls=['adv-d',sh,big?'adv-big':'',col==='#e9d3a8'?'adv-lt':'',w.open?'adv-op':'',advCan(A,w)?'adv-glow':'',!w.open&&!w.gift&&w.n===A.next&&A.keys>0?'adv-key':'',!w.open&&w.n<=A.today&&!advCan(A,w)?'adv-ms':''].join(' ');
+  const mark=w.open?(w.b&&!w.got?'🎁':w.it&&!w.own?'🛒':'✓'):'';
+  return `<div class="${cls}" data-n="${n}" style="left:${(x+CW*.1).toFixed(2)}%;top:${(y+CH*.08).toFixed(2)}%;width:${bw.toFixed(2)}%;height:${bh.toFixed(2)}%;--adv-c:${col}"><div class="adv-in">${pic}</div><div class="adv-lf"><b>${n}</b>${big?'<i>🎁</i>':''}</div>${big?'<div class="adv-lf2"></div>':''}${mark?`<span class="adv-k">${mark}</span>`:''}</div>`}).join('');
+ const hint=A.keys>0&&A.next?`🔑 Тапни віконце ${A.next} — воно світиться`:A.next?'Закрий сьогодні норму — отримаєш 🔑 і відкриєш наступне віконце':'Усі віконця до сьогодні відкриті ✨ Завтра — нове';
+ e.innerHTML=`<div class="adv-c"><div class="adv-top"><b>🗓 Адвент-календар${A.rest?' · 🎄 свято':''}${A.test?' · 🧪':''}</b><span><b>🔑 ${A.keys}</b> <button class="adv-x" id="advx">✕</button></span></div>${doors}</div><div class="adv-hint">${A.rest?'🎄 Сьогодні свято — норма зарахована сама. ':''}${A.test?'🧪 Бета: можна відкрити будь-яке віконце без ключа':hint}<br><small>Віконце відкриває річ у Святковій крамниці. Купуєш, як і раніше, за ❄️ і 🧩</small></div>`;
+ $('advx').onclick=()=>{hap('light');advClose()};
+ e.querySelectorAll('.adv-d').forEach(d=>d.onclick=async()=>{const n=+d.dataset.n,w=A.w[n-1];
+  if(!advCan(A,w)){hap('light');toast(w.open?(w.gift?'🎁 ':w.icon+' ')+(w.name||'Бонус')+(w.it&&!w.own?' — уже можна купити у Святковій крамниці 🛒':' ✓'):n>A.today?`Віконце ${n} відкриється ${n} грудня`:w.gift?'🎁':A.next&&A.next!==n?`Спершу — віконце ${A.next}`:'🔑 Закрий сьогодні норму — і відкриєш віконце');return}
+  hap('heavy');if(!w.open){d.classList.add('adv-go');await new Promise(r=>setTimeout(r,650))}
+  const r=await act('house',{op:'adv',n});if(r&&r.ok!==false){confetti&&confetti();SFX.done&&SFX.done()}advDraw()})}
 function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDRAW=false;let d=$('cdraw');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="cdback"></div><div id="cdraw"></div>');d=$('cdraw');$('cdback').onclick=careClose}
  d.classList.add('wide');const own=X.shop.filter(i=>i.own).length,mood=xmMood(),left=Math.max(0,XMU-Date.now()),mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0'),cl=Math.min(X.clicks,X.clickMax);
  d.innerHTML=`<div class="cdh"><b>🎄 Підготовка до Різдва</b><button id="cdx">✕</button></div>
   <div class="xtm">⏳ ${xmDays()?`до Різдва ${xmDays()} ${plural(xmDays(),['день','дні','днів'])}`:'Святкуємо! 🎉'}</div>
   <div class="xbal">❄️ <b>${X.snow}</b> <small>сніжинок</small></div>
+  ${X.adv?`<button class="adv-btn" id="advb">🗓 Адвент-календар<small>${X.adv.keys?'🔑 '+X.adv.keys:X.adv.w.filter(w=>w.open).length+'/31'}</small>${advTodo(X)?`<b class="cdot">${advTodo(X)}</b>`:''}</button>`:''}
   <button class="crow${X.moodDone&&!mood?' dn':''}" id="xmood"><span class="ci">🎶</span><span class="ct"><b>Святковий настрій</b><small>${mood?`Співає ще ${mm}:${ss} · зарядили: ${X.guests}`:X.moodDone?'Завтра знову':`${esc((H.pet2||{}).name||'Улюбленець')} співає ${X.moodMin} хв — сім'я заряджає ялинку`}</small></span><span class="cp">${mood?'🎵':X.moodDone?'✓':'+'+((H.care.acts.mood||{}).pts||10)+' 💛'}</span></button>
   <div class="xsec">Як заробити ❄️</div>
   <div class="xhow"><p>✨ Заряди чужу ялинку, поки там співають: <b>❄️ +${X.charge.snow} · 💎 +${X.charge.gem[0]}–${X.charge.gem[1]} · 💛 +${X.charge.care}</b></p><p>🎶 Гості зарядили твою: <b>❄️ +${X.charge.host}</b> за кожного</p>${X.choco?'<p>☕ Гарячий шоколад: ❄️ ×2 з заряджань</p>':'<p>☕ Буст «Гарячий шоколад» у Крамниці: ❄️ ×2 з заряджань</p>'}<p>👆 Тапай по ялинці: 10 тапів = 1 ❄️ <small>(${cl/X.perClick}/${X.clickMax/X.perClick} сьогодні)</small></p></div>
   <button class="crow${X.ex.done?' dn':''}" id="xex"><span class="ci">💱</span><span class="ct"><b>${X.ex.gems} 💎 → ${X.ex.snow} ❄️</b><small>${X.ex.done?'Сьогодні вже всі':'Обмін'} · ${X.ex.n||0}/${X.ex.max||3} сьогодні</small></span></button>
   <div class="xsec">Святкова крамниця <small>${own}/${X.shop.length}</small></div>
   <p class="cdp" style="margin:0 0 8px">Бонус діє назавжди — навіть якщо не ставиш вигляд</p>
-  ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow||H.pc<(i.pc||X.pc||0)?'disabled':''}>${i.snow} ❄️${(i.pc||X.pc)?` + ${i.pc||X.pc} 🧩`:''}</button>`}</div>`).join('')}
+  ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&!i.gift&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':i.wopen===false?`<button class="xb" disabled>🗓 віконце ${i.win}</button>`:`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow||H.pc<(i.pc||X.pc||0)?'disabled':''}>${i.snow} ❄️${(i.pc||X.pc)?` + ${i.pc||X.pc} 🧩`:''}</button>`}</div>`).join('')}
   ${X.pcSnow?`<div class="xit"><span class="ci">🧩</span><span class="ct"><b>Пазл за сніжинки</b><small>1 на день · у тебе ${H.pc||0} 🧩</small></span>${X.pcToday?'<span class="cp">✓</span>':`<button class="xb" id="xpcb" ${X.snow<X.pcSnow?'disabled':''}>${X.pcSnow} ❄️</button>`}</div>`:''}
-  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${X.setOwn!=null?X.setOwn+'/'+X.setN:own+'/'+X.shop.length}</small></div>`;
+  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&!i.gift&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${X.setOwn!=null?X.setOwn+'/'+X.setN:own+'/'+X.shop.length}</small></div>`;
  requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
+ if($('advb'))$('advb').onclick=()=>{hap('light');advOpen()};
  if($('xpcb'))$('xpcb').onclick=async()=>{hap('medium');await act('house',{op:'xpc'})};
  $('xmood').onclick=()=>{if(X.moodDone)return;careClose();careDo('mood')};
  $('xex').onclick=async()=>{if(X.ex.done)return;hap('medium');await act('house',{op:'xchg'})};
@@ -2537,7 +2596,7 @@ function renderHouse(){const H=S.house,tab=$('housetab');if(!tab)return;tab.styl
  if($('hclaim'))$('hclaim').onclick=async()=>{hap('heavy');confetti&&confetti();const k=H.next.key;await act('house',{op:'claim'});setTimeout(()=>hPick(k),800)};
  if($('hrm'))$('hrm').onclick=()=>hPick(null);
  if($('hcare'))$('hcare').onclick=()=>{hap('light');careOpen()};
- if($('hxm'))$('hxm').onclick=()=>{hap('light');xmOpen()};if(XDRAW)xmOpen(true);
+ if($('hxm'))$('hxm').onclick=()=>{hap('light');xmOpen()};if(XDRAW)xmOpen(true);advDraw();
  if($('hpet'))$('hpet').onclick=()=>{hap('light');petSheet()};
  if($('hwalkb'))$('hwalkb').onclick=()=>{hap('light');walkSheet()};
  if(CDRAW)careOpen(true);

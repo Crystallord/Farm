@@ -1516,7 +1516,8 @@ const FEATURES = {
   pzdrag: { on: '', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
     3: 'Скоро оновлення! Залишилось всього 3 дні!',
     2: 'Нова розвага вже скоро! Всього 2 дні!\nНакопичуй пазли, бо скоро вони тобі знадобляться🫵😉',
-    1: 'Завтра!!! Можливість розставляти пазли самій та купа нових меблів чекають на тебе вже з наступного ранку!' } }
+    1: 'Завтра!!! Можливість розставляти пазли самій та купа нових меблів чекають на тебе вже з наступного ранку!' } },
+  advent: { on: '' } // 🗓 the advent calendar (the beta: every window opens without a key)
 };
 function featOn(k) { const f = FEATURES[k]; return SANDBOX || !!(f && f.on && dayKey(Date.now()) >= f.on); }
 function featView() { const d = dayKey(Date.now()), on = {}; let ann = null;
@@ -2056,13 +2057,13 @@ function settleContests(st, at) {
   st.prizes = st.prizes.filter(function (z) { return z.day >= addDays(day, -14); }); // unclaimed for 2 weeks: gone
   return lines.join('\n');
 }
-// ✨ temporary looks: st.temp[uid] = { aura: until }; exclusives (one holder for the whole family): st.excl[key] = { uid, until }
+// ✨ temporary looks: st.temp[uid] = { aura: until }; exclusives (15.12: everyone can wear them, each their own): st.exclU[uid][key] = until
 const EXCL = { crown: { icon: '👑', label: 'Корона', price: 38 }, sparkle: { icon: '🌟', label: 'Сяючий фон', price: 25 }, rainbow: { icon: '🌈', label: 'Веселкове ім’я', price: 32 } };
-function exclHolder(st, k) { const e = (st.excl || {})[k]; return e && e.until > Date.now() ? e : null; }
-function giveExcl(st, u, k, days) {
-  const e = exclHolder(st, k); if (e && String(e.uid) !== String(u)) return false;
-  st.excl = st.excl || {}; st.excl[k] = { uid: String(u), until: Math.max(Date.now(), e ? e.until : 0) + days * 86400000 }; return true;
-}
+function exclOf(st, u) { st.exclU = st.exclU || {};
+  if (st.excl) { Object.keys(st.excl).forEach(function (k) { const e = st.excl[k]; if (e && e.uid) { const m = st.exclU[e.uid] = st.exclU[e.uid] || {}; m[k] = Math.max(m[k] || 0, e.until); } }); delete st.excl; } // the old one-holder store
+  return st.exclU[String(u)] = st.exclU[String(u)] || {}; }
+function exclLeft(st, u, k) { const t = exclOf(st, u)[k] || 0; return t > Date.now() ? t : 0; }
+function giveExcl(st, u, k, days) { const m = exclOf(st, u); m[k] = Math.max(Date.now(), m[k] || 0) + days * 86400000; return true; }
 function claimPrize(st, id, key, q) {
   const list = (st.prizes || []).filter(function (z) { return String(z.uid) === String(id) && (key === 'all' || z.id === key); });
   if (!list.length) { q.out.push('Уже забрано'); return; }
@@ -2087,8 +2088,6 @@ function claimPrize(st, id, key, q) {
 }
 function buyExcl(st, id, k, q) {
   const E = EXCL[k]; if (!E) { q.out.push('Такого немає'); return; }
-  const e = exclHolder(st, k);
-  if (e && String(e.uid) !== String(id)) { q.out.push('Зараз це в ' + nameOf(st, e.uid) + ' до ' + Utilities.formatDate(new Date(e.until), tz(), 'dd.MM')); return; }
   const x = inv(st, id); if (x.gems < E.price) { q.out.push('Не вистачає ' + money(E.price - x.gems) + ' 💎'); return; }
   x.gems = money(x.gems - E.price); dayAdd(st, id, 'style', E.price); giveExcl(st, id, k, 7);
   q.out.push(E.icon + ' ' + E.label + ' твоя на 7 днів!');
@@ -2546,7 +2545,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '381'; // set by bump.sh on every push
+const BOT_VER = '382'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -2641,7 +2640,7 @@ function doneToday(st, id, now) {
   const r = today(st, now)[id], e = ((st.boosts || {})[id] || {}).easy, n = (r ? money(r.g !== undefined ? r.g : r.uah) : 0) + (e && e.day === dayKey(now, st.cfg) ? e.uah : 0); // 🛡 easy norm counts as one harvest
   return onVacation(st, id, now) ? Math.max(n, st.people[id] ? st.people[id].norm : 0) : n;
 }
-function onVacation(st, id, now) { return !!(st.vacation[dayKey(now, st.cfg)] || {})[id]; }
+function onVacation(st, id, now) { return !!(st.vacation[dayKey(now, st.cfg)] || {})[id] || advRest(st, now); } // 🗓 25, 27, 31.12: a holiday for all
 function allNormsDone(st, now) {
   const ids = Object.keys(st.people);
   return ids.length > 0 && ids.every(function (id) { return doneToday(st, id, now) >= st.people[id].norm; });
@@ -2749,7 +2748,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (harvest || GK[kind]) { const L = st._gm || [['am', harvest ? 'farm' : kind, gross]]; L.forEach(function (e) { gameAdd(st, String(user.id), now, e[0], e[1], e[2]); }); }
     delete st._gm;
   }
-  if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg));
+  if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg)); advKey(st, String(user.id), now);
     if (!harvest && st.group) { const sl = streakNow(st, String(user.id), now); if (sl) sayK(st, 'streakNow', '🎯 ' + esc((st.people[user.id] || {}).name || '') + ' ✅' + sl); } } // 🧩 the norm is closed: a puzzle piece
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
   const keys = Object.keys(st.stats).sort(); // keep ~70 days, 12 weeks and 13 months
@@ -3715,6 +3714,7 @@ function streakNow(st, id, now) {
 // Catch-up: someone reached the norm but the day was not counted yet (e.g. before an update) — count it now.
 function catchUpStreaks(st, now) {
   if (!st.group || !st.people) return false;
+  Object.keys(st.people).forEach(function (id) { advKey(st, id, now); });
   const lines = Object.keys(st.people).map(function (id) { const l = streakNow(st, id, now); return l ? '🎯 ' + esc(nameOf(st, id)) + ' ✅' + l : ''; }).filter(String);
   if (lines.length) sayK(st, 'streakNow', lines.join('\n'));
   return lines.length > 0;
@@ -3724,6 +3724,7 @@ function settleStreaks(st, now) {
   const day = dayKey(now, st.cfg), out = [];
   st.normLog[day] = st.normLog[day] || {};
   Object.keys(st.people).forEach(function (id) {
+    advKey(st, id, now);
     const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id), name = esc(nameOf(st, id));
     if (s.last === day) { // counted already during the day, when the norm was reached
       if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (s.gems ? ' · +' + s.gems + ' ' + GEM : '') + extraGems(st, day, id));
@@ -6176,7 +6177,7 @@ const LOOKS = { // free: only the plain start; everything else is for crystals
 };
 function lookOf(st, id) {
   const l = (st.look || {})[id] || {}, p = st.people[id] || {}, t = LOOKS.ti.filter(function (x) { return x[0] === (l.ti || ''); })[0];
-  const mine = function (k) { const e = exclHolder(st, k); return !!e && String(e.uid) === String(id); }, tmp = (st.temp || {})[id] || {};
+  const mine = function (k) { return exclLeft(st, id, k) > 0; }, tmp = (st.temp || {})[id] || {};
   return { av: l.av || '🙂', bg: l.bg || 'sand', fr: l.fr || 'none', bar: l.bar || 'green', ti: t && t[0] ? (p.female === false && t[3] ? t[3] : t[2]) : '',
     crown: mine('crown'), sparkle: mine('sparkle'), rainbow: mine('rainbow'), aura: (tmp.aura || 0) > Date.now(), shield: !!(shieldOf(st) && String(shieldOf(st).uid) === String(id)), bst: boostIcons(st, id) };
 }
@@ -6212,8 +6213,10 @@ const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "�
   const R = HOUSE[0], S = function (id) { return R.slots.filter(function (x) { return x.id === id; })[0]; };
   S('bowl').looks.push({ id: 'w2', c: '#2f7d4f', name: 'Зелена святкова', xmas: 1 }); S('bed').looks.push({ id: 'w2', c: '#3c8a4f', name: 'Кошик у клітинку', xmas: 1 });
   S('rug').looks.push({ id: 'w2', c: '#f3ead6', name: 'Скандинавський', xmas: 1 }); S('mail').looks.push({ id: 'w1', c: '#9db8d8', name: 'Святкова', xmas: 1 });
-  S('sock').looks.push({ id: 'v2', c: '#3f8f4c', name: 'Зелена', xmas: 1 }); S('snowman').looks.push({ id: 'v2', c: '#f5f5f5', name: 'У шапці', xmas: 1 }, { id: 'v3', c: '#f7e3ea', name: 'Сніговичка', xmas: 1 });
+  S('sock').looks.push({ id: 'v2', c: '#3f8f4c', name: 'Зелена', xmas: 1 });
   R.slots.push({ id: 'xbone', name: 'Святкова кісточка', icon: '🦴', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#e0b35a', name: 'З вінком', xmas: 1 }] });
+  R.slots.push({ id: 'snowman2', name: 'Сніговик у шапці', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f5f5f5', name: 'У шапці', xmas: 1 }] }); // 15.12: the snowman family stands together (gifts of the advent calendar)
+  R.slots.push({ id: 'snowman3', name: 'Сніговичка з бантиком', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f7e3ea', name: 'Сніговичка', xmas: 1 }] });
   R.slots.push({ id: 'shelf', name: 'Святкова поличка', icon: '🖼', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#d7b48a', name: 'Сніжинка й ялинка', xmas: 1 }, { id: 'v2', c: '#c9a27a', name: 'Олень і пінгвін', xmas: 1 }] });
 })();
 HOUSE[0].slots.push.apply(HOUSE[0].slots, [{"id": "curtain", "feat": "pzdrag", "name": "Штори", "icon": "🪟", "pieces": 8, "looks": [{"id": "v1", "c": "#fcf3e2", "name": "Кремові", "free": true}, {"id": "v2", "c": "#f7d5df", "name": "Рожеві", "free": true}, {"id": "v3", "c": "#d4efe0", "name": "М'ятні", "free": true}, {"id": "v4", "c": "#d6e4f7", "name": "Блакитні", "price": 8}, {"id": "v5", "c": "#efe0f7", "name": "Бузкові", "price": 8}]}, {"id": "picture", "feat": "pzdrag", "name": "Картина", "icon": "🖼", "pieces": 9, "looks": [{"id": "v1", "c": "#d9a06b", "name": "Дерев'яна рамка", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла рамка", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева рамка", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна рамка", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна рамка", "price": 8}]}, {"id": "wshelf", "feat": "pzdrag", "name": "Поличка з іграшками", "icon": "📚", "pieces": 10, "looks": [{"id": "v1", "c": "#f0d2a8", "name": "Дерев'яна", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна", "price": 8}]}]); // 15.12: year-round wall items for 🧩 after the five pieced ones
@@ -6311,7 +6314,7 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look �
   { id: 'wtoys', icon: '🧸', name: 'Зимові іграшки', snow: 65, kind: 'look', slot: 'toys', act: 'play' },
   { id: 'icicles', icon: '🧊', name: 'Бурульки', snow: 70, kind: 'orn' },
   { id: 'fire', icon: '🔥', name: 'Камін', snow: 80, kind: 'hung', slot: 'fire' },
-  { id: 'snowman', icon: '⛄', name: 'Сніговик', snow: 90, kind: 'hung', slot: 'snowman' },
+  { id: 'snowman', icon: '⛄', name: 'Сніговик', snow: 90, kind: 'hung', slot: 'snowman', gift: 1 }, // gift: free from the advent calendar, not sold
   { id: 'roof', icon: '❄️', name: 'Сніг на даху', snow: 95, kind: 'hung' },
   // 7.12: the second wave — dearer, 2–3 🧩 each, +1 ❄️ to every tree charge; not part of the scarf set (ext)
   { id: 'sock2', icon: '🧦', name: 'Зелена шкарпетка', snow: 100, kind: 'deco', slot: 'sock', look: 'v2', pc: 2, ext: 1 },
@@ -6320,8 +6323,8 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look �
   { id: 'wrug2', icon: '🟢', name: 'Скандинавський килимок', snow: 120, kind: 'deco', slot: 'rug', look: 'w2', pc: 2, ext: 1 },
   { id: 'wmail', icon: '📮', name: 'Святкова пошта', snow: 130, kind: 'deco', slot: 'mail', look: 'w1', pc: 2, ext: 1 },
   { id: 'xbone', icon: '🦴', name: 'Святкова кісточка', snow: 140, kind: 'deco', slot: 'xbone', look: 'v1', pc: 3, ext: 1, wall: 1 },
-  { id: 'snowman2', icon: '⛄', name: 'Сніговик у шапці', snow: 150, kind: 'deco', slot: 'snowman', look: 'v2', pc: 3, ext: 1 },
-  { id: 'snowman3', icon: '⛄', name: 'Сніговичка з бантиком', snow: 150, kind: 'deco', slot: 'snowman', look: 'v3', pc: 3, ext: 1 },
+  { id: 'snowman2', icon: '⛄', name: 'Сніговик у шапці', snow: 150, kind: 'deco', slot: 'snowman2', look: 'v1', pc: 3, ext: 1, gift: 1 },
+  { id: 'snowman3', icon: '⛄', name: 'Сніговичка з бантиком', snow: 150, kind: 'deco', slot: 'snowman3', look: 'v1', pc: 3, ext: 1, gift: 1 },
   { id: 'shelf', icon: '🖼', name: 'Святкова поличка', snow: 160, kind: 'deco', slot: 'shelf', look: 'v1', pc: 3, ext: 1, wall: 1 },
   { id: 'shelf2', icon: '🖼', name: 'Поличка з оленем', snow: 180, kind: 'deco', slot: 'shelf', look: 'v2', pc: 3, ext: 1 },
 ];
@@ -6330,7 +6333,7 @@ const XM_PC = 1; // 🧩 a puzzle piece for every Christmas step (7.12)
 const XM_FX = { orn: '+1 💎 до скрині маршруту', look: '+3 💛', hung: '−5% голоду', dbl: '+10% шанс подвоїти 💎 скрині', deco: '+1 ❄️ щоразу, коли заряджаєш ялинку' }; // 3.12: once a day (the chest), not every walk
 function xmFx(i) { return i.kind === 'look' && i.act === 'walk' ? '+1 💛 за кожну зупинку маршруту' : XM_FX[i.kind]; }
 function XMAS_ON() { if (SANDBOX) return true; const md = Utilities.formatDate(new Date(), 'Europe/Kiev', 'MM-dd'); return md >= '12-01' || md <= '01-07'; }
-function xmAvail(h, i) { return i.kind === 'look' || i.kind === 'deco' && !i.wall && i.slot !== 'shelf' ? !!h.open['pet:' + i.slot] : true; } // a look of an item needs the item itself // a winter look needs the item itself (puzzles first)
+function xmAvail(h, i) { if (i.gift) return true; return i.kind === 'look' || i.kind === 'deco' && !i.wall && i.slot !== 'shelf' ? !!h.open['pet:' + i.slot] : true; } // a look of an item needs the item itself // a winter look needs the item itself (puzzles first)
 function xmOf(h) { return h.xmas = h.xmas || { snow: 0, own: {} }; }
 function xmasCare(h, act) { const o = (h.xmas || {}).own || {}; return XMAS.filter(function (x) { return x.kind === 'look' && x.act === act && o[x.id]; }).length * (act === 'walk' ? 1 : 3); } // the winter rug: +1 a stop (walks are many)
 function xmasFx(h) { const o = (h.xmas || {}).own || {}, n = function (k) { return XMAS.filter(function (x) { return x.kind === k && o[x.id]; }).length; };
@@ -6355,7 +6358,78 @@ function xmasView(st, id, h) {
     orn: XMAS.filter(function (i) { return i.kind === 'orn' && o[i.id]; }).map(function (i) { return i.id; }), roof: !!o.roof,
     fx: f, set: f.set, guests: Object.keys(x.chargedBy || {}).length,
     pc: XM_PC, pcSnow: XM_PC_SNOW, pcToday: x.pcDay === day, setN: XMAS.filter(function (i) { return !i.ext; }).length, setOwn: XMAS.filter(function (i) { return !i.ext && o[i.id]; }).length,
-    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: xmFx(i), own: !!o[i.id], slot: i.slot || '', look: i.look || '', pc: i.pc || XM_PC, avail: xmAvail(h, i) }; }) };
+    shop: XMAS.map(function (i) { return { id: i.id, icon: i.icon, name: i.name, snow: i.snow, kind: i.kind, fx: xmFx(i), own: !!o[i.id], slot: i.slot || '', look: i.look || '', pc: i.pc || XM_PC, avail: xmAvail(h, i), gift: !!i.gift && advLive(st, Date.now()), win: advWin(i.id), wopen: advIsOpen(h, advWin(i.id) || 1) || !advLive(st, Date.now()) || !advWin(i.id) }; }), adv: advView(st, id, h, Date.now()) };
+}
+// 🗓 ADVENT CALENDAR (15.12): 31 windows of December. A done norm (also a vacation and the holidays) gives a 🔑 once a day;
+// the key opens the oldest closed window up to today. A window lets you BUY its Christmas item (❄️ + 🧩 as before) — a closed one
+// can't be bought at all — and some windows also hold a bonus. A window whose item is already bought is open; its bonus waits for a tap.
+const ADV_TO = '2026-12-31', ADV_REST = ['12-25', '12-27', '12-31']; // holidays: the norm counts by itself, for everyone
+const ADV_DISC = { n: 5, k: 3 }, ADV_BDAY = 100, ADV_STYLE_GEMS = 10;
+const ADV = [ // index = window − 1 · it: the item it lets you buy · gift: a free item (on its date, no key) · b: bonus (gem, disc, style, bday)
+  { it: 'garland' }, { it: 'balls' }, { it: 'gifts' }, { it: 'sock', b: { gem: 10 } }, { it: 'canes' }, { it: 'wbowl' }, { it: 'wbed' }, { it: 'wrug' },
+  { it: 'star', b: { disc: 1 } }, { it: 'wlamp' }, { it: 'wtoys' }, { it: 'icicles' }, { it: 'fire', b: { style: 1 } }, { it: 'roof' }, { it: 'sock2' },
+  { it: 'wbowl2' }, { it: 'wbed2', b: { gem: 10 } }, { it: 'wrug2' }, { it: 'wmail' }, { it: 'xbone' }, { it: 'shelf', b: { disc: 1 } }, { b: { gem: 10 } },
+  { it: 'shelf2' }, { b: { style: 1, gem: 10 } }, { gift: 'snowman', b: { gem: 50 } }, { b: { disc: 1 } }, { gift: 'snowman3', b: { bday: 1 } },
+  { b: { gem: 10 } }, { b: { style: 1 } }, { b: { disc: 1 } }, { gift: 'snowman2', b: { gem: 50 } }];
+function advLive(st, now) { return featOn('advent'); } // the calendar is shown and the shop is locked by it
+function advOn(st, now) { return advLive(st, now) && dayKey(now, st.cfg) <= ADV_TO; } // keys are given
+function advRest(st, now) { return advOn(st, now) && ADV_REST.indexOf(dayKey(now, st.cfg).slice(5)) >= 0; }
+function advToday(st, now) { const d = dayKey(now, st.cfg); return d.slice(5, 7) === '12' ? Number(d.slice(8)) : d.slice(5, 7) === '01' ? 31 : 0; }
+function advOf(h) { h.adv = h.adv || {}; h.adv.o = h.adv.o || {}; h.adv.got = h.adv.got || {}; return h.adv; }
+function advIsOpen(h, n) { const w = ADV[n - 1], o = (h.xmas || {}).own || {}; return !!((h.adv || {}).o || {})[n] || !!(w.it && o[w.it]) || !!(w.gift && o[w.gift]); }
+function advWin(id) { for (let i = 0; i < ADV.length; i++) if (ADV[i].it === id || ADV[i].gift === id) return i + 1; return 0; }
+function advNext(h, today) { for (let n = 1; n <= Math.min(today, ADV.length); n++) if (!ADV[n - 1].gift && !advIsOpen(h, n)) return n; return 0; } // the oldest closed window
+function advKey(st, id, now) { // 🔑 one a day, when the norm is done
+  id = String(id); const h = (st.house || {})[id]; if (!h || !h.open['pet:tree'] || !advOn(st, now) || !dwNormOk(st, id, now)) return;
+  const v = advOf(h), day = dayKey(now, st.cfg); if (v.kd === day) return; v.kd = day; v.keys = (v.keys || 0) + 1;
+  if (advRest(st, now)) housePiece(st, id, day); // the holiday's norm brings its 🧩 too
+}
+function advStyle(st, id) { // 🎨 a random winter style the person doesn't have yet
+  const L = []; Object.keys(WINTER_LOOKS).forEach(function (k) { WINTER_LOOKS[k].forEach(function (key) { const e = (LOOKS[k] || []).filter(function (z) { return z[0] === key; })[0];
+    if (e && !lookOwns(st, id, k, key)) L.push([k, key, k === 'av' ? 'аватар ' + key : (k === 'ti' && (st.people[id] || {}).female === false && e[3] ? e[3] : e[2])]); }); });
+  if (!L.length) return ''; const p = L[Math.floor(Math.random() * L.length)];
+  st.lookOwn = st.lookOwn || {}; st.lookOwn[id] = st.lookOwn[id] || {}; st.lookOwn[id][p[0] + ':' + p[1]] = dayKey(Date.now(), st.cfg); return p[2];
+}
+function advGive(st, id, h, n, q) { // the window's gift and bonus, once
+  const v = advOf(h), w = ADV[n - 1], b = w.b || {}, x = inv(st, id), got = [];
+  if (v.got[n]) return got; v.got[n] = 1;
+  if (w.gift) { const it = XMAS.filter(function (i) { return i.id === w.gift; })[0]; if (!xmOf(h).own[it.id]) xmGive(st, id, h, it, q); }
+  if (b.gem) { x.gems = money(x.gems + b.gem); got.push('💎 +' + b.gem); }
+  if (b.disc) { x.disc = { n: ADV_DISC.n, left: ((x.disc && x.disc.n === ADV_DISC.n ? x.disc.left : 0) || 0) + ADV_DISC.k }; got.push('🏷 −' + ADV_DISC.n + ' 💎 на ' + ADV_DISC.k + ' покупки в Крамниці'); }
+  if (b.style) { const s = advStyle(st, id); if (s) got.push('🎨 ' + s); else { x.gems = money(x.gems + ADV_STYLE_GEMS); got.push('💎 +' + ADV_STYLE_GEMS); } }
+  if (b.bday && (st.people[id] || {}).bday === '12-' + n) { x.gems = money(x.gems + ADV_BDAY); Object.keys(EXCL).forEach(function (k) { giveExcl(st, id, k, 7); }); got.push('🎂 💎 +' + ADV_BDAY + ' · 👑🌟🌈 на 7 днів'); }
+  return got;
+}
+function advOp(st, id, h, a, q) { // a tap on window n
+  const now = Date.now(), n = Math.floor(Number(a.n)) || 0, w = ADV[n - 1]; if (!w) return;
+  if (!h.open['pet:tree']) { q.out.push('Спершу постав ялинку 🎄'); return; }
+  advKey(st, id, now); const v = advOf(h), today = advToday(st, now);
+  if (advIsOpen(h, n)) { if (v.got[n] || !w.b) { q.out.push('Це віконце вже відкрите'); return; } } // a window opened by a purchase: its bonus is still inside
+  else {
+    if (!advLive(st, now) || !XMAS_ON()) { q.out.push('Календар зачинено'); return; }
+    if (n > today && !SANDBOX) { q.out.push('Віконце ' + n + ' відкриється ' + n + ' грудня'); return; }
+    if (!w.gift && !SANDBOX) { const nx = advNext(h, today); if (nx !== n) { q.out.push('Спершу — віконце ' + nx); return; }
+      if (!(v.keys > 0)) { q.out.push('🔑 Закрий сьогодні норму — і відкриєш віконце'); return; } v.keys--; }
+    v.o[n] = 1;
+  }
+  const it = XMAS.filter(function (i) { return i.id === (w.it || w.gift); })[0], got = advGive(st, id, h, n, q);
+  q.res = { n: n, it: it ? it.id : '', got: got };
+  q.out.push('🗓 ' + n + ': ' + [w.it && !xmOf(h).own[w.it] ? it.icon + ' ' + it.name + ' — тепер можна купити' : w.gift ? '🎁 ' + it.name : ''].concat(got).filter(String).join(' · '));
+}
+function advView(st, id, h, now) {
+  if (!advLive(st, now)) return null; const v = advOf(h), o = xmOf(h).own;
+  return { test: SANDBOX, today: advToday(st, now), keys: advOn(st, now) ? v.keys || 0 : 0, next: advNext(h, advToday(st, now)), rest: advRest(st, now),
+    w: ADV.map(function (w, i) { const n = i + 1, it = XMAS.filter(function (z) { return z.id === (w.it || w.gift); })[0], b = w.b || {};
+      return { n: n, it: it ? it.id : '', name: it ? it.name : '', icon: it ? it.icon : '', gift: !!w.gift, open: advIsOpen(h, n), own: !!(it && o[it.id]), got: !!v.got[n],
+        b: b.gem ? '💎 ' + b.gem : b.disc ? '🏷 −' + ADV_DISC.n + ' 💎' : b.style ? '🎨' : b.bday ? '🎂' : '', bi: b.disc ? '🏷' : b.style ? '🎨' : b.gem ? '💎' : b.bday ? '🎂' : '' }; }) };
+}
+function xmGive(st, id, h, it, q) { // the item becomes the person's: from a purchase or a gift
+  const x = xmOf(h); x.own[it.id] = 1;
+  if (it.kind === 'look') h.own['pet:' + it.slot + ':w1'] = 1;
+  else if (it.look) { const k = 'pet:' + it.slot; h.own[k + ':' + it.look] = 1; if (!h.open[k]) { h.newKey = k; h.newAt = Date.now(); } h.open[k] = it.look; } // a new look goes on at once
+  else if (it.slot) { h.open['pet:' + it.slot] = 'v1'; h.newKey = 'pet:' + it.slot; h.newAt = Date.now(); }
+  xSync(st, id); q.out.push('🎉 ' + it.icon + ' ' + it.name + '! ' + xmFx(it));
+  if (!it.ext && xmasFx(h).set) { h.pc++; h.n++; /* the scarf: once, when the first set is complete */ q.out.push('🧣 Уся колекція! Шарф: +1 зупинка на маршруті щодня і +1–3 💎 до скрині. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + MSG.xmasOp.prykras + ((st.people[id] || {}).female ? MSG.xmasOp.yla : MSG.xmasOp.yv) + MSG.xmasOp.budku_do_rizdva); }
 }
 function xmasOp(st, id, h, op, a, q) {
   const x = xmOf(h), day = dayKey(Date.now(), st.cfg), inv0 = inv(st, id);
@@ -6398,15 +6472,12 @@ function xmasOp(st, id, h, op, a, q) {
     if (!h.open['pet:tree']) { q.out.push('Спершу постав ялинку 🎄'); return; }
     if (x.own[it.id]) { q.out.push('Вже є'); return; }
     if (!xmAvail(h, it)) { q.out.push('Спершу збери пазл для цієї речі 🧩'); return; }
-    const nx = XMAS.filter(function (i) { return !x.own[i.id] && xmAvail(h, i); })[0]; if (nx && nx.id !== it.id) { q.out.push('Спершу — ' + nx.icon + ' ' + nx.name); return; } // one by one: the next item opens after the previous
+    if (it.gift && advLive(st, Date.now())) { q.out.push('🎁 Це подарунок — віконце ' + advWin(it.id) + ' адвент-календаря'); return; }
+    const wn = advWin(it.id); if (wn && advLive(st, Date.now()) && !advIsOpen(h, wn)) { q.out.push('🗓 Спершу відкрий віконце ' + wn + ' в адвент-календарі'); return; }
+    const nx = XMAS.filter(function (i) { return !x.own[i.id] && !(i.gift && advLive(st, Date.now())) && xmAvail(h, i); })[0]; if (nx && nx.id !== it.id) { q.out.push('Спершу — ' + nx.icon + ' ' + nx.name); return; } // one by one: the next item opens after the previous
     if ((x.snow || 0) < it.snow) { q.out.push('Не вистачає ' + (it.snow - Math.round(x.snow || 0)) + ' ❄️'); return; }
     const npc = it.pc || XM_PC; if ((h.pc || 0) < npc) { q.out.push('Потрібно ' + npc + ' 🧩 (є ' + (h.pc || 0) + ')'); return; }
-    x.snow -= it.snow; h.pc -= npc; x.own[it.id] = 1; // 7.12: every step of the event takes 🧩 too
-    if (it.kind === 'look') h.own['pet:' + it.slot + ':w1'] = 1;
-    else if (it.look) { const k = 'pet:' + it.slot; h.own[k + ':' + it.look] = 1; if (!h.open[k]) { h.newKey = k; h.newAt = Date.now(); } h.open[k] = it.look; } // a new look goes on at once
-    else if (it.slot) { h.open['pet:' + it.slot] = 'v1'; h.newKey = 'pet:' + it.slot; h.newAt = Date.now(); }
-    xSync(st, id); q.out.push('🎉 ' + it.icon + ' ' + it.name + '! ' + xmFx(it));
-    if (!it.ext && xmasFx(h).set) { h.pc++; h.n++; /* the scarf: once, when the first set is complete */ q.out.push('🧣 Уся колекція! Шарф: +1 зупинка на маршруті щодня і +1–3 💎 до скрині. І 🧩 у подарунок'); if (st.group) sayK(st, 'xmset:' + id, '🧣 ' + esc(nameOf(st, id)) + MSG.xmasOp.prykras + ((st.people[id] || {}).female ? MSG.xmasOp.yla : MSG.xmasOp.yv) + MSG.xmasOp.budku_do_rizdva); }
+    x.snow -= it.snow; h.pc -= npc; xmGive(st, id, h, it, q); // 7.12: every step of the event takes 🧩 too
     return;
   }
 }
@@ -6767,6 +6838,7 @@ function appHouse(st, user, a, q) {
   if (op === 'seen') { h.guestSeen = Date.now(); return; }
   if (op === 'mailClaim') { const L = h.inbox || []; if (!L.length) { q.out.push('Листів немає'); return; } const T = inboxApply(st, id, h, L); h.inbox = []; q.res = T; return; }
   if (['buyTree', 'tclick', 'charge', 'xbuy', 'xchg', 'xpc'].indexOf(op) >= 0) { xmasOp(st, id, h, op, a, q); return; }
+  if (op === 'adv') { advOp(st, id, h, a, q); return; }
   if (op === 'next') { // beta: hand out the next item at once (as if its puzzle were collected)
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
     h.n += nx.slot.pieces; h.pc = 0; h.open[nx.key] = ''; q.out.push('🎁 Новий декор: ' + nx.slot.name + '!'); return;
@@ -7290,7 +7362,7 @@ function appState(st, id) {
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },
     gemUah: st.cfg.gemUah,
     ver: BOT_VER, xmasEnd: xmasOn(st) ? XMAS_END : '', farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: TRUST_ON(st) ? null : appInvest(st, id), fund: !TRUST_ON(st) && FUND_ON(st) ? fundView(st, id, Date.now()) : null, my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
-    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), feat: featView(), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const e = exclHolder(st, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: e ? e.uid : null, until: e ? e.until : 0 }; }),
+    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), feat: featView(), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const t = exclLeft(st, id, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: t ? String(id) : null, until: t }; }),
   };
 }
 
@@ -7905,6 +7977,11 @@ function onMessage(msg) {
     const p = person(st, msg.from);
     p.name = arg.slice(0, 30); p.female = isFemale(p.name); saveState(st);
     sayK(st, 'iam', MSG.onMessage.pryvit + esc(p.name) + MSG.onMessage.teper_zbory_rakhuvatymutsia + p.norm + MSG.onMessage.hrn_na_den); return;
+  }
+  if (cmd === 'bday') { // 🎂 /bday Ім'я 27.12 — the owner sets a birthday (only in the bot state)
+    if (!isOwner) return; const m = String(arg || '').match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})$/), u = m && Object.keys(st.people).filter(function (k) { return st.people[k].name === m[1].trim(); })[0];
+    if (!u) { say(st.group, '🎂 Напиши так: /bday Ім\'я 27.12'); return; }
+    st.people[u].bday = ('0' + m[3]).slice(-2) + '-' + ('0' + m[2]).slice(-2); saveState(st); say(st.group, '🎂 Записав: ' + esc(st.people[u].name) + ' — ' + m[2] + '.' + m[3]); return;
   }
   if (cmd === 'n') { if (!onPetName(st, msg, arg)) onGoalText(st, msg, arg); saveState(st); return; }
   if (!cmd && (onPetName(st, msg, text) || onGoalText(st, msg))) { saveState(st); return; }
