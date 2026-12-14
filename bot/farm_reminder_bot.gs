@@ -6646,7 +6646,7 @@ function houseLive(st, id) { // who is visiting me right now (pinged in the last
 function houseState(st, id) {
   if (!houseOn()) return null;
   const h = houseOf(st, id), nx = houseNext(h);
-  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: (function () { const v = petView(st, id, h, Date.now()); if (v) v.ask = !!((st.petAsk || {})[id] && Date.now() - st.petAsk[id].at < 6 * 3600000); return v; })(), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: mailEvery(h) * 3600000, lvl: mailLvl(h), hours: mailEvery(h), max: MAIL_MAX, lvl24: MAIL_LVL24, next: mailLvl(h) < MAIL_MAX ? mailUpCost(mailLvl(h) + 1) : null, want: h.mailWant || '', odds: mailOdds(h), bones: h.bones || 0, pc: h.pc || 0 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems, xmas: xmasView(st, id, h), inbox: inboxView(st, id, h) };
+  return { rooms: HOUSE, pc: h.pc, n: h.n, open: h.open, own: h.own, pos: h.pos || {}, newKey: h.newKey || '', newAt: h.newAt || 0, pet: housePet(st, id), friends: Object.keys(st.people || {}).filter(function (u) { return u !== String(id); }).map(function (u) { const h2 = (st.house || {})[u] || {}; return { id: u, name: nameOf(st, u), dog: h2.dog ? h2.dog.name : '', female: h2.dog ? !!h2.dog.female : false, coat: (h2.open || {})['pet:dog'] || 'v1', hasDog: !!h2.dog }; }), dog: h.dog || null, dogAt: h.dogAt || 0, guests: (h.guests || []).slice(-5).reverse(), guestSeen: h.guestSeen || 0, next: nx ? { key: nx.key, need: nx.slot.pieces, put: (h.put || {})[nx.key] || [] } : null, care: careView(h, dayKey(Date.now(), st.cfg)), pet2: (function () { const v = petView(st, id, h, Date.now()); if (v) v.ask = !!((st.petAsk || {})[id] && Date.now() - st.petAsk[id].at < 6 * 3600000); return v; })(), mail: h.open['pet:mail'] ? { at: h.mailAt || 0, every: mailEvery(h) * 3600000, lvl: mailLvl(h), hours: mailEvery(h), max: MAIL_MAX, lvl24: MAIL_LVL24, next: mailLvl(h) < MAIL_MAX ? mailUpCost(mailLvl(h) + 1) : null, want: h.mailWant || '', odds: mailOdds(h), bones: h.bones || 0, pc: h.pc || 0 } : null, normToday: h.last === dayKey(Date.now(), st.cfg), boughtToday: h.buyDay === dayKey(Date.now(), st.cfg), piecePrice: HOUSE_PIECE_GEMS, beta: SANDBOX, gems: inv(st, id).gems, xmas: xmasView(st, id, h), inbox: inboxView(st, id, h) };
 }
 function appHouse(st, user, a, q) {
   if (!houseOn()) { q.out.push('Будиночок поки лише в беті'); return; }
@@ -6654,7 +6654,7 @@ function appHouse(st, user, a, q) {
   if (op === 'test') { h.pc++; h.n++; h.last = dayKey(Date.now(), st.cfg); q.out.push('🧩 +1 шматочок (тест: ніби закрита норма)'); return; }
   if (op === 'buyPiece') {
     const day = dayKey(Date.now(), st.cfg), nx = houseNext(h), x = inv(st, id);
-    if (!nx || h.pc >= nx.slot.pieces) { q.out.push('Пазл уже зібрано'); return; }
+    if (!nx || ((h.put || {})[nx.key] || []).length + h.pc >= nx.slot.pieces) { q.out.push('Пазл уже зібрано'); return; }
     if (h.last !== day) { q.out.push('Спершу закрий сьогоднішню норму'); return; }
     if (h.buyDay === day) { q.out.push('Сьогодні шматочок уже куплено'); return; }
     if (x.gems < HOUSE_PIECE_GEMS) { q.out.push('Не вистачає ' + money(HOUSE_PIECE_GEMS - x.gems) + ' 💎'); return; }
@@ -6755,10 +6755,17 @@ function appHouse(st, user, a, q) {
     Object.keys(P).forEach(function (k) { if (!(k in h.open)) return; const x = Number(P[k].x), y = Number(P[k].y); if (isFinite(x) && isFinite(y)) h.pos[k] = { x: Math.max(-10, Math.min(100, Math.round(x * 10) / 10)), y: Math.max(-10, Math.min(100, Math.round(y * 10) / 10)) }; });
     q.out.push('✨ Переставлено'); return;
   }
+  if (op === 'put') { // 🧩 15.12: the kid drags one piece into its place (a.i = which piece of the mosaic)
+    const nx = houseNext(h), i = Math.floor(+a.i); if (!nx || a.key !== nx.key) { q.out.push('Цей пазл уже зібрано'); return; }
+    h.put = h.put || {}; const P = h.put[nx.key] = h.put[nx.key] || [];
+    if (!(i >= 0 && i < nx.slot.pieces) || P.indexOf(i) >= 0) { q.out.push('Це місце вже зайняте'); return; }
+    if ((h.pc || 0) < 1) { q.out.push('Немає пазлів 🧩'); return; }
+    h.pc--; P.push(i); return;
+  }
   if (op === 'claim') { // a full puzzle opens the next slot
     const nx = houseNext(h); if (!nx) { q.out.push('Усе вже відкрито 🎉'); return; }
-    if (h.pc < nx.slot.pieces) { q.out.push('Ще ' + (nx.slot.pieces - h.pc) + ' шматочків'); return; }
-    h.pc -= nx.slot.pieces; h.open[nx.key] = ''; q.out.push('🧩 Пазл зібрано: ' + nx.slot.name + '! Обери, який саме'); return;
+    const put = (h.put || {})[nx.key] || []; if (put.length < nx.slot.pieces) { q.out.push('Ще ' + (nx.slot.pieces - put.length) + ' шматочків'); return; }
+    delete h.put[nx.key]; h.open[nx.key] = ''; q.out.push('🧩 Пазл зібрано: ' + nx.slot.name + '! Обери, який саме'); return;
   }
   if (op === 'pick' || op === 'buy') {
     const k = String(a.key || ''), parts = k.split(':'), room = HOUSE.filter(function (r) { return r.id === parts[0]; })[0], slot = room && room.slots.filter(function (x) { return x.id === parts[1]; })[0];
