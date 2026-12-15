@@ -1087,7 +1087,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='385';
+const APP_VER='386';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1220,9 +1220,11 @@ function renderRing(){const me=S.me,p=me.norm?Math.min(1,me.done/me.norm):0;tick
   $('srcl').style.display=a||qv||iv||pt||tk||ez||s.extra?'flex':'none';$('srcl').innerHTML=`<span><i class="sf"></i>Збір ${fmt(+f.toFixed(2))} ₴</span>${ez?`<span><i class="src-ez"></i>😴 Лінощі ${fmt(ez)} ₴</span>`:''}${pt?`<span><i class="sp"></i>Улюбленець ${fmt(pt)} ₴</span>`:''}${a?`<span><i class="sa"></i>Автоферма ${fmt(a)} ₴</span>`:''}${qv?`<span><i class="sq"></i>Квести ${fmt(qv)} ₴</span>`:''}${tk?`<span><i class="ctk"></i>Завдання ${fmt(tk)} ₴</span>`:''}${s.extra?`<span><i class="sx"></i>Поза нормою +${fmt(s.extra)} ₴</span>`:''}${iv?`<span><i class="si"></i>Інвестиції ${fmt(iv)} ₴</span>`:''}${iv&&me.norm?`<span class="lnorm">💼 Інвестиції заробили ${Math.round(iv/me.norm*100)}% норми</span>`:''}`}
  renderDash();countTo($('pv'),Math.floor(p*100));countTo($('earn'),me.done,1);$('norm').textContent=fmt(me.norm);
  const rest=me.norm-me.done,L=$('left'),step=Math.max(...S.farm.crops.map(c=>c.uah));
- if(rest<=0){L.textContent='Норму виконано! 🎉';L.className='left done'}
+ if(rest<=0){const pn=pigNeed();L.textContent=pn?'Норма є 🎉 · 🐷 ще '+fmt(pn)+' ₴ без 😴':'Норму виконано! 🎉';L.className='left done'}
  else{const n=Math.ceil(rest/step);L.textContent=n<=1?'Ще 1 збір — і норма!':`Ще ${fmt(Math.max(1,Math.round(rest)))} ₴ · ~${n} ${plural(n,['збір','збори','зборів'])}`;L.className='left'}
  $('ms').textContent=p>=1?'🔥 зараховано':'🏁 → 🔥 '+(me.streak+1)}
+// 🐷 15.12: 😴 lazy counts for the norm but not for the day's piggy bank — how much real harvest it still needs
+function pigNeed(){const me=S.me,D=S.dwheel,ez=(me.src||{}).easy||0;return D&&!D.nok&&ez>0&&me.norm?Math.max(1,Math.round(me.norm-(me.done-ez))):0}
 function readyUah(){return S.farm.crops.filter(c=>!leftMs(c)).reduce((a,c)=>a+c.uah,0)}
 let previewing=0;
 function preview(uah){if(!S||!S.me.norm)return;previewing=uah?1:0;ghostSet(uah||readyUah())}
@@ -2222,7 +2224,7 @@ function dwChip(){const c=$('hdw');if(!c)return;const on=dwOn(),spin=on&&(S.dwhe
 // 🐷 the day's piggy bank: free 💎 and the wheel's candy wait for the norm
 function pigSheet(){const D=S.dwheel,c=D.w.st==='wait'&&D.candies.find(x=>x.id===D.w.res);
  sheet(`<h3 style="text-align:center">🐷 Скарбничка дня</h3>${c?`<div class="wh-res">${candyEl(c,'wh-ri')}<b>${esc(c.name)}</b></div>`:''}
-  <div class="dwt-box"><b>${[D.pig>0?'💎 '+D.pig:'',c?'🍬 '+esc(c.name):''].filter(Boolean).join(' · ')}</b><small>Відкриється, коли зробиш норму. Не зробиш до кінця дня — усе повернеться до Пана Врожайчика</small></div>
+  <div class="dwt-box"><b>${[D.pig>0?'💎 '+D.pig:'',c?'🍬 '+esc(c.name):''].filter(Boolean).join(' · ')}</b><small>${pigNeed()?`😴 Лінощі не відкривають скарбничку. Справжній урожай: ${fmt(Math.round(S.me.done-(S.me.src.easy||0)))} з ${fmt(S.me.norm)} ₴ — дозбирай ще ${fmt(pigNeed())} ₴`:'Відкриється, коли зробиш норму без 😴 лінощів'}. Не зробиш до кінця дня — усе повернеться до Пана Врожайчика</small></div>
   <button class="ghostb" onclick="unsheet()">Закрити</button>`);candyLoad(D,()=>{if($('sheet').querySelector('.dwt-box'))pigSheet()})}
 function dwAuto(){if(!dwOn()||S.dwheel.w.st==='wait'||DEMO&&!/dw=1/.test(location.search))return;const k='dw:'+S.me.id+':'+(S.today||new Date().toDateString());if(ls(k))return;
  const go=()=>{if($('shade').classList.contains('on')||busy){setTimeout(go,1500);return}ls(k,'1');wheelSheet('d')};setTimeout(go,1800)}
@@ -2230,7 +2232,7 @@ function wheelSheet(i){const dly=i==='d',P=S.house&&S.house.pet2,R=dly?S.dwheel:
  const draw=()=>{const L=wheelList(R,ban,want),wait=dly&&w.st==='wait',hold=dly&&!R.nok,spun=w.st==='spun'||wait,c=R.candies.find(x=>x.id===w.res),cost=(ban?C.ban:0)+(want?C.want:0),reCost=C.re+C.reStep*(w.tries||0);
   sheet(`<h3 style="text-align:center">🎡 Колесо фортуни</h3>${dly?'<p class="cdp" style="text-align:center;margin:-4px 0 6px">🎁 Щоденне безкоштовне! Раз на день для кожного</p>':''}${wheelSVG(L,WROT)}
    ${spun&&c?`<div class="wh-res">${candyEl(c,'wh-ri')}<b>${esc(c.name)}!</b><small>${c.price} ₴ · тато видасть</small></div>
-    ${hold||wait?`<div class="dwt-box"><b>🎁 Нагорода чекає на тебе в 🐷 скарбничці дня!</b><small>Отримаєш, коли зробиш норму. Не зробиш до кінця дня — усі солодощі повернуться до Пана Врожайчика</small></div>`:''}
+    ${hold||wait?`<div class="dwt-box"><b>🎁 Нагорода чекає на тебе в 🐷 скарбничці дня!</b><small>Отримаєш, коли зробиш норму без 😴 лінощів. Не зробиш до кінця дня — усі солодощі повернуться до Пана Врожайчика</small></div>`:''}
     ${wait?'':`<button class="do" id="wh-take" style="width:100%">${hold?'👍 Зрозуміло, йду по норму':'🍬 Забрати'}</button>`}${!wait&&(w.tries||0)<C.reMax?`<button class="wh-alt" id="wh-re">🔄 Перекрутити · ${reCost} 💎 <small>(ще ${C.reMax-(w.tries||0)})</small></button>`:''}`
    :`<div class="wh-cands">${R.candies.map(x=>`<button data-wc="${x.id}" class="${x.id===ban?'ban':x.id===want?'want':''}">${candyEl(x,'wh-ci')}<b>${esc(x.name)}</b><small>${x.id===ban?'🚫':Math.round((L.find(o=>o.id===x.id)||{p:0}).p*100)+'%'}${x.id===want?' ❤️':''}</small></button>`).join('')}</div>
     <div class="wh-modes"><button id="wh-ban" class="${mode==='ban'?'on':''}">🚫 Не люблю · ${C.ban} 💎</button><button id="wh-want" class="${mode==='want'?'on':''}">❤️ Хочу ×2 · ${C.want} 💎</button></div>

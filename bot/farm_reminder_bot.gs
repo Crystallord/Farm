@@ -1998,7 +1998,7 @@ function boostState(st, id, now) {
     if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
     if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '×'; }
     if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
-      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму. До ' + B.max + ' на день, кожен наступний ×2' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
+      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму (🐷 скарбничку дня не відкриває). До ' + B.max + ' на день, кожен наступний ×2' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
     if (k === 'leash') { const n = leashN(st, id, day); on = n ? nextHour(0) : 0; if (n) desc += ' · сьогодні +' + n; if (!petOk(petOf(st, id))) { canBuy = false; note = 'Спершу улюбленець'; } }
     if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { canBuy = false; if (sh.uid === id) on = nextHour(0); else note = '🛡 має ' + nameOf(st, sh.uid); } }
     return { key: k, icon: B.icon, label: B.label, price: boostPrice(st, k, now, id), base: B.own ? boostPrice(st, k, now, id) : B.price, again: k === 'easy' || k === 'leash', desc: desc, until: on, canBuy: canBuy, note: note, step: B.step };
@@ -2022,7 +2022,7 @@ function buyBoost(st, user, k, q) {
   if (k === 'shield') st.shield = { day: day, uid: id };
   if (k === 'choco') b.choco = { until: Math.max(now, (b.choco || {}).until || 0) + 86400000 };
   if (k === 'hunt') b.hunt = { until: Math.max(now, (b.hunt || {}).until || 0) + 86400000 };
-  q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму' : ' — увімкнено!'));
+  q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму (🐷 скарбничку дня не відкриває — для неї потрібен справжній урожай)' : ' — увімкнено!'));
   if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 🎯 ' + esc(p.name) + ' ✅' + line); }
 }
 function settleContests(st, at) {
@@ -2546,7 +2546,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '385'; // set by bump.sh on every push
+const BOT_VER = '386'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
