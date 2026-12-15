@@ -92,6 +92,18 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 - No teaser on another feature's release day (the code hides it): that day belongs to the new feature.
 - The owner sets the dates. Queue (15.12): advent 16.12, `pzdrag` 19.12, a music feature 25.12 (not built yet).
 
+**Shipping a new kid feature — steps for every feature chat**
+1. At the start say: «це фіча → піде за графіком» (or «це фікс/ребаланс → одразу»). Unsure → ask the owner.
+2. Add `FEATURES.<key> = { on: '', ann: {} }` (key: short, latin). Gate every visible part with `featOn('<key>')` in the bot
+   and `FT('<key>')` in the app; new house slots/items get `feat: '<key>'`. Old behaviour must keep working while it's off.
+3. Changelog entry gets `"f": "<key>"`. Beta (`/beta`) shows it on — test there.
+4. Before the push: one command, `node tools/featcheck.js <backup> <key>` (appState OFF/ON for everyone; backup path in memory repo.md).
+   Don't write your own mock for this; add more only if the feature touches money.
+5. Push dark («пуш») → then ask the owner for the date. Propose the nearest free one: ≥3 days after the previous
+   release, not the same day as another release, teaser days must not fall on another release day.
+6. Write `ann` drafts (−3 «скоро оновлення», −2 hint, −1 says what it is), the owner approves; set `on`, push.
+7. Update the queue line above and the roadmap picture (`/mnt/project-files/roadmap/roadmap-dec.html` → Chrome headless 1600×900).
+
 ## Release
 `./bump.sh && git add -A && git commit -m "…" && git push origin main`
 - `bump.sh` stamps version = commit count + 1 into the app and the bot (shown as v###) and runs csscheck.
