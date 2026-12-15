@@ -1513,7 +1513,7 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // on: 'YYYY-MM-DD', or '' = hidden, no date yet. ann: the in-game teaser by days left (only the days listed are shown).
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
-  pzdrag: { on: '', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
+  pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
     3: 'Скоро оновлення! Залишилось всього 3 дні!',
     2: 'Нова розвага вже скоро! Всього 2 дні!\nНакопичуй пазли, бо скоро вони тобі знадобляться🫵😉',
     1: 'Завтра!!! Можливість розставляти пазли самій та купа нових меблів чекають на тебе вже з наступного ранку!' } },
