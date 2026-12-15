@@ -89,7 +89,8 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
   Its `changelog.json` entry gets `"f": key` (hidden until on; set `d` to the release day). Items/slots get `feat: key`. Beta sees all.
 - Teaser «🔜» (`ann` by days left) on top of «Сьогодні». Build hype step by step, don't spoil: day −3 only «скоро оновлення»,
   then a hint (e.g. «накопичуй пазли»), the last day says what it is. The owner writes or approves the texts.
-- The owner sets the dates. Queue (15.12): advent calendar first (16.12, teaser 1 day), then `pzdrag` (date TBD).
+- No teaser on another feature's release day (the code hides it): that day belongs to the new feature.
+- The owner sets the dates. Queue (15.12): advent 16.12, `pzdrag` 19.12, a music feature 25.12 (not built yet).
 
 ## Release
 `./bump.sh && git add -A && git commit -m "…" && git push origin main`

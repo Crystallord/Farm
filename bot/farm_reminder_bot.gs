@@ -1525,6 +1525,7 @@ function featView() { const d = dayKey(Date.now()), on = {}; let ann = null;
   Object.keys(FEATURES).forEach(function (k) { const f = FEATURES[k]; on[k] = featOn(k); if (!f.on || f.on <= d || !f.ann) return;
     const left = Math.round((Date.parse(f.on + 'T12:00:00Z') - Date.parse(d + 'T12:00:00Z')) / 86400000);
     if (f.ann[left] && (!ann || left < ann.left)) ann = { key: k, left: left, text: f.ann[left] }; });
+  if (Object.keys(FEATURES).some(function (k) { return FEATURES[k].on === d; })) ann = null; // a release day belongs to that feature: no teaser of the next one
   return { on: on, ann: ann }; }
 function stateKey() { return SANDBOX ? 'BETA' : 'STATE'; }
 // ⚡ 7.12 storage v2: every top-level key of the state is stored on its own (K.<key>.0, K.<key>.1…, index in K_I), and the
