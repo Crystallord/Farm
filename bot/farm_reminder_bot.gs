@@ -7198,7 +7198,7 @@ function trFarmOn(st, uid) { return TRUST_ON(st) && !!uid; } // 🌾 one system 
 function trTax(st) { return (st.cfg.landTax != null ? +st.cfg.landTax : 20) / 100; } // the share of a harvest for new plots
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
 function trCap(T) { return T.assets.reduce(function (a, x) { return a + (+x.amt || 0); }, 0); }
-function trPrice(T) { const u = trUnits(T); return u ? trCap(T) / u : 1000; }
+function trPrice(T) { return 1000; } // 1 пай = 1000 ₴ always (ОВДП at nominal); the assets above the units wait for the payout
 function trMonthly(T, k) { const u = trUnits(T); return u ? money(T.avg * (+T.units[k] || 0) / u) : 0; }
 function trWho(T, k) { return k === TR_KIDS ? String(T.kidsTo || '') : String(k); } // the kids' payout goes to Tanya for now
 function trLog(T, uid, t, amt, x) { T.hist.push(Object.assign({ uid: String(uid), t: t, amt: money(amt), at: Date.now() }, x || {})); if (T.hist.length > 400) T.hist = T.hist.slice(-400); }
