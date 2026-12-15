@@ -7286,7 +7286,7 @@ function loanView(st, id) { // only the owner and the names in the sheet's «Б�
   const now = Date.now(), c = loanCalc(L, now), fx = L.fxNow || L.fx0 || 0, mon = (now - Date.UTC(+L.p.from.slice(0, 4), +L.p.from.slice(5, 7) - 1, +L.p.from.slice(8, 10))) / (30.4375 * 86400000);
   const g = L.fx0 && fx && mon > 1 ? Math.pow(fx / L.fx0, 1 / mon) - 1 : 0, cur = Utilities.formatDate(new Date(now), 'Europe/Kiev', 'yyyy-MM');
   let k = 0; const usd = function (x) { if (x.paid) return L.fx[x.m] || fx; k++; return fx * Math.pow(1 + g, k); }; // the future: today's rate growing by the average monthly devaluation
-  return { sum: L.p.sum, bal: c.bal, n: L.p.n, from: L.p.from, cur: cur, fx: fx, g: g, at: L.at,
+  return { sum: L.p.sum, body: L.p.body, bal: c.bal, n: L.p.n, from: L.p.from, cur: cur, fx: fx, g: g, at: L.at,
     rows: c.rows.map(function (x) { const r = usd(x); return [x.m, x.a, r ? money(x.a / r) : 0, x.paid ? 1 : 0]; }),
     ins: L.log.filter(function (x) { return x.ins; }).map(function (x) { const r = L.fx[x.m] || fx; return [x.m, x.a, r ? money(x.a / r) : 0]; }) };
 }
