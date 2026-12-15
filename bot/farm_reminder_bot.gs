@@ -1517,7 +1517,8 @@ const FEATURES = {
     3: 'Скоро оновлення! Залишилось всього 3 дні!',
     2: 'Нова розвага вже скоро! Всього 2 дні!\nНакопичуй пазли, бо скоро вони тобі знадобляться🫵😉',
     1: 'Завтра!!! Можливість розставляти пазли самій та купа нових меблів чекають на тебе вже з наступного ранку!' } },
-  advent: { on: '' } // 🗓 the advent calendar (the beta: every window opens without a key)
+  advent: { on: '2026-12-16', ann: { // 🗓 the advent calendar (the beta: every window opens without a key)
+    1: 'Завтра!!! У будці з’явиться чарівний календар: щодня нове віконце, а за ним — подарунок 🎁' } }
 };
 function featOn(k) { const f = FEATURES[k]; return SANDBOX || !!(f && f.on && dayKey(Date.now()) >= f.on); }
 function featView() { const d = dayKey(Date.now()), on = {}; let ann = null;
@@ -2545,7 +2546,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '383'; // set by bump.sh on every push
+const BOT_VER = '384'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
