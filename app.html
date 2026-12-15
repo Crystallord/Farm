@@ -962,6 +962,16 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 @keyframes adv-gl{to{box-shadow:0 0 14px 5px #ffe066}}
 .adv-d.adv-key::after{content:"🔑";position:absolute;right:-8px;top:-10px;font-size:15px;z-index:5}
 .adv-d.adv-ms .adv-lf{filter:saturate(.6) brightness(1.06)}
+.adv-rv{position:absolute;inset:0;z-index:6;background:rgba(20,24,45,.78);display:flex;align-items:center;justify-content:center}
+.adv-cd{width:min(78vw,300px);background:#fff8ec;border-radius:22px;padding:18px 16px 14px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.45);border:3px solid #f3d27a}
+.adv-cd .adv-pic{height:170px;display:grid;place-items:center;font-size:96px}
+.adv-cd .adv-pic img{max-width:100%;max-height:170px;object-fit:contain}
+.adv-cd b{display:block;font:900 20px Nunito,sans-serif;color:#7a3b22;margin-top:6px}
+.adv-cd small{display:block;font:800 14px Nunito,sans-serif;color:#9a6a4a;margin-top:4px}
+.adv-cd em{display:block;font:800 12px Nunito,sans-serif;font-style:normal;color:#b08a6a;margin-top:12px}
+.adv-cd.adv-pop{animation:adv-pp .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes adv-pp{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.adv-kb{margin-top:8px;border:0;border-radius:12px;padding:9px 14px;background:#f3d27a;color:#7a3b22;font:900 14px Nunito,sans-serif}
 .adv-btn{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 10px;padding:11px 12px;border:0;border-radius:14px;background:linear-gradient(135deg,#d9443f,#1f8a4c);color:#fff;font:900 15px Nunito,sans-serif;position:relative;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 .adv-btn small{font-weight:800;opacity:.9;margin-left:auto;font-size:12px}
 </style></head><body class="loading">
@@ -1077,7 +1087,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='382';
+const APP_VER='383';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2515,7 +2525,7 @@ async function xmCall(args){try{const r=await call('house',args);if(!r)return nu
 function xmMood(){const H=S.house;if(VIS)return GXMU>Date.now();if(!H||!H.xmas)return false;if(H.xmas!==XMO){XMO=H.xmas;XMU=Date.now()+(H.xmas.mood||0)}return XMU>Date.now()}
 function xmOrn(){const o=XMH().orn||[];return o.map(id=>`<img class="art orn" src="img/house/pet_tree_${id}.png?w21" alt="" onerror="this.remove()">`).join('')}
 function xmRoof(){return !!XMH().roof}
-function xmTodo(H){const X=H.xmas;if(!X)return 0;let n=advTodo(X);if(!X.moodDone)n++;if(X.shop.some(i=>!i.own&&i.snow<=X.snow))n++;return n}
+function xmTodo(H){const X=H.xmas;if(!X)return 0;let n=advTodo(X);if(!X.moodDone)n++;if(!X.adv&&X.shop.some(i=>!i.own&&i.snow<=X.snow))n++;return n}
 function xmDays(){const n=new Date(Date.now()+OFF),y=n.getMonth()===0?n.getFullYear()-1:n.getFullYear(),t=new Date(y,11,25);return Math.max(0,Math.ceil((t-n)/864e5))}
 function xmNotes(){const el=document.querySelector('#houseview [data-hk="pet:tree"]');if(!el)return;for(let i=0;i<4;i++)setTimeout(()=>{const n=document.createElement('span');n.className='xnote';n.textContent=pick(['🎵','🎶','✨']);n.style.left=(20+Math.random()*60)+'%';el.appendChild(n);setTimeout(()=>n.remove(),2200)},i*450)}
 function xmStars(el){for(let i=0;i<6;i++)setTimeout(()=>{const n=document.createElement('span');n.className='xstar';n.textContent=pick(['⭐','✨','🌟','⭐']);n.style.left=(15+Math.random()*70)+'%';n.style.fontSize=(12+Math.random()*10)+'px';n.style.animationDuration=(1.4+Math.random()*.9)+'s';el.appendChild(n);setTimeout(()=>n.remove(),2400)},i*90)}
@@ -2529,6 +2539,12 @@ async function xmTap(el){if(RM)return;hap('light');el.classList.remove('wig');vo
 const ADVL=[[10, 0, 0, 1], [6, 1, 0, 1], [23, 2, 0, 1], [9, 3, 0, 1], [8, 0, 1, 1], [29, 1, 1, 1], [15, 2, 1, 1], [20, 3, 1, 1], [30, 2, 2, 1], [26, 4, 2, 1], [14, 5, 2, 1], [28, 2, 3, 1], [16, 3, 3, 1], [22, 4, 3, 1], [1, 5, 3, 1], [7, 0, 4, 1], [17, 1, 4, 1], [24, 2, 4, 1], [19, 3, 4, 1], [12, 4, 4, 1], [4, 5, 4, 1], [18, 0, 5, 1], [3, 1, 5, 1], [2, 4, 5, 1], [21, 5, 5, 1], [13, 1, 6, 1], [5, 4, 6, 1], [11, 5, 6, 1], [25, 0, 2, 2], [27, 4, 0, 2], [31, 2, 5, 2]]; // [window, column (0–5), row (0–6), size 1|2] on the front wall
 const ADVC=['#c8463d','#3f7d4e','#e9d3a8','#2f5f8a','#b5653c'];
 function advTodo(X){const A=X&&X.adv;if(!A)return 0;let n=A.keys>0&&A.next?1:0;A.w.forEach(w=>{if((w.gift&&!w.open&&w.n<=A.today)||(w.open&&w.b&&!w.got))n++});return n}
+async function advBuy(){const X=S.house.xmas,A=X.adv;if(X.snow<A.keySnow){toast(`Потрібно ще ${A.keySnow-X.snow} ❄️`);hap('err');return}if(!(await confirmTG(`🔑 Ключ за ${A.keySnow} ❄️?`)))return;hap('medium');const r=await act('house',{op:'advbuy'});if(r&&r.ok!==false)SFX.done&&SFX.done();advDraw()}
+function advShow(C,i){const e=$('advw');if(!e)return;let v=$('advrv');if(!C||!C.length||i>=C.length){v&&v.remove();advDraw();return}
+ if(!v){e.insertAdjacentHTML('beforeend','<div class="adv-rv" id="advrv"></div>');v=$('advrv')}const c=C[i];
+ v.innerHTML=`<div class="adv-cd"><div class="adv-pic">${c.img?`<img src="${c.img}?a1" alt="">`:`<span>${c.ic}</span>`}</div><b>${esc(c.t)}</b>${c.s?`<small>${esc(c.s)}</small>`:''}<em>${i<C.length-1?`Тапни — далі ▸ ${i+1}/${C.length}`:'Тапни — забрати 🎉'}</em></div>`;
+ v.firstChild.classList.remove('adv-pop');void v.offsetWidth;v.firstChild.classList.add('adv-pop');confetti&&confetti();hap('heavy');SFX.done&&SFX.done();
+ v.onclick=()=>advShow(C,i+1)}
 function advCan(A,w){return (w.open&&w.b&&!w.got)||(A.test&&!w.open)||(!w.open&&w.n<=A.today&&(w.gift||(w.n===A.next&&A.keys>0)))}
 function advOpen(){let e=$('advw');if(!e){document.body.insertAdjacentHTML('beforeend','<div class="adv-w" id="advw"></div>');e=$('advw')}e.classList.add('on');$('toasts').style.zIndex=120;$('cf').style.zIndex=119;advDraw()}
 function advClose(){const e=$('advw');e&&e.classList.remove('on');$('toasts').style.zIndex='';$('cf').style.zIndex=''}
@@ -2539,13 +2555,13 @@ function advDraw(){const e=$('advw'),X=S.house&&S.house.xmas,A=X&&X.adv;if(!e||!
   const cls=['adv-d',sh,big?'adv-big':'',col==='#e9d3a8'?'adv-lt':'',w.open?'adv-op':'',advCan(A,w)?'adv-glow':'',!w.open&&!w.gift&&w.n===A.next&&A.keys>0?'adv-key':'',!w.open&&w.n<=A.today&&!advCan(A,w)?'adv-ms':''].join(' ');
   const mark=w.open?(w.b&&!w.got?'🎁':w.it&&!w.own?'🛒':'✓'):'';
   return `<div class="${cls}" data-n="${n}" style="left:${(x+CW*.1).toFixed(2)}%;top:${(y+CH*.08).toFixed(2)}%;width:${bw.toFixed(2)}%;height:${bh.toFixed(2)}%;--adv-c:${col}"><div class="adv-in">${pic}</div><div class="adv-lf"><b>${n}</b>${big?'<i>🎁</i>':''}</div>${big?'<div class="adv-lf2"></div>':''}${mark?`<span class="adv-k">${mark}</span>`:''}</div>`}).join('');
- const hint=A.keys>0&&A.next?`🔑 Тапни віконце ${A.next} — воно світиться`:A.next?'Закрий сьогодні норму — отримаєш 🔑 і відкриєш наступне віконце':'Усі віконця до сьогодні відкриті ✨ Завтра — нове';
- e.innerHTML=`<div class="adv-c"><div class="adv-top"><b>🗓 Адвент-календар${A.rest?' · 🎄 свято':''}${A.test?' · 🧪':''}</b><span><b>🔑 ${A.keys}</b> <button class="adv-x" id="advx">✕</button></span></div>${doors}</div><div class="adv-hint">${A.rest?'🎄 Сьогодні свято — норма зарахована сама. ':''}${A.test?'🧪 Бета: можна відкрити будь-яке віконце без ключа':hint}<br><small>Віконце відкриває річ у Святковій крамниці. Купуєш, як і раніше, за ❄️ і 🧩</small></div>`;
- $('advx').onclick=()=>{hap('light');advClose()};
+ const hint=A.keys>0&&A.next?`🔑 Тапни віконце ${A.next} — воно світиться`:A.next?'Закрий норму — отримаєш 🔑. Або купи ключ за ❄️':'Усі віконця до сьогодні відкриті ✨ Завтра — нове';
+ e.innerHTML=`<div class="adv-c"><div class="adv-top"><b>🗓 Адвент-календар${A.rest?' · 🎄 свято':''}${A.test?' · 🧪':''}</b><span><b>🔑 ${A.keys}</b> <b>❄️ ${X.snow}</b> <button class="adv-x" id="advx">✕</button></span></div>${doors}</div><div class="adv-hint">${A.rest?'🎄 Сьогодні свято — норма зарахована сама. ':''}${A.test?'🧪 Бета: можна відкрити будь-яке віконце без ключа':hint}${A.keys<A.closed?`<br><button class="adv-kb" id="advkb2">🔑 Купити ключ · ${A.keySnow} ❄️</button>`:''}</div>`;
+ $('advx').onclick=()=>{hap('light');advClose()};if($('advkb2'))$('advkb2').onclick=advBuy;
  e.querySelectorAll('.adv-d').forEach(d=>d.onclick=async()=>{const n=+d.dataset.n,w=A.w[n-1];
   if(!advCan(A,w)){hap('light');toast(w.open?(w.gift?'🎁 ':w.icon+' ')+(w.name||'Бонус')+(w.it&&!w.own?' — уже можна купити у Святковій крамниці 🛒':' ✓'):n>A.today?`Віконце ${n} відкриється ${n} грудня`:w.gift?'🎁':A.next&&A.next!==n?`Спершу — віконце ${A.next}`:'🔑 Закрий сьогодні норму — і відкриєш віконце');return}
   hap('heavy');if(!w.open){d.classList.add('adv-go');await new Promise(r=>setTimeout(r,650))}
-  const r=await act('house',{op:'adv',n});if(r&&r.ok!==false){confetti&&confetti();SFX.done&&SFX.done()}advDraw()})}
+  const r=await act('house',{op:'adv',n});const C=r&&r.res&&r.res.cards;if(C&&C.length)advShow(C,0);else advDraw()})}
 function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDRAW=false;let d=$('cdraw');if(!d){document.body.insertAdjacentHTML('beforeend','<div id="cdback"></div><div id="cdraw"></div>');d=$('cdraw');$('cdback').onclick=careClose}
  d.classList.add('wide');const own=X.shop.filter(i=>i.own).length,mood=xmMood(),left=Math.max(0,XMU-Date.now()),mm=Math.floor(left/60000),ss=String(Math.floor(left%60000/1000)).padStart(2,'0'),cl=Math.min(X.clicks,X.clickMax);
  d.innerHTML=`<div class="cdh"><b>🎄 Підготовка до Різдва</b><button id="cdx">✕</button></div>
@@ -2556,14 +2572,17 @@ function xmOpen(refresh){const H=S.house,X=H&&H.xmas;if(!X)return;XDRAW=true;CDR
   <div class="xsec">Як заробити ❄️</div>
   <div class="xhow"><p>✨ Заряди чужу ялинку, поки там співають: <b>❄️ +${X.charge.snow} · 💎 +${X.charge.gem[0]}–${X.charge.gem[1]} · 💛 +${X.charge.care}</b></p><p>🎶 Гості зарядили твою: <b>❄️ +${X.charge.host}</b> за кожного</p>${X.choco?'<p>☕ Гарячий шоколад: ❄️ ×2 з заряджань</p>':'<p>☕ Буст «Гарячий шоколад» у Крамниці: ❄️ ×2 з заряджань</p>'}<p>👆 Тапай по ялинці: 10 тапів = 1 ❄️ <small>(${cl/X.perClick}/${X.clickMax/X.perClick} сьогодні)</small></p></div>
   <button class="crow${X.ex.done?' dn':''}" id="xex"><span class="ci">💱</span><span class="ct"><b>${X.ex.gems} 💎 → ${X.ex.snow} ❄️</b><small>${X.ex.done?'Сьогодні вже всі':'Обмін'} · ${X.ex.n||0}/${X.ex.max||3} сьогодні</small></span></button>
-  <div class="xsec">Святкова крамниця <small>${own}/${X.shop.length}</small></div>
+  ${X.adv?`<div class="xsec">🔑 Ключі від віконець</div><div class="xit"><span class="ci">🔑</span><span class="ct"><b>Ключ за ${X.adv.keySnow} ❄️</b><small>Норма дає 1 ключ на день · у тебе ${X.adv.keys}</small></span><button class="xb" id="advkb" ${X.snow<X.adv.keySnow||X.adv.keys>=X.adv.closed?'disabled':''}>${X.adv.keySnow} ❄️</button></div>
+  ${X.pcSnow?`<div class="xit"><span class="ci">🧩</span><span class="ct"><b>Пазл за сніжинки</b><small>1 на день · у тебе ${H.pc||0} 🧩</small></span>${X.pcToday?'<span class="cp">✓</span>':`<button class="xb" id="xpcb" ${X.snow<X.pcSnow?'disabled':''}>${X.pcSnow} ❄️</button>`}</div>`:''}
+  `:`<div class="xsec">Святкова крамниця <small>${own}/${X.shop.length}</small></div>
   <p class="cdp" style="margin:0 0 8px">Бонус діє назавжди — навіть якщо не ставиш вигляд</p>
   ${(()=>{const nx=X.shop.findIndex(i=>!i.own&&!i.gift&&i.avail!==false);return X.shop.filter((i,k)=>i.own||k===nx)})().map(i=>`<div class="xit${i.own?' own':''}"><span class="ci">${i.icon}</span><span class="ct"><b>${i.name}</b><small>${i.fx}</small></span>${i.own?'<span class="cp">✓</span>':i.wopen===false?`<button class="xb" disabled>🗓 віконце ${i.win}</button>`:`<button class="xb" data-xb="${i.id}" ${X.snow<i.snow||H.pc<(i.pc||X.pc||0)?'disabled':''}>${i.snow} ❄️${(i.pc||X.pc)?` + ${i.pc||X.pc} 🧩`:''}</button>`}</div>`).join('')}
   ${X.pcSnow?`<div class="xit"><span class="ci">🧩</span><span class="ct"><b>Пазл за сніжинки</b><small>1 на день · у тебе ${H.pc||0} 🧩</small></span>${X.pcToday?'<span class="cp">✓</span>':`<button class="xb" id="xpcb" ${X.snow<X.pcSnow?'disabled':''}>${X.pcSnow} ❄️</button>`}</div>`:''}
-  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&!i.gift&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${X.setOwn!=null?X.setOwn+'/'+X.setN:own+'/'+X.shop.length}</small></div>`;
+  ${(()=>{const wait=X.shop.filter(i=>!i.own&&i.avail===false),n=X.shop.filter(i=>!i.own&&!i.gift&&i.avail!==false).length-1;return (n>0?`<div class="xlock">🔒 Ще ${n} ${plural(n,['сюрприз','сюрпризи','сюрпризів'])} — відкриються по черзі</div>`:'')+(wait.length?`<div class="xlock">🧩 Ще ${wait.length} — після пазлів у будці</div>`:'')})()}`}<div class="xset${X.set?' on':''}"><b>🧣 Уся колекція — шарф</b><small>${X.set?'+1 прогулянка на день і +1–3 💎 за кожну':'Бонус до 💎 <b>НАЗАВЖДИ</b>'} · ${X.setOwn!=null?X.setOwn+'/'+X.setN:own+'/'+X.shop.length}</small></div>`;
  requestAnimationFrame(()=>{setTimeout(tgLayers,0);d.classList.add('on');$('cdback').classList.add('on')});
  $('cdx').onclick=careClose;
  if($('advb'))$('advb').onclick=()=>{hap('light');advOpen()};
+ if($('advkb'))$('advkb').onclick=advBuy;
  if($('xpcb'))$('xpcb').onclick=async()=>{hap('medium');await act('house',{op:'xpc'})};
  $('xmood').onclick=()=>{if(X.moodDone)return;careClose();careDo('mood')};
  $('xex').onclick=async()=>{if(X.ex.done)return;hap('medium');await act('house',{op:'xchg'})};
