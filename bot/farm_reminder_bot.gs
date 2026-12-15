@@ -1694,6 +1694,7 @@ function loadState() {
     if (hourOf(Date.now()) >= st.cfg.dayEnd && st.timers.evening) st.eveningDone = dayKey(Date.now(), st.cfg); // today's summary already ran at dayEnd
     try { startTimerAt(st, 'evening', nextEvening()); startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR))); } catch (e) { console.error(e); }
   }
+  if (!st.quest1216 && st.timers && st.group) { st.quest1216 = true; try { armQuest(st); } catch (e) { console.error(e); } } // 16.12: start the Halcyona/RD pings
   if (!st.fixDishes1123) { // 23.11: Maria used the dishes coupon before the "norm first" rule: give it back
     st.fixDishes1123 = true;
     Object.keys(st.people || {}).filter(function (u) { return String(u) !== String(st.owner) && /^Мар/.test(st.people[u].name || ''); }).forEach(function (u) {
@@ -2512,7 +2513,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); if (TRUST_ON(st)) { trPay(st, Date.now()); if (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000) trIcsPull(st); trReitPull(st); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); if (TRUST_ON(st)) { trPay(st, Date.now()); if (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000) trIcsPull(st); trReitPull(st); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -2524,6 +2525,7 @@ function fire(kind, e) {
     }
     if (kind === 'warn') { startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR))); saveState(st); postStreakWarn(st); saveState(st); return; }
     if (kind === 'nag') { postNag(st); saveState(st); return; }
+    if (kind === 'quest') { postQuest(st); armQuest(st); saveState(st); return; }
     if (!inWindow(Date.now(), st.cfg)) { startTimer(st, kind, 0); saveState(st); return; } // night: wait for the morning
     // Together: if the other kind is due within `together` minutes, wait for it and send one reminder for both.
     const other = kind === 'beds' ? 'plots' : 'beds', ot = st.timers[other], wait = ot ? ot.due - Date.now() : Infinity;
@@ -2540,13 +2542,33 @@ function fire_daily(e) { fire('daily', e); }
 function fire_evening(e) { fire('evening', e); }
 function fire_nag(e) { fire('nag', e); }
 function fire_warn(e) { fire('warn', e); }
+function fire_quest(e) { fire('quest', e); }
+// ⚔️ 16.12: 5 min before Halcyona and RD a message in the chat (only on servers where a character has the gear score; not at night)
+const QUEST_PING = ['halcy', 'rd'];
+function questPingOk(st) { const ok = {};
+  st.cfg.chars.forEach(function (c) { QUEST_PING.forEach(function (id) { if ((+c.gs || 0) >= questById(id).gs) ok[id + ':' + (c.srv || 'am')] = 1; }); });
+  return ok; }
+function armQuest(st) {
+  const now = Date.now(), ok = questPingOk(st), last = st.questLast || 0;
+  const w = questWindows(st, now).filter(function (x) { const at = x.s - 300000; return ok[x.q + ':' + x.srv] && x.s > last && at > now && inWindow(at, st.cfg); })[0];
+  if (w) startTimerAt(st, 'quest', w.s - 300000); else cancelTimer(st, 'quest');
+}
+function postQuest(st) {
+  const now = Date.now(), ok = questPingOk(st);
+  const ws = questWindows(st, now).filter(function (x) { return ok[x.q + ':' + x.srv] && x.s > (st.questLast || 0) && x.s <= now + 15 * 60000; });
+  if (!ws.length) return;
+  st.questLast = ws[ws.length - 1].s;
+  const srvs = {}; ws.forEach(function (x) { srvs[x.srv] = 1; });
+  const many = Object.keys(srvs).length > 1;
+  sayK(st, 'quest', '⚔️ ' + b('Через 5 хв: ' + ws.map(function (x) { return questById(x.q).label + (many ? ' (' + SRV[x.srv] + ')' : ''); }).join(', ') + '!') + '\nХто йде? 🙋');
+}
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '386'; // set by bump.sh on every push
+const BOT_VER = '387'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3534,6 +3556,7 @@ function appChars(st, id, a, q) { // the list comes back whole: changed, added (
   Object.keys(st.pets || {}).forEach(function (u) { const m = (st.pets[u] || {}).miss; if (m && typeof m.ci === 'number') m.ci = moved(m.ci); });
   gone.forEach(function (c) { (st.cfg.ctasks || []).forEach(function (t) { const k = t.chars.indexOf(c.name); if (k >= 0) t.chars.splice(k, 1); }); });
   st.cfg.chars = out;
+  try { armQuest(st); } catch (e) { console.error(e); } // the gear scores may have changed
   q.out.push('👥 Персонажів збережено' + (gone.length ? ' · видалено: ' + gone.map(function (c) { return c.name; }).join(', ') : ''));
 }
 // ➕ The owner's own tasks for any game: what to do, how often, on which characters, what it brings (game currency × sale price = UAH).

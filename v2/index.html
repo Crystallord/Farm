@@ -1087,7 +1087,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='386';
+const APP_VER='387';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1387,7 +1387,7 @@ const left=m=>{m=Math.max(1,Math.ceil(m));const h=Math.floor(m/60),mm=m%60;retur
 function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tasks.inc;if(!I||!I.sched){box.innerHTML='';return}
  const now=Date.now(),R=I.rate,rows=[];
  const all=[];
- for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||w.e<=now-15*60000)continue; // ended up to 15 min ago: still in "Готово зараз" to mark it done
+ for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||q.id==='gr'||w.e<=now-15*60000)continue; // ended up to 15 min ago: still in "Готово зараз" to mark it done
   const sv=w.srv||'am';const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
   const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*kSrv(ch),0);all.push({w,q,chs,v})}
  for(const r of all){const sv=r.w.srv||'am';if(r.w.e>now&&!((game==='am'||game==='asia')&&sv!==game))rows.push(r)}
