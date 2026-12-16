@@ -1145,7 +1145,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='397';
+const APP_VER='398';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3067,14 +3067,20 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  for(let r=0;r<GM.ROWS;r++)for(let c=0;c<GM.COLS;c++)cells.push(c+','+r);
  const seeds=[];for(let gy=0;gy<GM.ROWS;gy+=6)for(let gx=0;gx<GM.COLS;gx+=5){const c=Math.min(GM.COLS-1,gx+Math.floor(rnd()*5)),r=Math.min(GM.ROWS-1,gy+Math.floor(rnd()*6));seeds.push(gmXY(c+','+r))}
  const start=Math.floor(GM.COLS/2)+','+(GM.COLS===13?GM.ROWS-8:Math.floor(GM.ROWS/2)),sp=gmXY(start);let s0=0,bd=1e9;seeds.forEach((s,i)=>{const d=(s[0]-sp[0])**2+(s[1]-sp[1])**2;if(d<bd){bd=d;s0=i}});seeds[s0]=sp;
- const val={};cells.forEach(k=>{const [x,y]=gmXY(k);let b=0,bv=1e18;seeds.forEach((s,i)=>{const d=(x-s[0])**2+(y-s[1])**2+rnd()*900;if(d<bv){bv=d;b=i}});val[k]=b});
+ [seeds[0],seeds[s0]]=[seeds[s0],seeds[0]];s0=0; // 16.12: the start is a closed pocket (castle + 6) with one way out
+ const cub=k=>{const [c,r]=k.split(',').map(Number),x=c-(r-(r&1))/2;return [x,r,-x-r]},hd=(a,b)=>{const A=cub(a),B=cub(b);return Math.max(...A.map((v,i)=>Math.abs(v-B[i])))};
+ const val={};cells.forEach(k=>{if(hd(k,start)<=1){val[k]=0;return}const [x,y]=gmXY(k);let b=1,bv=1e18;seeds.forEach((s,i)=>{if(!i)return;const d=(x-s[0])**2+(y-s[1])**2+rnd()*900;if(d<bv){bv=d;b=i}});val[k]=b});
  const mount=new Set(),pairs={};
  cells.forEach(k=>gmNb(k).forEach(n=>{if(n&&val[n]<val[k]){mount.add(k);const p=val[n]+'|'+val[k];(pairs[p]=pairs[p]||[]).push([k,n])}}));
  const par=seeds.map((_,i)=>i),f=x=>{while(par[x]!==x)x=par[x];return x};const keys=Object.keys(pairs).sort((a,b)=>rnd()-.5);
- keys.forEach(p=>{const [a,b]=p.split('|').map(Number),fa=f(a),fb=f(b),open=fa!==fb||rnd()<.25;if(fa!==fb)par[fa]=fb;if(!open)return;
+ let exit0=0;keys.forEach(p=>{const [a,b]=p.split('|').map(Number);if(a===0)return;
+  const fa=f(a),fb=f(b),open=fa!==fb||rnd()<.25;if(fa!==fb)par[fa]=fb;if(!open)return;
   const L=pairs[p],mx=(seeds[a][0]+seeds[b][0])/2,my=(seeds[a][1]+seeds[b][1])/2;L.sort((u,v)=>{const A=gmXY(u[0]),B=gmXY(v[0]);return(A[0]-mx)**2+(A[1]-my)**2-((B[0]-mx)**2+(B[1]-my)**2)});
-  L.slice(0,rnd()<.6?1:2).forEach(([k,n])=>[k,n,...gmNb(k),...gmNb(n)].forEach(x=>{if(x&&(val[x]===a||val[x]===b))mount.delete(x)}))});
- cells.forEach(k=>{if(!mount.has(k)&&rnd()<.035)mount.add(k)});[start,...gmNb(start)].forEach(x=>x&&mount.delete(x));
+  L.slice(0,rnd()<.6?1:2).forEach(([k,n])=>[k,n,...gmNb(k),...gmNb(n)].forEach(x=>{if(x&&(val[x]===a||val[x]===b)&&!gmNb(x).some(y=>y&&val[y]===0))mount.delete(x)}))}); // the start pocket keeps its walls
+ cells.forEach(k=>{if(!mount.has(k)&&rnd()<.035&&!gmNb(k).some(y=>y&&val[y]===0))mount.add(k)});
+ { // the pocket's one way out: from an edge cell walk outwards, cutting through the rock until open land
+  const edge=cells.filter(k=>val[k]===0&&hd(k,start)===1);let c=edge[Math.floor(rnd()*edge.length)];
+  for(let i=0;i<6;i++){const nx=gmNb(c).filter(y=>y&&val[y]!==0&&hd(y,start)>hd(c,start)).sort((u,v)=>rnd()-.5)[0];if(!nx)break;const wasOpen=!mount.has(nx);mount.delete(nx);c=nx;if(wasOpen&&i)break}}[start,...gmNb(start)].forEach(x=>x&&mount.delete(x));
  const seen=new Set([start]),q=[start];while(q.length){const k=q.shift();gmNb(k).forEach(n=>{if(n&&!mount.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}})}
  cells.forEach(k=>{if(!seen.has(k))mount.add(k)}); // pockets nobody can reach become rock
  const vadj={};cells.forEach(k=>{if(mount.has(k))return;gmNb(k).forEach(n=>{if(n&&!mount.has(n)&&val[n]!==val[k]){(vadj[val[k]]=vadj[val[k]]||new Set()).add(val[n])}})});
@@ -3085,13 +3091,11 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  if(bv!=null){const s=seeds[bv];boss=vcells[bv].reduce((a,k)=>{const [x,y]=gmXY(k);return(x-s[0])**2+(y-s[1])**2<a[1]?[k,(x-s[0])**2+(y-s[1])**2]:a},[null,1e18])[0];def[boss]=GM.BOSS}
  const fl={};cells.forEach(k=>fl[k]=.92+rnd()*.16);
  return {cells,val,mount,vd,vadj,type,def,vcells,start,boss,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
-function gmNew(){GM.COLS=31;GM.ROWS=41;const seed=Math.floor(Math.random()*2e9),M=gmMap(seed),own={[M.start]:'v'};gmNb(M.start).forEach(n=>{if(n)own[n]=''});return {v:2,seed,cols:31,rows:41,own,S:0,at:Date.now(),atk:null,log:[{t:Date.now(),x:'🏰 Імперія заснована'}],spent:0}}
+function gmNew(){GM.COLS=31;GM.ROWS=41;const seed=Math.floor(Math.random()*2e9),M=gmMap(seed),own={[M.start]:'v'};M.vcells[0].forEach(k=>{if(k!==M.start)own[k]=''});return {v:4,seed,cols:31,rows:41,own,S:0,at:Date.now(),atk:null,log:[{t:Date.now(),x:'🏰 Імперія заснована'}],spent:0}}
 function gmLv(g,ch){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=+b.slice(1)}return n}
 function gmCap(g){return gmLv(g,'f')*GM.RATE}
-function gmGuard(g,M){const own=g.own,ent=new Set(Object.keys(own).map(k=>M.val[k]));let s=0;
- ent.forEach(v=>{const rem=M.vcells[v].filter(k=>!(k in own)&&k!==M.boss);
-  if(rem.length)s+=.5*Math.max(...rem.map(k=>M.def[k]));
-  else M.vcells[v].forEach(k=>{const e=gmNb(k).filter(n=>n&&!M.mount.has(n)&&!(n in own)&&M.val[n]!==v).map(n=>M.def[n]);if(e.length)s+=.5*Math.max(...e)})});return s}
+function gmGuard(g,M){let s=0; // 16.12: every own tile next to an enemy (no mountain between) holds ½ of its strongest enemy neighbour
+ for(const k in g.own){const e=gmNb(k).filter(n=>n&&!M.mount.has(n)&&!(n in g.own)&&n!==M.boss).map(n=>M.def[n]);if(e.length)s+=.5*Math.max(...e)}return s}
 function gmTick(g,now){const dt=Math.max(0,(now-g.at)/864e5),cap=gmCap(g);g.S=Math.min(cap,g.S+gmLv(g,'k')*GM.RATE*dt);g.at=now;
  if(g.atk&&now>=g.atk.end){g.own[g.atk.k]='';gmLog(g,'⚔️ Захоплено клітинку · втрати '+g.atk.d,g.atk.end);
   if(g.atk.k===GMM.boss)gmLog(g,'🏆 Фортецю взято! Хліб і солдати тір 2 — у наступному оновленні');
@@ -3109,6 +3113,10 @@ async function gmOpen(){hap('light');let w=$('gmw');if(!w){document.body.insertA
  if((g.v||1)<2){for(const k in g.own){const b=g.own[k];if(b&&b!=='v')g.own[k]=b[0]+(+b.slice(1)*10)}g.v=2;mig=1} // levels of 100 💠 → levels of 10 💠
  if(!g.cols&&Object.keys(g.own).length<=7){const n=gmNew(),B=Object.values(g.own).filter(b=>b&&b!=='v'),R=Object.keys(n.own).filter(k=>n.own[k]==='');B.forEach((b,i)=>{if(R[i])n.own[R[i]]=b});Object.assign(n,{S:g.S,at:g.at,spent:g.spent,log:g.log});g=n;mig=1}
  GM.COLS=g.cols||13;GM.ROWS=g.rows||60;GMG=g;GMM=gmMap(g.seed);
+ if(g.v<3){const M=GMM,free=Object.keys(g.own).filter(k=>g.own[k]===''&&!M.mount.has(k)); // the map changed (closed start): tiles that became rock give their buildings back
+  Object.keys(g.own).forEach(k=>{if(!M.mount.has(k))return;const b=g.own[k];delete g.own[k];if(b&&b!=='v'){const to=free.shift();if(to)g.own[to]=b;else g.spent=Math.max(0,g.spent-(+b.slice(1))*GM.LV)}});
+  if(!(M.start in g.own))g.own[M.start]='v';g.v=3;mig=1}
+ if(g.v<4){GMM.vcells[0].forEach(k=>{if(!(k in g.own))g.own[k]=''});g.v=4;mig=1} // the whole start pocket is yours: the only front is its pass
  const done=gmTick(GMG,Date.now());GMV='map';GMSEL=null;GMFIRST=1;try{TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}gmRender();if(fresh||done||mig)gmSave();
  clearInterval(GMTI);GMTI=setInterval(gmSec,1000)}
 function gmClose(){clearInterval(GMTI);try{TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}const w=$('gmw');if(w)w.classList.remove('gm-on');if(GMSV){clearTimeout(GMSV);gmSaveNow()}}
