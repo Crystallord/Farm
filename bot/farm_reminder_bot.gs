@@ -2569,7 +2569,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '395'; // set by bump.sh on every push
+const BOT_VER = '396'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -5973,7 +5973,7 @@ function appApi(e) {
       const rid = body.rid && body.action !== 'state' ? 'rid:' + id + ':' + String(body.rid).slice(0, 40) : null, RC = rid ? CacheService.getScriptCache() : null;
       if (rid) { const done = RC.get(rid); if (done !== null) return { ok: true, toast: done, again: true, state: appState(st, id) }; }
       st.seen = st.seen || {}; if (now - (st.seen[id] || 0) > 600000) { st.seen[id] = now; if (body.action === 'state') saveState(st); } // 👀 last time in the app (saved at most every 10 min)
-      HSNAP = histPick(st); ACT = /^(state|history|undo)$/.test(body.action) ? null : { uid: id, req: now + ':' + id, label: actLabel(st, body.action, a) }; LED_GL = gemLabel(body.action, a);
+      HSNAP = histPick(st); ACT = /^(state|history|undo|game)$/.test(body.action) ? null : { uid: id, req: now + ':' + id, label: actLabel(st, body.action, a) }; LED_GL = gemLabel(body.action, a);
       if (body.action === 'money') { if (String(id) !== String(st.owner)) return { error: 'owner', msg: 'Лише для власника ферми' };
         const L = ledOf(st), days = Object.keys(L.days).sort().reverse(), day = days.indexOf(String(a.day)) >= 0 ? String(a.day) : days[0] || dayKey(Date.now(), st.cfg), PR = ledPlanRows(st);
         return { ok: true, res: { days: days, r: ledReport(st, day), plan: PR.rows.map(function (r) { return { k: r[0], name: r[1], gold: r[2], d: Math.round(r[3] / 100) * 100, nw: !!r[4] }; }), first: PR.first, at: PR.at, T: PR.T,
@@ -6015,6 +6015,7 @@ function appApi(e) {
       else if (body.action === 'ctask') appCtask(st, id, a, q);
       else if (body.action === 'trust') { if (TRUST_ON(st)) appTrust(st, id, a, q); else q.out.push('Фонд ще в беті'); }
       else if (body.action === 'tr') appTrade(st, user, a, q);
+      else if (body.action === 'game') appGame(st, id, a, q);
       else if (body.action === 'refSave') {
         if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
         else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, { bedRuns: REF.bedRuns, plotRuns: REF.plotRuns }, refPick(a)); REF_OVR = st.cfg.ref;
@@ -7254,7 +7255,18 @@ function trPay(st, now, force) { // 💸 the 1st of the month: everyone gets avg
   T.paid = mk; T.pays.push({ m: mk, per: per }); if (T.pays.length > 36) T.pays = T.pays.slice(-36);
   return money(sum);
 }
-function trFarmAdd(st, uid, uah) { const T = trustOf(st); T.farm[uid] = money((T.farm[uid] || 0) + uah); } // 🌾 a harvest's UAH wait for the gold sale
+function trFarmAdd(st, uid, uah) { const T = trustOf(st); T.farm[uid] = money((T.farm[uid] || 0) + uah); gmEarn(st, uid, uah); } // 🌾 a harvest's UAH wait for the gold sale
+// ⚔️ 16.12 the owner's investing game «Імперія» (branch new-game): every NEW ₴ that lands in the fund for him (farm harvest UAH,
+// a deposit) = 1 💠. The game itself runs in the app; the bot keeps its save and checks 💠 spent ≤ 💠 earned.
+function gmEarn(st, uid, uah) { const G = (st.game || {})[uid]; if (G && uah > 0) G.earned = money((G.earned || 0) + uah); }
+function appGame(st, id, a, q) {
+  if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  st.game = st.game || {}; const G = st.game[id] = st.game[id] || { earned: 0, spent: 0, s: '', at: Date.now() };
+  if (a.op === 'save') { const sp = +a.spent || 0, s = String(a.s || '');
+    if (sp < (G.spent || 0) - 0.001 || sp > (G.earned || 0) + 0.001) { q.out.push('💠 не сходяться — оновлюю'); q.res = G; return; }
+    if (s.length > 90000) { q.out.push('Збереження завелике'); q.res = G; return; }
+    G.spent = sp; G.s = s; G.at = Date.now(); }
+  q.res = G; }
 function trIcsParse(text) { // ovdp.in.ua calendar (iCal): «SUMMARY:Купон 1 428,00 UAH», «SUMMARY:Погашення 17 000,00 UAH»
   const out = []; String(text || '').replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).forEach(function (ev) {
     const d = (ev.match(/DTSTART[^:\n]*:(\d{4})(\d{2})(\d{2})/) || []), sm = (ev.match(/SUMMARY:([^\r\n]*)/) || [])[1] || '';
@@ -7394,7 +7406,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     const price = trPrice(T), u = d.amt / price, as = T.assets.filter(function (x) { return x.id === String(A.asset || ''); })[0] || T.assets[T.assets.length - 1];
     const cap0 = trCap(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old: nobody else's payout shrinks
     const key = d.to === TR_KIDS ? TR_KIDS : d.uid; T.units[key] = Math.round(((+T.units[key] || 0) + u) * 10000) / 10000; if (as) as.amt = money(as.amt + d.amt);
-    d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src });
+    d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src }); if (d.src !== 'farm') gmEarn(st, d.uid, d.amt);
     toast(q, MSG.appTrust.zarakhovano + d.amt + ' ₴ · +' + d.units + MSG.appTrust.paiu); return; }
   if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, MSG.appTrust.nakopycheno_lyshe + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
     T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, MSG.appTrust.prodazh + amt + MSG.appTrust.zaiavka); return; }

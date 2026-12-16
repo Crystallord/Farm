@@ -21,5 +21,6 @@ One file, one global stylesheet: a short class name used twice = two components 
 | `dwt-` | 🍬 daily wheel prize waiting for the norm (14.12) |
 | `rl-` | 📅 release teaser «🔜» (15.12) |
 | `bm-` | ⚖️ «Баланс місяця» card (owner, 14.12) |
+| `gm-` | ⚔️ «Імперія», the owner's investing game (16.12) |
 
 Old code keeps its names; when a block is reworked, move it to a prefix.
