@@ -1131,7 +1131,7 @@ const MSG = {
     perekazano: '💳 Переказано',
     vyplacheno: '💸 Виплачено ',
     nemaie_serednoho_dokhodu: 'Немає середнього доходу',
-    kalendar_onovleno: '📅 Календар оновлено · ',
+    kalendar_onovleno: '📗 Оновлено з таблиці · ',
     podii: ' подій',
     ne_vdalosia_prochytaty: 'Не вдалося прочитати календар',
     nevidoma_diia: 'Невідома дія'
@@ -7328,7 +7328,7 @@ function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Scrip
     const c = { id: col(/ISIN/i), t: col(/^Тип/), q: col(/Кількість/), bank: col(/Де лежить/), who: col(/На кого/), cur: col(/Валюта/), px: col(/^Ціна/), mat: col(/Погашення/), cp: col(/Купон/) };
     if (c.id < 0 || c.q < 0) return false;
     const num = function (v) { return +String(v).replace(/[\s ]/g, '').replace(',', '.') || 0; }, cell = function (r, k) { return c[k] < 0 ? '' : r[c[k]]; };
-    const today = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM') + '-01', ev = {}, assets = [];
+    const day = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM-dd'), today = day.slice(0, 8) + '01', d0 = Date.UTC(+day.slice(0, 4), +day.slice(5, 7) - 1, +day.slice(8, 10)), ev = {}, assets = []; let nkd = 0;
     V.slice(1).forEach(function (r) {
       const name = String(cell(r, 'id')).trim(), t = String(cell(r, 't')).trim(), q = num(cell(r, 'q')); if (!name || !(q > 0) || /^РАЗОМ/i.test(name)) return;
       const bond = /^UA\d{10}$/.test(name), reit = /REIT/i.test(t + name);
@@ -7340,10 +7340,11 @@ function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Scrip
       if (mat >= today) add(mat, 'r', q * 1000);
       const m0 = Date.UTC(+mat.slice(0, 4), +mat.slice(5, 7) - 1, +mat.slice(8, 10)); // ОВДП coupons: twice a year, every 182 days back from the maturity
       for (let k = 0; k < 80; k++) { const d = new Date(m0 - k * 182 * 86400000).toISOString().slice(0, 10); if (d < today) break; if (rate > 0) add(d, 'c', q * 1000 * rate / 200); }
+      if (rate > 0 && m0 > d0) { let k = 0; while (m0 - k * 182 * 86400000 > d0) k++; nkd += q * 1000 * rate / 200 * Math.round((d0 - (m0 - k * 182 * 86400000)) / 86400000) / 182; } // НКД: the coupon earned since the last coupon day
     });
     if (!assets.length) return false;
     T.assets = assets.slice(0, 40); T.cal = Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    T.calAt = T.sheetAt = Date.now(); return true;
+    T.nkd = money(nkd); T.calAt = T.sheetAt = Date.now(); return true;
   } catch (e) { console.warn('FUND_SHEET: ' + e); return false; }
 }
 function trCalMonths(T, from, n) { // coupons + redemptions per month, from 'yyyy-MM'
@@ -7436,7 +7437,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
     hist: trPastDeps(T, String(uid)).map(function (x) { return { uid: x.uid, t: 'dep', amt: x.amt, at: x.at, src: x.src }; }).concat(T.hist.filter(function (x) { return x.uid === String(uid); })).slice(-60), pays: trPaySeries(T, String(uid)) }; };
   const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), save: money(st.landSave || 0), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
-  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, paid: T.paid,
+  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), nkd: +T.nkd || 0, total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   v.loan = loanView(st, id);
