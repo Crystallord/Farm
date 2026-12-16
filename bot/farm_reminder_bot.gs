@@ -1131,7 +1131,7 @@ const MSG = {
     perekazano: '💳 Переказано',
     vyplacheno: '💸 Виплачено ',
     nemaie_serednoho_dokhodu: 'Немає середнього доходу',
-    kalendar_onovleno: '📅 Календар оновлено · ',
+    kalendar_onovleno: '📗 Оновлено з таблиці · ',
     podii: ' подій',
     ne_vdalosia_prochytaty: 'Не вдалося прочитати календар',
     nevidoma_diia: 'Невідома дія'
