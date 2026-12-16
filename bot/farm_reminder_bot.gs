@@ -2569,7 +2569,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '394'; // set by bump.sh on every push
+const BOT_VER = '395'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -3226,7 +3226,7 @@ function _invKeyboard(st, id) {
   if (x.ice) rows.push([button('🍦 Хочу морозиво!', 'inv:ice:' + id)]);
   if (x.vac.length) rows.push([button('🏖 Хочу у відпустку (сьогодні)', 'inv:vac:' + id)]);
   if (x.cash) rows.push([button('💰 Забрати ' + money(x.cash) + ' грн', 'inv:cash:' + id)]);
-  Object.keys(x.coupons).forEach(function (k) { const it = shopItem(k); if (it) rows.push([button('🎟 Використати: ' + it.icon + ' ' + it.label, 'inv:cpn_' + k + ':' + id)]); });
+  Object.keys(x.coupons).forEach(function (k) { const it = shopItem(k); if (it) rows.push([it.off ? button('↩️ ' + it.icon + ' ' + it.label + ' (недоступно) → +' + couponBack(st, it) + ' ' + GEM, 'inv:rf_' + k + ':' + id) : button('🎟 Використати: ' + it.icon + ' ' + it.label, 'inv:cpn_' + k + ':' + id)]); });
   if (x.gems > 0 && !TRUST_ON(st)) rows.push([button('💱 Ціна кристалів', 'gemx:menu')]);
   rows.push([button('🛒 Магазин', 'menu:shop')]);
   return rows.length ? { inline_keyboard: rows } : null;
@@ -3234,6 +3234,7 @@ function _invKeyboard(st, id) {
 function useItem(st, user, what, owner, q, edit) {
   if (String(owner) !== String(user.id)) { toast(q, MSG.useItem.tse_ne_tvii); return; }
   const x = inv(st, user.id), p = person(st, user), now = Date.now();
+  if (what.indexOf('rf_') === 0) { refundCoupon(st, user, what.slice(3), q); edit(invText(st, user.id), invKeyboard(st, user.id)); return; }
   if (what.indexOf('cpn_') === 0) { useCoupon(st, user, what.slice(4), q); edit(invText(st, user.id), invKeyboard(st, user.id)); return; }
   if (what === 'ice' && x.ice > 0) {
     x.ice -= 1; toast(q, '🍦');
@@ -3281,24 +3282,24 @@ const GEM = '💎';
 function gemsFor(n) { return 0; } // 3.12: the streak gives no crystals any more (only the 🔥 and its looks)
 // Price in crystals (≈ days of saving: ~20 💎 a day are free after the pet). kid: only for the children (not the owner).
 // Each person's shop is sorted by price and opens one item per day of streak: 1st day the cheapest, 2nd the next ...
+// off: 1 = paused (16.12): last in the list, can't be bought or used; a coupon already bought can be refunded (refundCoupon)
 const SHOP = [
   { id: 'freeze', icon: '❄️', label: 'Заморозка стріку', price: 14, hint: 'рятує стрік, якщо день без норми (спрацьовує сама)' },
-  { id: 'food', icon: '🍲', label: 'Насипати мені їсти увесь день', price: 18 },
-  { id: 'dishes', icon: '🍽', label: 'Мий за мною посуд увесь день', price: 18 },
-  { id: 'dogday', icon: '🐕', label: 'Приберай за собакою замість мене увесь день', price: 21, kid: true },
-  { id: 'dogwash', icon: '🛁', label: 'Помий за мене собаку 1 раз', price: 21, kid: true },
+  { id: 'food', icon: '🍲', label: 'Насипати мені їсти увесь день', price: 18, off: 1 },
+  { id: 'dishes', icon: '🍽', label: 'Мий за мною посуд увесь день', price: 18, off: 1 },
+  { id: 'dogday', icon: '🐕', label: 'Приберай за собакою замість мене увесь день', price: 21, kid: true, off: 1 },
+  { id: 'dogwash', icon: '🛁', label: 'Помий за мене собаку 1 раз', price: 21, kid: true, off: 1 },
   { id: 'game', icon: '🎮', label: 'Пограти зі мною в будь-яку гру 1 годину', price: 25 },
-  { id: 'lesson', icon: '📚', label: 'Зроби за мене один урок', price: 28, kid: true },
-  { id: 'massage', icon: '💆', label: 'Масаж (мінімум 10 хвилин)', price: 32 },
+  { id: 'lesson', icon: '📚', label: 'Зроби за мене один урок', price: 28, kid: true, off: 1 },
   { id: 'watch', icon: '🎬', label: 'Я вибираю, що дивимось разом (до 30 хв)', price: 21 },
-  { id: 'clean', icon: '🧹', label: 'Пропилососити та помити квартиру за мене 1 раз', price: 56, kid: true },
+  { id: 'clean', icon: '🧹', label: 'Пропилососити та помити квартиру за мене 1 раз', price: 56, kid: true, off: 1 },
 ];
 function shopFor(st, id) { // this person's items, the day of streak each one opens on
   const kid = String(id) !== String(st.owner);
   const pr = st.cfg.shopPrices || {};
   return SHOP.filter(function (it) { return kid || !it.kid; })
     .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? freezeBase(st, id) : (pr[it.id] || it.price), ord: i }); })
-    .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
+    .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
     .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
 function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.norm) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
@@ -3307,7 +3308,7 @@ function shopBought(st, id, itemId) { // purchases of this item this week (the p
   return b.w === w ? (b[itemId] || 0) : 0;
 }
 function shopToday(st, id) { // the unlocked items on sale (all of them since 9.12)
-  const n = streakOf(st, id, Date.now()), open = shopFor(st, id).filter(function (it) { return n >= it.need; });
+  const n = streakOf(st, id, Date.now()), open = shopFor(st, id).filter(function (it) { return n >= it.need && !it.off; });
   return open.map(function (it) { return it.id; }); // 9.12: all the unlocked items are on sale at once again (no daily window)
 }
 // the streak level of an item as a keycap: 1️⃣ 3️⃣ 5️⃣ 7️⃣ 🔟 1️⃣2️⃣
@@ -3824,14 +3825,15 @@ function streakLine(st, now) {
 }
 function shopText(st, id) {
   const now = Date.now(), n = streakOf(st, id, now), x = inv(st, id), today = shopToday(st, id);
-  const hidden = shopFor(st, id).filter(function (it) { return n >= it.need && today.indexOf(it.id) < 0; }).length;
+  const hidden = shopFor(st, id).filter(function (it) { return n >= it.need && !it.off && today.indexOf(it.id) < 0; }).length, off = shopFor(st, id).filter(function (it) { return it.off; });
   return '🛒 ' + b(MSG.shopText.mahazyn) + '\n' + esc(nameOf(st, id)) + ': ' + GEM + ' ' + b(x.gems) + MSG.shopText.strik + b(n) +
-    (seasonOn(st, 'gems') ? MSG.shopText.n_krystalnyi_sezon + SEASON_BOOST + MSG.shopText.na_vse : '') + MSG.shopText.ntsyfra_zliva_z + st.cfg.shopRise + MSG.shopText.z_ponedilka_tsiny + shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) {
+    (seasonOn(st, 'gems') ? MSG.shopText.n_krystalnyi_sezon + SEASON_BOOST + MSG.shopText.na_vse : '') + MSG.shopText.ntsyfra_zliva_z + st.cfg.shopRise + MSG.shopText.z_ponedilka_tsiny + shopFor(st, id).filter(function (it) { return !it.off && (n < it.need || today.indexOf(it.id) >= 0); }).map(function (it) {
       const open = n >= it.need;
       // a locked item's name is never sent (a spoiler could be tapped open): only a blurred-looking placeholder
       return lvl(it.need) + ' ' + (open ? it.label : '🔒 ' + '▒'.repeat(Math.min(14, 6 + Math.round(it.label.length / 6)))) + ' — ' + (priceOf(st, it) < it.price ? '<s>' + it.price + '</s> ' + b(priceOf(st, it)) : it.price) + ' ' + GEM + (open && it.times ? ' · ' + (it.times + 1) + MSG.shopText.i_raz_tsoho + it.base + ')' : '') +
         (open ? '' : MSG.shopText.shche + (it.need - n) + ' ' + plural(it.need - n, [MSG.shopText.den, MSG.shopText.dni, MSG.shopText.dniv])) + (it.hint && open ? '\n    ' + it.hint : '');
-    }).join('\n') + (hidden ? MSG.shopText.n_shche + hidden + ' ' + plural(hidden, [MSG.shopText.tovar, MSG.shopText.tovary, MSG.shopText.tovariv]) + MSG.shopText.vidpochyvaiut_z_iavliatsia : '') + foodShopText(st, id);
+    }).join('\n') + (hidden ? MSG.shopText.n_shche + hidden + ' ' + plural(hidden, [MSG.shopText.tovar, MSG.shopText.tovary, MSG.shopText.tovariv]) + MSG.shopText.vidpochyvaiut_z_iavliatsia : '') +
+    (off.length ? '\n\n⏸ ' + b('Послуги-обов’язки тимчасово недоступні') + '\n' + off.map(function (it) { return it.icon + ' ' + it.label; }).join('\n') : '') + foodShopText(st, id);
 }
 function foodShopText(st, id) {
   const P = st.cfg.pet, x = inv(st, id);
@@ -3852,7 +3854,7 @@ function shopKeyboard() { return withBack(_shopKeyboard.apply(null, arguments), 
 function _shopKeyboard(st, id) {
   const n = streakOf(st, id, Date.now());
   const today = shopToday(st, id);
-  return { inline_keyboard: shopFor(st, id).filter(function (it) { return n < it.need || today.indexOf(it.id) >= 0; }).map(function (it) { // locked ones stay visible, but only show the level and the price
+  return { inline_keyboard: shopFor(st, id).filter(function (it) { return !it.off && (n < it.need || today.indexOf(it.id) >= 0); }).map(function (it) { // locked ones stay visible, but only show the level and the price
     return [n >= it.need ? button(lvl(it.need) + ' ' + it.label + ' · ' + priceOf(st, it) + ' ' + GEM + (priceOf(st, it) < it.price ? ' (−' + SEASON_BOOST + '%)' : it.times ? ' ↑' : ''), 'buy:' + it.id + ':' + id)
       : lockedButton('🔒 ' + lvl(it.need) + ' · ' + priceOf(st, it) + ' ' + GEM + ' · від ' + it.need + ' 🔥')];
   }).concat([[button('🍖 Корм × 1 · ' + priceOf(st, { price: st.cfg.pet.food }) + ' ' + GEM, 'food:one')].concat(seasonOn(st, 'gems') ? [button('🍖 × ' + st.cfg.pet.packN + ' · ' + st.cfg.pet.pack + ' ' + GEM + ' 💎', 'food:pack')] : [])]) };
@@ -3861,6 +3863,7 @@ function buy(st, user, itemId, owner, q, edit) {
   if (String(owner) !== String(user.id)) { toast(q, MSG.buy.tse_mahazyn_inshoi); return; }
   const it = shopFor(st, user.id).filter(function (x) { return x.id === itemId; })[0], x = inv(st, user.id), n = streakOf(st, user.id, Date.now()), p = person(st, user);
   if (!it) { toast(q, MSG.buy.takoho_tovaru_nemaie); return; }
+  if (it.off) { toast(q, '⏸ Тимчасово недоступно'); return; }
   if (n < it.need) { toast(q, MSG.buy.vidkryietsia_na + it.need + MSG.buy.i_den_striku + n + ')'); return; }
   if (shopToday(st, user.id).indexOf(it.id) < 0) { toast(q, MSG.buy.sohodni_tsoho_tovaru); edit(shopText(st, user.id), shopKeyboard(st, user.id)); return; }
   const dsc = discOf(st, user.id), price = Math.max(0, priceOf(st, it) - dsc);
@@ -3877,9 +3880,20 @@ function buy(st, user, itemId, owner, q, edit) {
 }
 // 🧹 chores bought in the shop: only one of them a day per person (games and treats — any number)
 const CHORES = ['dishes', 'dogwash', 'dogday', 'lesson', 'clean'];
+function couponBack(st, it) { return (st.cfg.shopPrices || {})[it.id] || it.price; } // 💎 returned for a paused coupon
+function refundCoupon(st, user, itemId, q) { // ↩️ a paused item's coupon back into 💎 (one per tap)
+  const it = shopItem(itemId), x = inv(st, user.id), uid = String(user.id);
+  if (!it || !it.off || !x.coupons[itemId]) { toast(q, MSG.useCoupon.tsoho_vzhe_nemaie); return false; }
+  const n = couponBack(st, it);
+  x.coupons[itemId] -= 1; if (!x.coupons[itemId]) delete x.coupons[itemId];
+  x.gems += n; dayAdd(st, uid, 'shop', -n);
+  toast(q, '↩️ +' + n + ' ' + GEM);
+  return n;
+}
 function useCoupon(st, user, itemId, q) {
   const it = shopItem(itemId), x = inv(st, user.id), p = person(st, user), day = dayKey(Date.now(), st.cfg), uid = String(user.id);
   if (!it || !x.coupons[itemId]) { toast(q, MSG.useCoupon.tsoho_vzhe_nemaie); return false; }
+  if (it.off) { toast(q, '⏸ Тимчасово недоступно — можна повернути ' + GEM); return false; }
   const nd = money(doneToday(st, uid, Date.now())); // a coupon works only after today's norm is done
   if (p.norm && nd < p.norm) { toast(q, MSG.useCoupon.spershu_norma_kupon + p.norm + MSG.useCoupon.hrn_zaraz + nd + MSG.useCoupon.shche + money(p.norm - nd) + ')'); return false; }
   if (CHORES.indexOf(itemId) >= 0) {
@@ -5985,6 +5999,7 @@ function appApi(e) {
       else if (body.action === 'food') buyFood(st, user, a.pack ? 'pack' : 'one', q, noop);
       else if (body.action === 'gemx' && TRUST_ON(st)) q.out.push('💎 Кристали тепер не міняються на гривні');
       else if (body.action === 'gemx') gemExchange(st, user, String(a.n), q, noop, true);
+      else if (body.action === 'refund') refundCoupon(st, user, String(a.item), q);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
       else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
@@ -7198,7 +7213,7 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
       x.vac.length ? [{ what: 'vac', icon: '🏖', label: 'Відпустка (' + money(x.vac[0]) + ' грн)', n: x.vac.length, act: 'Сьогодні' }] : [],
       x.cash ? [{ what: 'cash', icon: '💰', label: 'Грошовий приз', n: money(x.cash), unit: 'грн', act: 'Забрати' }] : [],
       Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k), cd = (st.choreDay || {})[id], blocked = CHORES.indexOf(k) >= 0 && cd && cd.day === dayKey(now, st.cfg), pn = (st.people[id] || {}).norm || 0, nd = money(doneToday(st, id, now)), noNorm = pn && nd < pn;
-        return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], pr: it.price + ' 💎', act: blocked || noNorm ? '' : 'Використати', note: blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
+        return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], pr: it.price + ' 💎', act: it.off || blocked || noNorm ? '' : 'Використати', rf: it.off ? couponBack(st, it) : 0, note: it.off ? '⏸ тимчасово недоступно' : blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
       x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: (shopItem('freeze') || {}).price + ' 💎' }] : [],
       x.food ? [{ what: '', icon: '🍖', label: 'Корм', n: x.food, note: 'для улюбленця', pr: FOOD_GEMS + ' 💎' }] : [],
       (houseOf(st, id).pc || 0) > 0 ? [{ what: 'pieces', icon: '🧩', label: 'Пазли', n: houseOf(st, id).pc, act: 'Вкласти', pr: HOUSE_PIECE_GEMS + ' 💎' }] : [],
@@ -7472,10 +7487,11 @@ function appState(st, id) {
     treats: { stock: st.treatStock || {}, owner: String(id) === String(st.owner), items: TREATS, orders: (st.treatOrders || []).filter(function (o) { return o.uid === String(id) && !o.done; }).map(function (o) { return { id: o.id, at: o.at, total: o.total, items: o.items }; }) },
     shop: { season: seasonOn(st, 'gems'), boost: SEASON_BOOST, daily: st.cfg.shopDaily, rise: st.cfg.shopRise,
       items: shop.map(function (it) { const open = n >= it.need, on = today.indexOf(it.id) >= 0;
+        if (it.off) return { id: it.id, icon: it.icon, label: it.label, off: 1, open: true, need: it.need, price: it.base };
         return open && !on ? null : { id: open ? it.id : null, icon: open ? it.icon : '🔒', label: open ? it.label : null, hint: open ? it.hint || '' : '',
           need: it.need, open: open, price: Math.max(0, priceOf(st, it) - discOf(st, id)), disc: discOf(st, id), base: it.base, times: it.times }; }).filter(Boolean),
       disc: inv(st, id).disc && inv(st, id).disc.left > 0 ? inv(st, id).disc : null,
-      resting: shop.filter(function (it) { return n >= it.need && today.indexOf(it.id) < 0; }).length,
+      resting: shop.filter(function (it) { return n >= it.need && !it.off && today.indexOf(it.id) < 0; }).length,
       food: { price: priceOf(st, { price: P.food }), pack: P.pack, packN: P.packN } },
     inv: { food: x.food, ice: x.ice, vac: x.vac.length, cash: money(x.cash), freeze: x.freeze, gifts: x.gift.length,
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },

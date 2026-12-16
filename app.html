@@ -1090,7 +1090,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='394';
+const APP_VER='395';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1284,7 +1284,7 @@ async function harvest(c,el,once){
 function celebrate(){hap('ok');const f=$('flame');f.classList.remove('dim');f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop');
  toast('🔥 Норму виконано! '+S.me.streak+' '+plural(S.me.streak,['день','дні','днів'])+' поспіль');confetti()}
 // ===================== tasks
-function goal(){const it=(S.shop.items||[]).filter(i=>i.id&&i.open).sort((a,b)=>a.price-b.price),g=S.me.gems;return it.find(i=>i.price>g)||it[it.length-1]}
+function goal(){const it=(S.shop.items||[]).filter(i=>i.id&&i.open&&!i.off).sort((a,b)=>a.price-b.price),g=S.me.gems;return it.find(i=>i.price>g)||it[it.length-1]}
 // ➕ own tasks (any game): who may do it now, when it comes back, what it pays
 const CTG={am:['America',''],asia:['Asia','asia'],wow:['WoW','wow'],other:['Інша гра','wow']};
 function ctMine(t){if(S.me.owner||!t.chars.length)return t.chars.length?t.chars:['_'];return t.chars.filter(ch=>String(chInfo(ch).uid)===String(S.me.id))}
@@ -1481,12 +1481,13 @@ async function doTask(t,el){if(busy)return;hap('heavy');const chip=el.querySelec
 document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{game=b.dataset.g;hap('light');renderTasks()});
 // ===================== shop
 function renderShop(){const sh=S.shop,g=S.me.gems;$('sg').textContent=fmt(g);{const db=$('discb');if(db)db.innerHTML=sh.disc?`<div class="card" style="padding:10px 14px;background:linear-gradient(135deg,#e9f9ec,#fff);font-weight:800;font-size:13.5px">🏷 Знижка −${sh.disc.n} 💎 — ще на ${sh.disc.left} ${plural(sh.disc.left,['покупку','покупки','покупок'])}</div>`:''}
- const on=sh.items.filter(i=>i.id&&i.open),locked=sh.items.filter(i=>!i.open).slice(0,4);
+ const on=sh.items.filter(i=>i.id&&i.open&&!i.off),offs=sh.items.filter(i=>i.off),locked=sh.items.filter(i=>!i.open).slice(0,4);
  $('items').innerHTML=on.length?on.map(i=>{const k=Math.min(1,g/i.price),need=Math.ceil(i.price-g);
   return `<div class="card item" id="i_${i.id}">${i.times?`<span class="rise">${i.times+1}-й раз · +${sh.rise}%</span>`:''}
   <div class="e">${i.icon}</div><b>${i.label}</b><div class="afford"><i style="width:${k*100}%"></i></div>
   <div class="need">${need>0?`ще ${need} 💎 — і твоє!`:`можна купити ✨`}</div>
   <button class="buy" ${need>0?'disabled':''}>${i.price} 💎</button></div>`}).join(''):'<div class="card" style="grid-column:1/-1;text-align:center;font-weight:800;color:var(--mute)">Сьогодні полиці порожні 🙈</div>';
+ if(offs.length)$('items').innerHTML=`<div class="card" style="grid-column:1/-1;padding:10px 14px;font-weight:800;font-size:13.5px;background:#fff6e0">⏸ Послуги-обов’язки (уроки, собака, посуд, їжа, прибирання) поки недоступні. Розваги — як завжди 🎮</div>`+$('items').innerHTML+offs.map(i=>`<div class="card item" style="opacity:.5;filter:grayscale(1)"><div class="e">${i.icon}</div><b>${i.label}</b><div class="need">Тимчасово недоступно</div><button class="buy" disabled>⏸ ${i.price} 💎</button></div>`).join('');
  for(const i of on){$('i_'+i.id).querySelector('.buy').onclick=()=>buy(i)}
  $('rest').textContent='';$('sg').parentNode.innerHTML=`у тебе <span id="sg">${fmt(g)}</span> 💎`+(sh.resting?` · завтра нові товари`:'');
  $('rest').parentNode.style.display=locked.length?'':'none';$('tomorrow').style.display=locked.length?'':'none';
@@ -1579,7 +1580,7 @@ function invSheet(){const M=S.my,I=M.items||[],own=S.me.owner,AL=S.goodsAll||[];
  const GD0=S.goods||[],GD=own&&GDR?[...GD0.map(g=>Object.assign({},g,{n:g.k in GDR?GDR[g.k]:g.n})),...Object.keys(GDR).filter(k=>!GD0.some(g=>g.k===k)).map(k=>Object.assign({},AL.find(g=>g.k===k)||{k,name:k,price:0,icon:'🍬'},{n:GDR[k]}))]:GD0;
  const dirty=own&&GDR&&Object.keys(GDR).some(k=>{const g=GD0.find(x=>x.k===k);return (g?g.n:0)!==GDR[k]});
  const gimg=g=>g.img?`<img src="${IMGB+g.img}" alt="">`:g.cid?candyEl({id:g.cid,v:g.v,img:g.cimg},'iv-ci'):`<span>${g.icon}</span>`;
- sheet(`<h3>🎒 Мої речі</h3><div class="iv-grid">${I.length?I.map((i,k)=>`<div class="iv-it">${i.pr?`<em class="iv-pr">${i.pr}</em>`:''}<div class="e">${i.icon}</div><b>${i.label}</b><small>${i.unit?fmt(i.n)+' '+i.unit:'×'+i.n}</small>${i.act?`<button class="buy" data-ik="${k}">${i.act}</button>`:`<small class="iv-note">${i.note||''}</small>`}</div>`).join(''):'<p class="cdp">Поки порожньо 🎒</p>'}</div>
+ sheet(`<h3>🎒 Мої речі</h3><div class="iv-grid">${I.length?I.map((i,k)=>`<div class="iv-it">${i.pr?`<em class="iv-pr">${i.pr}</em>`:''}<div class="e">${i.icon}</div><b>${i.label}</b><small>${i.unit?fmt(i.n)+' '+i.unit:'×'+i.n}</small>${i.act?`<button class="buy" data-ik="${k}">${i.act}</button>`:`<small class="iv-note">${i.note||''}</small>`}${i.rf?`<button class="buy" data-rf="${k}">↩️ Повернути ${i.rf} 💎</button>`:''}</div>`).join(''):'<p class="cdp">Поки порожньо 🎒</p>'}</div>
   ${own?`<div class="iv-sect"><b>🧺 Мої запаси для сім'ї</b><small>Що реально є вдома — сім'я купує одразу, гроші тобі на баланс</small></div>
    <div class="iv-grid">${GD.map(g=>`<div class="iv-it"><em class="iv-pr">${fmt(g.price)} ₴</em><div class="e">${gimg(g)}</div><b>${esc(g.name)}</b><small>в запасі</small><div class="iv-st"><button data-ga="${g.k}" data-n="-1">−</button><span>${g.n}</span><button data-ga="${g.k}" data-n="1">+</button></div></div>`).join('')}
    </div><button class="iv-add" id="iv-add">➕ Додати</button>${dirty?'<button class="do iv-save" id="iv-save">💾 Зберегти зміни</button>':''}`
@@ -1587,6 +1588,7 @@ function invSheet(){const M=S.my,I=M.items||[],own=S.me.owner,AL=S.goodsAll||[];
    <div class="iv-grid">${GD.map(g=>`<div class="iv-it"><em class="iv-pr">${fmt(g.price)} ₴</em><div class="e">${gimg(g)}</div><b>${esc(g.name)}</b><small>є ${g.n}</small><button class="buy" data-gb="${g.k}" ${S.me.balance<g.price?'disabled':''}>Купити</button></div>`).join('')}</div>`:''}
   <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-ik]').forEach(b=>b.onclick=()=>{const it=I[+b.dataset.ik];if(it.what==='pieces'||it.what==='bones'){unsheet();setTimeout(()=>useIt(it,b),300)}else useIt(it,b)});
+ $('sheet').querySelectorAll('[data-rf]').forEach(b=>b.onclick=async()=>{const it=I[+b.dataset.rf];if(!(await confirmTG(`Повернути ${it.rf} 💎 за «${it.label}»? Або почекай, поки знову стане доступно`)))return;hap('heavy');const r=await act('refund',{item:it.what.slice(4)});if(r&&r.ok!==false){plus(b,'+'+it.rf+' 💎','#6a48f0');invSheet()}});
  $('sheet').querySelectorAll('[data-ga]').forEach(b=>b.onclick=()=>{hap('light');const k=b.dataset.ga,g=GD.find(x=>x.k===k);GDR=GDR||{};GDR[k]=Math.max(0,(g?g.n:0)+ +b.dataset.n);invSheet()});
  if($('iv-save'))$('iv-save').onclick=async()=>{hap('medium');const r=await act('goodsSet',{set:GDR});if(r&&r.ok!==false){GDR=null;invSheet()}};
  $('sheet').querySelectorAll('[data-gb]').forEach(b=>b.onclick=async()=>{const g=GD.find(x=>x.k===b.dataset.gb);if(!(await confirmTG(`Купити ${g.name} за ${fmt(g.price)} ₴? Тато видасть одразу`)))return;hap('heavy');const r=await act('goodsBuy',{k:g.k,n:1});if(r&&r.ok!==false){confetti&&confetti();invSheet()}});
