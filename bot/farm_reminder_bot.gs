@@ -1131,7 +1131,7 @@ const MSG = {
     perekazano: '💳 Переказано',
     vyplacheno: '💸 Виплачено ',
     nemaie_serednoho_dokhodu: 'Немає середнього доходу',
-    kalendar_onovleno: '📅 Календар оновлено · ',
+    kalendar_onovleno: '📗 Оновлено з таблиці · ',
     podii: ' подій',
     ne_vdalosia_prochytaty: 'Не вдалося прочитати календар',
     nevidoma_diia: 'Невідома дія'
@@ -2569,7 +2569,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '393'; // set by bump.sh on every push
+const BOT_VER = '394'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
