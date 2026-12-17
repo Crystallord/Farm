@@ -2569,7 +2569,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '401'; // set by bump.sh on every push
+const BOT_VER = '402'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -7263,7 +7263,7 @@ function appGame(st, id, a, q) {
   if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
   st.game = st.game || {}; const G = st.game[id] = st.game[id] || { earned: 0, spent: 0, s: '', at: Date.now() };
   if (a.op === 'save') { const sp = +a.spent || 0, s = String(a.s || '');
-    if (sp < (G.spent || 0) - 0.001 || sp > (G.earned || 0) + 0.001) { q.out.push('💠 не сходяться — оновлюю'); q.res = G; return; }
+    if (sp < (G.spent || 0) - 0.001 || sp > (G.earned || 0) + Math.max(0, +a.ret || 0) + 0.001) { q.out.push('💠 не сходяться — оновлюю'); q.res = G; return; }
     if (s.length > 90000) { q.out.push('Збереження завелике'); q.res = G; return; }
     G.spent = sp; G.s = s; G.at = Date.now(); }
   q.res = G; }
