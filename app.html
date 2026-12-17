@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='404';
+const APP_VER='405';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3067,11 +3067,12 @@ function gmXY(k){const [c,r]=k.split(',').map(Number),W=Math.sqrt(3)*GM.R;return
 // 17.12: a sort with a random comparator gave different maps on iPhone (WebKit) and PC (Chromium) → plain shuffle; and the map itself now lives in the save
 let GMLEG=0; // old saves (no g.mp) rebuild their map the old engine-dependent way, once, on the device opened first
 function gmShuf(a,rnd){if(GMLEG)return a.sort(()=>rnd()-.5);for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function gmPack(M){const ix={};M.cells.forEach((k,i)=>ix[k]=i);return {v:M.cells.map(k=>M.val[k]).join(','),m:[...M.mount].map(k=>ix[k]).join(','),d:M.cells.map(k=>M.def[k]||0).join(','),vd:M.vd,va:M.vadj,t:M.type,s:M.start,b:M.boss}}
+function gmPack(M){const ix={};M.cells.forEach((k,i)=>ix[k]=i);return {v:M.cells.map(k=>M.val[k]).join(','),m:[...M.mount].map(k=>ix[k]).join(','),d:M.cells.map(k=>M.def[k]||0).join(','),vd:M.vd,t:M.type,s:M.start,b:M.boss}}
 function gmUnpack(P,seed){const cells=[],W=Math.sqrt(3)*GM.R;for(let r=0;r<GM.ROWS;r++)for(let c=0;c<GM.COLS;c++)cells.push(c+','+r);
  const V=P.v.split(','),D=P.d.split(','),val={},def={},mount=new Set(P.m?P.m.split(',').map(i=>cells[+i]):[]),vcells={},rnd=gmRnd(seed^0x5bd1),fl={};
  cells.forEach((k,i)=>{val[k]=+V[i];fl[k]=.92+rnd()*.16;if(mount.has(k))return;def[k]=+D[i];(vcells[val[k]]=vcells[val[k]]||[]).push(k)});
- return {cells,val,mount,vd:P.vd,vadj:P.va,type:P.t,def,vcells,start:P.s,boss:P.b,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
+ const vadj={};cells.forEach(k=>{if(mount.has(k))return;gmNb(k).forEach(n=>{if(n&&!mount.has(n)&&val[n]!==val[k])(vadj[val[k]]=vadj[val[k]]||new Set()).add(val[n])})}); // Sets don't survive JSON → rebuilt
+ return {cells,val,mount,vd:P.vd,vadj,type:P.t,def,vcells,start:P.s,boss:P.b,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
 function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  for(let r=0;r<GM.ROWS;r++)for(let c=0;c<GM.COLS;c++)cells.push(c+','+r);
  const seeds=[];for(let gy=0;gy<GM.ROWS;gy+=6)for(let gx=0;gx<GM.COLS;gx+=5){const c=Math.min(GM.COLS-1,gx+Math.floor(rnd()*5)),r=Math.min(GM.ROWS-1,gy+Math.floor(rnd()*6));seeds.push(gmXY(c+','+r))}
@@ -3133,7 +3134,7 @@ function gmFront(g,M,vis){const f=new Set();for(const k in g.own)gmNb(k).forEach
 function gmBal(){return Math.max(0,Math.floor(GMEARN+(GMG.ret||0)-GMG.spent))} // ret: 💠 given back for lost tiles
 function gmFree(){return GMG.S-gmGuard(GMG,GMM)}
 const gmF=v=>(Math.round(v*10)/10).toLocaleString('uk-UA'),gmI=v=>Math.round(v).toLocaleString('uk-UA');
-function gmOpen(){return gmOpen0().catch(e=>{const w=$('gmw');if(w)w.innerHTML=`<div class="gm-pad" style="margin:auto;text-align:center;color:#8B95A5">😕 Помилка гри: ${String(e&&e.message||e).replace(/</g,'&lt;')}<br><small>${String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').replace(/</g,'&lt;')}</small><br><br><button class="gm-x" onclick="gmClose()">Закрити</button></div>`})} // 17.12: show the error instead of an endless «Завантажую»
+function gmOpen(){return gmOpen0().catch(e=>{const w=$('gmw');if(w)w.innerHTML=`<div class="gm-pad" style="margin:auto;text-align:center;color:#8B95A5">😕 Помилка гри: ${String(e&&e.message||e).replace(/</g,'&lt;')}<br><small>${String(e&&e.stack||'').split('\n').slice(0,3).join(' | ').replace(/</g,'&lt;')}</small><br><br><button class="gm-x" id="gmerr">📋 Скопіювати помилку</button> <button class="gm-x" onclick="gmClose()">Закрити</button></div>`;const t=String(e&&e.stack||e),bt=$('gmerr');if(bt)bt.onclick=()=>{try{navigator.clipboard.writeText(t).then(()=>toast('Скопійовано'),()=>prompt('Скопіюй',t))}catch(x){prompt('Скопіюй',t)}}})} // 17.12: show the error instead of an endless «Завантажую»
 async function gmOpen0(){hap('light');let w=$('gmw');if(!w){document.body.insertAdjacentHTML('beforeend','<div id="gmw"></div>');w=$('gmw')}
  w.innerHTML='<div class="gm-pad" style="margin:auto;color:#8B95A5">⏳ Завантажую імперію…</div>';w.classList.add('gm-on');
  const r=await call('game',{op:'load'});if(!r||r.error||!r.res){w.innerHTML=`<div class="gm-pad" style="margin:auto;text-align:center;color:#8B95A5">${(r&&r.msg)||'Не вдалося завантажити'}<br><br><button class="gm-x" onclick="gmClose()">Закрити</button></div>`;return}
