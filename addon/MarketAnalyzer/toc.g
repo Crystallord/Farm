@@ -5,6 +5,7 @@
 ../globals/window.lua
 json.lua
 data_all.lua
+data_extra.lua
 market_meta_na.lua
 market_meta_asia.lua
 credit_shop.lua
