@@ -43,7 +43,7 @@ MA_PERSIST = P
 local IS_RELOAD = P.loaded == true
 
 MA.NAME = "MarketAnalyzer"
-MA.VERSION = "0.14.1"
+MA.VERSION = "0.14.2"
 MA.ADDON_NAME = "MarketAnalyzer" -- folder name, used by ADDON:ReloadAddon
 
 local ADDON_DIR = "../Documents/Addon/MarketAnalyzer/"
