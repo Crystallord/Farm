@@ -2569,7 +2569,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '405'; // set by bump.sh on every push
+const BOT_VER = '406'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -8211,16 +8211,20 @@ function selfUpdate(sha) {
   try {
     let head = null; try { head = UrlFetchApp.fetch('https://api.github.com/repos/Crystallord/farm/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, muteHttpExceptions: true }); } catch (e) { console.warn('GitHub API: ' + e); } // «Address unavailable» happens
     let ref = head && head.getResponseCode() === 200 ? head.getContentText().trim() : (sha || '');
-    if (!/^[0-9a-f]{40}$/.test(ref)) ref = 'main'; // GitHub's API limit (403, shared Google IPs): take the branch itself (its cache can lag ~5 min)
+    if (!/^[0-9a-f]{40}$/.test(ref)) { // GitHub's API limit (403, shared Google IPs): read the commit from the plain git address, it has no such limit
+      try { const g = UrlFetchApp.fetch('https://github.com/Crystallord/farm.git/info/refs?service=git-upload-pack', { muteHttpExceptions: true }); ref = ((g.getContentText().match(/([0-9a-f]{40}) refs\/heads\/main\b/) || [])[1]) || ''; } catch (e) { console.warn('git refs: ' + e); }
+    }
+    if (!/^[0-9a-f]{40}$/.test(ref)) ref = 'main'; // last resort: the branch itself (its cache can lag ~5 min)
     const r = UrlFetchApp.fetch('https://raw.githubusercontent.com/Crystallord/farm/' + ref + '/bot/farm_reminder_bot.gs', { muteHttpExceptions: true });
     if (r.getResponseCode() !== 200) throw new Error('GitHub: ' + r.getResponseCode());
     const src = r.getContentText();
+    const v = (src.match(/const BOT_VER = '([^']*)'/) || [])[1] || '?';
+    if (ref === 'main' && v === BOT_VER) return '🔄 На GitHub поки v' + v + ', як зараз. Якщо щойно пушив — повтори /update за хвилину.'; // stale cache: keep the running code
     new Function(src); // a broken file would stop the bot: check that it parses before using it
     const parts = {}, N = Math.ceil(src.length / 40000);
     for (let i = 0; i < N; i++) parts['botsrc_' + i] = src.slice(i * 40000, (i + 1) * 40000);
     parts.botsrc_n = String(N);
     c.putAll(parts, 900);
-    const v = (src.match(/const BOT_VER = '([^']*)'/) || [])[1] || '?';
     return '🔄 ' + b('Оновлено до v' + v) + (ref === 'main' ? ' (може бути на ~5 хв старіша)' : '');
   } catch (err) {
     c.remove('botsrc_n');
