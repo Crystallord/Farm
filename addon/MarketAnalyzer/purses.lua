@@ -122,6 +122,21 @@ function MA.PurseTick(dt)
 			if math.floor(opened / 25) > math.floor(before / 25) and H.Chat then H.Chat("Мішечки: записано " .. opened) end
 		elseif lastPurse and clock - lastAt <= LATE and (gold > 0 or #got > 0) then
 			Write(nil, lastPurse, gold, got)
+		elseif gold > 0 and #got == 0 then
+			-- 17.12: a sale to a vendor (bag goes down, money up, no purse): the bag API has no vendor price,
+			-- so we learn it here. One line per sale in scans/<realm>/vendor.ndjson: {"t","name","id","qty","gold"}
+			local sold, n = nil, 0
+			for id, e in pairs(prev) do
+				local d = e.qty - ((now[id] or {}).qty or 0)
+				if d > 0 then sold = { id = id, name = e.name, qty = d }; n = n + 1 end
+			end
+			if n == 1 then
+				local f = io.open(H.SCAN_DIR .. "vendor.ndjson", "a")
+				if f then
+					f:write(string.format('{"t":%d,"realm":%s,"id":%d,"name":%s,"qty":%d,"gold":%d}\n', os.time(), Json(H.REALM), sold.id, Json(sold.name), sold.qty, gold))
+					f:close()
+				end
+			end
 		end
 	end
 	prev, prevMoney = now, money
