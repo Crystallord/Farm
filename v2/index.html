@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='402';
+const APP_VER='403';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3064,6 +3064,14 @@ let GMDN=-1,GMG=null,GMM=null,GMV='map',GMSEL=null,GMTI=null,GMSV=null,GMEARN=0,
 function gmRnd(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function gmNb(k){const [c,r]=k.split(',').map(Number),o=r&1;return [[c+1,r],[c+o,r+1],[c-1+o,r+1],[c-1,r],[c-1+o,r-1],[c+o,r-1]].map(([a,b])=>a>=0&&a<GM.COLS&&b>=0&&b<GM.ROWS?a+','+b:null)} // E SE SW W NW NE (edge i faces dir i)
 function gmXY(k){const [c,r]=k.split(',').map(Number),W=Math.sqrt(3)*GM.R;return [W*(c+.5*(r&1))+W/2+4,1.5*GM.R*r+GM.R+4]}
+// 17.12: a sort with a random comparator gave different maps on iPhone (WebKit) and PC (Chromium) → plain shuffle; and the map itself now lives in the save
+let GMLEG=0; // old saves (no g.mp) rebuild their map the old engine-dependent way, once, on the device opened first
+function gmShuf(a,rnd){if(GMLEG)return a.sort(()=>rnd()-.5);for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function gmPack(M){const ix={};M.cells.forEach((k,i)=>ix[k]=i);return {v:M.cells.map(k=>M.val[k]).join(','),m:[...M.mount].map(k=>ix[k]).join(','),d:M.cells.map(k=>M.def[k]||0).join(','),vd:M.vd,va:M.vadj,t:M.type,s:M.start,b:M.boss}}
+function gmUnpack(P,seed){const cells=[],W=Math.sqrt(3)*GM.R;for(let r=0;r<GM.ROWS;r++)for(let c=0;c<GM.COLS;c++)cells.push(c+','+r);
+ const V=P.v.split(','),D=P.d.split(','),val={},def={},mount=new Set(P.m?P.m.split(',').map(i=>cells[+i]):[]),vcells={},rnd=gmRnd(seed^0x5bd1),fl={};
+ cells.forEach((k,i)=>{val[k]=+V[i];fl[k]=.92+rnd()*.16;if(mount.has(k))return;def[k]=+D[i];(vcells[val[k]]=vcells[val[k]]||[]).push(k)});
+ return {cells,val,mount,vd:P.vd,vadj:P.va,type:P.t,def,vcells,start:P.s,boss:P.b,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
 function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  for(let r=0;r<GM.ROWS;r++)for(let c=0;c<GM.COLS;c++)cells.push(c+','+r);
  const seeds=[];for(let gy=0;gy<GM.ROWS;gy+=6)for(let gx=0;gx<GM.COLS;gx+=5){const c=Math.min(GM.COLS-1,gx+Math.floor(rnd()*5)),r=Math.min(GM.ROWS-1,gy+Math.floor(rnd()*6));seeds.push(gmXY(c+','+r))}
@@ -3073,7 +3081,7 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  const val={};cells.forEach(k=>{if(hd(k,start)<=1){val[k]=0;return}const [x,y]=gmXY(k);let b=1,bv=1e18;seeds.forEach((s,i)=>{if(!i)return;const d=(x-s[0])**2+(y-s[1])**2+rnd()*900;if(d<bv){bv=d;b=i}});val[k]=b});
  const mount=new Set(),pairs={};
  cells.forEach(k=>gmNb(k).forEach(n=>{if(n&&val[n]<val[k]){mount.add(k);const p=val[n]+'|'+val[k];(pairs[p]=pairs[p]||[]).push([k,n])}}));
- const par=seeds.map((_,i)=>i),f=x=>{while(par[x]!==x)x=par[x];return x};const keys=Object.keys(pairs).sort((a,b)=>rnd()-.5);
+ const par=seeds.map((_,i)=>i),f=x=>{while(par[x]!==x)x=par[x];return x};const keys=gmShuf(Object.keys(pairs),rnd);
  let exit0=0;keys.forEach(p=>{const [a,b]=p.split('|').map(Number);if(a===0)return;
   const fa=f(a),fb=f(b),open=fa!==fb||rnd()<.25;if(fa!==fb)par[fa]=fb;if(!open)return;
   const L=pairs[p],mx=(seeds[a][0]+seeds[b][0])/2,my=(seeds[a][1]+seeds[b][1])/2;L.sort((u,v)=>{const A=gmXY(u[0]),B=gmXY(v[0]);return(A[0]-mx)**2+(A[1]-my)**2-((B[0]-mx)**2+(B[1]-my)**2)});
@@ -3081,7 +3089,7 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  cells.forEach(k=>{if(!mount.has(k)&&rnd()<.035&&!gmNb(k).some(y=>y&&val[y]===0))mount.add(k)});
  { // the pocket's one way out: from an edge cell walk outwards, cutting through the rock until open land
   const edge=cells.filter(k=>val[k]===0&&hd(k,start)===1);let c=edge[Math.floor(rnd()*edge.length)];
-  for(let i=0;i<6;i++){const nx=gmNb(c).filter(y=>y&&val[y]!==0&&hd(y,start)>hd(c,start)).sort((u,v)=>rnd()-.5)[0];if(!nx)break;const wasOpen=!mount.has(nx);mount.delete(nx);c=nx;if(wasOpen&&i)break}}[start,...gmNb(start)].forEach(x=>x&&mount.delete(x));
+  for(let i=0;i<6;i++){const nx=gmShuf(gmNb(c).filter(y=>y&&val[y]!==0&&hd(y,start)>hd(c,start)),rnd)[0];if(!nx)break;const wasOpen=!mount.has(nx);mount.delete(nx);c=nx;if(wasOpen&&i)break}}[start,...gmNb(start)].forEach(x=>x&&mount.delete(x));
  const seen=new Set([start]),q=[start];while(q.length){const k=q.shift();gmNb(k).forEach(n=>{if(n&&!mount.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}})}
  cells.forEach(k=>{if(!seen.has(k))mount.add(k)}); // pockets nobody can reach become rock
  const vadj={};cells.forEach(k=>{if(mount.has(k))return;gmNb(k).forEach(n=>{if(n&&!mount.has(n)&&val[n]!==val[k]){(vadj[val[k]]=vadj[val[k]]||new Set()).add(val[n])}})});
@@ -3131,7 +3139,7 @@ async function gmOpen(){hap('light');let w=$('gmw');if(!w){document.body.insertA
  GMEARN=+r.res.earned||0;let g=null;try{g=r.res.s?JSON.parse(r.res.s):null}catch(e){}const fresh=!g;g=g||gmNew();g.spent=Math.max(g.spent||0,+r.res.spent||0);let mig=0;
  if((g.v||1)<2){for(const k in g.own){const b=g.own[k];if(b&&b!=='v')g.own[k]=b[0]+(+b.slice(1)*10)}g.v=2;mig=1} // levels of 100 💠 → levels of 10 💠
  if(!g.cols&&Object.keys(g.own).length<=7){const n=gmNew(),B=Object.values(g.own).filter(b=>b&&b!=='v'),R=Object.keys(n.own).filter(k=>n.own[k]==='');B.forEach((b,i)=>{if(R[i])n.own[R[i]]=b});Object.assign(n,{S:g.S,at:g.at,spent:g.spent,log:g.log});g=n;mig=1}
- GM.COLS=g.cols||13;GM.ROWS=g.rows||60;GMG=g;GMM=gmMap(g.seed);
+ GM.COLS=g.cols||13;GM.ROWS=g.rows||60;GMG=g;GMLEG=!g.mp;GMM=g.mp?gmUnpack(g.mp,g.seed):gmMap(g.seed);GMLEG=0;if(!g.mp){g.mp=gmPack(GMM);mig=1} // the first device to open it after 17.12 fixes the map for all
  if(g.v<3){const M=GMM,free=Object.keys(g.own).filter(k=>g.own[k]===''&&!M.mount.has(k)); // the map changed (closed start): tiles that became rock give their buildings back
   Object.keys(g.own).forEach(k=>{if(!M.mount.has(k))return;const b=g.own[k];delete g.own[k];if(b&&b!=='v'){const to=free.shift();if(to)g.own[to]=b;else g.spent=Math.max(0,g.spent-(+b.slice(1))*GM.LV)}});
   if(!(M.start in g.own))g.own[M.start]='v';g.v=3;mig=1}
