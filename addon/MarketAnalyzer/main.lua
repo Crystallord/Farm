@@ -33,6 +33,7 @@ ADDON:ImportAPI(API_TYPE.CRAFT.id)
 ADDON:ImportAPI(API_TYPE.CASH_STORE.id) -- X2InGameShop: credits shop (discovery) -- X2Craft: craft order board (Crafting Request Board) discovery
 ADDON:ImportAPI(API_TYPE.MAIL.id) -- X2Mail: auction sale notices (my own sale prices), discovery
 ADDON:ImportAPI(API_TYPE.ABILITY.id) -- X2Ability:GetAllMyActabilityInfos(): proficiency points per profession
+ADDON:ImportAPI(API_TYPE.WORLD.id) -- X2World:GetZoneText(): where a farm trip happens (trip.lua)
 
 local MA = {}
 MarketAnalyzer = MA
@@ -42,7 +43,7 @@ MA_PERSIST = P
 local IS_RELOAD = P.loaded == true
 
 MA.NAME = "MarketAnalyzer"
-MA.VERSION = "0.13.2"
+MA.VERSION = "0.14.0"
 MA.ADDON_NAME = "MarketAnalyzer" -- folder name, used by ADDON:ReloadAddon
 
 local ADDON_DIR = "../Documents/Addon/MarketAnalyzer/"
@@ -1397,6 +1398,7 @@ ticker:SetHandler("OnUpdate", Safe("tick", function(_, dt)
 	if run then StepRun(dt) end
 	if MA.StorageTick then MA.StorageTick(dt) end
 	if MA.PurseTick then MA.PurseTick(dt) end
+	if MA.TripTick then MA.TripTick(dt) end
 	if buyPending then
 		buyPending.t = buyPending.t + dt
 		if buyPending.t >= AH_OPEN_SETTLE_MS then
@@ -1418,6 +1420,8 @@ ticker:SetHandler("OnEvent", function(_, event, ...)
 	elseif string.find(event, "CRAFT_ORDER", 1, true) then
 		if MA.OrderEvent then MA.OrderEvent(event, ...) end
 	elseif event == "MAIL_INBOX_UPDATE" or event == "MAIL_INBOX_MONEY_TAKEN" or event == "AUCTION_BOUGHT_BY_SOMEONE" or event == "PLAYER_MONEY" or event == "AUCTION_ITEM_PUT_UP" or event == "AUCTION_BOUGHT" then
+		-- PLAYER_MONEY's 1st value is the change in copper: a running total for purses.lua / trip.lua
+		if event == "PLAYER_MONEY" then P.moneyIn = (P.moneyIn or 0) + (tonumber((...)) or 0) end
 		if MA.SaleEvent then MA.SaleEvent(event, ...) end
 	elseif event == "DIAGONAL_ASR" then
 		local itemName, itemGrade, askUi, values = ...
@@ -1706,7 +1710,7 @@ local function BagInfo(st, api, slot)
 	return api:GetBagItemInfo(slot)
 end
 -- helpers for purses.lua (the purse log)
-MA.H = { SCAN_DIR = SCAN_DIR, ADDON_DIR = ADDON_DIR, REALM = REALM, Log = Log, Chat = Chat, Describe = Describe, BagInfo = BagInfo }
+MA.H = { SCAN_DIR = SCAN_DIR, ADDON_DIR = ADDON_DIR, REALM = REALM, Log = Log, Chat = Chat, Describe = Describe, BagInfo = BagInfo, Safe = Safe, P = P }
 
 local loggedBagShape = false
 local function ReadStorage(st, quiet)
@@ -2632,6 +2636,7 @@ chatListener:SetHandler("OnEvent", function(_, event, channel, relation, name, m
 	if event ~= "CHAT_MESSAGE" or name ~= X2Unit:UnitName("player") then return end
 	local cmd = string.match(tostring(message or ""), "^!(%w+)")
 	if cmd == "ma" or cmd == "market" then MA.Toggle() end
+	if cmd == "trip" and MA.TripToggle then MA.TripToggle() end
 end)
 
 local reopen = true

@@ -73,6 +73,7 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
   - Daily/evening: `postDaily`, `postEvening`. App API: `appApi` → `appState`.
   - Chat messages: `sayK(st, key, text)` keeps one message per key. Texts are inline (TODO: one `MSG` object).
 - `changelog.json` — «Що нового». `img/guide/` — opening guides.
+- `addon/MarketAnalyzer/` — our ArcheRage addon (Lua 5.1; on the owner's PC in Documents/ArcheRage/Addon/MarketAnalyzer, copy files there after edits). AH Scan → `scans/<realm>/history_*.json` (the bot reads it), `purses.lua` purse log, `trip.lua` farm-trip log (`trips.ndjson`). In game: button «Update» reloads it.
 
 ## Checks
 - Syntax: `node -e "new Function(require('fs').readFileSync('bot/farm_reminder_bot.gs','utf8'))"`;

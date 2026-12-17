@@ -40,12 +40,9 @@ local function IsPurse(name)
 	return false
 end
 
-local function Money()
-	local ok, a = pcall(function() return X2Bag:GetCurrency() end)
-	if not ok then return nil end
-	local n = tonumber(a) or tonumber((string.gsub(tostring(a or ""), "[^%d]", "")))
-	return n
-end
+-- 17.12: X2Bag:GetCurrency() gave nothing (a 1g 62s coinpurse was logged as gold 0), so money is now
+-- the running total of PLAYER_MONEY changes that main.lua keeps in P.moneyIn (copper).
+local function Money() return H.P.moneyIn or 0 end
 
 -- vendor price: the field name is not known yet, so try the usual ones and log the item once
 local shapeLogged = false
@@ -129,3 +126,6 @@ function MA.PurseTick(dt)
 	end
 	prev, prevMoney = now, money
 end
+
+-- for trip.lua
+MA.BagLook, MA.MoneyNow, MA.JsonStr = Look, Money, Json

@@ -10,3 +10,4 @@ market_meta_asia.lua
 credit_shop.lua
 main.lua
 purses.lua
+trip.lua
