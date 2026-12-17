@@ -1,0 +1,26 @@
+16283	3	Clubhead Spore
+24581	5	Treasure Map with Coordinates
+25248	1	Blank Canvas
+27218	1	Anchovy
+27219	1	Squid
+27227	1	Carp
+27231	2	Pike
+27233	2	Pufferfish
+27237	2	Catfish
+27239	2	Trout
+27241	2	Eel
+27247	3	Snapper
+27248	3	Stingray
+27249	3	Mullet
+27251	3	Sea Bass
+27254	3	Salmon
+27255	3	Barracuda
+27256	3	Red Snapper
+27258	3	Skipjack Tuna
+27318	1	Chum Bucket
+27321	1	Sharp Fishing Hook
+27323	1	Basic Fishing Line
+27324	1	Reinforced Fishing Line
+42582	1	Ground Fish Chum
+42645	3	Big Belly Fish
+45600	1	Sport Fishing Lure

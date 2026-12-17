@@ -1,0 +1,1060 @@
+-- log trimmed
+22:49:30 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+22:49:30 realm na (manual, server 51.222.160.211), scans in ../Documents/Addon/MarketAnalyzer/scans/na/
+22:49:30 proficiency: alchemy 26063 (-5%), artistry 10000 (-0%), carpentry 15865 (-0%), commerce 252000 (-40%), construction 13890 (-0%), cooking 10100 (-0%), dwarven language 0 (-0%), elven language 0 (-0%), exploration 10350 (-0%), farming 240000 (-40%), firran language 0 (-0%), fishing 11210 (-0%), gathering 240000 (-40%), handicrafts 10075 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 190000 (-40%), larceny 61560 (-20%), leatherwork 20000 (-5%), logging 12295 (-0%), machining 10251 (-0%), masonry 16420 (-0%), metalwork 20885 (-5%), mining 26935 (-5%), nuia continent dialect 20000 (-5%), nuian language 20000 (-5%), printing 10000 (-0%), tailoring 10175 (-0%), warborn language 0 (-0%), weaponry 10750 (-0%)
+22:49:30 proficiency raw sample: {grade=1, modifyPoint=10000, name=Alchemy, point=16063, type=1}
+22:52:55 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+22:52:59 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+22:53:03 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+22:54:26 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+23:14:49 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:14:49   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:14:49   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:14:49   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:14:49   inbox count=0
+23:14:49   title[0]=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:09 SALE-EVENT AUCTION_BOUGHT_BY_SOMEONE (Azalea, 7350928)
+23:15:09 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:15:09   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:09   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:09   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38 SALE-EVENT MAIL_INBOX_UPDATE ()
+23:15:38   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:15:38   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:15:38   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:38   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+23:15:39   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39 SALE-EVENT MAIL_INBOX_UPDATE (true, 0)
+23:15:39   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:39   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:43 SALE-EVENT PLAYER_MONEY (6998083, 6998083, 0)
+23:15:43 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+23:15:43   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:43   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:43   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44 SALE-EVENT PLAYER_MONEY (796824, 796824, 0)
+23:15:44 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+23:15:44   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44 SALE-EVENT PLAYER_MONEY (5200826, 5200826, 0)
+23:15:44 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+23:15:44   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:44   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:15:45   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:15:45   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:15:45   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:15:45   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:15:45   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:16:01 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+23:20:01 SALE-EVENT AUCTION_BOUGHT_BY_SOMEONE (Rosemary, 12980)
+23:20:01 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:20:01   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:20:01   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:20:01   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:26:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:55 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:26:55   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:55   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:55   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:58 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:26:58   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:58   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:26:58   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:00 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+23:27:00   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:00   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:00   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:02 SALE-EVENT MAIL_INBOX_UPDATE ()
+23:27:02   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:02   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:02   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:06 SALE-EVENT PLAYER_MONEY (12382, 12382, 0)
+23:27:06 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+23:27:06   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:06   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:06   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:27:07   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:27:07   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:27:07   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:27:07   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+23:27:07   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:07   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+23:27:54 SALE-EVENT PLAYER_MONEY (-22500000, -22500000, 0)
+23:28:27 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: true
+23:28:31 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: false
+23:28:32 ORDER EVENT CLOSE_CRAFT_ORDER (0 args) 
+23:28:37 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: true
+23:28:41 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: false
+23:28:42 ORDER EVENT CLOSE_CRAFT_ORDER (0 args) 
+23:28:47 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: true
+23:28:51 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: false
+23:28:51 ORDER EVENT CLOSE_CRAFT_ORDER (0 args) 
+23:29:07 SALE-EVENT PLAYER_MONEY (-22500000, -22500000, 0)
+23:29:21 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: true
+23:29:25 ORDER EVENT UPDATE_CRAFT_ORDER_SKILL (2 args) 1: make || 2: false
+23:29:25 ORDER EVENT CLOSE_CRAFT_ORDER (0 args) 
+23:29:28 ORDER page 1, total 181
+23:29:28 craft 9267 base: {actability_satisfied=false, consume_lp=300, cost=230, cost_satisfied=true, craft_type=9267, doodad_name=Building Nameplate, laborpower_satisfied=true, needed_lp=300, orderable=true, recommend_level=52, require_doodad=2392, required_actability_name=Construction, required_actability_point=230000, required_actability_type=2, required_grade=11, skill_type=34912, title=Tax Certificate, use_only_actability=true}
+23:29:28 craft 9267 product: {1={amount=5, itemType=31891, item_name=Tax Certificate, productGrade=0, success_rate=100, useGrade=false}}
+23:29:28 board content: ok=true type=nil keys=
+23:29:28 board pos: ok=true nil nil nil nil visible=nil
+23:29:42 SALE-EVENT PLAYER_MONEY (-1000025, -1000025, 0)
+23:29:42 ORDER EVENT OPEN_CRAFT_ORDER_BOARD (1 args) 1: post
+23:29:44 SALE-EVENT PLAYER_MONEY (-1000025, -1000025, 0)
+23:29:45 ORDER EVENT OPEN_CRAFT_ORDER_BOARD (1 args) 1: post
+23:29:46 SALE-EVENT PLAYER_MONEY (-840021, -840021, 0)
+23:29:47 ORDER EVENT OPEN_CRAFT_ORDER_BOARD (1 args) 1: post
+23:29:59 SALE-EVENT PLAYER_MONEY (-10521, -10521, 0)
+23:54:12 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+23:54:12 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+23:54:12 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+23:54:12 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+23:54:12 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+23:54:12 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+23:54:12 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+23:54:12 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+23:54:12 X2InGameShop: 0 keys: 
+23:54:12 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+23:54:12 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+23:54:12 RegisterEvent(RELOAD_CASH) ok=true
+23:54:12 KEYS X2Mail (0): 
+23:54:12 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+23:54:12 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+23:54:12 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+23:54:12 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+23:54:12 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+23:54:12 RegisterEvent(PLAYER_MONEY) ok=true
+23:54:12 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+23:54:12 RegisterEvent(AUCTION_BOUGHT) ok=true
+23:54:12 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+23:54:12 realm asia (manual, server 162.19.102.69), scans in ../Documents/Addon/MarketAnalyzer/scans/asia/
+23:54:12 proficiency: alchemy 7895 (-0%), artistry 0 (-0%), carpentry 0 (-0%), commerce 500 (-0%), construction 63515 (-20%), cooking 0 (-0%), dwarven language 0 (-0%), elven language 20000 (-5%), exploration 150 (-0%), farming 20000 (-5%), firran language 0 (-0%), fishing 0 (-0%), gathering 1290 (-0%), handicrafts 0 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 35 (-0%), larceny 22300 (-5%), leatherwork 0 (-0%), logging 145 (-0%), machining 0 (-0%), masonry 0 (-0%), metalwork 0 (-0%), mining 30 (-0%), nuia continent dialect 20000 (-5%), nuian language 0 (-0%), printing 0 (-0%), tailoring 0 (-0%), warborn language 0 (-0%), weaponry 0 (-0%)
+23:54:12 proficiency raw sample: {grade=0, modifyPoint=0, name=Alchemy, point=7895, type=1}
+00:04:25 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:13:21 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:17:03 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:17:23 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:17:27 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:17:33 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:17:38 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+00:24:35 SALE-EVENT PLAYER_MONEY (-219138, -219138, 0)
+00:24:38 SALE-EVENT PLAYER_MONEY (-265766, -265766, 0)
+00:24:40 SALE-EVENT PLAYER_MONEY (-323121, -323121, 0)
+00:25:51 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:25:53 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:25:55 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:25:57 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:25:59 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:01 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:03 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:04 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:06 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:08 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:10 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:12 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:14 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:16 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:18 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:20 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:22 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+00:26:24 SALE-EVENT PLAYER_MONEY (-5, -5, 0)
+10:54:50 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+10:54:50 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+10:54:50 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+10:54:50 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+10:54:50 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+10:54:50 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+10:54:50 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+10:54:50 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+10:54:50 X2InGameShop: 0 keys: 
+10:54:50 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+10:54:50 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+10:54:50 RegisterEvent(RELOAD_CASH) ok=true
+10:54:50 KEYS X2Mail (0): 
+10:54:50 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+10:54:50 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+10:54:50 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+10:54:50 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+10:54:50 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+10:54:50 RegisterEvent(PLAYER_MONEY) ok=true
+10:54:50 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+10:54:50 RegisterEvent(AUCTION_BOUGHT) ok=true
+10:54:50 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+10:54:50 realm na (manual, server 51.222.160.211), scans in ../Documents/Addon/MarketAnalyzer/scans/na/
+10:54:50 proficiency: alchemy 31063 (-10%), artistry 10000 (-0%), carpentry 20865 (-5%), commerce 272000 (-40%), construction 13890 (-0%), cooking 15100 (-0%), dwarven language 0 (-0%), elven language 0 (-0%), exploration 10350 (-0%), farming 245000 (-40%), firran language 0 (-0%), fishing 31210 (-10%), gathering 245000 (-40%), handicrafts 10075 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 195000 (-40%), larceny 61560 (-20%), leatherwork 25000 (-5%), logging 12295 (-0%), machining 10251 (-0%), masonry 21420 (-5%), metalwork 40885 (-15%), mining 26935 (-5%), nuia continent dialect 20000 (-5%), nuian language 20000 (-5%), printing 15000 (-0%), tailoring 10175 (-0%), warborn language 0 (-0%), weaponry 10750 (-0%)
+10:54:50 proficiency raw sample: {grade=1, modifyPoint=15000, name=Alchemy, point=16063, type=1}
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: subtab
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP_VIEW (2 args) 1: leave_mode || 2: 0
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP_VIEW (2 args) 1: enter_mode || 2: 1
+10:55:56 X2InGameShop type=table
+10:55:56 X2InGameShop functions found: 
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: maintab
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: exchange_ratio
+10:55:56 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: money
+10:55:58 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: subtab
+10:55:58 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 96
+10:55:59 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 20 || 3: 96
+10:55:59 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 20 || 3: 96
+10:55:59 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 19 || 3: 96
+10:55:59 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 18 || 3: 96
+10:56:00 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 17 || 3: 96
+10:56:00 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 16 || 3: 96
+10:56:00 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 15 || 3: 96
+10:56:02 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 15 || 3: 96
+10:56:07 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: subtab
+10:56:07 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:56:08 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: money
+10:56:11 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:56:14 SALE-EVENT MAIL_INBOX_UPDATE ()
+10:56:14   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14   inbox count=0
+10:56:14   title[0]=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:14   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:14   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:15   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:15   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:15   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:15   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:16   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:16   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:16   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:16   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:16   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:18 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+10:56:18   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:18   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:18   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:19 SALE-EVENT PLAYER_MONEY (12382, 12382, 0)
+10:56:19 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:19   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:19   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:19   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:20 SALE-EVENT PLAYER_MONEY (7103, 7103, 0)
+10:56:20 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:20   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:20   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:21   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24 SALE-EVENT PLAYER_MONEY (247658, 247658, 0)
+10:56:24 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:24   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24 SALE-EVENT PLAYER_MONEY (11839, 11839, 0)
+10:56:24 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:24   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:24   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:25 SALE-EVENT PLAYER_MONEY (744325, 744325, 0)
+10:56:25 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:25   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:25   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:25   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:26 SALE-EVENT PLAYER_MONEY (12382, 12382, 0)
+10:56:26 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:26   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:26   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:26   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:28 SALE-EVENT PLAYER_MONEY (3962534, 3962534, 0)
+10:56:28 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:28   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:28   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:28   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:31 SALE-EVENT PLAYER_MONEY (4036480, 4036480, 0)
+10:56:31 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:31   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:31   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:31   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:33   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:33   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:34 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+10:56:34   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:34   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:34   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:35 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:35   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:35   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:35   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:36   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:36   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:36   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:38   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:38   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:38   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:39 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+10:56:39   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:39   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:39   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:40 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+10:56:40   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:40   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:40   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:41 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:56:42 SALE-EVENT MAIL_INBOX_UPDATE (true, 0)
+10:56:42   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:42   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:42   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:47 SALE-EVENT PLAYER_MONEY (650740, 650740, 0)
+10:56:47 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:47   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:47   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:47   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48 SALE-EVENT PLAYER_MONEY (12483576, 12483576, 0)
+10:56:48 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:48   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48 SALE-EVENT PLAYER_MONEY (80729, 80729, 0)
+10:56:48 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:48   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:48   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49 SALE-EVENT PLAYER_MONEY (7992230, 7992230, 0)
+10:56:49 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:49   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49 SALE-EVENT PLAYER_MONEY (80729, 80729, 0)
+10:56:49 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+10:56:49   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:49   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+10:56:52   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:56:52   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+10:57:08 SALE-EVENT PLAYER_MONEY (-10000, -10000, 0)
+10:57:11 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:57:41 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:58:06 SALE-EVENT PLAYER_MONEY (-1050000, -1050000, 0)
+10:58:11 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:58:12 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+10:59:30 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:00:11 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:00:43 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:00:52   DIAGONAL_ASR shape: name=Tax Certificate grade=0 ui=false values={10={dailyAvg=12429, maxPrice=39999, minPrice=11000, volume=152536, weeklyAvg=13095}, 11={dailyAvg=12605, maxPrice=13199, minPrice=5750, volume=66034, weeklyAvg=12897}, 12={dailyAvg=11495, maxPrice=13098, minPrice=5638, volume=170275, weeklyAvg=12142}, 13={dailyAvg=11421, maxPrice=12796, minPrice=2733, volume=128004, weeklyAvg=11886}, 14={dailyAvg=11369, maxPrice=39999, minPrice=11096, volume=16658, weeklyAvg=11875}, 1={dailyAvg=11218, maxPrice=19998, minPrice=5645, volume=130696, weeklyAvg=12153}, 2={dailyAvg=10686, maxPrice=39999, minPrice=5620, volume=134934, weeklyAvg=11899}, 3={dailyAvg=10475, maxPrice=14589, minPrice=5655, volume=354698, weeklyAvg=11500}, 4={dailyAvg=14406, maxPrice=25000, minPrice=5655, volume=90486, weeklyAvg=11639}, 5={dailyAvg=17282, maxPrice=23000, minPrice=5756, volume=90960, weeklyAvg=12038}, 6={dailyAvg=14171, maxPrice=17748, minPrice=5755, volume=68632, weeklyAvg=12151}, 7={dailyAvg=11884, maxPrice=14497, minPrice=5686, volume=169579, weeklyAvg=12007}, 8={dailyAvg=12314, maxPrice=14485, minPrice=10400, volume=70307, weeklyAvg=12134}, 9={dailyAvg=11652, maxPrice=39999, minPrice=5654, volume=146715, weeklyAvg=12260}}
+11:00:59 SALE-EVENT PLAYER_MONEY (-35997000, -35997000, 0)
+11:00:59 SALE-EVENT AUCTION_BOUGHT (Tax Certificate, 35997000)
+11:00:59 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:00:59   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:00:59   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:00:59   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:13 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:01:13 SALE-EVENT PLAYER_MONEY (-88000, -88000, 0)
+11:01:13 SALE-EVENT AUCTION_BOUGHT (Vocation Hastener Scroll, 88000)
+11:01:14 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:01:14   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:14   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:14   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:16 SALE-EVENT PLAYER_MONEY (-44403, -44403, 0)
+11:01:16 SALE-EVENT AUCTION_BOUGHT (Vocation Hastener Scroll, 44403)
+11:01:17 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:01:17   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:17   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:17   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:19 SALE-EVENT PLAYER_MONEY (-399996, -399996, 0)
+11:01:19 SALE-EVENT AUCTION_BOUGHT (Vocation Hastener Scroll, 399996)
+11:01:20 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:01:20   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:20   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:20   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:21 SALE-EVENT MAIL_INBOX_UPDATE ()
+11:01:21   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:21   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:21   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:01:26   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:01:26   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:01:26   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:01:26   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:26   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:01:43 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:02:13 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:02:45 SHOP EVENT UPDATE_INGAME_SHOP (3 args) 1: goods || 2: 1 || 3: 17
+11:03:47 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+11:03:47 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+11:03:47 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+11:03:47 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+11:03:47 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+11:03:47 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+11:03:47 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+11:03:47 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+11:03:47 X2InGameShop: 0 keys: 
+11:03:47 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+11:03:47 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+11:03:47 RegisterEvent(RELOAD_CASH) ok=true
+11:03:47 KEYS X2Mail (0): 
+11:03:47 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+11:03:47 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+11:03:47 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+11:03:47 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+11:03:47 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+11:03:47 RegisterEvent(PLAYER_MONEY) ok=true
+11:03:47 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+11:03:47 RegisterEvent(AUCTION_BOUGHT) ok=true
+11:03:47 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+11:03:47 realm na (manual, server 51.222.160.211), scans in ../Documents/Addon/MarketAnalyzer/scans/na/
+11:03:47 proficiency: alchemy 0 (-0%), artistry 0 (-0%), carpentry 0 (-0%), commerce 10 (-0%), construction 10 (-0%), cooking 0 (-0%), dwarven language 0 (-0%), elven language 0 (-0%), exploration 0 (-0%), farming 5 (-0%), firran language 0 (-0%), fishing 0 (-0%), gathering 1165 (-0%), handicrafts 0 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 0 (-0%), larceny 10 (-0%), leatherwork 0 (-0%), logging 0 (-0%), machining 0 (-0%), masonry 0 (-0%), metalwork 0 (-0%), mining 0 (-0%), nuia continent dialect 20000 (-5%), nuian language 20000 (-5%), printing 0 (-0%), tailoring 0 (-0%), warborn language 0 (-0%), weaponry 0 (-0%)
+11:03:47 proficiency raw sample: {grade=0, modifyPoint=0, name=Alchemy, point=0, type=1}
+11:04:22 SALE-EVENT MAIL_INBOX_UPDATE ()
+11:04:22   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:22   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:22   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:22   inbox count=0
+11:04:22   title[0]=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:41 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:04:41   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:41   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:41   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:42 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+11:04:42   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:42   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:42   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:44 SALE-EVENT MAIL_INBOX_UPDATE (true, 0)
+11:04:44   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:44   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:04:44   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:11 SALE-EVENT MAIL_INBOX_UPDATE ()
+11:06:11   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:11   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:11   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:12 SALE-EVENT MAIL_INBOX_UPDATE (true, 0)
+11:06:12   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:12   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:12   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:14 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:06:14   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:14   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:06:14   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:13:15 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+11:13:15 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+11:13:15 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+11:13:15 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+11:13:15 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+11:13:15 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+11:13:15 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+11:13:15 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+11:13:15 X2InGameShop: 0 keys: 
+11:13:15 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+11:13:15 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+11:13:15 RegisterEvent(RELOAD_CASH) ok=true
+11:13:15 KEYS X2Mail (0): 
+11:13:15 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+11:13:15 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+11:13:15 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+11:13:15 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+11:13:15 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+11:13:15 RegisterEvent(PLAYER_MONEY) ok=true
+11:13:15 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+11:13:15 RegisterEvent(AUCTION_BOUGHT) ok=true
+11:13:15 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+11:13:15 realm asia (manual, server 162.19.102.69), scans in ../Documents/Addon/MarketAnalyzer/scans/asia/
+11:13:15 proficiency: alchemy 7895 (-0%), artistry 0 (-0%), carpentry 0 (-0%), commerce 500 (-0%), construction 68105 (-20%), cooking 0 (-0%), dwarven language 0 (-0%), elven language 20000 (-5%), exploration 150 (-0%), farming 20000 (-5%), firran language 0 (-0%), fishing 0 (-0%), gathering 1290 (-0%), handicrafts 0 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 35 (-0%), larceny 22300 (-5%), leatherwork 0 (-0%), logging 145 (-0%), machining 0 (-0%), masonry 0 (-0%), metalwork 0 (-0%), mining 30 (-0%), nuia continent dialect 20000 (-5%), nuian language 0 (-0%), printing 0 (-0%), tailoring 0 (-0%), warborn language 0 (-0%), weaponry 0 (-0%)
+11:13:15 proficiency raw sample: {grade=0, modifyPoint=0, name=Alchemy, point=7895, type=1}
+11:17:21 SALE-EVENT MAIL_INBOX_UPDATE ()
+11:17:21   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   inbox count=0
+11:17:21   title[0]=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+11:17:21   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21 SALE-EVENT MAIL_INBOX_UPDATE (false, 3)
+11:17:21   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:21   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:22 SALE-EVENT MAIL_INBOX_UPDATE (true, 0)
+11:17:22   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:22   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:22   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24 SALE-EVENT PLAYER_MONEY (1430996, 1430996, 0)
+11:17:24 SALE-EVENT MAIL_INBOX_MONEY_TAKEN ()
+11:17:24   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24 SALE-EVENT MAIL_INBOX_UPDATE (false, 0)
+11:17:24   mail type=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24   body=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:17:24   items=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1634: attempt to call field '?' (a nil value)
+11:27:30 SALE-EVENT PLAYER_MONEY (3728, 3728, 0)
+11:29:02 SALE-EVENT PLAYER_MONEY (3315, 3315, 0)
+11:29:02 SALE-EVENT PLAYER_MONEY (3315, 3315, 0)
+11:34:52 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+12:39:10 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+12:39:10 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+12:39:10 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+12:39:10 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+12:39:10 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+12:39:10 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+12:39:10 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+12:39:10 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+12:39:10 X2InGameShop: 0 keys: 
+12:39:10 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+12:39:10 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+12:39:10 RegisterEvent(RELOAD_CASH) ok=true
+12:39:10 KEYS X2Mail (0): 
+12:39:10 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+12:39:10 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+12:39:10 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+12:39:10 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+12:39:10 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+12:39:10 RegisterEvent(PLAYER_MONEY) ok=true
+12:39:10 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+12:39:10 RegisterEvent(AUCTION_BOUGHT) ok=true
+12:39:10 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+12:39:10 realm na (manual, server 167.114.141.50), scans in ../Documents/Addon/MarketAnalyzer/scans/na/
+12:39:10 proficiency: alchemy 31063 (-10%), artistry 10000 (-0%), carpentry 20865 (-5%), commerce 272000 (-40%), construction 13890 (-0%), cooking 15100 (-0%), dwarven language 0 (-0%), elven language 0 (-0%), exploration 10350 (-0%), farming 245000 (-40%), firran language 0 (-0%), fishing 31210 (-10%), gathering 245000 (-40%), handicrafts 10075 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 195000 (-40%), larceny 61560 (-20%), leatherwork 25000 (-5%), logging 12295 (-0%), machining 10251 (-0%), masonry 21420 (-5%), metalwork 40885 (-15%), mining 26935 (-5%), nuia continent dialect 20000 (-5%), nuian language 20000 (-5%), printing 15000 (-0%), tailoring 10175 (-0%), warborn language 0 (-0%), weaponry 10750 (-0%)
+12:39:10 proficiency raw sample: {grade=1, modifyPoint=15000, name=Alchemy, point=16063, type=1}
+12:39:21 purse loot item shape: {..., auction_only=false, category=Quest Item, category_id=64, convertibleItem=false, craftType=0, description=Spend 500 Labor and you'll get an Island of Abundance Pass.
+
+Effect: Begins the <Daru Transformation Mission: Spend Labor> quest.
+
+|nn;Available for Characters Lv55+.|r
+|nn;The item will disappear when you complete the quest.|r, fixedGrade=3, gender=none, grade=Rare, gradeEnchantable=false, gradeIcon=Game/ui/icon/item_grade_3rare.dds, indestructible=false, isEnchantDisable=false, isMaterial=false, isUnderWaterCreature=false, itemGrade=3, itemType=54615, itemUsage=carry, item_impl=accept_quest, level=55, level_limit=0, level_requirement=1, lifeSpan=1801, lifeSpanDayOfWeek=false, lifeSpanType=remain, locked=false, lookChanged=false, lookType=54615, maxStack=1, name=Daru Transformation Mission: Spend Labor, needsUnpack=false, overIcon=Game/ui/icon/top_quest_cash.dds, pinned=false, processedState=raw_material, securityState=2, sideEffect=false, soul_bind_type=2, soul_bound=1, stack=1, useAsSkin=false}
+12:44:44 ORDER EVENT COMPLETE_CRAFT_ORDER (1 args) 1: {craftCount=21, craftGrade=0, craftType=9001386}
+12:44:44 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+12:44:44   mail type=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:44:44   body=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:44:44   items=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:44:44   inbox count=0
+12:44:44   title[0]=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:52:06 SALE-EVENT MAIL_INBOX_UPDATE (false, 2)
+12:52:06   mail type=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) body?=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) money=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:52:06   body=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+12:52:06   items=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value) first=ERR addon/marketanalyzer/main.lua:1635: attempt to call field '?' (a nil value)
+13:05:52 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+13:05:52 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+13:05:52 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+13:05:52 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+13:05:52 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+13:05:52 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+13:05:52 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+13:05:52 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+13:05:52 X2InGameShop: 0 keys: 
+13:05:52 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+13:05:52 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+13:05:52 RegisterEvent(RELOAD_CASH) ok=true
+13:05:52 KEYS X2Mail (0): 
+13:05:52 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+13:05:52 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+13:05:52 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+13:05:52 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+13:05:52 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+13:05:52 RegisterEvent(PLAYER_MONEY) ok=true
+13:05:52 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+13:05:52 RegisterEvent(AUCTION_BOUGHT) ok=true
+13:05:52 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+13:05:52 realm asia (manual, server 162.19.102.69), scans in ../Documents/Addon/MarketAnalyzer/scans/asia/
+13:05:52 proficiency: alchemy 7895 (-0%), artistry 0 (-0%), carpentry 0 (-0%), commerce 500 (-0%), construction 68105 (-20%), cooking 0 (-0%), dwarven language 0 (-0%), elven language 20000 (-5%), exploration 150 (-0%), farming 20000 (-5%), firran language 0 (-0%), fishing 0 (-0%), gathering 1290 (-0%), handicrafts 0 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 35 (-0%), larceny 22300 (-5%), leatherwork 0 (-0%), logging 145 (-0%), machining 0 (-0%), masonry 0 (-0%), metalwork 0 (-0%), mining 30 (-0%), nuia continent dialect 20000 (-5%), nuian language 0 (-0%), printing 0 (-0%), tailoring 0 (-0%), warborn language 0 (-0%), weaponry 0 (-0%)
+13:05:52 proficiency raw sample: {grade=0, modifyPoint=0, name=Alchemy, point=7895, type=1}
+13:06:29 X2Craft: 4 keys: GetCraftBaseInfo, GetCraftMaterialInfo, GetCraftProductInfo, GetCraftTypeByItemType
+13:06:29 globals mentioning order: CRAFT_ORDER_ENTRY_PER_CHARACTER=5, CRAFT_ORDER_ENTRY_PER_SEARCH=8, MAIL_CRAFT_ORDER=46, UIC_CRAFT_ORDER=29, UIC_MAKE_CRAFT_ORDER=30
+13:06:29 RegisterEvent(OPEN_CRAFT_ORDER_BOARD) ok=true
+13:06:29 RegisterEvent(CRAFT_ORDER_ENTRY_SEARCHED) ok=true
+13:06:29 RegisterEvent(UPDATE_CRAFT_ORDER_SKILL) ok=true
+13:06:29 RegisterEvent(CLOSE_CRAFT_ORDER) ok=true
+13:06:29 RegisterEvent(PROCESS_CRAFT_ORDER) ok=true
+13:06:29 RegisterEvent(COMPLETE_CRAFT_ORDER) ok=true
+13:06:29 X2InGameShop: 0 keys: 
+13:06:29 RegisterEvent(UPDATE_INGAME_SHOP) ok=true
+13:06:29 RegisterEvent(UPDATE_INGAME_SHOP_VIEW) ok=true
+13:06:29 RegisterEvent(RELOAD_CASH) ok=true
+13:06:29 KEYS X2Mail (0): 
+13:06:29 KEYS X2Auction (9): AskMarketPrice GetAttachedItemExist GetAttachedItemInfo GetLowestPrice GetSearchedItemCount GetSearchedItemInfo GetSearchedItemPage GetSearchedItemTotalCount SearchAuctionArticle
+13:06:29 GLOBALS mail/X2: ICS_GRW_CHARGED_MAIL:number ICS_GRW_EXPRESSS_MAIL:number MAIL_ADMIN:number MAIL_AUC_BID_FAIL:number MAIL_AUC_BID_WIN:number MAIL_AUC_OFF_CANCEL:number MAIL_AUC_OFF_FAIL:number MAIL_AUC_OFF_SUCCESS:number MAIL_BALANCE_RECEIPT:number MAIL_BATTLE_FIELD_REWARD:number MAIL_BILLING:number MAIL_CHARGED:number MAIL_CRAFT_ORDER:number MAIL_DEMOLISH:number MAIL_DEMOLISH_WITH_PENALTY:number MAIL_EXPRESS:number MAIL_FROM_BUTLER:number MAIL_HERO_CANDIDATE_ALARM:number MAIL_HERO_DROPOUT_COMEBACK_REQUEST:number MAIL_HERO_ELECTION_ITEM:number MAIL_HOUSING_REBUILD:number MAIL_HOUSING_SALE:number MAIL_LIST_CONTINUE:number MAIL_LIST_END:number MAIL_LIST_INVALID:number MAIL_LIST_START:number MAIL_MOBILIZATION_GIVE_ITEM:number MAIL_NORMAL:number MAIL_PROMOTION:number MAIL_RESIDENT_BALANCE:number MAIL_SYS_EXPRESS:number MAIL_SYS_SELL_BACKPACK:number MAIL_TAXRATE_CHANGED:number MAIL_TAX_IN_KIND_RECEIPT:number MAIL_TEXT:number SIMT_SCHEDULE_ITEM_CUSTOM_MAIL:number SIMT_SCHEDULE_ITEM_NORMAL_MAIL:number UIC_COMMERCIAL_MAIL:number UIC_MAIL:number X2:table X2Ability:table X2Auction:table X2Bag:table X2Bank:table X2Chat:table X2Coffer:table X2Craft:table X2InGameShop:table X2Mail:table X2Unit:table
+13:06:29 RegisterEvent(MAIL_INBOX_UPDATE) ok=true
+13:06:29 RegisterEvent(MAIL_INBOX_MONEY_TAKEN) ok=true
+13:06:29 RegisterEvent(AUCTION_BOUGHT_BY_SOMEONE) ok=true
+13:06:29 RegisterEvent(PLAYER_MONEY) ok=true
+13:06:29 RegisterEvent(AUCTION_ITEM_PUT_UP) ok=true
+13:06:29 RegisterEvent(AUCTION_BOUGHT) ok=true
+13:06:29 === MarketAnalyzer v0.13.2 loaded | loadstring=function loadfile=function setfenv=function ReloadAddon=true Search=true AskMarketPrice=true SearchedListSort=false events: searched=true asr=true | ahVisible=nil
+13:06:29 realm asia (manual, server 162.19.102.69), scans in ../Documents/Addon/MarketAnalyzer/scans/asia/
+13:06:29 proficiency: alchemy 7895 (-0%), artistry 0 (-0%), carpentry 0 (-0%), commerce 500 (-0%), construction 68105 (-20%), cooking 0 (-0%), dwarven language 0 (-0%), elven language 20000 (-5%), exploration 150 (-0%), farming 20000 (-5%), firran language 0 (-0%), fishing 0 (-0%), gathering 1290 (-0%), handicrafts 0 (-0%), harani language 0 (-0%), haranya continent dialect 0 (-0%), husbandry 35 (-0%), larceny 22300 (-5%), leatherwork 0 (-0%), logging 145 (-0%), machining 0 (-0%), masonry 0 (-0%), metalwork 0 (-0%), mining 30 (-0%), nuia continent dialect 20000 (-5%), nuian language 0 (-0%), printing 0 (-0%), tailoring 0 (-0%), warborn language 0 (-0%), weaponry 0 (-0%)
+13:06:29 proficiency raw sample: {grade=0, modifyPoint=0, name=Alchemy, point=7895, type=1}
+13:06:42 SALE-EVENT PLAYER_MONEY (146, 146, 0)
+13:06:45 SALE-EVENT PLAYER_MONEY (130, 130, 0)
+13:06:45 purse loot item shape: {..., auction_only=false, category=Coinpurse, category_id=9000017, convertibleItem=false, craftType=0, description=, gender=none, grade=Basic, gradeEnchantable=false, gradeIcon=Game/ui/icon/item_grade_1common.dds, icon=Game/ui/icon/icon_item_3906.dds, indestructible=false, isEnchantDisable=false, isMaterial=false, isPetOnly=false, isUnderWaterCreature=false, itemGrade=0, itemType=43176, itemUsage=carry, level=1, level_limit=0, level_requirement=1, locked=false, lookChanged=false, lookType=43176, maxStack=10000, name=Ancestor's Coinpurse, needsUnpack=false, overIcon=Game/ui/icon/top_unconfirmed.dds, pinned=false, processedState=raw_material, securityState=2, sideEffect=false, skillType=50818, soul_bind=soulbound_pickup, soul_bind_type=2, soul_bound=1, stack=1, useAsSkin=false, useConsumeItem=false}
+13:07:08 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:07:21 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:07:26 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:08:06 SALE-EVENT PLAYER_MONEY (131, 131, 0)
+13:08:06 SALE-EVENT PLAYER_MONEY (78, 78, 0)
+13:08:10 SALE-EVENT PLAYER_MONEY (72, 72, 0)
+13:08:21 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:10:16 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:10:22 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:10:26 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:10:31 SALE-EVENT PLAYER_MONEY (105, 105, 0)
+13:10:38 SALE-EVENT PLAYER_MONEY (59, 59, 0)
+13:10:46 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:10:54 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:10:59 SALE-EVENT PLAYER_MONEY (102, 102, 0)
+13:11:05 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:11:11 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:11:13 SALE-EVENT PLAYER_MONEY (123, 123, 0)
+13:11:17 SALE-EVENT PLAYER_MONEY (67, 67, 0)
+13:11:22 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:11:27 SALE-EVENT PLAYER_MONEY (111, 111, 0)
+13:11:32 SALE-EVENT PLAYER_MONEY (106, 106, 0)
+13:11:34 SALE-EVENT PLAYER_MONEY (100, 100, 0)
+13:11:41 SALE-EVENT PLAYER_MONEY (63, 63, 0)
+13:11:50 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:11:55 SALE-EVENT PLAYER_MONEY (128, 128, 0)
+13:12:27 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:12:32 SALE-EVENT PLAYER_MONEY (97, 97, 0)
+13:12:40 SALE-EVENT PLAYER_MONEY (116, 116, 0)
+13:12:53 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:12:56 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:13:12 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:13:26 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:13:33 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:13:37 SALE-EVENT PLAYER_MONEY (126, 126, 0)
+13:13:48 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:14:10 SALE-EVENT PLAYER_MONEY (76, 76, 0)
+13:14:15 SALE-EVENT PLAYER_MONEY (76, 76, 0)
+13:14:22 SALE-EVENT PLAYER_MONEY (93, 93, 0)
+13:14:26 SALE-EVENT PLAYER_MONEY (72, 72, 0)
+13:14:30 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+13:14:34 SALE-EVENT PLAYER_MONEY (94, 94, 0)
+13:14:39 SALE-EVENT PLAYER_MONEY (100, 100, 0)
+13:14:45 SALE-EVENT PLAYER_MONEY (62, 62, 0)
+13:14:52 SALE-EVENT PLAYER_MONEY (75, 75, 0)
+13:14:56 SALE-EVENT PLAYER_MONEY (89, 89, 0)
+13:14:57 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+13:15:01 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:15:09 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:15:14 SALE-EVENT PLAYER_MONEY (68, 68, 0)
+13:15:22 SALE-EVENT PLAYER_MONEY (102, 102, 0)
+13:15:34 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:15:42 SALE-EVENT PLAYER_MONEY (136, 136, 0)
+13:16:01 SALE-EVENT PLAYER_MONEY (70, 70, 0)
+13:16:06 SALE-EVENT PLAYER_MONEY (75, 75, 0)
+13:16:13 SALE-EVENT PLAYER_MONEY (62, 62, 0)
+13:16:21 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:16:31 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:16:37 SALE-EVENT PLAYER_MONEY (91, 91, 0)
+13:16:43 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:16:47 SALE-EVENT PLAYER_MONEY (127, 127, 0)
+13:16:51 SALE-EVENT PLAYER_MONEY (139, 139, 0)
+13:16:58 SALE-EVENT PLAYER_MONEY (63, 63, 0)
+13:17:00 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:17:08 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:17:17 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:17:34 SALE-EVENT PLAYER_MONEY (87, 87, 0)
+13:17:37 SALE-EVENT PLAYER_MONEY (100, 100, 0)
+13:17:40 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:17:47 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:17:53 SALE-EVENT PLAYER_MONEY (135, 135, 0)
+13:18:03 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:18:09 SALE-EVENT PLAYER_MONEY (144, 144, 0)
+13:18:14 SALE-EVENT PLAYER_MONEY (97, 97, 0)
+13:18:19 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:18:27 SALE-EVENT PLAYER_MONEY (49, 49, 0)
+13:18:32 SALE-EVENT PLAYER_MONEY (78, 78, 0)
+13:18:39 SALE-EVENT PLAYER_MONEY (55, 55, 0)
+13:18:44 SALE-EVENT PLAYER_MONEY (144, 144, 0)
+13:18:51 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:19:01 SALE-EVENT PLAYER_MONEY (144, 144, 0)
+13:19:07 SALE-EVENT PLAYER_MONEY (83, 83, 0)
+13:19:10 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:19:13 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:19:19 SALE-EVENT PLAYER_MONEY (76, 76, 0)
+13:19:27 SALE-EVENT PLAYER_MONEY (127, 127, 0)
+13:19:35 SALE-EVENT PLAYER_MONEY (67, 67, 0)
+13:19:42 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:19:52 SALE-EVENT PLAYER_MONEY (57, 57, 0)
+13:19:57 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:20:21 SALE-EVENT PLAYER_MONEY (140, 140, 0)
+13:20:25 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:20:29 SALE-EVENT PLAYER_MONEY (53, 53, 0)
+13:20:35 SALE-EVENT PLAYER_MONEY (92, 92, 0)
+13:20:45 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:20:52 SALE-EVENT PLAYER_MONEY (53, 53, 0)
+13:20:58 SALE-EVENT PLAYER_MONEY (109, 109, 0)
+13:21:10 SALE-EVENT PLAYER_MONEY (53, 53, 0)
+13:21:13 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:21:20 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:21:25 SALE-EVENT PLAYER_MONEY (76, 76, 0)
+13:21:29 SALE-EVENT PLAYER_MONEY (79, 79, 0)
+13:21:32 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:21:42 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:21:46 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:21:55 SALE-EVENT PLAYER_MONEY (81, 81, 0)
+13:22:00 SALE-EVENT PLAYER_MONEY (111, 111, 0)
+13:22:01 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+13:22:06 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:22:12 SALE-EVENT PLAYER_MONEY (137, 137, 0)
+13:22:19 SALE-EVENT PLAYER_MONEY (116, 116, 0)
+13:22:26 SALE-EVENT PLAYER_MONEY (145, 145, 0)
+13:22:33 SALE-EVENT PLAYER_MONEY (126, 126, 0)
+13:22:46 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:22:46 SALE-EVENT PLAYER_MONEY (89, 89, 0)
+13:22:51 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:22:56 SALE-EVENT PLAYER_MONEY (137, 137, 0)
+13:23:02 SALE-EVENT PLAYER_MONEY (100, 100, 0)
+13:23:06 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:23:14 SALE-EVENT PLAYER_MONEY (63, 63, 0)
+13:23:18 SALE-EVENT PLAYER_MONEY (106, 106, 0)
+13:23:23 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+13:23:27 SALE-EVENT PLAYER_MONEY (107, 107, 0)
+13:23:32 SALE-EVENT PLAYER_MONEY (105, 105, 0)
+13:23:42 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:23:46 SALE-EVENT PLAYER_MONEY (55, 55, 0)
+13:23:54 SALE-EVENT PLAYER_MONEY (107, 107, 0)
+13:23:57 SALE-EVENT PLAYER_MONEY (54, 54, 0)
+13:24:01 SALE-EVENT PLAYER_MONEY (124, 124, 0)
+13:24:06 SALE-EVENT PLAYER_MONEY (139, 139, 0)
+13:24:12 SALE-EVENT PLAYER_MONEY (123, 123, 0)
+13:24:20 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:24:28 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:24:38 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:24:44 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:24:49 SALE-EVENT PLAYER_MONEY (146, 146, 0)
+13:24:53 SALE-EVENT PLAYER_MONEY (92, 92, 0)
+13:24:57 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:25:03 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:25:11 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:25:16 SALE-EVENT PLAYER_MONEY (136, 136, 0)
+13:25:23 SALE-EVENT PLAYER_MONEY (120, 120, 0)
+13:25:26 SALE-EVENT PLAYER_MONEY (115, 115, 0)
+13:25:33 SALE-EVENT PLAYER_MONEY (57, 57, 0)
+13:25:40 SALE-EVENT PLAYER_MONEY (49, 49, 0)
+13:25:45 SALE-EVENT PLAYER_MONEY (88, 88, 0)
+13:25:52 SALE-EVENT PLAYER_MONEY (101, 101, 0)
+13:26:00 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:26:11 SALE-EVENT PLAYER_MONEY (122, 122, 0)
+13:26:16 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+13:26:19 SALE-EVENT PLAYER_MONEY (78, 78, 0)
+13:26:31 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:26:36 SALE-EVENT PLAYER_MONEY (91, 91, 0)
+13:26:37 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:26:50 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:26:56 SALE-EVENT PLAYER_MONEY (141, 141, 0)
+13:27:04 SALE-EVENT PLAYER_MONEY (78, 78, 0)
+13:27:11 SALE-EVENT PLAYER_MONEY (135, 135, 0)
+13:27:18 SALE-EVENT PLAYER_MONEY (75, 75, 0)
+13:27:29 SALE-EVENT PLAYER_MONEY (109, 109, 0)
+13:27:44 SALE-EVENT PLAYER_MONEY (89, 89, 0)
+13:27:49 SALE-EVENT PLAYER_MONEY (126, 126, 0)
+13:27:56 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:28:02 SALE-EVENT PLAYER_MONEY (97, 97, 0)
+13:28:12 SALE-EVENT PLAYER_MONEY (143, 143, 0)
+13:28:17 SALE-EVENT PLAYER_MONEY (76, 76, 0)
+13:28:23 SALE-EVENT PLAYER_MONEY (79, 79, 0)
+13:28:27 SALE-EVENT PLAYER_MONEY (140, 140, 0)
+13:28:31 SALE-EVENT PLAYER_MONEY (114, 114, 0)
+13:28:34 SALE-EVENT PLAYER_MONEY (148, 148, 0)
+13:28:45 SALE-EVENT PLAYER_MONEY (139, 139, 0)
+13:28:52 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:28:57 SALE-EVENT PLAYER_MONEY (83, 83, 0)
+13:29:02 SALE-EVENT PLAYER_MONEY (83, 83, 0)
+13:29:09 SALE-EVENT PLAYER_MONEY (49, 49, 0)
+13:29:14 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:29:21 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+13:29:27 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:29:35 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+13:29:38 SALE-EVENT PLAYER_MONEY (72, 72, 0)
+13:29:46 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:29:53 SALE-EVENT PLAYER_MONEY (137, 137, 0)
+13:29:55 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:30:04 SALE-EVENT PLAYER_MONEY (130, 130, 0)
+13:30:08 SALE-EVENT PLAYER_MONEY (74, 74, 0)
+13:30:14 SALE-EVENT PLAYER_MONEY (62, 62, 0)
+13:30:24 SALE-EVENT PLAYER_MONEY (102, 102, 0)
+13:30:36 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:30:39 SALE-EVENT PLAYER_MONEY (59, 59, 0)
+13:30:47 SALE-EVENT PLAYER_MONEY (106, 106, 0)
+13:30:53 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:31:02 SALE-EVENT PLAYER_MONEY (145, 145, 0)
+13:31:11 SALE-EVENT PLAYER_MONEY (89, 89, 0)
+13:31:16 SALE-EVENT PLAYER_MONEY (102, 102, 0)
+13:31:20 SALE-EVENT PLAYER_MONEY (113, 113, 0)
+13:31:29 SALE-EVENT PLAYER_MONEY (88, 88, 0)
+13:31:31 SALE-EVENT PLAYER_MONEY (107, 107, 0)
+13:31:44 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:31:50 SALE-EVENT PLAYER_MONEY (70, 70, 0)
+13:31:58 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:32:04 SALE-EVENT PLAYER_MONEY (106, 106, 0)
+13:32:11 SALE-EVENT PLAYER_MONEY (94, 94, 0)
+13:32:17 SALE-EVENT PLAYER_MONEY (94, 94, 0)
+13:32:21 SALE-EVENT PLAYER_MONEY (144, 144, 0)
+13:32:25 SALE-EVENT PLAYER_MONEY (136, 136, 0)
+13:32:31 SALE-EVENT PLAYER_MONEY (114, 114, 0)
+13:32:36 SALE-EVENT PLAYER_MONEY (106, 106, 0)
+13:32:44 SALE-EVENT PLAYER_MONEY (58, 58, 0)
+13:32:50 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:32:59 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:33:06 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:33:10 SALE-EVENT PLAYER_MONEY (124, 124, 0)
+13:33:15 SALE-EVENT PLAYER_MONEY (89, 89, 0)
+13:33:21 SALE-EVENT PLAYER_MONEY (115, 115, 0)
+13:33:26 SALE-EVENT PLAYER_MONEY (136, 136, 0)
+13:33:39 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:33:43 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:33:48 SALE-EVENT PLAYER_MONEY (126, 126, 0)
+13:33:55 SALE-EVENT PLAYER_MONEY (114, 114, 0)
+13:34:02 SALE-EVENT PLAYER_MONEY (70, 70, 0)
+13:34:10 SALE-EVENT PLAYER_MONEY (128, 128, 0)
+13:34:18 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:34:26 SALE-EVENT PLAYER_MONEY (141, 141, 0)
+13:34:36 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:34:44 SALE-EVENT PLAYER_MONEY (136, 136, 0)
+13:34:52 SALE-EVENT PLAYER_MONEY (109, 109, 0)
+13:34:57 SALE-EVENT PLAYER_MONEY (128, 128, 0)
+13:35:05 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:35:13 SALE-EVENT PLAYER_MONEY (52, 52, 0)
+13:35:19 SALE-EVENT PLAYER_MONEY (50, 50, 0)
+13:35:28 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:35:32 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:35:37 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:35:48 SALE-EVENT PLAYER_MONEY (55, 55, 0)
+13:35:54 SALE-EVENT PLAYER_MONEY (139, 139, 0)
+13:36:04 SALE-EVENT PLAYER_MONEY (81, 81, 0)
+13:36:07 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:36:16 SALE-EVENT PLAYER_MONEY (143, 143, 0)
+13:36:24 SALE-EVENT PLAYER_MONEY (54, 54, 0)
+13:36:31 SALE-EVENT PLAYER_MONEY (65, 65, 0)
+13:36:39 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:36:47 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:36:51 SALE-EVENT PLAYER_MONEY (93, 93, 0)
+13:36:58 SALE-EVENT PLAYER_MONEY (146, 146, 0)
+13:37:10 SALE-EVENT PLAYER_MONEY (119, 119, 0)
+13:37:11 SALE-EVENT PLAYER_MONEY (135, 135, 0)
+13:37:16 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:37:22 SALE-EVENT PLAYER_MONEY (148, 148, 0)
+13:37:29 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:37:34 SHOP EVENT UPDATE_INGAME_SHOP (1 args) 1: selected_goods
+13:37:37 SALE-EVENT PLAYER_MONEY (101, 101, 0)
+13:37:41 SALE-EVENT PLAYER_MONEY (120, 120, 0)
+13:37:49 SALE-EVENT PLAYER_MONEY (146, 146, 0)
+13:37:58 SALE-EVENT PLAYER_MONEY (68, 68, 0)
+13:38:03 SALE-EVENT PLAYER_MONEY (148, 148, 0)
+13:38:08 SALE-EVENT PLAYER_MONEY (107, 107, 0)
+13:38:18 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:38:20 SALE-EVENT PLAYER_MONEY (123, 123, 0)
+13:38:38 SALE-EVENT PLAYER_MONEY (79, 79, 0)
+13:38:42 SALE-EVENT PLAYER_MONEY (79, 79, 0)
+13:38:55 SALE-EVENT PLAYER_MONEY (75, 75, 0)
+13:39:02 SALE-EVENT PLAYER_MONEY (107, 107, 0)
+13:39:07 SALE-EVENT PLAYER_MONEY (67, 67, 0)
+13:39:16 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:39:19 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:39:25 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:39:32 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:39:44 SALE-EVENT PLAYER_MONEY (68, 68, 0)
+13:39:49 SALE-EVENT PLAYER_MONEY (96, 96, 0)
+13:39:57 SALE-EVENT PLAYER_MONEY (65, 65, 0)
+13:40:05 SALE-EVENT PLAYER_MONEY (67, 67, 0)
+13:40:10 SALE-EVENT PLAYER_MONEY (115, 115, 0)
+13:40:16 SALE-EVENT PLAYER_MONEY (110, 110, 0)
+13:40:23 SALE-EVENT PLAYER_MONEY (92, 92, 0)
+13:40:33 SALE-EVENT PLAYER_MONEY (98, 98, 0)
+13:40:40 SALE-EVENT PLAYER_MONEY (71, 71, 0)
+13:40:47 SALE-EVENT PLAYER_MONEY (105, 105, 0)
+13:40:53 SALE-EVENT PLAYER_MONEY (144, 144, 0)
+13:41:02 SALE-EVENT PLAYER_MONEY (143, 143, 0)
+13:41:09 SALE-EVENT PLAYER_MONEY (53, 53, 0)
+13:41:15 SALE-EVENT PLAYER_MONEY (66, 66, 0)
+13:41:30 SALE-EVENT PLAYER_MONEY (133, 133, 0)
+13:41:39 SALE-EVENT PLAYER_MONEY (104, 104, 0)
+13:41:45 SALE-EVENT PLAYER_MONEY (80, 80, 0)
+13:41:55 SALE-EVENT PLAYER_MONEY (137, 137, 0)
+13:42:02 SALE-EVENT PLAYER_MONEY (63, 63, 0)
+13:42:10 SALE-EVENT PLAYER_MONEY (61, 61, 0)
+13:42:19 SALE-EVENT PLAYER_MONEY (62, 62, 0)
+13:42:25 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:42:30 SALE-EVENT PLAYER_MONEY (118, 118, 0)
+13:42:35 SALE-EVENT PLAYER_MONEY (93, 93, 0)
+13:42:44 SALE-EVENT PLAYER_MONEY (49, 49, 0)
+13:42:52 SALE-EVENT PLAYER_MONEY (141, 141, 0)
+13:43:00 SALE-EVENT PLAYER_MONEY (85, 85, 0)
+13:43:08 SALE-EVENT PLAYER_MONEY (57, 57, 0)
+13:43:14 SALE-EVENT PLAYER_MONEY (94, 94, 0)
+13:43:18 SALE-EVENT PLAYER_MONEY (119, 119, 0)
+13:43:23 SALE-EVENT PLAYER_MONEY (131, 131, 0)
+13:43:33 SALE-EVENT PLAYER_MONEY (65, 65, 0)
+13:43:37 SALE-EVENT PLAYER_MONEY (84, 84, 0)
+13:43:44 SALE-EVENT PLAYER_MONEY (119, 119, 0)
+13:43:51 SALE-EVENT PLAYER_MONEY (49, 49, 0)
+13:52:14 SALE-EVENT PLAYER_MONEY (16239, 16239, 0)

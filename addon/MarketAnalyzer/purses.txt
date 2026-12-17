@@ -1,0 +1,8 @@
+# Parts of item names that count as purses (one per line)
+Coinpurse
+Purse
+Pouch
+Sack
+Crate
+Chest
+Box

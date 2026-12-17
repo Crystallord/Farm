@@ -1,0 +1,48 @@
+{
+  "addon": "MarketAnalyzer",
+  "complete": true,
+  "counts": {"no_answer":0,"no_data":6,"price_only":0,"traded":1},
+  "finished": "2026-10-27 20:23:32",
+  "items": [
+    {"days_traded":0,"grade":4,"history_grade":4,"id":3479,"name":"Jinn's Tongue","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":8521,"name":"Comet's Flare","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":27631,"name":"Wrapped Sewing Kit","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":27632,"name":"Wrapped Harani Sewing Machine","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":2,"history_grade":2,"id":27652,"name":"Pack Blueprint","status":"no_data","volume_14d":0},
+    {
+      "avg_price_14d": 23435,
+      "days_traded": 14,
+      "grade": 1,
+      "history": [
+        {"daily_avg":24142,"max":25500,"min":12988,"volume":70192,"weekly_avg":22945},
+        {"daily_avg":23617,"max":24066,"min":12366,"volume":75281,"weekly_avg":22892},
+        {"daily_avg":23560,"max":23956,"min":22000,"volume":86293,"weekly_avg":23000},
+        {"daily_avg":22336,"max":23998,"min":20000,"volume":170305,"weekly_avg":22946},
+        {"daily_avg":25188,"max":75486,"min":22490,"volume":133361,"weekly_avg":23527},
+        {"daily_avg":23300,"max":24400,"min":15555,"volume":103719,"weekly_avg":23652},
+        {"daily_avg":23431,"max":39900,"min":22399,"volume":82249,"weekly_avg":23582},
+        {"daily_avg":22901,"max":74297,"min":15000,"volume":66159,"weekly_avg":23465},
+        {"daily_avg":23341,"max":29998,"min":22000,"volume":92604,"weekly_avg":23434},
+        {"daily_avg":22836,"max":23995,"min":15086,"volume":86401,"weekly_avg":23349},
+        {"daily_avg":23569,"max":24597,"min":21900,"volume":56239,"weekly_avg":23646},
+        {"daily_avg":23197,"max":24993,"min":21800,"volume":113754,"weekly_avg":23219},
+        {"daily_avg":23190,"max":23599,"min":20033,"volume":76473,"weekly_avg":23201},
+        {"daily_avg":23484,"max":24899,"min":22080,"volume":93889,"weekly_avg":23214}
+      ],
+      "history_grade": 0,
+      "id": 31891,
+      "name": "Tax Certificate",
+      "status": "traded",
+      "volume_14d": 1306919
+    },
+    {"days_traded":0,"grade":2,"history_grade":2,"id":43783,"name":"Advanced Furniture Collection","status":"no_data","volume_14d":0}
+  ],
+  "kind": "market_history_14d",
+  "price_unit": "copper (10000 = 1g)",
+  "queued": 7,
+  "realm": "asia",
+  "server": "ArcheRage Asia",
+  "skipped_known": 138,
+  "started": "2026-10-27 20:23:24",
+  "version": "0.6.2"
+}

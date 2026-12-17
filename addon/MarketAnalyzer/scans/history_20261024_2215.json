@@ -1,0 +1,25 @@
+{
+  "addon": "MarketAnalyzer",
+  "complete": true,
+  "counts": {"no_answer":0,"no_data":10,"price_only":0,"traded":0},
+  "finished": "2026-10-24 22:15:37",
+  "items": [
+    {"days_traded":0,"grade":4,"history_grade":4,"id":3479,"name":"Jinn's Tongue","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":8521,"name":"Comet's Flare","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":15581,"name":"Hushed Star","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":4,"history_grade":4,"id":16341,"name":"Cacao","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":19945,"name":"Turkey Meat","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":27631,"name":"Wrapped Sewing Kit","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":2,"history_grade":2,"id":27652,"name":"Pack Blueprint","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":3,"history_grade":3,"id":30111,"name":"Plushie Hat Prize Egg","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":1,"history_grade":0,"id":43782,"name":"Basic Furniture Collection","status":"no_data","volume_14d":0},
+    {"days_traded":0,"grade":2,"history_grade":2,"id":43783,"name":"Advanced Furniture Collection","status":"no_data","volume_14d":0}
+  ],
+  "kind": "market_history_14d",
+  "price_unit": "copper (10000 = 1g)",
+  "queued": 10,
+  "server": "ArcheRage NA",
+  "skipped_known": 134,
+  "started": "2026-10-24 22:15:25",
+  "version": "0.4.1"
+}

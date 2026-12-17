@@ -1,0 +1,14 @@
+started	2026-11-17 15:17
+ended	2026-11-17 15:23	stopped
+duration	0:06
+worms	52
+labor	260
+labor_start	nil
+labor_end	nil
+labor_events	260
+total_g	0.00
+id	name	qty	unit_3d	value_after_fee
+27227	Carp	21	?	?
+27257	Rainbow Trout	1	?	?
+27241	Eel	10	?	?
+27226	Loach	16	?	?

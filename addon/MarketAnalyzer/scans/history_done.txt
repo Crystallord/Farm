@@ -1,0 +1,181 @@
+3685	Clover
+8018	Pumpkin
+3712	Hay Bale
+26744	Combined Feed
+16220	Livestock Supplement
+18649	Pet Dual-Recovery Potion
+8329	Blue Salt Hammer
+28481	Honey
+28482	Royal Jelly
+8337	Lumber
+8343	Stone Brick
+8055	Milk
+8036	Lemon
+3680	Cultivated Ginseng
+8054	Olive
+3433	Bamboo Stalk
+27142	Bait Worm
+26821	Small Bamboo Coop
+32933	Small Bamboo Duck Cage
+32934	Small Bamboo Goose Cage
+27545	Handicraft Yarn
+42344	Heavy Hardwood
+32935	Sheep Pen
+32936	Goat Pen
+32937	Dairy Pen
+32938	Cashmere Yata Pen
+32939	Blizzard Bear Pen
+7747	Pork
+30905	Trimmed Meat
+3507	Chicken Meat
+3515	Duck Meat
+19944	Goose Meat
+8052	Mutton
+16221	Goat Meat
+8048	Beef
+26673	Yata Meat
+773	Apple
+784	Rice
+2178	Cornflower
+3332	Starshard Ingot
+3545	Oats
+3546	Millet
+3553	Quinoa
+3564	Lily
+3581	Baobab Fruit
+3583	Blueberry
+3587	Apricot
+3588	Pomegranate
+3592	Avocado
+3622	Sunflower
+3627	Lavender
+3628	Rosemary
+3630	Vanilla
+3659	Cactus
+3667	Narcissus
+3671	Lotus
+3675	Bay Leaf
+3684	Azalea
+3694	Chestnut
+3711	Rose
+3713	Iris
+7992	Potato
+7994	Yam
+7998	Carrot
+8000	Peanut
+8001	Garlic
+8004	Wheat
+8005	Barley
+8006	Strawberry
+8009	Poppy
+8010	Onion
+8012	Cucumber
+8013	Corn
+8015	Bean
+8016	Tomato
+8019	Pepper
+8028	Beechnut
+8034	Jujube
+8035	Acorn
+8038	Fig
+8040	Cottonwood Fruit
+8050	Coconut
+8053	Wool
+8065	Grape
+8077	Ruby
+8078	Sapphire
+8083	Pearl
+8256	Fabric
+8318	Iron Ingot
+8319	Sturdy Ingot
+8330	Glossy Feather
+8357	Cotton
+14620	Banana
+14621	Orange
+14627	Cherry
+14629	Mint
+14630	Mushroom
+14631	Thistle
+14729	Vivid Earth Lunadrop
+14759	Vivid Wave Lunadrop
+14769	Vivid Life Lunadrop
+14898	Pine Sapling
+14971	Rye
+15583	Midsummer Meteor
+15621	Glowing Prism
+15632	Anya Ingot
+15653	Corn Seed
+15657	Strawberry Seed
+15660	Yam Seed
+15670	Lily Seed
+15673	Narcissus Seed
+15675	Azalea Seed
+15676	Clover Seed
+15677	Rose Seed
+15767	Ginkgo Leaf
+15770	Moringa Fruit
+16000	Organic Fertilizer
+16268	Turmeric
+16273	Saffron
+16276	Chili Pepper
+16277	Chili Pepper Seed
+16284	Clubhead Fungus
+16290	Aloe
+16326	Nuri Forest Lumber
+16344	Beautifully Colored Fabric
+16346	Cloudspun Fabric
+18749	Flaming Log
+18823	Red Coral Polyp
+18824	Green Coral Polyp
+18829	Antler Coral Polyp
+18830	Pearl Oyster
+18831	White Coral Polyp
+19402	Small Leaf Pigment
+19448	Small Root Pigment
+19946	Duck Down
+19947	Goose Down
+19948	Goat Wool
+23653	Mysterious Garden Powder
+26548	Eco-Friendly Fuel
+26674	Yata Fur
+26768	Cashmere Thread
+27323	Basic Fishing Line
+27324	Reinforced Fishing Line
+27498	Artificer's Plushie Pack
+27632	Wrapped Harani Sewing Machine
+28971	Blazing Cloudspun Fabric
+29613	Bear Fur
+30898	Chopped Produce
+30899	Orchard Puree
+30900	Dried Flowers
+30901	Ground Spices
+30902	Ground Grain
+30903	Medicinal Powder
+32039	Fresh Fertilizer
+32106	Dragon Essence Stabilizer
+34919	Improved Skyreach Woodlot
+41479	High Quality Hibiscus Sapling
+42342	Scented Leaf
+42343	Royal Seed
+49003	Cheese Aging Larder
+49033	Salve Aging Larder
+49034	Honey Aging Larder
+50787	Auroria Honey Aging Larder
+50788	Auroria Salve Aging Larder
+50789	Auroria Cheese Aging Larder
+38568	Mornstone
+4052	Hereafter Stone
+35051	Any-Post Owl
+42314	Axle Grease
+4052	Hereafter Stone
+23671	Steel Ammo
+16347	Sunlight Archeum Dust
+36275	Farm Fence Gate
+36277	Large Farm Fence
+36274	Short Farm Fence
+8007	Pelt
+42260	Worm Compost
+8326	Blue Salt Knife
+37896	Construction Brick Bundle
+19812	Evenstone
+31891	Tax Certificate

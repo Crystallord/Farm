@@ -1,0 +1,16 @@
+{
+  "addon": "MarketAnalyzer",
+  "complete": false,
+  "counts": {"no_answer":0,"no_data":1,"price_only":0,"traded":0},
+  "finished": "2026-10-24 21:34:58",
+  "items": [
+    {"days_traded":0,"grade":2,"history_grade":0,"id":3397,"name":"Sealed Grand Fire Lunadrop","status":"no_data","volume_14d":0}
+  ],
+  "kind": "market_history_14d",
+  "price_unit": "copper (10000 = 1g)",
+  "queued": 575,
+  "server": "ArcheRage NA",
+  "skipped_known": 40,
+  "started": "2026-10-24 21:34:54",
+  "version": "0.3.0"
+}
