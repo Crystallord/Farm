@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='408';
+const APP_VER='409';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2073,7 +2073,7 @@ function refDraw(){const I=RI,D=RD,ro=!I.edit,N=I.next||I.now,O=I.now,ic={narcis
  <div class="gsec"><h5>🏠 Грядки в еталоні</h5><div class="cpick">${I.crops.map(c=>`<button data-bed="${c.key}" class="${c.key===D.bedCrop?'on':''}" ${ro?'disabled':''}><span class="e">${ic[c.key]||'🌱'}</span>${c.label}</button>`).join('')}</div></div>
  <div class="gsec"><h5>📦 Бандли в еталоні</h5><div class="cpick" style="grid-template-columns:repeat(4,1fr)">${I.bcrops.map(c=>`<button data-bc="${c.key}" class="${c.key===D.bundleCrop?'on':''}" ${ro?'disabled':''}><span class="e">📦</span>${c.label}</button>`).join('')}</div>
   <div class="rg"><div class="rgh"><span class="nm">Частка місць під бандли</span><span class="rv" id="rsv">${Math.round(D.bundleShare*100)}% · 🪱 ${100-Math.round(D.bundleShare*100)}%</span></div><input type="range" id="rs" min="0" max="100" step="5" value="${Math.round(D.bundleShare*100)}" ${ro?'disabled':''}></div></div>
- <div class="gsec"><h5>🔁 Зборів за день</h5><div class="rg"><div class="rgh"><span class="nm">🌱 грядки</span><span class="rv" id="rbv">${D.bedRuns}</span></div><input type="range" id="rb" min="1" max="12" step="1" value="${D.bedRuns}" ${ro?'disabled':''}></div>
+ <div class="gsec"><h5>🔁 Зборів за день</h5><div class="rg"><div class="rgh"><span class="nm">🌱 грядки</span><span class="rv" id="rbv">${D.bedRuns}</span></div><input type="range" id="rbd" min="1" max="12" step="1" value="${D.bedRuns}" ${ro?'disabled':''}></div>
   <div class="rg"><div class="rgh"><span class="nm">🪱 хробаки й бандли</span><span class="rv" id="rpv">${D.plotRuns}</span></div><input type="range" id="rp" min="1" max="12" step="1" value="${D.plotRuns}" ${ro?'disabled':''}></div></div>
  <div id="refres" class="">
  <div class="cmp"><h5>🌾 Еталонний день ферми</h5>${row('Уся ферма за день',O.max,N.max,' ₴',1)}${row('🌱 Грядки за збір',O.beds,N.beds,' ₴',1)}${row('🪱 Хробаки за збір',O.plots,N.plots,' ₴',1)}${N.quest!=null?row(`⚔️ Квести · ${N.questPct}% на ${N.chars} персонажах`,O.quest,N.quest,' ₴',1)+row(`🐃 Автоферми · ${N.chars} персонажі`,O.auto,N.auto,' ₴',1):''}${row('💎 +1 кристал понад норму за кожні',O.over,N.over,' ₴',0)}</div>
@@ -2087,7 +2087,7 @@ function refDraw(){const I=RI,D=RD,ro=!I.edit,N=I.next||I.now,O=I.now,ic={narcis
  $('sheet').querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{D.bedCrop=b.dataset.bed;hap('light');refDraw();go()});
  $('sheet').querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{D.bundleCrop=b.dataset.bc;hap('light');refDraw();go()});
  $('rs').oninput=e=>{D.bundleShare=+e.target.value/100;$('rsv').textContent=`${e.target.value}% · 🪱 ${100-e.target.value}%`;go()};
- $('rb').oninput=e=>{D.bedRuns=+e.target.value;$('rbv').textContent=D.bedRuns;go()};
+ $('rbd').oninput=e=>{D.bedRuns=+e.target.value;$('rbv').textContent=D.bedRuns;go()};
  $('rp').oninput=e=>{D.plotRuns=+e.target.value;$('rpv').textContent=D.plotRuns;go()};
  if($('rdef'))$('rdef').onclick=()=>{Object.assign(D,I.def);hap('light');refDraw();go()};
  if($('rsave'))$('rsave').onclick=async()=>{if(!(await confirmTG('Зберегти еталон? Норми й дохід інвестицій перерахуються.')))return;hap('heavy');const r=await act('refSave',D);if(r&&r.ok){RI=null;unsheet();confetti()}}}
