@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='414';
+const APP_VER='415';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3245,7 +3245,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
   <div class="gm-row2"><button class="gm-btn gm-g" data-gmb="f" ${canF&&ok?'':'disabled'}>🌾 Поле · ${GM.LV} 💠</button><button class="gm-btn gm-g" data-gmb="k" ${ok?'':'disabled'}>⛺ Казарма · ${GM.LV} 💠</button></div><button class="gm-btn gm-g" data-gmb="g" ${ok?'':'disabled'}>🏚 Комора · +${gmF(GMBARN)} місця · ${GM.LV} 💠</button>${ok?'':`<small style="color:#8B95A5;font-size:12px">Бракує ${GM.LV-gmBal()} 💠 — вони приходять з кожної гривні, що лягає у фонд</small>`}`}
  else if(own){const B=GMB[b[0]],lv=+b.slice(1),ok=gmBal()>=GM.LV&&lv<GM.MAXL;
   h=`<div class="gm-rh"><div class="gm-ic">${B[0]}</div><div class="gm-tx"><b>${B[1]} · рів. ${lv}</b><small>+${gmBy(b[0],lv)} ${B[2]} · вкладено ${lv*GM.LV} 💠</small></div></div>
-  <button class="gm-btn gm-g" data-gmb="up" ${ok?'':'disabled'}>${lv>=GM.MAXL?'Максимальний рівень':`+1 рівень · +${gmBy(b[0],1)} ${B[2]} · ${GM.LV} 💠`}</button>`}
+  <button class="gm-btn gm-g" data-gmb="up" ${ok?'':'disabled'}>${lv>=GM.MAXL?'Максимальний рівень':`+1 рівень · +${gmBy(b[0],1)} ${B[2]} · ${GM.LV} 💠`}</button><button class="gm-btn" data-gmb="sell" style="margin-top:8px">Продати · +${lv*GM.LV} 💠</button>`}
  else if(!vis.has(M.val[k]))h=`<div class="gm-rh"><div class="gm-ic">❔</div><div class="gm-tx"><b>Не розвідано</b><small>Захопи долину поруч, щоб побачити, що за перевалом.</small></div></div>`;
  else{const d=M.def[k],fr=gmFront(g,M,vis).has(k),free=gmFree(),boss=k===M.boss;
   const why=!fr?'Спершу захопи сусідню клітинку':g.atk?'Штурм уже йде':free<=d?`Бракує ${gmI(d+1-free)} ⚔️`:'';
@@ -3257,6 +3257,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  s.innerHTML=h;s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>gmDo(x.dataset.gmb))}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'){const d=GMM.def[k];if(g.atk||gmFree()<=d)return;g.S-=d;g.atk={k,end:now+GM.ATK,d};gmLog(g,'🚩 Штурм почався · захист '+d)}
+ else if(a==='sell'){const b=g.own[k];if(!b||b==='v')return;const r=+b.slice(1)*GM.LV;g.own[k]='';g.ret=(g.ret||0)+r;gmLog(g,GMB[b[0]][0]+' '+GMB[b[0]][1]+' продано · +'+r+' 💠')}
  else if(a==='barn'){if(gmBal()<GM.LV||(g.barn||0)>=GM.MAXL)return;g.barn=(g.barn||0)+1;g.spent+=GM.LV;gmLog(g,'🏚 Комора замку → рів. '+g.barn+' · −'+GM.LV+' 💠')}
  else{if(gmBal()<GM.LV)return;const b=g.own[k];if(a==='up'){const lv=+b.slice(1);if(lv>=GM.MAXL)return;g.own[k]=b[0]+(lv+1)}else g.own[k]=a+'1';
   g.spent+=GM.LV;gmLog(g,(a==='up'?GMB[b[0]][0]+' '+GMB[b[0]][1]+' → рів. '+g.own[k].slice(1):GMB[a][0]+' Збудовано: '+GMB[a][1].toLowerCase())+' · −'+GM.LV+' 💠')}
