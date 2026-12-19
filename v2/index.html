@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='410';
+const APP_VER='411';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3111,9 +3111,10 @@ function gmCap(g,un){return gmLvE(g,'f',un)*GM.RATE}
 const GMH6=216e5;function gmRisk(g,k,t){const u=g.ug&&g.ug[k];if(u==null)return 0;const n=Math.floor(t/GMH6)-Math.floor((u+864e5)/GMH6);return Math.max(0,n)} // checks passed after a bare day: the n-th one takes the tile with 5%·n
 const GMBARN=GM.RATE,GMCASTLE=10; // 🏚 16.12 the castle stores 10 food; a barn level (castle or a tile) holds 1 day of a field level, 1:1 like the barracks
 function gmStore(g){return GMCASTLE+GMBARN*((g.barn||0)+gmLv(g,'g'))}
-function gmGuardT(g,M){const en=k=>gmNb(k).filter(n=>n&&!M.mount.has(n)&&!(n in g.own)&&n!==M.boss),kc={},T={}; // 17.12: each enemy tile needs ⌈½ def⌉ guards, split over our tiles touching it; every guarded border tile holds ≥1 whole soldier (the strongest claim wins)
- for(const k in g.own)en(k).forEach(n=>kc[n]=(kc[n]||0)+1);
- for(const k in g.own){const e=en(k);if(e.length)T[k]=Math.max(...e.map(n=>Math.ceil(Math.ceil(.5*M.def[n])/kc[n])))}return T}
+function gmGuardE(g,M){const ok=n=>n&&!M.mount.has(n)&&!(n in g.own)&&n!==M.boss,kc={},E=[]; // 19.12: every enemy next to us needs ⌈½ def⌉ guards on ITS border, split over our tiles touching it (≥1 each); a tile holds the sum
+ for(const k in g.own)gmNb(k).forEach(n=>{if(ok(n))kc[n]=(kc[n]||0)+1});
+ for(const k in g.own)gmNb(k).forEach((n,i)=>{if(ok(n))E.push([k,i,Math.ceil(Math.ceil(.5*M.def[n])/kc[n])])});return E} // [our tile, edge index, guards]; a tile touching one enemy twice can't happen on a hex grid
+function gmGuardT(g,M){const T={};gmGuardE(g,M).forEach(([k,,n])=>T[k]=(T[k]||0)+n);return T}
 function gmGuard(g,M){const T=gmGuardT(g,M);let s=0;for(const k in T)s+=T[k];return s}
 // 🌾 16.12 food is a STOCK: fields add to it, every soldier eats 1 a day from it; an empty barn sends the hungry ones home
 function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.ug=g.ug||{};const M=GMM;
@@ -3192,7 +3193,7 @@ function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+
  for(const k in g.own){const b=g.own[k];if(b&&b[0]==='f')inTile(k,+b.slice(1),'#F2D16B')}
  // guards: each open border tile, along its edge facing the strongest enemy
  let gl=Math.floor(Math.min(g.S,gmGuard(g,M)));const B=[];
- const GT=gmGuardT(g,M),UG=gmUn(g,M);for(const k in GT){let best=-1,bi=0;gmNb(k).forEach((nb,i)=>{if(nb&&!M.mount.has(nb)&&!(nb in g.own)&&nb!==M.boss&&M.def[nb]>best){best=M.def[nb];bi=i}});B.push([k,bi,UG.has(k)?0:GT[k]])}
+ const UG=gmUn(g,M);gmGuardE(g,M).forEach(([k,i,n])=>B.push([k,i,UG.has(k)?0:n])); // each pass is patrolled by the guards counted for it
  B.forEach(([k,i,w],j)=>{const [x,y]=gmXY(k),rnd=gmRnd(hash(k+'g'));let c=Math.min(gl,w);gl-=c;
   for(let q=0;q<c;q++){const r=R*(.62+rnd()*.2),a1=Math.PI/180*(60*i-24),a2=Math.PI/180*(60*i+24);walk(x+r*Math.cos(a1),y+r*Math.sin(a1),x+r*Math.cos(a2),y+r*Math.sin(a2),'#A98BFF',rnd)}});
  // free soldiers: around the barracks (by levels), or the castle if there are none
