@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='413';
+const APP_VER='414';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3103,8 +3103,8 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  return {cells,val,mount,vd,vadj,type,def,vcells,start,boss,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
 function gmNew(){GM.COLS=31;GM.ROWS=41;let seed,M;do{seed=Math.floor(Math.random()*2e9);M=gmMap(seed)}while(M.cells.length-M.mount.size<500);const own={[M.start]:'v'};M.vcells[0].forEach(k=>{if(k!==M.start)own[k]=''});return {v:4,seed,cols:31,rows:41,own,S:0,at:Date.now(),atk:null,log:[{t:Date.now(),x:'🏰 Імперія заснована'}],spent:0}}
 function gmLv(g,ch){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=+b.slice(1)}return n}
-function gmUn(g,M,S){const un=new Set(),E=new Set();let n=Math.floor((S==null?g.S:S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
- gmGuardE(g,M).sort((a,b)=>gmBL(g.own[b[0]])-gmBL(g.own[a[0]])||a[2]-b[2]).forEach(([k,i,c])=>{if(n>=c)n-=c;else{un.add(k);E.add(k+'|'+i)}});un.E=E;return un}
+function gmUn(g,M,S){const un=new Set(),E=new Set();let A=0,n=Math.floor((S==null?g.S:S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
+ gmGuardE(g,M).sort((a,b)=>gmBL(g.own[b[0]])-gmBL(g.own[a[0]])||a[2]-b[2]).forEach(([k,i,c])=>{if(n>=c){n-=c;A+=c}else{un.add(k);E.add(k+'|'+i)}});un.E=E;un.A=A;return un}
 const gmBL=b=>!b?0:b==='v'?-1:+b.slice(1);
 function gmLvE(g,ch,un){un=un||gmUn(g,GMM);let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=(+b.slice(1))*(un.has(k)?.5:1)}return n} // a bare tile works at half speed
 function gmCap(g,un){return gmLvE(g,'f',un)*GM.RATE}
@@ -3164,7 +3164,7 @@ function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),
  const tm=days=>{const sec=Math.max(1,Math.ceil(days*86400)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>=48?Math.floor(h/24)+' дн':h?h+' год '+m+' хв':m+':'+String(sec%60).padStart(2,'0')};
  const ft=net>=0?(fr?(g.F>=gmStore(g)-1e-6?'комора повна':'+'+d1(net)+' / день'):'збудуй поле'):g.F>0?'вистачить на '+tm(g.F/-net):'голод!';
  const at=!kr?'збудуй казарму':'+1 за '+tm((Math.floor(g.S+1e-9)+1-g.S)/kr);
- c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${d1(g.S)}${gd?'<small> · варта '+d1(gd)+'</small>':''}</b><i>${un.E.size?'⚠️ незахищених кордонів: '+un.E.size+' · ':''}${at}</i></div>`}
+ c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${gmI(Math.floor(g.S+1e-9))}${gd?'<small> · варта '+un.A+'/'+gd+'</small>':''}</b><i>${un.E.size?'⚠️ незахищених кордонів: '+un.E.size+' · ':''}${at}</i></div>`}
 function gmRender(){const w=$('gmw');
  w.innerHTML=`<div class="gm-top"><div class="gm-t1"><b>${{map:'🗺 Мапа',eco:'🏗 Господарство',log:'📜 Хроніка'}[GMV]}</b><button class="gm-x" onclick="gmClose()">✕ Закрити</button></div><div class="gm-chips" id="gmchips"></div></div>
  <div class="gm-body${GMV==='map'?' gm-pan':''}" id="gmb">${GMV==='map'?gmSvg():GMV==='eco'?gmEco():gmLogV()}</div><div class="gm-sheet" id="gms"></div>
@@ -3193,12 +3193,12 @@ function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+
  const inTile=(k,cnt,col)=>{const [x,y]=gmXY(k),rnd=gmRnd(hash(k+col));for(let i=0;i<cnt;i++){const a=rnd()*6.28,r1=rnd()*R*.6,a2=a+1.5+rnd()*2,r2=rnd()*R*.6;walk(x+r1*Math.cos(a),y+r1*Math.sin(a),x+r2*Math.cos(a2),y+r2*Math.sin(a2),col,rnd)}};
  for(const k in g.own){const b=g.own[k];if(b&&b[0]==='f')inTile(k,+b.slice(1),'#F2D16B')}
  // guards: each open border tile, along its edge facing the strongest enemy
- let gl=Math.floor(Math.min(g.S,gmGuard(g,M)));const B=[];
+ let gl=gmUn(g,M).A;const B=[];
  const UG=gmUn(g,M).E;gmGuardE(g,M).forEach(([k,i,n])=>B.push([k,i,UG.has(k+'|'+i)?0:n])); // each pass is patrolled by the guards counted for it
  B.forEach(([k,i,w],j)=>{const [x,y]=gmXY(k),rnd=gmRnd(hash(k+'g'));let c=Math.min(gl,w);gl-=c;
   for(let q=0;q<c;q++){const r=R*(.62+rnd()*.2),a1=Math.PI/180*(60*i-24),a2=Math.PI/180*(60*i+24);walk(x+r*Math.cos(a1),y+r*Math.sin(a1),x+r*Math.cos(a2),y+r*Math.sin(a2),'#A98BFF',rnd)}});
  // free soldiers: around the barracks (by levels), or the castle if there are none
- let fs=Math.max(0,Math.floor(g.S)-Math.floor(Math.min(g.S,gmGuard(g,M))));const K=Object.keys(g.own).filter(k=>g.own[k]&&g.own[k][0]==='k'),kl=K.reduce((a,k)=>a+ +g.own[k].slice(1),0);
+ let fs=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,M).A);const K=Object.keys(g.own).filter(k=>g.own[k]&&g.own[k][0]==='k'),kl=K.reduce((a,k)=>a+ +g.own[k].slice(1),0);
  (K.length?K:[M.start]).forEach((k,j,A)=>{const c=j===A.length-1?fs:Math.round(fs*(K.length?+g.own[k].slice(1)/kl:1));fs-=c;inTile(k,c,'#FF7A6B')});
  // enemies: dark dots on the visible tiles next to you (1 dot = 1 defender; the boss shows a crowd)
  const vis=gmVis(g,M);gmFront(g,M,vis).forEach(k=>inTile(k,k===M.boss?30:Math.min(40,M.def[k]),'#2A0E12'));
