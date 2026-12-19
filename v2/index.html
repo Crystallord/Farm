@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='412';
+const APP_VER='413';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3164,7 +3164,7 @@ function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),
  const tm=days=>{const sec=Math.max(1,Math.ceil(days*86400)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>=48?Math.floor(h/24)+' дн':h?h+' год '+m+' хв':m+':'+String(sec%60).padStart(2,'0')};
  const ft=net>=0?(fr?(g.F>=gmStore(g)-1e-6?'комора повна':'+'+d1(net)+' / день'):'збудуй поле'):g.F>0?'вистачить на '+tm(g.F/-net):'голод!';
  const at=!kr?'збудуй казарму':'+1 за '+tm((Math.floor(g.S+1e-9)+1-g.S)/kr);
- c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${d1(g.S)}${gd?'<small> · варта '+d1(gd)+'</small>':''}</b><i>${un.E.size?'⚠️ голих ребер: '+un.E.size+' · ':''}${at}</i></div>`}
+ c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${d1(g.S)}${gd?'<small> · варта '+d1(gd)+'</small>':''}</b><i>${un.E.size?'⚠️ незахищених кордонів: '+un.E.size+' · ':''}${at}</i></div>`}
 function gmRender(){const w=$('gmw');
  w.innerHTML=`<div class="gm-top"><div class="gm-t1"><b>${{map:'🗺 Мапа',eco:'🏗 Господарство',log:'📜 Хроніка'}[GMV]}</b><button class="gm-x" onclick="gmClose()">✕ Закрити</button></div><div class="gm-chips" id="gmchips"></div></div>
  <div class="gm-body${GMV==='map'?' gm-pan':''}" id="gmb">${GMV==='map'?gmSvg():GMV==='eco'?gmEco():gmLogV()}</div><div class="gm-sheet" id="gms"></div>
@@ -3253,7 +3253,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
   <button class="gm-btn" data-gmb="atk" ${why?'disabled':''}>${why||`Атакувати <small>· піде ${d+1} ⚔️ · 30 хв</small>`}</button>`}
  if(own&&gmUn(g,M).has(k)){const now=Date.now(),U=gmUn(g,M).E,es=[...U].filter(e=>e.split('|')[0]===k),safe=b==='v';
   const hot=es.filter(e=>g.ug&&g.ug[e]&&now>=g.ug[e]+864e5).map(e=>Math.min(100,(gmRisk(g,e,now)+1)*5)),first=Math.min(...es.map(e=>g.ug&&g.ug[e]||now));
-  h=`<div class="gm-warn">⚠️ Голих ребер: ${es.length} — ${b&&b!=='v'?'працює на 50%':'кордон голий'}${safe?'':hot.length?` · кожні 6 год ${hot.length} 🎲: ${hot.join('%, ')}%`:` · ризик утрати через ${Math.max(1,Math.ceil((first+864e5-now)/36e5))} год`}</div>`+h}
+  h=`<div class="gm-warn">⚠️ Незахищених кордонів: ${es.length} — ${b&&b!=='v'?'працює на 50%':'кордон голий'}${safe?'':hot.length?` · кожні 6 год ${hot.length} 🎲: ${hot.join('%, ')}%`:` · ризик утрати через ${Math.max(1,Math.ceil((first+864e5-now)/36e5))} год`}</div>`+h}
  s.innerHTML=h;s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>gmDo(x.dataset.gmb))}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'){const d=GMM.def[k];if(g.atk||gmFree()<=d)return;g.S-=d;g.atk={k,end:now+GM.ATK,d};gmLog(g,'🚩 Штурм почався · захист '+d)}
