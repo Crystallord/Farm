@@ -1146,7 +1146,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='411';
+const APP_VER='412';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3103,8 +3103,8 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  return {cells,val,mount,vd,vadj,type,def,vcells,start,boss,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
 function gmNew(){GM.COLS=31;GM.ROWS=41;let seed,M;do{seed=Math.floor(Math.random()*2e9);M=gmMap(seed)}while(M.cells.length-M.mount.size<500);const own={[M.start]:'v'};M.vcells[0].forEach(k=>{if(k!==M.start)own[k]=''});return {v:4,seed,cols:31,rows:41,own,S:0,at:Date.now(),atk:null,log:[{t:Date.now(),x:'🏰 Імперія заснована'}],spent:0}}
 function gmLv(g,ch){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=+b.slice(1)}return n}
-function gmUn(g,M,S){const T=gmGuardT(g,M),un=new Set();let n=Math.floor((S==null?g.S:S)+1e-9); // 17.12: guards stand on the biggest buildings first; the rest of the border is bare
- Object.keys(T).sort((a,b)=>gmBL(g.own[b])-gmBL(g.own[a])).forEach(k=>{if(n>=T[k])n-=T[k];else un.add(k)});return un}
+function gmUn(g,M,S){const un=new Set(),E=new Set();let n=Math.floor((S==null?g.S:S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
+ gmGuardE(g,M).sort((a,b)=>gmBL(g.own[b[0]])-gmBL(g.own[a[0]])||a[2]-b[2]).forEach(([k,i,c])=>{if(n>=c)n-=c;else{un.add(k);E.add(k+'|'+i)}});un.E=E;return un}
 const gmBL=b=>!b?0:b==='v'?-1:+b.slice(1);
 function gmLvE(g,ch,un){un=un||gmUn(g,GMM);let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=(+b.slice(1))*(un.has(k)?.5:1)}return n} // a bare tile works at half speed
 function gmCap(g,un){return gmLvE(g,'f',un)*GM.RATE}
@@ -3120,10 +3120,10 @@ function gmGuard(g,M){const T=gmGuardT(g,M);let s=0;for(const k in T)s+=T[k];ret
 function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.ug=g.ug||{};const M=GMM;
  while(dt>0){const h=Math.min(dt,1/24),un=gmUn(g,M),fr=gmCap(g,un),kr=gmLvE(g,'k',un)*GM.RATE,t0=t;t+=h*864e5;
   g.S+=kr*h;g.F=Math.min(gmStore(g),g.F+(fr-g.S)*h);if(g.F<0){g.F=0;if(g.S>fr){if(!g.hung)gmLog(g,'😩 Їжа скінчилась — голодні солдати йдуть додому',t);g.hung=1;g.S=fr}}else g.hung=0;
-  for(const k in g.ug)if(!un.has(k)||!(k in g.own))delete g.ug[k];
-  if(t>=(g.ugAt||0))un.forEach(k=>{if(g.own[k]!=='v'&&!(k in g.ug))g.ug[k]=t}); // any tile can be lost, only the castle stays
-  if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))for(const k in g.ug){const n=gmRisk(g,k,t);if(n<1)continue;let hs=g.seed|0;for(const c of k)hs=hs*31+c.charCodeAt(0)|0;
-   if(gmRnd(hs^Math.floor(t/GMH6))()<.05*n){const b=g.own[k],L=Math.max(0,gmBL(b)),r=L*GM.LV/2;delete g.own[k];delete g.ug[k];g.ret=(g.ret||0)+r;
+  for(const e in g.ug)if(!un.E.has(e))delete g.ug[e];
+  if(t>=(g.ugAt||0))un.E.forEach(e=>{if(g.own[e.split('|')[0]]!=='v'&&!(e in g.ug))g.ug[e]=t}); // every bare edge is its own die; any tile can be lost, only the castle stays
+  if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))for(const e in g.ug){const k=e.split('|')[0];if(!(k in g.own)){delete g.ug[e];continue}const n=gmRisk(g,e,t);if(n<1)continue;let hs=g.seed|0;for(const c of e)hs=hs*31+c.charCodeAt(0)|0;
+   if(gmRnd(hs^Math.floor(t/GMH6))()<.05*n){const b=g.own[k],L=Math.max(0,gmBL(b)),r=L*GM.LV/2;delete g.own[k];delete g.ug[e];g.ret=(g.ret||0)+r;
     gmLog(g,'💀 Ворог відбив незахищену клітинку'+(L?' · '+GMB[b[0]][0]+' '+GMB[b[0]][1]+' рів. '+L+': повернуто '+gmF(r)+' 💠, втрачено '+gmF(r)+' 💠':''),t)}}
   dt-=h}g.at=now;
  if(g.atk&&now>=g.atk.end){g.own[g.atk.k]='';gmLog(g,'⚔️ Захоплено клітинку · втрати '+g.atk.d,g.atk.end);
@@ -3148,6 +3148,7 @@ async function gmOpen0(){hap('light');let w=$('gmw');if(!w){document.body.insert
   if(!(M.start in g.own))g.own[M.start]='v';g.v=3;mig=1}
  if(g.v<4){GMM.vcells[0].forEach(k=>{if(!(k in g.own))g.own[k]=''});g.v=4;mig=1} // the whole start pocket is yours: the only front is its pass
  if(g.v<5){g.ugAt=Date.now();g.ug={};g.v=5;mig=1} // 17.12: bare-border risk counts from this release, not back in time
+ if(g.ug)for(const k in g.ug)if(k.indexOf('|')<0){const u=g.ug[k];delete g.ug[k];gmNb(k).forEach((n,i)=>{g.ug[k+'|'+i]=u})} // 19.12: tile timers → edge timers (stale ones drop on the next tick)
  if(g.v<6){let r=0;for(const k in g.own){const b=g.own[k];if(b&&b!=='v'){const n=+b.slice(1);r+=n%3;if(n>=3)g.own[k]=b[0]+Math.floor(n/3);else g.own[k]=''}} // 18.12: levels of 10 💠 → levels of 30; the leftover 💠 come back whole
   const bn=g.barn||0;r+=bn%3;g.barn=Math.floor(bn/3);if(r){g.ret=(g.ret||0)+r*10;gmLog(g,'🔁 Рівні тепер по 30 💠 — повернуто '+r*10+' 💠 залишку')}g.v=6;mig=1}
  const done=gmTick(GMG,Date.now());GMV='map';GMSEL=null;GMFIRST=1;try{TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}gmRender();if(fresh||done||mig)gmSave();
@@ -3163,7 +3164,7 @@ function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),
  const tm=days=>{const sec=Math.max(1,Math.ceil(days*86400)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>=48?Math.floor(h/24)+' дн':h?h+' год '+m+' хв':m+':'+String(sec%60).padStart(2,'0')};
  const ft=net>=0?(fr?(g.F>=gmStore(g)-1e-6?'комора повна':'+'+d1(net)+' / день'):'збудуй поле'):g.F>0?'вистачить на '+tm(g.F/-net):'голод!';
  const at=!kr?'збудуй казарму':'+1 за '+tm((Math.floor(g.S+1e-9)+1-g.S)/kr);
- c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${d1(g.S)}${gd?'<small> · варта '+d1(gd)+'</small>':''}</b><i>${un.size?'⚠️ без варти: '+un.size+' · ':''}${at}</i></div>`}
+ c.innerHTML=`<div class="gm-chip gm-cc"><i>💠 Капітал</i><b>${gmI(gmBal())}</b></div><div class="gm-chip gm-cf"><i>🌾 Їжа</i><b>${d1(g.F)}<small> / ${gmI(gmStore(g))}</small></b><i>${ft}</i></div><div class="gm-chip gm-ca"><i>⚔️ Армія</i><b>${d1(g.S)}${gd?'<small> · варта '+d1(gd)+'</small>':''}</b><i>${un.E.size?'⚠️ голих ребер: '+un.E.size+' · ':''}${at}</i></div>`}
 function gmRender(){const w=$('gmw');
  w.innerHTML=`<div class="gm-top"><div class="gm-t1"><b>${{map:'🗺 Мапа',eco:'🏗 Господарство',log:'📜 Хроніка'}[GMV]}</b><button class="gm-x" onclick="gmClose()">✕ Закрити</button></div><div class="gm-chips" id="gmchips"></div></div>
  <div class="gm-body${GMV==='map'?' gm-pan':''}" id="gmb">${GMV==='map'?gmSvg():GMV==='eco'?gmEco():gmLogV()}</div><div class="gm-sheet" id="gms"></div>
@@ -3193,7 +3194,7 @@ function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+
  for(const k in g.own){const b=g.own[k];if(b&&b[0]==='f')inTile(k,+b.slice(1),'#F2D16B')}
  // guards: each open border tile, along its edge facing the strongest enemy
  let gl=Math.floor(Math.min(g.S,gmGuard(g,M)));const B=[];
- const UG=gmUn(g,M);gmGuardE(g,M).forEach(([k,i,n])=>B.push([k,i,UG.has(k)?0:n])); // each pass is patrolled by the guards counted for it
+ const UG=gmUn(g,M).E;gmGuardE(g,M).forEach(([k,i,n])=>B.push([k,i,UG.has(k+'|'+i)?0:n])); // each pass is patrolled by the guards counted for it
  B.forEach(([k,i,w],j)=>{const [x,y]=gmXY(k),rnd=gmRnd(hash(k+'g'));let c=Math.min(gl,w);gl-=c;
   for(let q=0;q<c;q++){const r=R*(.62+rnd()*.2),a1=Math.PI/180*(60*i-24),a2=Math.PI/180*(60*i+24);walk(x+r*Math.cos(a1),y+r*Math.sin(a1),x+r*Math.cos(a2),y+r*Math.sin(a2),'#A98BFF',rnd)}});
  // free soldiers: around the barracks (by levels), or the castle if there are none
@@ -3225,7 +3226,7 @@ function gmSvg(){const g=GMG,M=GMM,R=GM.R,vis=gmVis(g,M),fr=gmFront(g,M,vis),o=[
   if(b!=='v')L.push(`<text x="${x+9}" y="${y+12}" text-anchor="middle" font-size="9" font-weight="800" fill="#fff" stroke="#14181F" stroke-width="2.5" paint-order="stroke" pointer-events="none">${b.slice(1)}</text>`)}
  fr.forEach(k=>{if(k===M.boss||(g.atk&&g.atk.k===k))return;const [x,y]=gmXY(k);L.push(`<g pointer-events="none"><rect x="${x-10}" y="${y-8}" width="20" height="16" rx="8" fill="#14181F" fill-opacity=".85"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFB4A8">${M.def[k]}</text></g>`)});
  if(M.boss&&vis.has(M.val[M.boss])&&!(M.boss in g.own)){const [x,y]=gmXY(M.boss);L.push(`<circle cx="${x}" cy="${y}" r="34" fill="url(#gmbg)" pointer-events="none"/><polygon points="${gmHex(x,y,R)}" fill="none" stroke="#FF6B5B" stroke-width="2.5" pointer-events="none"/><text x="${x}" y="${y+7}" text-anchor="middle" font-size="20" pointer-events="none">🏰</text><g pointer-events="none"><rect x="${x-23}" y="${y+13}" width="46" height="16" rx="8" fill="#2A1416"/><text x="${x}" y="${y+25}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#FF8C7A">🔒 ${GM.BOSS}</text></g>`)}
- const UN=gmUn(g,M),GD=[];UN.forEach(k=>{const [x,y]=gmXY(k);gmNb(k).forEach((n,i)=>{if(!n||M.mount.has(n)||n in g.own||n===M.boss)return; // 17.12: a red glow creeps in from the side the danger comes from
+ const UN=gmUn(g,M),GD=[];UN.forEach(k=>{const [x,y]=gmXY(k);gmNb(k).forEach((n,i)=>{if(!UN.E.has(k+'|'+i))return; // 17.12: a red glow creeps in from the side the danger comes from
   const a=Math.PI/180*(60*i-30),b=Math.PI/180*(60*i+30),ax=x+R*Math.cos(a),ay=y+R*Math.sin(a),bx=x+R*Math.cos(b),by=y+R*Math.sin(b),id='gmd'+GD.length;
   GD.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${((ax+bx)/2).toFixed(1)}" y1="${((ay+by)/2).toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"><stop offset="0" stop-color="#FF3B2F" stop-opacity=".75"/><stop offset="1" stop-color="#FF3B2F" stop-opacity="0"/></linearGradient>`);
   L.push(`<g pointer-events="none"><polygon points="${ax.toFixed(1)},${ay.toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}" fill="url(#${id})"/><line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="#FF3B2F" stroke-width="6" stroke-linecap="round" filter="url(#gmgl)"><animate attributeName="opacity" values=".45;1;.45" dur="1.8s" repeatCount="indefinite"/></line></g>`)})});
@@ -3250,8 +3251,9 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
   const why=!fr?'Спершу захопи сусідню клітинку':g.atk?'Штурм уже йде':free<=d?`Бракує ${gmI(d+1-free)} ⚔️`:'';
   h=`<div class="gm-rh"><div class="gm-ic">${boss?'🏰':ti}</div><div class="gm-tx"><b>${boss?'Фортеця Мірошника · бос':tn}</b><small>Захист ${gmI(d)}${boss?' · відкриє хліб і солдатів тір 2':''}${fr&&!boss?' · загине '+d+' ⚔️':''}</small></div></div>
   <button class="gm-btn" data-gmb="atk" ${why?'disabled':''}>${why||`Атакувати <small>· піде ${d+1} ⚔️ · 30 хв</small>`}</button>`}
- if(own&&gmUn(g,M).has(k)){const n=gmRisk(g,k,Date.now()),u=g.ug&&g.ug[k],safe=b==='v';
-  h=`<div class="gm-warn">⚠️ Без варти — ${b&&b!=='v'?'працює на 50%':'кордон голий'}${safe?'':u&&Date.now()>=u+864e5?` · кожні 6 год шанс втратити ${Math.min(100,(n+1)*5)}%`:u?` · ризик утрати через ${Math.max(1,Math.ceil((u+864e5-Date.now())/36e5))} год`:''}</div>`+h}
+ if(own&&gmUn(g,M).has(k)){const now=Date.now(),U=gmUn(g,M).E,es=[...U].filter(e=>e.split('|')[0]===k),safe=b==='v';
+  const hot=es.filter(e=>g.ug&&g.ug[e]&&now>=g.ug[e]+864e5).map(e=>Math.min(100,(gmRisk(g,e,now)+1)*5)),first=Math.min(...es.map(e=>g.ug&&g.ug[e]||now));
+  h=`<div class="gm-warn">⚠️ Голих ребер: ${es.length} — ${b&&b!=='v'?'працює на 50%':'кордон голий'}${safe?'':hot.length?` · кожні 6 год ${hot.length} 🎲: ${hot.join('%, ')}%`:` · ризик утрати через ${Math.max(1,Math.ceil((first+864e5-now)/36e5))} год`}</div>`+h}
  s.innerHTML=h;s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>gmDo(x.dataset.gmb))}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'){const d=GMM.def[k];if(g.atk||gmFree()<=d)return;g.S-=d;g.atk={k,end:now+GM.ATK,d};gmLog(g,'🚩 Штурм почався · захист '+d)}
