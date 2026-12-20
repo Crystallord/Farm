@@ -1640,6 +1640,12 @@ function loadState() {
     try { stClear('BETA'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
+  if (!st.cfg.xbone2012) { // 20.12: the festive bone moved from its own wall slot to a look of the roof bone
+    Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return;
+      const had = h.open['pet:xbone'] || (h.own || {})['pet:xbone:v1']; delete h.open['pet:xbone']; if (h.own) delete h.own['pet:xbone:v1']; if (h.pos) delete h.pos['pet:xbone'];
+      if (had) { h.own = h.own || {}; h.own['pet:bone:w1'] = 1; h.open['pet:bone'] = 'w1'; } });
+    st.cfg.xbone2012 = true;
+  }
   if (!st.cfg.bw1201) { // 1.12: black & white colours removed — back to natural, bought ones refunded (15 💎 each)
     Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; let back = 0;
       Object.keys(h.own || {}).forEach(function (k) { if (/^pet:(walls|roof|floor|frames|bone):v1[01]$/.test(k)) { back += 15; delete h.own[k]; } });
@@ -2569,7 +2575,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '415'; // set by bump.sh on every push
+const BOT_VER = '416'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6255,7 +6261,7 @@ const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "�
   S('bowl').looks.push({ id: 'w2', c: '#2f7d4f', name: 'Зелена святкова', xmas: 1 }); S('bed').looks.push({ id: 'w2', c: '#3c8a4f', name: 'Кошик у клітинку', xmas: 1 });
   S('rug').looks.push({ id: 'w2', c: '#f3ead6', name: 'Скандинавський', xmas: 1 }); S('mail').looks.push({ id: 'w1', c: '#9db8d8', name: 'Святкова', xmas: 1 });
   S('sock').looks.push({ id: 'v2', c: '#3f8f4c', name: 'Зелена', xmas: 1 });
-  R.slots.push({ id: 'xbone', name: 'Святкова кісточка', icon: '🦴', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#e0b35a', name: 'З вінком', xmas: 1 }] });
+  S('bone').looks.push({ id: 'w1', c: '#e0b35a', name: 'Святкова з вінком', xmas: 1 }); // 20.12: the festive bone is a look of the roof bone, not a wall item
   R.slots.push({ id: 'snowman2', name: 'Сніговик у шапці', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f5f5f5', name: 'У шапці', xmas: 1 }] }); // 15.12: the snowman family stands together (gifts of the advent calendar)
   R.slots.push({ id: 'snowman3', name: 'Сніговичка з бантиком', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f7e3ea', name: 'Сніговичка', xmas: 1 }] });
   R.slots.push({ id: 'shelf', name: 'Святкова поличка', icon: '🖼', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#d7b48a', name: 'Сніжинка й ялинка', xmas: 1 }, { id: 'v2', c: '#c9a27a', name: 'Олень і пінгвін', xmas: 1 }] });
@@ -6363,7 +6369,7 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look �
   { id: 'wbed2', icon: '🧺', name: 'Кошик-лежанка', snow: 120, kind: 'deco', slot: 'bed', look: 'w2', pc: 2, ext: 1 },
   { id: 'wrug2', icon: '🟢', name: 'Скандинавський килимок', snow: 120, kind: 'deco', slot: 'rug', look: 'w2', pc: 2, ext: 1 },
   { id: 'wmail', icon: '📮', name: 'Святкова пошта', snow: 130, kind: 'deco', slot: 'mail', look: 'w1', pc: 2, ext: 1 },
-  { id: 'xbone', icon: '🦴', name: 'Святкова кісточка', snow: 140, kind: 'deco', slot: 'xbone', look: 'v1', pc: 3, ext: 1, wall: 1 },
+  { id: 'xbone', icon: '🦴', name: 'Святкова кісточка', snow: 140, kind: 'deco', slot: 'bone', look: 'w1', pc: 3, ext: 1 },
   { id: 'snowman2', icon: '⛄', name: 'Сніговик у шапці', snow: 150, kind: 'deco', slot: 'snowman2', look: 'v1', pc: 3, ext: 1, gift: 1 },
   { id: 'snowman3', icon: '⛄', name: 'Сніговичка з бантиком', snow: 150, kind: 'deco', slot: 'snowman3', look: 'v1', pc: 3, ext: 1, gift: 1 },
   { id: 'shelf', icon: '🖼', name: 'Святкова поличка', snow: 160, kind: 'deco', slot: 'shelf', look: 'v1', pc: 3, ext: 1, wall: 1 },
