@@ -1162,7 +1162,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='428';
+const APP_VER='429';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1343,14 +1343,14 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
   el.onpointerenter=()=>preview(1);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(1)}}
 const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
 function daruAsk(c){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
- sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} хробаків і бандли у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — хробаки й бандли +14%</p>
-  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah+c.pu*.14).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
+ sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} хробаків і бандли у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — хробаки й бандли +14%, без податку</p>
+  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah+c.pu).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
  $('dry').onclick=()=>{fin('yes');unsheet()};$('drn').onclick=()=>{fin('no');unsheet()};$('drx').onclick=()=>{fin(null);unsheet()};
  const t=setInterval(()=>{if(!$('shade').classList.contains('on')){clearInterval(t);fin(null)}},400)})}
 async function harvest(c,el,once){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
-  let daru=false;if(c.pu){const a=await daruAsk(c);if(!a)return;daru=a==='yes';if(daru)c=Object.assign({},c,{uah:+(c.uah+c.pu*.14).toFixed(2)})}
+  let daru=false;if(c.pu){const a=await daruAsk(c);if(!a)return;daru=a==='yes';if(daru)c=Object.assign({},c,{uah:+(c.uah+c.pu).toFixed(2)})}
  hap('heavy');const before=S.me.done,norm=S.me.norm;
  plus(el,harvTxt(c));
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
