@@ -2583,7 +2583,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '417'; // set by bump.sh on every push
+const BOT_VER = '418'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6275,6 +6275,7 @@ const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "�
 })();
 HOUSE[0].slots.push.apply(HOUSE[0].slots, [{"id": "curtain", "feat": "pzdrag", "name": "Штори", "icon": "🪟", "pieces": 8, "looks": [{"id": "v1", "c": "#fcf3e2", "name": "Кремові", "free": true}, {"id": "v2", "c": "#f7d5df", "name": "Рожеві", "free": true}, {"id": "v3", "c": "#d4efe0", "name": "М'ятні", "free": true}, {"id": "v4", "c": "#d6e4f7", "name": "Блакитні", "price": 8}, {"id": "v5", "c": "#efe0f7", "name": "Бузкові", "price": 8}]}, {"id": "picture", "feat": "pzdrag", "name": "Картина", "icon": "🖼", "pieces": 9, "looks": [{"id": "v1", "c": "#d9a06b", "name": "Дерев'яна рамка", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла рамка", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева рамка", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна рамка", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна рамка", "price": 8}]}, {"id": "wshelf", "feat": "pzdrag", "name": "Поличка з іграшками", "icon": "📚", "pieces": 10, "looks": [{"id": "v1", "c": "#f0d2a8", "name": "Дерев'яна", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна", "price": 8}]}]); // 15.12: year-round wall items for 🧩 after the five pieced ones
 HOUSE[0].slots.filter(function (x) { return x.id === 'wshelf'; })[0].looks.push({ id: 'w1', c: '#d7b48a', name: 'Сніжинка й ялинка', xmas: 1 }, { id: 'w2', c: '#c9a27a', name: 'Олень і пінгвін', xmas: 1 }); // 21.12: the festive shelves are looks of the toy shelf, not a separate item
+HOUSE[0].slots.filter(function (x) { return x.id === 'curtain'; })[0].looks.push({ id: 'w1', c: '#d23b3b', name: 'Різдвяні', xmas: 1 }); // 21.12: Christmas curtains (❄️ shop)
 const HOUSE_LIVE = true; // kill-switch: false = the doghouse only in the beta
 function houseOn() { return HOUSE_LIVE || SANDBOX; }
 function houseOf(st, u) {
@@ -6376,6 +6377,7 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look �
   { id: 'wbowl2', icon: '🥣', name: 'Зелена святкова миска', snow: 110, kind: 'deco', slot: 'bowl', look: 'w2', pc: 2, ext: 1 },
   { id: 'wbed2', icon: '🧺', name: 'Кошик-лежанка', snow: 120, kind: 'deco', slot: 'bed', look: 'w2', pc: 2, ext: 1 },
   { id: 'wrug2', icon: '🟢', name: 'Скандинавський килимок', snow: 120, kind: 'deco', slot: 'rug', look: 'w2', pc: 2, ext: 1 },
+  { id: 'wcurt', icon: '🪟', name: 'Різдвяні штори', snow: 120, kind: 'deco', slot: 'curtain', look: 'w1', pc: 2, ext: 1 },
   { id: 'wmail', icon: '📮', name: 'Святкова пошта', snow: 130, kind: 'deco', slot: 'mail', look: 'w1', pc: 2, ext: 1 },
   { id: 'xbone', icon: '🦴', name: 'Святкова кісточка', snow: 140, kind: 'deco', slot: 'bone', look: 'w1', pc: 3, ext: 1 },
   { id: 'snowman2', icon: '⛄', name: 'Сніговик у шапці', snow: 150, kind: 'deco', slot: 'snowman2', look: 'v1', pc: 3, ext: 1, gift: 1 },
@@ -6424,7 +6426,7 @@ const ADV_DISC = { n: 5, k: 3 }, ADV_BDAY = 100, ADV_STYLE_GEMS = 10;
 const ADV = [ // index = window − 1 · it: the item it lets you buy · gift: a free item (on its date, no key) · b: bonus (gem, disc, style, bday)
   { it: 'garland' }, { it: 'balls' }, { it: 'gifts' }, { it: 'sock', b: { gem: 10 } }, { it: 'canes' }, { it: 'wbowl' }, { it: 'wbed' }, { it: 'wrug' },
   { it: 'star', b: { disc: 1 } }, { it: 'wlamp' }, { it: 'wtoys' }, { it: 'icicles' }, { it: 'fire', b: { style: 1 } }, { it: 'roof' }, { it: 'sock2' },
-  { it: 'wbowl2' }, { it: 'wbed2', b: { gem: 10 } }, { it: 'wrug2' }, { it: 'wmail' }, { it: 'xbone' }, { it: 'shelf', b: { disc: 1 } }, { b: { gem: 10 } },
+  { it: 'wbowl2' }, { it: 'wbed2', b: { gem: 10 } }, { it: 'wrug2' }, { it: 'wmail' }, { it: 'xbone' }, { it: 'shelf', b: { disc: 1 } }, { it: 'wcurt', b: { gem: 10 } },
   { it: 'shelf2' }, { b: { style: 1, gem: 10 } }, { gift: 'snowman', b: { gem: 50 } }, { b: { disc: 1 } }, { gift: 'snowman3', b: { bday: 1 } },
   { b: { gem: 10 } }, { b: { style: 1 } }, { b: { disc: 1 } }, { gift: 'snowman2', b: { gem: 50 } }];
 function advLive(st, now) { return featOn('advent'); } // the calendar is shown and the shop is locked by it
