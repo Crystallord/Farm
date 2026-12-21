@@ -1559,6 +1559,7 @@ function betaSeed(all) { // the first beta run: a light copy of the real farm (n
 function loadState() {
   const s = readState();
   const st = s ? JSON.parse(s) : {}; LED_PEND = {}; LED_GVAL = {}; LED_GL = null;
+  delete st._fund; // 21.12: a reply's «₴ у фонд» sum, never carried between requests (quests left it in the saved state)
   st.cfg = Object.assign({}, DEFAULTS, st.cfg || {});
   pricesApply(st);
   if (!st.cfg.mig16 && st.cfg.plots16 === 10) st.cfg.plots16 = 12; // bought 2 more 16×16 on 9.11
@@ -2714,7 +2715,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   if (lsrc === 'farm') { const gm = (kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && st._gm ? st._gm : [['am', kind, uahAmount]], gs = gm.reduce(function (a, e) { return a + (+e[2] || 0); }, 0) || 1;
     gm.forEach(function (e) { ledGold(st, String(user.id), e[0], uahGold(st.cfg, uahAmount * (+e[2] || 0) / gs, e[0])); }); }
   if (pay === false && lsrc) ledGem(st, lsrc, String(user.id), uahAmount, kind);
-  if (pay === false && (harvest || kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && trFarmOn(st, user.id) && uahAmount > 0) { trFarmAdd(st, String(user.id), uahAmount); st._fund = money((st._fund || 0) + uahAmount); } // 🏦 the work's UAH wait in the fund for the gold sale
+  if (pay === false && (harvest || kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && trFarmOn(st, user.id) && uahAmount > 0) { trFarmAdd(st, String(user.id), uahAmount); if (harvest) st._fund = money((st._fund || 0) + uahAmount); } // 🏦 the work's UAH wait in the fund for the gold sale
   if (pay === false) uahAmount = 0; // a quest / autofarm taken in crystals: counts for the norm, pays no UAH
   if (harvest && st._gcut) delete st._gcut;
   else if (harvest) { const cut = goalsTake(st, String(user.id), uahAmount); uahAmount = money(uahAmount - cut); st._cut = money((st._cut || 0) + cut); if (cut) led(st, 'farm', 'goal:' + user.id, cut, kind); }
