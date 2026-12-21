@@ -1175,7 +1175,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='437';
+const APP_VER='438';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1348,7 +1348,7 @@ function renderCrops(){const L=[...S.farm.crops].sort((a,b)=>leftMs(a)-leftMs(b)
 const tleft=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 function tickCrops(){if(!S)return;for(const pre of ['c_','x_'])for(const c of S.farm.crops){const el=$(pre+c.id);if(!el)continue;const b=el.querySelector('button'),m=el.querySelector('.cm'),l=leftMs(c),s=Math.ceil(l/1000);
  el.classList.toggle('ready',!l);if(b){b.classList.toggle('off',!!l);b.textContent=!l?'Зібрати':tleft(s)}
- if(m){m.className='xs cm '+(l?'':'ok');m.textContent=!l?harvTxt(c):`через ${left(l/60000)} · ${harvTxt(c)}`}}}
+ if(m){m.className='xs cm '+(l?'':'ok');m.textContent=harvTxt(c)}}}
 setInterval(()=>{document.querySelectorAll('.cdn').forEach(e=>e.textContent=cdn());tickCrops();streakWarn();if(S&&S.me.norm&&!previewing)ghostSet(readyUah())},1000);
 function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
  $('once').innerHTML=S.farm.once.map(o=>`<button class="ob" id="o_${o.id}">${rpMark(o.route)}<span class="e">${o.icon}</span><span class="n">${o.name}</span><span class="r">${harvTxt(o)}</span><span class="x">${o.min?left(o.min)+' · ':''}↺ «Грядки»</span></button>`).join('');
