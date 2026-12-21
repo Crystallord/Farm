@@ -1259,7 +1259,7 @@ function famDash(el,L){const hm=t=>{const d=new Date(t);return String(d.getHours
   const note=all?(C.length>1?`${n}/${C.length}`:''):n?`${n}/${C.length} · ${esc(miss[0])}`:(k==='r'&&D.rdTill>Date.now()?'до '+hm(D.rdTill):C.length>1?`0/${C.length}`:'');
   return `<div class="fz-it ${cls}${all?' on':n?' half':''}">${all?'<i class="fz-ck">✓</i>':''}<span>${ic}</span>${lab}<em>${note}</em></div>`};
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b></div>${L.map(p=>{const ok=p.done>=p.norm,me=p.id===String(S.me.id),B=(p.look&&p.look.bst)||[],lk=Object.assign({},p.look,{bst:[],shield:false}),left=Math.max(0,Math.ceil(p.norm-p.done));
-  const rows=row(p,'a','a','🌾','Автоферма')+row(p,'h','h','🐉','Halcyona')+row(p,'r','r','🛡️','RD');
+  const rows=row(p,'a','a','🐃','Автоферма')+row(p,'h','h','⚔️','Halcyona')+row(p,'r','r','🐉','RD');
   return `<div class="fz-card${ok?' lit':''}"><div class="fz-top"><div class="fm-av">${ava(lk,40)}</div><div class="fz-nm"><b>${nmi(p.id,p.name)}</b>${p.earned!=null?`<em>+${Math.round(p.earned)} ₴</em>`:''}<span class="fz-sub">${ok?'норма ✓':'ще '+zb(left)}${' · '+seenTxt(p)}</span></div>
    <span class="fz-bs">${FM_BST.map(([ic,n])=>`<i class="${B.includes(ic)?'on':''}" title="${n}">${ic}</i>`).join('')}</span><span class="fz-fire${ok?'':' off'}">🔥${p.streak}</span></div>
    <div class="fz-g"${rows?'':' style="grid-template-columns:1fr"'}><div class="fz-big${ok?' on':''}">${ok?'<i class="fz-ck">✓</i>':''}<span>🧺</span><b>${Math.min(p.done,p.norm)}/${p.norm}</b>${p.norm<=30?`<div class="fz-seg">${Array.from({length:p.norm},(_,k)=>`<i class="${k<p.done?'on':''}"></i>`).join('')}</div>`:''}<small>${ok?'норма':'ще '+left}</small></div>${rows?`<div class="fz-l">${rows}</div>`:''}</div></div>`}).join('')}`}
