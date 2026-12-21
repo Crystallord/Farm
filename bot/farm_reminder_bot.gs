@@ -1502,6 +1502,7 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // on: 'YYYY-MM-DD', or '' = hidden, no date yet. ann: the in-game teaser by days left (only the days listed are shown).
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
+  famdash: { on: '2026-12-23', ann: { 1: 'Завтра оновлення! ✨ Картки «Ферма сьогодні» оживуть: зроби норму — і твоя картка засяє!' } }, // 👨‍👩‍👧 «Ферма сьогодні» as mini-dashboards: harvests tile + autofarm / Halcyona / RD per person's characters (21.12)
   pzdeal: { on: '2026-12-21', ann: {} }, // 🧩 puzzles can be traded in deals (Maria's idea, 21.12)
   pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
     3: 'Скоро оновлення! Залишилось всього 3 дні!',
@@ -6302,7 +6303,20 @@ function appTree(st, user, a, q) {
   }
   q.out.push('?');
 }
-function appPeople(st) { const now = Date.now(); return Object.keys(st.people).map(function (u) { return { id: u, seen: (st.seen || {})[u] || 0, female: !!st.people[u].female, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner), done: money(doneToday(st, u, now)), norm: st.people[u].norm || 0, streak: streakOf(st, u, now), earned: earnedOf(today(st, now)[u]) }; }); }
+// 👨‍👩‍👧 21.12 the day's extras of a person's characters for «Ферма сьогодні»: autofarm, Halcyona, RD (only where the char can: auto flag, GS);
+// presses still waiting for approval count as done. rd: is there an RD window today; rdTill: when today's last RD window ends
+function famDay(st, u, now) {
+  const c = st.cfg, day = dayKey(now, c), D = (st.qlog || {})[day] || {}, H = QUESTS.filter(function (q) { return q.id === 'halcy' || q.id === 'rd'; });
+  const W = questWindows(st, now).filter(function (w) { return w.q === 'rd' && dayKey(w.s, c) === day; }), till = W.reduce(function (a, w) { return Math.max(a, w.e); }, 0);
+  const pend = {}; (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { const k = x.quest || 'auto'; pend[ch] = pend[ch] || {}; pend[ch][k] = 1; }); });
+  const chars = (c.chars || []).filter(function (ch) { return String(ch.uid || st.owner) === String(u); }).map(function (ch) {
+    const n = (D[ch.name] || {}).n || {}, P = pend[ch.name] || {}, o = { n: ch.name };
+    o.a = ch.auto === false ? null : (n.auto || P.auto) ? 1 : 0;
+    H.forEach(function (q) { o[q.id === 'halcy' ? 'h' : 'r'] = (+ch.gs || 0) < (q.gs || 0) ? null : (n[q.id] || P[q.id]) ? 1 : 0; });
+    return o; }).filter(function (o) { return o.a !== null || o.h !== null || o.r !== null; });
+  return { chars: chars, rd: W.length > 0, rdTill: till };
+}
+function appPeople(st) { const now = Date.now(); return Object.keys(st.people).map(function (u) { return { id: u, seen: (st.seen || {})[u] || 0, female: !!st.people[u].female, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner), done: money(doneToday(st, u, now)), norm: st.people[u].norm || 0, streak: streakOf(st, u, now), earned: earnedOf(today(st, now)[u]), day: famDay(st, u, now) }; }); }
 function appLooks(st, id) {
   const p = st.people[id] || {};
   const w = xmasOn(st);

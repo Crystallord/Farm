@@ -24,3 +24,4 @@ One file, one global stylesheet: a short class name used twice = two components 
 | `gm-` | ⚔️ «Імперія», the owner's investing game (16.12) |
 
 Old code keeps its names; when a block is reworked, move it to a prefix.
+| `fz-` | 👨‍👩‍👧 «Ферма сьогодні» mini-dashboards (feature famdash, 21.12) |
