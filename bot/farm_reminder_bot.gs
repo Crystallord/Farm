@@ -1964,7 +1964,7 @@ function contestVal(st, cid, u, day) {
   const v = contestRaw(st, cid, u, day);
   return CONTEST_NORMED[cid] ? money(v * contestK(st, u)) : v;
 }
-// ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { easy: { day, n, uah }, hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
+// ⚡ boosts: not crystals for crystals — each gives something else. st.boosts[uid] = { hunt: { until } }; st.shield = { day, uid } (one for the whole farm)
 const BOOSTS = {
   leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 крок маршруту понад силу собаки — так можна дійти до наступного колеса. Кожен наступний за день +4 💎' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +2 💛' },
@@ -5924,7 +5924,7 @@ function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 // 🎁 7.12 loyalty: one free spin a day for everyone, right when the app opens (the safe pays, like the route's wheels)
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
   if (!w || w.day !== d) { if (w && (w.st === 'spun' || w.st === 'wait')) { if (((st.normLog[w.day] || {})[id]) === 1) { w.st = 'spun'; wheelTakeW(st, id, w); } else w.st = 'lost'; } w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
-// 🍬 14.12: the daily prize waits for the norm (😴 lazy boost doesn't count); not done by the end of the day → back to Пан Врожайчик
+// 🍬 14.12: the daily prize waits for the norm; not done by the end of the day → back to Пан Врожайчик
 function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; return doneToday(st, id, now) >= p.norm; }
 // 🐷 14.12: the day's piggy bank — free 💎 (tree, contest prizes, mail, achievements) wait for the norm, like the wheel's candy
 function piggyOf(st, id, now) { st.piggy = st.piggy || {}; const d = dayKey(now, st.cfg); let p = st.piggy[id];
