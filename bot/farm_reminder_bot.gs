@@ -6512,8 +6512,11 @@ function trustOf(st) {
   ['assets', 'dep', 'out', 'hist', 'pays', 'cal'].forEach(function (k) { T[k] = T[k] || []; });
   T.box = T.box || { n: 0, g: 0 }; // 📦 boxes of crystals in stock: count and the gold paid for them
   T.avg = +T.avg || 0; T.seq = T.seq || 0; T.paid = T.paid || ''; T.kidsTo = T.kidsTo || '';
+  const L = T.rlog = T.rlog || [], ru = trUnits(T), rt = ru ? T.avg / ru : 0, z = L[L.length - 1]; // 📈 the income of one unit by day, for the chart: a new line only when it changes
+  if (rt && (!z || Math.abs(z.r - rt) > 1e-6)) { const d = trDay(Date.now()); if (z && z.d === d) z.r = rt; else L.push({ d: d, r: rt }); if (L.length > 400) L.shift(); }
   return T;
 }
+function trDay(ms) { return Utilities.formatDate(new Date(ms), tz(), 'yyyy-MM-dd'); }
 function trFarmOn(st, uid) { return !!uid; } // 🌾 one system for everyone: the farm pays 💎, the UAH go to the fund
 function trTax(st) { return (st.cfg.landTax != null ? +st.cfg.landTax : 20) / 100; } // the share of a harvest for new plots
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
@@ -6771,15 +6774,14 @@ function trPastDeps(T, uid) { // 📒 the deposits from before the app (the owne
     .map(function (o) { const kid = o.x.k === TR_KIDS; return { id: 'h' + o.i, uid: uid, amt: money(kid || !o.x.amt ? o.u * 1000 : o.x.amt), src: kid ? 'на майбутніх дітей' : (o.x.c || 'внесок'), to: kid ? TR_KIDS : '', at: Date.parse(o.x.d + 'T12:00:00'), st: 'ok' }; })
     .sort(function (a, b) { return a.at - b.at; });
 }
-function trPaySeries(T, uid) { // 📈 the monthly income line: the real payouts, and before them the units the person had each month × today's income per unit
-  const real = T.pays.map(function (p) { return { m: p.m, amt: (p.per || {})[uid] || 0 }; }), H = (T.uhist || []).filter(function (x) { return x.k === uid; });
-  if (!H.length) return real;
-  const U = trUnits(T), rate = U ? T.avg / U : 0, first = (T.uhist || []).map(function (x) { return x.d.slice(0, 7); }).sort()[0], now = monthKey(Date.now()), out = [];
-  let y = +first.slice(0, 4), m = +first.slice(5, 7);
-  for (let i = 0; i < 120; i++) { const k = y + '-' + (m < 10 ? '0' : '') + m; if (k > now) break;
-    const r = real.filter(function (p) { return p.m === k; })[0];
-    out.push(r && r.amt ? r : { m: k, amt: money(rate * H.filter(function (x) { return x.d.slice(0, 7) <= k; }).reduce(function (a, x) { return a + x.u; }, 0)) });
-    m++; if (m > 12) { m = 1; y++; } }
+function trPaySeries(T, uid) { // 📈 the income line: a point on every day the income changed (own units, or the income of one unit); days before rlog count at its first line
+  const H = (T.uhist || []).filter(function (x) { return x.k === uid; }), L = T.rlog || [], out = [], now = trDay(Date.now()), cur = trMonthly(T, uid);
+  if (H.length && L.length) { const D = {}; H.forEach(function (x) { D[x.d] = 1; }); L.slice(1).forEach(function (x) { D[x.d] = 1; });
+    Object.keys(D).sort().forEach(function (d) { if (d > now) return;
+      const u = H.reduce(function (a, x) { return a + (x.d <= d ? x.u : 0); }, 0), r = L.reduce(function (a, x) { return x.d <= d ? x.r : a; }, L[0].r);
+      out.push({ m: d.slice(0, 7), d: d, amt: money(u * r) }); }); }
+  else T.pays.forEach(function (p) { out.push({ m: p.m, d: p.m + '-01', amt: (p.per || {})[uid] || 0 }); });
+  if (out.length && Math.abs(out[out.length - 1].amt - cur) >= 0.5) out.push({ m: now.slice(0, 7), d: now, amt: cur });
   return out;
 }
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
