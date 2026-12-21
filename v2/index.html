@@ -279,6 +279,7 @@ body{padding-bottom:96px}
 .nwres{background:linear-gradient(135deg,#fff3d6,#ffe1b0);border-radius:18px;padding:14px;text-align:center;margin-top:12px}.nwres b{display:block;font-size:28px;font-weight:900}.nwres small{font-size:12px;color:#9a8166;font-weight:800}
 #ipay.off{opacity:.5}
 .frec{padding:10px 14px}.fm-card{display:flex;gap:12px;align-items:center;padding:10px;margin-top:8px;border-radius:16px;background:#fffaf3;border:1.5px solid #f1e2cc}.fm-card.fm-me{background:#f3fbf5;border-color:#cdeed6}.fm-av{position:relative;flex:none}.fm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#cbbfae;margin-right:4px;vertical-align:1px}.fm-dot.on{background:#2fb45c}.fm-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.fm-top{display:flex;align-items:baseline;gap:6px}.fm-top b{font-size:16px;font-weight:900}.fm-top em{font-style:normal;font-size:12.5px;font-weight:900;color:#2f8f4e}.fm-st{margin-left:auto;font-weight:900;font-size:14px}.fm-st.dim{opacity:.35}.fm-mid{display:flex;align-items:center;gap:8px}.fm-bs{display:flex;gap:2px}.fm-bs i{font-style:normal;font-size:14px;filter:grayscale(1);opacity:.25}.fm-bs i.on{filter:none;opacity:1}.fm-mid small{font-size:11.5px;font-weight:800;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fm-mid small.on{color:#2fb45c}.fm-bar{position:relative;height:18px;border-radius:9px;background:#f1e6d6;overflow:hidden}.fm-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#9be3b0,#4cc274)}.fm-bar span{position:relative;display:block;text-align:right;padding-right:8px;font-size:11px;font-weight:900;line-height:18px;color:#5a4630}.fm-bar.ok span{color:#fff}.fm-bar u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fffaf3}
+.dr-pick{display:flex;gap:8px;margin:12px 0}.dr-pick button{flex:1;border:0;border-radius:16px;padding:14px 8px;font:900 15px Nunito,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.dr-pick small{font-size:12px;font-weight:800;opacity:.8}.dr-yes{background:#2fb45c;color:#fff;box-shadow:0 4px 0 #1f7a3f}.dr-no{background:#f3ece2;color:var(--ink);box-shadow:0 4px 0 #e0d2bf}
 .fz-sub{display:block;font-size:11.5px;font-weight:800;color:var(--mute)}.fz-bs{display:flex;gap:4px}.fz-bs i{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:#f2ede6;filter:grayscale(1);opacity:.45}.fz-bs i.on{filter:none;opacity:1;background:#fff;box-shadow:0 0 0 2px #ffcf6b,0 0 10px rgba(255,190,60,.55)}
 .fz-card{position:relative;margin-top:8px;border-radius:18px;padding:11px;background:#fffaf3;border:1.5px solid #f1e2cc}.fz-card.lit{background:linear-gradient(135deg,#f0fff4,#c9f2d3);border:2px solid #3cc46a;box-shadow:0 0 0 3px rgba(60,196,106,.18),0 6px 18px rgba(60,196,106,.22)}
 .fz-top{display:flex;align-items:center;gap:8px}.fz-nm{flex:1;min-width:0}.fz-nm b{font-size:16px;font-weight:900}.fz-nm em{font-style:normal;color:#1d8a45;font-weight:900;font-size:13px;margin-left:5px}
@@ -1161,7 +1162,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='426';
+const APP_VER='427';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1341,15 +1342,21 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
  for(const o of S.farm.once){const el=$('o_'+o.id);el.onclick=async()=>{if(!(await confirmTG(`Зарахувати збір ${o.name}? ${harvTxt(o)} · таймер ферми почнеться заново`)))return;harvest(Object.assign({},o,{kind:o.kind||'beds',crop:o.kind?'':o.id}),el,true)};
   el.onpointerenter=()=>preview(1);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(1)}}
 const harvTxt=c=>S.me.harvGem?`+${fmt(Math.round(c.uah*(S.me.gemPerUah||1)))} 💎`:`+${fmt(c.uah)} ₴`; // what this harvest pays: ₴ or 💎 (the Today switch)
+function daruAsk(c){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
+ sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} хробаків і бандли у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — хробаки й бандли +14%</p>
+  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah+c.pu*.14).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
+ $('dry').onclick=()=>{fin('yes');unsheet()};$('drn').onclick=()=>{fin('no');unsheet()};$('drx').onclick=()=>{fin(null);unsheet()};
+ const t=setInterval(()=>{if(!$('shade').classList.contains('on')){clearInterval(t);fin(null)}},400)})}
 async function harvest(c,el,once){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
-  hap('heavy');const before=S.me.done,norm=S.me.norm;
+  let daru=false;if(c.pu){const a=await daruAsk(c);if(!a)return;daru=a==='yes';if(daru)c=Object.assign({},c,{uah:+(c.uah+c.pu*.14).toFixed(2)})}
+ hap('heavy');const before=S.me.done,norm=S.me.norm;
  plus(el,harvTxt(c));
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
    if(resp.state){apply(resp.state);hap('medium');bump($('uah'));if(before<norm&&resp.state.me.done>=norm)celebrate()}};
  fly(el,$('rb'),'🪙',6,finish);if(S.me.harvGem)fly(el,$('gem'),'💎',6);else{fly(el,$('uah'),'₴',4);if(c.gem)fly(el,$('gem'),'💎',3)}
- resp=await act('harvest',once?{kind:c.kind,crop:c.crop}:{kind:c.id});
+ resp=await act('harvest',Object.assign(once?{kind:c.kind,crop:c.crop}:{kind:c.id},daru?{daru:true}:{}));
  if(!resp||resp.error){render();return}
  landed++;finish();landed--; // response may come after the coins landed
  if(resp.res&&resp.res.view)setTimeout(()=>botView(resp.res.view),900)
