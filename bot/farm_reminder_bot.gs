@@ -96,8 +96,7 @@ const MSG = {
     pisliazavtra_o: 'післязавтра о '
   },
   rewardText: {
-    hrn: ' грн',
-    u_fond: ' ₴ у фонд'
+    hrn: ' грн'
   },
   remText: {
     use_hotovo: '🌱🪱 Усе готово',
@@ -1471,12 +1470,12 @@ function plural(n, forms) { // forms for 1, 2-4, 5+
   return b === 1 ? forms[0] : b >= 2 && b <= 4 ? forms[1] : forms[2];
 }
 function times(n) { return n + ' ' + plural(n, ['раз', 'рази', 'разів']); }
-function uahWords(n) { return b(money(n) + ' ' + plural(money(n), ['гривню', 'гривні', 'гривень'])); }
 function minutesWords(n) { return n + ' ' + plural(n, ['хвилину', 'хвилини', 'хвилин']); }
 function dur(min) { const h = Math.floor(min / 60), m = min % 60; return (h ? h + ' год' : '') + (h && m ? ' ' : '') + (m || !h ? m + ' хв' : ''); }
 function money(uah) { return Math.round(uah * 100) / 100; }
 function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function b(t) { return '<b>' + esc(t) + '</b>'; }  // money is bold in every message
+function dia(st, uah) { return b(Math.round(uah * (st.cfg.gemPerUah || 1)) + ' 💎'); } // 22.12: farm income is shown in 💎 only
 function grn(n) { return b(money(n) + ' грн'); }
 // A received message back to HTML, keeping its bold parts, so an edit can append to it without losing them.
 function toHtml(msg) {
@@ -1560,7 +1559,6 @@ function betaSeed(all) { // the first beta run: a light copy of the real farm (n
 function loadState() {
   const s = readState();
   const st = s ? JSON.parse(s) : {}; LED_PEND = {}; LED_GVAL = {}; LED_GL = null;
-  delete st._fund; // 21.12: a reply's «₴ у фонд» sum, never carried between requests (quests left it in the saved state)
   st.cfg = Object.assign({}, DEFAULTS, st.cfg || {});
   pricesApply(st);
   if (!st.cfg.mig16 && st.cfg.plots16 === 10) st.cfg.plots16 = 12; // bought 2 more 16×16 on 9.11
@@ -2605,7 +2603,7 @@ function incomeValue(st, x) {
   const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch, x.load), charSrv(c, ch)); }, 0));
   return { uah: uah, gems: money(uah * c.gemPerUah) };
 }
-function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + MSG.rewardText.hrn : '+' + x.gems + ' ' + GEM + (x.fund && x.uah ? ' · +' + money(x.uah) + MSG.rewardText.u_fond : ''); }
+function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + MSG.rewardText.hrn : '+' + x.gems + ' ' + GEM; }
 function grantIncome(st, x) {
   const c = st.cfg, q = x.task === 'quest' ? questById(x.quest) : null, t = taskDef(x.task);
   if (x.task === 'quest' && !q) return null;
@@ -2648,7 +2646,7 @@ function allNormsDone(st, now) {
   return ids.length > 0 && ids.every(function (id) { return doneToday(st, id, now) >= st.people[id].norm; });
 }
 // 14.12: the short reminder — «🪱 Хробаки готові - 11 💎», a line, then whose norm is still open (people with noNorm are not shown)
-function remGems(st, kind) { const u = rewardNow(st, kind); return Math.round((persUah(st, String(st.owner), u)) * (st.cfg.gemPerUah || 1)); }
+function remGems(st, kind) { const u = rewardNow(st, kind); return Math.round(u * (st.cfg.gemPerUah || 1)); }
 function remText(st, kind, now) {
   const head = kind === 'both' ? MSG.remText.use_hotovo : kind === 'beds' ? MSG.remText.hriadky_hotovi : MSG.remText.khrobaky_hotovi;
   const night = kindsOf(kind).some(function (k) { return k === 'beds' && nightFirst(st, k, now); }) ? MSG.remText.n_nichnyi_urozhai : '';
@@ -2675,7 +2673,7 @@ function earnedLines(st, bucket) {
   return ids.sort(function (a, b) { return earnedOf(bucket[b]) - earnedOf(bucket[a]); }).map(function (id) {
     const p = st.people[id];
     return '🤑 ' + esc(nameOf(st, id)) + ' ' + verb(p, 'зібрав', 'зібрала') + ' ' + times(bucket[id].n) +
-      ', заробивши ' + uahWords(earnedOf(bucket[id]));
+      ', заробивши ' + dia(st, earnedOf(bucket[id]));
   }).join('\n');
 }
 // Harvest kinds ('beds', 'plots') count as a harvest, feed the bank and score in a race;
@@ -2694,16 +2692,19 @@ function gameAdd(st, uid, at, game, cat, uah) {
 }
 function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
+  let fee = 0; // the part for new plots; it only cuts what goes to the fund
   if (harvest) {
-    const full = KINDS[kind].full(hcfg(st, kind, now)), daruB = st._daru && kind === 'plots' ? money(full * (DARU_PAY - 1)) : 0; // 🐾 21.12 Daru form: worms & bundles +14%, added in full after the tax // the piggy bank gets its share of founder land only
-    { const fee = money(full * trTax(st)); uahAmount = money(full - fee + daruB); st._own = 0; // 🏦 14.12: one rule — 20% of every harvest buys new plots, no rent, no shares
-      st.landSave = money((st.landSave || 0) + fee); /* 21.12: the plot money lives on the farm, in gold (₴ before 21.12 converted once at today's rate) */ st.landGold = (st.landGold === undefined ? uahGold(st.cfg, st.landSave - fee) : st.landGold) + uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); }
+    const full = KINDS[kind].full(hcfg(st, kind, now)), daruB = st._daru && kind === 'plots' ? money(full * (DARU_PAY - 1)) : 0; // 🐾 21.12 Daru form: worms & bundles +14%, added in full, untaxed
+    fee = money(full * trTax(st, user.id, 'harvest')); uahAmount = money(full + daruB); st._own = 0;
     const R = st.race;
     if (R && R.active && day >= R.start && day <= R.end) R.scores[user.id] = (R.scores[user.id] || 0) + 1;
     st._early = (st._early || 0) + earlyBonus(st, user.id, now);
     const hg = harvestGemFor(st, kind, now);
     if (hg) { inv(st, user.id).gems += hg; const g0 = gemLog(st, day, user.id); g0.harv = (g0.harv || 0) + hg; st._hgem = (st._hgem || 0) + hg; }
   }
+  if (pay === false && (kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra')) fee = money(uahAmount * trTax(st, user.id, kind === 'extra' ? 'task' : kind));
+  if (fee) { /* 21.12: the plot money lives on the farm, in gold (₴ before 21.12 converted once at today's rate) */ if (st.landGold === undefined) st.landGold = uahGold(st.cfg, st.landSave || 0);
+    st.landSave = money((st.landSave || 0) + fee); st.landGold += uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); }
   const cnt = st.count[day] = st.count[day] || {};
   if (harvest && kind === 'beds') { const bg = bedHarvest(hcfg(st, 'beds', now)).gold; cnt.bg = (cnt.bg || 0) + bg; cnt.bn = (cnt.bn || 0) + 1; cnt.lastBg = bg; } // 💼 the gold of what was really harvested (one bed): investor plots are paid from it
   if (harvest) cnt[kind] = (cnt[kind] || 0) + 1;
@@ -2721,8 +2722,8 @@ function credit(st, user, kind, uahAmount, now, pay) {
   const lsrc = kind === 'pet' ? 'dad' : kind === 'vacation' ? 'prize' : kind === 'invest' ? null : 'farm'; // 💰 the ledger: invest income is booked by the fund
   if (lsrc === 'farm') { const gm = (kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && st._gm ? st._gm : [['am', kind, uahAmount]], gs = gm.reduce(function (a, e) { return a + (+e[2] || 0); }, 0) || 1;
     gm.forEach(function (e) { ledGold(st, String(user.id), e[0], uahGold(st.cfg, uahAmount * (+e[2] || 0) / gs, e[0])); }); }
-  if (pay === false && lsrc) ledGem(st, lsrc, String(user.id), uahAmount, kind);
-  if (pay === false && (harvest || kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && trFarmOn(st, user.id) && uahAmount > 0) { trFarmAdd(st, String(user.id), uahAmount); if (harvest) st._fund = money((st._fund || 0) + uahAmount); } // 🏦 the work's UAH wait in the fund for the gold sale
+  if (pay === false && lsrc) ledGem(st, lsrc, String(user.id), uahAmount - fee, kind);
+  if (pay === false && (harvest || kind === 'quest' || kind === 'auto' || kind === 'task' || kind === 'extra') && trFarmOn(st, user.id) && uahAmount > fee) trFarmAdd(st, String(user.id), money(uahAmount - fee)); // 🏦 the work's UAH wait in the fund for the gold sale
   if (pay === false) uahAmount = 0; // a quest / autofarm taken in crystals: counts for the norm, pays no UAH
   if (harvest && st._gcut) delete st._gcut;
   else if (harvest) { const cut = goalsTake(st, String(user.id), uahAmount); uahAmount = money(uahAmount - cut); st._cut = money((st._cut || 0) + cut); if (cut) led(st, 'farm', 'goal:' + user.id, cut, kind); }
@@ -2842,11 +2843,11 @@ function postEvening(st, streaks, divs) {
   const ids = Object.keys(st.people);
   { // 14.12: one line per person, the rest folded
     const ppl = ids.filter(function (id) { return !st.people[id].noNorm || earnedOf((st.stats['d:' + day] || {})[id]) > 0; }).map(function (id) {
-      const e = earnedOf((st.stats['d:' + day] || {})[id]); return esc(st.people[id].name) + ' ' + (onVacation(st, id, now) ? '🏖' : Math.round(e) + (doneToday(st, id, now) >= st.people[id].norm ? ' ✅' : ''));
+      const e = earnedOf((st.stats['d:' + day] || {})[id]); return esc(st.people[id].name) + ' ' + (onVacation(st, id, now) ? '🏖' : dia(st, e) + (doneToday(st, id, now) >= st.people[id].norm ? ' ✅' : ''));
     });
     const h2 = '🌙 ' + ppl.join(' · ') + raceLine(st, now) + seasonLine(st), B = [];
     if (streaks && streaks.length) B.push([MSG.postEvening.striky, streaks.join('\n')]);
-    B.push([MSG.postEvening.tyzhden + Math.round(weekTotal) + ' ₴', Object.keys(week).filter(function (id) { return earnedOf(week[id]) > 0; }).sort(function (x, y) { return earnedOf(week[y]) - earnedOf(week[x]); }).map(function (id) { return esc(nameOf(st, id)) + ' ' + Math.round(earnedOf(week[id])); }).join(' · ') || '—']);
+    B.push([MSG.postEvening.tyzhden + Math.round(weekTotal * (st.cfg.gemPerUah || 1)) + ' 💎', Object.keys(week).filter(function (id) { return earnedOf(week[id]) > 0; }).sort(function (x, y) { return earnedOf(week[y]) - earnedOf(week[x]); }).map(function (id) { return esc(nameOf(st, id)) + ' ' + Math.round(earnedOf(week[id]) * (st.cfg.gemPerUah || 1)); }).join(' · ') || '—']);
     const P2 = function (t) { return t.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '<p>' + l + '</p>'; }).join(''); };
     dropK(st, 'evening'); keepK(st, 'evening', sendView(st.group, { html: P2(h2) + B.map(function (x) { return '<details><summary>' + esc(x[0]) + '</summary>' + P2(x[1]) + '</details>'; }).join(''), text: h2 + B.map(function (x) { return '\n\n' + b(x[0]) + '\n' + x[1]; }).join('') }, null));
   }
@@ -2918,7 +2919,7 @@ function bucketSum(bucket) { return Object.keys(bucket || {}).reduce(function (a
 // rows: [{ label, bucket, mark }] -> numbers per person and total, the best row, totals per person
 function statData(st, rows) {
   const ids = Object.keys(st.people);
-  const cells = rows.map(function (r) { return ids.map(function (id) { return r.bucket && r.bucket[id] ? Math.round(earnedOf(r.bucket[id])) : 0; }); });
+  const cells = rows.map(function (r) { return ids.map(function (id) { return r.bucket && r.bucket[id] ? Math.round(earnedOf(r.bucket[id]) * (st.cfg.gemPerUah || 1)) : 0; }); });
   const vals = cells.map(function (c) { return c.reduce(function (a, v) { return a + v; }, 0); });
   const tot = ids.map(function (id, i) { return cells.reduce(function (a, c) { return a + c[i]; }, 0); });
   const sum = tot.reduce(function (a, v) { return a + v; }, 0), max = Math.max.apply(null, vals.concat([0]));
@@ -2927,7 +2928,7 @@ function statData(st, rows) {
 // The leaders under the table: 🥇 Марія — 473 грн · 52%
 function leaders(st, d) {
   return d.ids.map(function (id, i) { return { id: id, v: d.tot[i] }; }).sort(function (a, b) { return b.v - a.v; })
-    .map(function (x, i) { return (['🥇', '🥈', '🥉'][i] || '▫️') + ' ' + esc(nameOf(st, x.id)) + ' — ' + grn(x.v) + (d.sum ? ' · ' + Math.round(x.v / d.sum * 100) + '%' : ''); });
+    .map(function (x, i) { return (['🥇', '🥈', '🥉'][i] || '▫️') + ' ' + esc(nameOf(st, x.id)) + ' — ' + b(x.v + ' 💎') + (d.sum ? ' · ' + Math.round(x.v / d.sum * 100) + '%' : ''); });
 }
 // A stats view in two forms: a native Telegram table (rich message, Bot API 10.1+) and plain text for the fallback.
 function statView(st, title, lead, rows, totalLabel, notes) {
@@ -2968,14 +2969,14 @@ function weekView(st, monday) {
   const done = rows.filter(function (r) { return !r.mark; });
   const doneSum = done.reduce(function (a, r) { return a + Math.round(bucketSum(r.bucket)); }, 0);
   const prev = st.stats['w:' + addDays(monday, -7)];
-  return statView(st, title, function (d) { return grn(d.sum) + ' заробили всі разом за тиждень'; }, rows, 'Разом', function (d) {
+  return statView(st, title, function (d) { return b(d.sum + ' 💎') + ' заробили всі разом за тиждень'; }, rows, 'Разом', function (d) {
     const out = [];
     if (done.length) {
       let trend = '';
       if (prev && bucketSum(prev) > 0) { const pct = Math.round((doneSum / done.length) / (bucketSum(prev) / 7) * 100 - 100); trend = ' · ' + (pct >= 0 ? '▲ ' : '▼ ') + Math.abs(pct) + '% до минулого тижня'; }
-      out.push('📊 У середньому ' + grn(Math.round(doneSum / done.length)) + ' на день' + trend);
+      out.push('📊 У середньому ' + dia(st, doneSum / done.length) + ' на день' + trend);
     }
-    if (d.best >= 0) out.push('🏆 Найкращий день: ' + esc(rows[d.best].label) + ', ' + grn(d.vals[d.best]));
+    if (d.best >= 0) out.push('🏆 Найкращий день: ' + esc(rows[d.best].label) + ', ' + b(d.vals[d.best] + ' 💎'));
     out.push(streakLine(st, Date.now()));
     out.push('🔥 норму виконано · 💔 без норми, стрік обірвався · ❄️ врятувала заморозка');
     return out;
@@ -2989,8 +2990,8 @@ function monthView(st, month) {
   const rows = weeks.map(function (k) { const m = k.slice(2); return { label: (+m.slice(8)) + '–' + (+addDays(m, 6).slice(8)), bucket: st.stats[k], mark: m === cur ? '⏳' : '' }; });
   rows.unit = 'Тиждень';
   const m = st.stats['m:' + month];
-  return statView(st, title, function (d) { return grn(m ? Math.round(bucketSum(m)) : d.sum) + ' заробили всі разом за місяць (з 1-го числа)'; }, rows, 'Разом',
-    function (d) { return d.best >= 0 ? ['🏆 Найкращий тиждень: ' + esc(rows[d.best].label) + ', ' + grn(d.vals[d.best])] : []; });
+  return statView(st, title, function (d) { return (m ? dia(st, bucketSum(m)) : b(d.sum + ' 💎')) + ' заробили всі разом за місяць (з 1-го числа)'; }, rows, 'Разом',
+    function (d) { return d.best >= 0 ? ['🏆 Найкращий тиждень: ' + esc(rows[d.best].label) + ', ' + b(d.vals[d.best] + ' 💎')] : []; });
 }
 // Rich message first; if Telegram refuses it, the same numbers as plain text.
 function sendView(chat, v, markup) {
@@ -4120,7 +4121,6 @@ function fundOf(st) {
 }
 function fundShares(st, id) { return ((fundOf(st).lots[id]) || []).reduce(function (a, l) { return a + l.n; }, 0); }
 function fundTotal(st) { const L = fundOf(st).lots; return Object.keys(L).reduce(function (a, id) { return a + fundShares(st, id); }, 0); }
-function persUah(st, id, uah) { return money(uah * (1 - trTax(st))); } // a harvest's pay: all of it but the 20% for new plots
 function investNorm(st, kind, now) {
   // 🏦 14.12: the family fund replaced land income
 }
@@ -4365,8 +4365,8 @@ const ACH_GROUPS = [
     [6, '⚡', 'Робочий день'], [8, '💪', 'Невтомна', 'Невтомний'], [10, '🚀', 'Ракета'] ] },
   { title: '🔥 Стрік', color: '🟧', of: bestStreak, unit: ['день', 'дні', 'днів'], steps: [
     [3, '🔥', 'Три дні поспіль'], [7, '📅', 'Тиждень без пропусків'], [14, '🌟', 'Два тижні'], [30, '🏆', 'Місяць поспіль'] ] },
-  { title: '💰 Заробіток', color: '🟨', of: earnedTotal, unit: ['грн', 'грн', 'грн'], steps: [
-    [100, '💵', 'Перша сотня'], [500, '💰', 'П\'ятсот гривень'], [1000, '🤑', 'Тисячниця', 'Тисячник'], [5000, '💎', 'Магнатка', 'Магнат'] ] },
+  { title: '💰 Заробіток', color: '🟨', of: function (st, id) { return earnedTotal(st, id) * (st.cfg.gemPerUah || 1); }, unit: ['💎', '💎', '💎'], steps: [
+    [100, '💵', 'Перша сотня'], [500, '💰', 'П\'ятсот кристалів'], [1000, '🤑', 'Тисячниця', 'Тисячник'], [5000, '💎', 'Магнатка', 'Магнат'] ] },
   { gone: 1, title: '🏡 Власність', color: '🟦', of: ownsLand, unit: ['ділянка', 'ділянки', 'ділянок'], steps: [[1, '🏡', 'Власниця землі', 'Власник землі']] },
   { gone: 1, title: '🌱 Заробила земля', color: '🟦', of: landEarned, unit: ['грн', 'грн', 'грн'], steps: [
     [1, '🌱', 'Перша гривня від землі'], [10, '🪙', 'Десять гривень від землі'], [25, '🌳', 'Земля працює'], [50, '🏅', 'П\'ятдесят від землі'], [100, '👑', 'Справжня власниця', 'Справжній власник'], [200, '🏰', 'Землевласниця', 'Землевласник'] ] },
@@ -4481,7 +4481,7 @@ const FAQ = [
     } },
     { q: '🪙 Скільки я отримую за один збір?', a: function (st) {
       const c = st.cfg;
-      return 'Бот рахує, на скільки золота ти зібрала врожаю 🪙, і перераховує, скільки це в гривнях 🧮.\n\nЗараз за один збір: грядки — ' + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' — ' + grn(KINDS.plots.reward(c)) +
+      return 'Бот рахує, на скільки золота ти зібрала врожаю 🪙, і перераховує, скільки це в кристалах 🧮.\n\nЗараз за один збір: грядки — ' + dia(st, KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' — ' + dia(st, KINDS.plots.reward(c)) +
         '. Сума завжди видна в нагадуванні: «Нагорода за збір».\n\nЩо більше в нас землі, то більша нагорода! 🏡⬆️';
     } },
     { q: '🎪 Що таке сезон?', a: function (st) {
@@ -4514,7 +4514,7 @@ const FAQ = [
     } },
     { q: '☀️ Що за щоденні справи вранці?', a: function (st) {
       return 'Маленькі справи на кожному персонажі:\n' + DAILY.join('\n') +
-        '\n\nЗробила все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. А за автоферму — до +' + autoMaxUah(st.cfg) + ' грн за кожного персонажа (Завдання → 🐃). ' + esc(ownerName(st)) + ' підтвердить 👍';
+        '\n\nЗробила все на одному персонажі — +' + st.cfg.taskGems.daily + ' ' + GEM + '. А за автоферму — до +' + Math.round(autoMaxUah(st.cfg) * (st.cfg.gemPerUah || 1)) + ' 💎 за кожного персонажа (Завдання → 🐃). ' + esc(ownerName(st)) + ' підтвердить 👍';
     } },
     { q: '📣 Чому бот пише смішні повідомлення?', a: function (st) {
       return 'Якщо врожай готовий, а його ніхто не збирає ' + st.cfg.nagAfter + ' ' + plural(st.cfg.nagAfter, ['хвилину', 'хвилини', 'хвилин']) + ', бот починає кликати 📢😄\n\nНатисни «🙋 Я ТУТ! ЗАРАЗ ЗРОБЛЮ!», і він заспокоїться.';
@@ -5080,7 +5080,7 @@ function settingsText(st, page) {
       return n.length ? '  ' + typeLabel(k) + ': ' + b(n.length + MSG.settingsText.sht) + ' (' + n.map(function (p) { return '«' + esc(p.name) + '»'; }).join(', ') + ')' : '';
     }).filter(Boolean).join('\n') + MSG.settingsText.n_razom_zemli + b(Object.keys(PLOTS).reduce(function (a, k) { return a + c[k]; }, 0) + c.iplots.length + MSG.settingsText.dilianok) : '') +
     MSG.settingsText.nmists_pid_kompostery + farmCalc(c).spots + MSG.settingsText.shcho_na_nykh +
-    MSG.settingsText.nnahoroda_za_zbir + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + MSG.settingsText.pislia + c.bankPct + MSG.settingsText.u_bank;
+    MSG.settingsText.nnahoroda_za_zbir + dia(st, KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + dia(st, KINDS.plots.reward(c)) + MSG.settingsText.pislia + c.bankPct + MSG.settingsText.u_bank;
   if (page === 'timers') return PAGES.timers + MSG.settingsText.n_hriadky_kozhni + every(c.bedTimer, bedCrop(c).min) + next('beds') +
     '\n  ' + plotType(c).icon + ' ' + plotType(c).label + MSG.settingsText.kozhni + every(c.plotTimer, plotType(c).min) + next('plots') +
     '\nНагадування одне на всю ферму — коли готове все.' +
@@ -5108,7 +5108,7 @@ function settingsText(st, page) {
     MSG.settingsText.n_zaraz_ne + dur(c.snooze) + MSG.settingsText.n_nahaduiu_z + c.dayStart + MSG.settingsText.t00_do + c.dayEnd + MSG.settingsText.t00_den_i;
   return PAGES.main +
     MSG.settingsText.n_hriadky + bedCrop(c).label + MSG.settingsText.komposteriv_2 + (farmCalc(c).comps + farmCalc(c).neutral) + MSG.settingsText.bandliv + farmCalc(c).bundles + ' ' + bundleCrop(c).label +
-    MSG.settingsText.n_za_zbir + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + MSG.settingsText.z_dilianok_i + c.taskGems.daily + ' ' + GEM + MSG.settingsText.za_personazha +
+    MSG.settingsText.n_za_zbir + dia(st, KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + dia(st, KINDS.plots.reward(c)) + MSG.settingsText.z_dilianok_i + c.taskGems.daily + ' ' + GEM + MSG.settingsText.za_personazha +
     MSG.settingsText.n_bank + grn(st.bank) + ', ' + c.bankPct + MSG.settingsText.z_kozhnoho_zboru + (c.races ? MSG.settingsText.uvimkneni : MSG.settingsText.vymkneni) +
     MSG.settingsText.n_normy + (people.map(function (id) { return esc(st.people[id].name) + ' ' + st.people[id].norm + MSG.settingsText.hrn; }).join(', ') || '—') +
     MSG.settingsText.n_dilianky + Object.keys(PLOTS).map(function (k) { return PLOTS[k].label.split(' ')[0] + ' — ' + c[k]; }).join(', ') + MSG.settingsText.neitralna + (c.neutral || 0) + MSG.settingsText.komposteriv_3 +
@@ -5367,6 +5367,7 @@ function appApi(e) {
       else if (body.action === 'betaReset') { if (SANDBOX) { stClear('BETA'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
       else if (body.action === 'grow') appSetGrow(st, user, a, q);
       else if (body.action === 'land') appLandSpend(st, user, a, q);
+      else if (body.action === 'tax') appTax(st, user, a, q);
       else if (body.action === 'pet') appPet(st, user, String(a.data || 'pet:card'), q);
       else if (body.action === 'boost') buyBoost(st, user, String(a.key), q);
       else if (body.action === 'prize') claimPrize(st, id, String(a.id || 'all'), q);
@@ -5412,9 +5413,7 @@ function appHarvest(st, user, k, crop, q, now, daru) {
   checkAch(st, String(user.id));
   const w = petAfterHarvest(st, String(user.id), rc, now); if (w) { q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); }
   const hpay = st._hpay || 0; delete st._hpay;
-  const hfund = st._fund || 0; delete st._fund;
-  if (hpay && hfund) q.out.push('+' + hpay + ' 💎 · +' + hfund + ' ₴ у фонд');
-  else if (hpay) q.out.push('+' + hpay + ' 💎 за збір (замість ' + money(r) + ' грн)');
+  if (hpay) q.out.push('+' + hpay + ' 💎 за збір');
   else q.out.push('+' + reward + ' грн' + (gems + hgem + early ? ' · +' + money(gems + hgem + early) + ' 💎' : '') + (normHit ? ' · 🎯 норму виконано!' : ''));
   q.res = { walk: q.walk || null, uah: hpay ? 0 : reward, gems: money(gems + hgem + early + hpay), norm: normHit, view: null };
 }
@@ -5438,12 +5437,12 @@ function appFarm(st, id, now) {
   return {
     now: now, week: week,
     crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
-      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
+      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: rewardNow(st, 'both'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
         cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
-      return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: persUah(st, id, KINDS.beds.reward(cf)), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
-      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
+      return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
+      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: rewardNow(st, 'plots'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
@@ -6440,7 +6439,7 @@ function appFarmStats(st, now, id) {
     const A = (st.qall || {})[ch] || {}; o.all = { quest: money(A.q || 0), auto: money(A.a || 0), n: A.n || {}, pct: null };
     return o; });
   return { days: days, people: people, src: src, chars: chars, quests: QUESTS.map(function (q) { return { id: q.id, label: q.label }; }),
-    farm: { today: tot('today'), week: tot('week'), month: tot('month'), all: tot('all'), bankG: Math.round(st.landGold !== undefined ? st.landGold : uahGold(st.cfg, st.landSave || 0)), landLog: String(id) === String(st.owner) ? (st.landLog || []).slice(-10).reverse() : [], plots: Object.keys(PLOTS).reduce(function (a, k) { return a + (+st.cfg[k] || 0); }, 0) } };
+    farm: { today: tot('today'), week: tot('week'), month: tot('month'), all: tot('all'), bankG: Math.round(st.landGold !== undefined ? st.landGold : uahGold(st.cfg, st.landSave || 0)), landLog: String(id) === String(st.owner) ? (st.landLog || []).slice(-10).reverse() : [], tax: String(id) === String(st.owner) ? taxView(st) : null, plots: Object.keys(PLOTS).reduce(function (a, k) { return a + (+st.cfg[k] || 0); }, 0) } };
 }
 // 🌱 what grows: seedbeds crop, bundles on our plots, neutral land (the owner changes it in the app)
 function appGrow(st, id) {
@@ -6457,6 +6456,23 @@ function appLandSpend(st, user, a, q) {
   if (!(g > 0) || g > have) { q.out.push('Сума від 1 до ' + Math.floor(have) + ' g'); return; }
   st.landGold = have - g; st.landLog = (st.landLog || []).concat([{ at: Date.now(), g: g, why: why }]).slice(-30);
   q.out.push('🏠 −' + g + ' g' + (why ? ' · ' + why : ''));
+}
+// 🏠 22.12 the owner's tax panel: who gives what % of which income for new plots; inc = that income in gold over the last 30 days
+function taxView(st) {
+  const now = Date.now(), days = []; for (let i = 0; i < 30; i++) days.push('d:' + dayKey(now - i * 86400000, st.cfg));
+  return Object.keys(st.people).map(function (u) {
+    const inc = { harvest: 0, quest: 0, auto: 0, task: 0 }, pct = {};
+    days.forEach(function (d) { const r = (st.stats[d] || {})[u]; if (!r) return; inc.quest += r.q || 0; inc.auto += r.a || 0; inc.task += (r.t || 0) + (r.x || 0);
+      inc.harvest += Math.max(0, (r.g !== undefined ? r.g : r.uah || 0) - (r.q || 0) - (r.a || 0) - (r.t || 0) - (r.i || 0) - (r.p || 0)); });
+    Object.keys(TAX_DEF).forEach(function (k) { pct[k] = Math.round(trTax(st, u, k) * 100); inc[k] = Math.round(uahGold(st.cfg, inc[k])); });
+    return { id: u, pct: pct, inc: inc }; });
+}
+function appTax(st, user, a, q) {
+  if (String(user.id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  const t = a.tax || {}, C = st.cfg.tax = st.cfg.tax || {};
+  Object.keys(st.people).forEach(function (u) { if (!t[u]) return; C[u] = C[u] || {};
+    Object.keys(TAX_DEF).forEach(function (k) { const v = Math.round(+t[u][k]); if (v >= 0 && v <= TAX_MAX) C[u][k] = v; }); });
+  q.out.push('🏠 Податок збережено');
 }
 function appSetGrow(st, user, a, q) {
   if (String(user.id) !== String(st.owner)) { q.out.push('Змінювати може лише власник ферми'); return; }
@@ -6518,7 +6534,9 @@ function trustOf(st) {
 }
 function trDay(ms) { return Utilities.formatDate(new Date(ms), tz(), 'yyyy-MM-dd'); }
 function trFarmOn(st, uid) { return !!uid; } // 🌾 one system for everyone: the farm pays 💎, the UAH go to the fund
-function trTax(st) { return (st.cfg.landTax != null ? +st.cfg.landTax : 20) / 100; } // the share of a harvest for new plots
+// 🏠 22.12: the share for new plots, % by person and income (the owner's panel): st.cfg.tax[uid] = { harvest, quest, auto, task }. The 💎 are always paid in full
+const TAX_DEF = { harvest: 20, quest: 0, auto: 0, task: 0 }, TAX_MAX = 50;
+function trTax(st, uid, k) { const v = ((st.cfg.tax || {})[uid] || {})[k]; return (v == null ? TAX_DEF[k] : +v) / 100; }
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
 function trCap(T) { return T.assets.reduce(function (a, x) { return a + (+x.amt || 0); }, 0); }
 function trPrice(T) { return 1000; } // 1 пай = 1000 ₴ always (ОВДП at nominal); the assets above the units wait for the payout
@@ -6789,7 +6807,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
     dep: trPastDeps(T, String(uid)).concat(T.dep.filter(function (x) { return x.uid === String(uid); })).slice(-60), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
     hist: trPastDeps(T, String(uid)).map(function (x) { return { uid: x.uid, t: 'dep', amt: x.amt, at: x.at, src: x.src }; }).concat(T.hist.filter(function (x) { return x.uid === String(uid); })).slice(-60), pays: trPaySeries(T, String(uid)) }; };
-  const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
+  const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,

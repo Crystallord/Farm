@@ -61,7 +61,8 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 
 **Money model (since 14.12.2026)**
 - The farm pays 💎 to the player; the ₴ value piles up in the fund as «накопичено» (≈, by gold price).
-  When gold is sold, piles are credited at the real price. 20% of every harvest → new plots (`landSave`).
+  When gold is sold, piles are credited at the real price. A share of the income → new plots (`landSave`/`landGold`):
+  % by person and income in `cfg.tax`, the owner's panel (default: harvests 20%, the rest 0). 💎 are always paid in full; farm income is shown in 💎 only.
 - The old UAH balance, rent, shares, goals, payouts are off when `TRUST_ON(st)` — don't revive them.
 
 ## Code map
