@@ -2556,7 +2556,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '423'; // set by bump.sh on every push
+const BOT_VER = '424'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6489,6 +6489,7 @@ function trustOf(st) {
   const T = st.trust = st.trust || {};
   ['units', 'avail', 'farm', 'auto'].forEach(function (k) { T[k] = T[k] || {}; });
   ['assets', 'dep', 'out', 'hist', 'pays', 'cal'].forEach(function (k) { T[k] = T[k] || []; });
+  T.box = T.box || { n: 0, g: 0 }; // 📦 boxes of crystals in stock: count and the gold paid for them
   T.avg = +T.avg || 0; T.seq = T.seq || 0; T.paid = T.paid || ''; T.kidsTo = T.kidsTo || '';
   return T;
 }
@@ -6709,13 +6710,18 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     toast(q, MSG.appTrust.zarakhovano + d.amt + ' ₴ · +' + d.units + MSG.appTrust.paiu + (jr || !props().getProperty('FUND_SHEET') ? '' : ' · ⚠️ у таблицю не записано')); return; }
   if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, MSG.appTrust.nakopycheno_lyshe + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
     T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, MSG.appTrust.prodazh + amt + MSG.appTrust.zaiavka); return; }
-  if (op === 'sale') { const gold = Math.round(Math.max(0, +A.gold || 0)), got = n(A.uah), rate = st.cfg.uahPer1000 || 12, val = money(gold * rate / 1000); // 🪙 sold gold for got ₴: every pile pays its share at the real price
+  if (op === 'boxbuy') { const bn = Math.round(+A.n || 0), bg = Math.round(+A.gold || 0); if (bn <= 0 || bg <= 0) { toast(q, 'Вкажи кількість і золото'); return; } // 📦 boxes of 1000 crystals bought for gold: the stock keeps their gold cost
+    T.box.n += bn; T.box.g += bg; toast(q, '📦 +' + bn + ' шкатулок · на складі ' + T.box.n + ' · ' + Math.round(T.box.g / T.box.n) + ' золота за шт'); return; }
+  if (op === 'sale' || op === 'boxsell') { const bn = op === 'boxsell' ? Math.round(+A.n || 0) : 0; // 🪙 sold gold (or boxes = their average gold cost) for got ₴: every pile pays its share at the real price
+    if (op === 'boxsell' && (bn <= 0 || bn > T.box.n)) { toast(q, 'На складі лише ' + T.box.n + ' шкатулок'); return; }
+    const gold = bn ? Math.round(T.box.g * bn / T.box.n) : Math.round(Math.max(0, +A.gold || 0)), got = n(A.uah), rate = st.cfg.uahPer1000 || 12, val = money(gold * rate / 1000);
     const ids = Object.keys(T.farm).filter(function (k) { return T.farm[k] > 0; }), tot = ids.reduce(function (a, k) { return a + T.farm[k]; }, 0);
     if (!gold || !got || !tot) { toast(q, !tot ? MSG.appTrust.nichoho_ne_nakopycheno : MSG.appTrust.vkazhy_zoloto_i); return; }
+    if (bn) { T.box.g -= gold; T.box.n -= bn; }
     const take = Math.min(val, tot), k2 = got / val; let made = 0;
     ids.forEach(function (k) { const part = money(take * T.farm[k] / tot); if (!part) return; T.farm[k] = money(Math.max(0, T.farm[k] - part)); const amt = money(part * k2); made = money(made + amt);
       T.dep.push({ id: ++T.seq, uid: k, amt: amt, src: 'farm', at: Date.now(), st: 'wait', gold: Math.round(gold * part / take), price: money(got / gold * 1000) }); });
-    toast(q, MSG.appTrust.prodano + gold + MSG.appTrust.zolota_za + got + ' ₴ (' + money(got / gold * 1000) + MSG.appTrust.za_1000_zaiavky + made + ' ₴'); return; }
+    toast(q, (bn ? '📦 ' + bn + ' шкатулок = ' : MSG.appTrust.prodano) + gold + MSG.appTrust.zolota_za + got + ' ₴ (' + money(got / gold * 1000) + MSG.appTrust.za_1000_zaiavky + made + ' ₴'); return; }
   if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, MSG.appTrust.nemaie_takoho_perekazu); return; } o.st = 'done'; o.done = Date.now(); toast(q, MSG.appTrust.perekazano); return; }
   if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? MSG.appTrust.vyplacheno + s + ' ₴' : MSG.appTrust.nemaie_serednoho_dokhodu); return; }
   if (op === 'cal') { trReitPull(st); loanPull(st); toast(q, trSheetPull(st) || trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
@@ -6763,7 +6769,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, tax: trTax(st), rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
-    dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm,
+    dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   v.loan = loanView(st, id);
   return v;
