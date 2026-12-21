@@ -110,12 +110,7 @@ const MSG = {
     n_n_tsei: '\n\n📅 Цей тиждень (з ',
     n_n_mozhna: '\n\n💰 Можна отримати:\n'
   },
-  postReminder: {
-    hotovi_zbir: ' готові! (збір ',
-    sohodni: ' сьогодні)',
-    n_nahoroda_za: '\n💰 Нагорода за збір: ',
-    nichnyi_urozhai_iak: ' (нічний урожай — як Cactus/Turmeric)'
-  },
+
   postBoth: {
     use_hotovo_razom: '🧺 Усе готово разом! (🌱 збір ',
     zbir: ' збір ',
@@ -412,7 +407,6 @@ const MSG = {
   useCoupon: {
     tsoho_vzhe_nemaie: 'Цього вже немає',
     spershu_norma_kupon: '🎯 Спершу норма! Купон спрацює, коли збереш ',
-    hrn_zaraz: ' грн (зараз ',
     shche: ', ще ',
     sohodni_vzhe_vykorystano: 'Сьогодні вже використано ',
     odnu_spravu: 'одну справу',
@@ -973,11 +967,7 @@ const MSG = {
     u_bank: '% у банк).',
     n_hriadky_kozhni: '\n  🌱 Грядки: кожні ',
     kozhni: ': кожні ',
-    n_razom_iakshcho: '\n🧺 Разом: якщо грядки й ',
-    hotovi_z_riznytseiu: ' готові з різницею до ',
     khv: ' хв',
-    t0_vymkneno: '0 (вимкнено)',
-    chekaiu_na_piznishe: ', чекаю на пізніше і надсилаю одне нагадування',
     n_iak_roste: '\n«Як росте» — за часом росту. ±15 хв — вручну, «🔄» — знову як росте.',
     n_iakshcho_nahaduvannia: '\n  Якщо нагадування висить без реакції ',
     klychu_kozhnu_khvylynu: ', кличу кожну хвилину',
@@ -1287,7 +1277,6 @@ const DEFAULTS = {
   uahPer1000Asia: 14,  // UAH for 1000 gold on Asia (FunPay: ~5% cheaper)
   nagAfter: 10,        // minutes without any reaction to a reminder before the bot starts to nag (0 = never)
   nagEvery: 1,         // minutes between nag messages
-  together: 20,        // seedbeds and composters/bundles due within this many minutes come as one reminder (0 = never)
   fundKeep: 40,        // 🏦 the farm fund (beta): % of its income it keeps in the treasury (the bank); the rest goes to shareholders
   fundLock: 30,        // days a lot of shares works before it can be sold back
   bankPct: 15,         // % of every harvest that goes to the farm bank (0-40); people see the rest as their reward
@@ -1723,11 +1712,12 @@ function loadState() {
     Object.keys(st.pets).forEach(function (id) { const pet = st.pets[id]; if (pet.stage === 'ok' && !pet.meals) { pet.fed = Math.min(pet.fed, 10); pet.fedAt = Date.now(); } });
     st.petFix10 = true;
   }
-  Object.keys(st.people).forEach(function (id) { // the norm follows the land: share % of the farm's daily maximum
-    const p = st.people[id];
-    if (p.share === undefined) p.share = String(id) === String(st.owner) ? 50 : st.cfg.share;
-    p.norm = normFor(st.cfg, p.share);
-  });
+  if (!st.cfg.normH) { // 21.12: the norm is harvests a day (one harvest = the whole farm), set by hand; the old ₴ norm stays as normUah (❄️ price, a day off)
+    const hv = KINDS.beds.reward(refCfg(st.cfg)) + KINDS.plots.reward(refCfg(st.cfg)) || 1;
+    Object.keys(st.people).forEach(function (id) { const p = st.people[id]; p.normUah = p.norm || 0; p.norm = Math.max(1, Math.round(p.normUah / hv)); delete p.share; });
+    if (st.cfg.ref) { st.cfg.ref.runs = st.cfg.ref.plotRuns || st.cfg.ref.runs || REF_DEF.runs; delete st.cfg.ref.bedRuns; delete st.cfg.ref.plotRuns; }
+    st.cfg.bankPct = 0; st.cfg.norm = 3; st.cfg.normH = true;
+  }
   if (st.names) {                 // v5 kept only names
     Object.keys(st.names).forEach(function (id) {
       st.people[id] = st.people[id] || { name: st.names[id], female: isFemale(st.names[id]), norm: st.cfg.norm };
@@ -1979,7 +1969,6 @@ function contestVal(st, cid, u, day) {
 const BOOSTS = {
   leash: { icon: '🦮', label: 'Поводок', price: 8, own: 4, desc: '+1 крок маршруту понад силу собаки — так можна дійти до наступного колеса. Кожен наступний за день +4 💎' },
   hunt: { icon: '🐾', label: 'Разом на полювання!', price: 8, step: 1, desc: '24 год: твої прогулянки −½ ситості й +5 💛. Коли гуляє чийсь улюбленець — твій іде з ним: ½ лапки і +2 💛' },
-  easy: { icon: '😴', label: 'Узаконити лінощі', price: 12, step: 1, max: 3, desc: '' },
   shield: { icon: '🛡', label: 'Фух, не сьогодні…', price: 20, step: 1, desc: 'До кінця дня чужі купони згорають без толку, твої працюють. Один на ферму — у кого він, видно 🛡 біля аватарки' },
   choco: { icon: '☕', label: 'Гарячий шоколад', price: 8, step: 1, xmas: 1, desc: '24 год: ❄️ ×2 за заряджання ялинок — твоїх і чужих' },
 };
@@ -1993,16 +1982,13 @@ function boostPx(st, k, now) {
   while (e.d < d) { if (!e.n) e.p = Math.max(Math.round(B.price * 0.7), e.p - B.step); e.d++; e.n = 0; }
   return e;
 }
-function easyN(st, id, day) { const e = ((st.boosts || {})[id] || {}).easy; return e && e.day === day ? e.n || 1 : 0; }
 function boostPrice(st, k, now, id) { const day = dayKey(now || Date.now(), st.cfg); if (BOOSTS[k].own) return BOOSTS[k].price + BOOSTS[k].own * leashN(st, String(id), day); const p = boostPx(st, k, now).p;
-  return k === 'easy' ? p * Math.pow(2, easyN(st, String(id), day)) : p; } // 😴 14.12: each next one today ×2 (personal); 🦮 personal price, the others shared
-function easyUah(st) { return normFor(st.cfg, 5); } // 😴 a norm of 5% of the reference (rounded the same way, so it covers such a norm)
+  return p; } // 🦮 personal price, the others shared
 function shieldOf(st, now) { const s = st.shield; return s && s.day === dayKey(now || Date.now(), st.cfg) ? s : null; }
 function chocoOn(st, id) { const c = ((st.boosts || {})[id] || {}).choco; return !!c && c.until > Date.now(); }
 function boostIcons(st, id) { // ⚡ active boosts, visible to everybody (avatar badge, doghouse)
   id = String(id); const now = Date.now(), b = (st.boosts || {})[id] || {}, day = dayKey(now, st.cfg), sh = shieldOf(st, now), out = [];
   if (sh && String(sh.uid) === id) out.push('🛡');
-  if (b.easy && b.easy.day === day) out.push('😴');
   if (huntOn(st, id, now)) out.push('🐾');
   if (chocoOn(st, id)) out.push('☕');
   return out;
@@ -2014,33 +2000,26 @@ function boostState(st, id, now) {
     const B = BOOSTS[k]; let on = 0, canBuy = true, desc = B.desc, note = '';
     if (k === 'choco') on = chocoOn(st, id) ? b.choco.until : 0;
     if (k === 'hunt') { on = huntOn(st, id, now) ? b.hunt.until : 0; const pe = petOf(st, id), h = pe && pe.hunt && pe.hunt.day === day ? pe.hunt : null; if (h) desc += ' · сьогодні разом: ' + h.n + '×'; }
-    if (k === 'easy') { const e = b.easy && b.easy.day === day ? b.easy : null, n = e ? e.n || 1 : 0; on = n ? nextHour(0) : 0; canBuy = n < B.max; if (!canBuy) note = n + '/' + B.max + ' сьогодні';
-      desc = 'Пан Врожайчик зарахує ' + easyUah(st) + ' грн у норму (🐷 скарбничку дня не відкриває). До ' + B.max + ' на день, кожен наступний ×2' + (n ? ' · сьогодні ' + n + '/' + B.max : ''); }
     if (k === 'leash') { const n = leashN(st, id, day); on = n ? nextHour(0) : 0; if (n) desc += ' · сьогодні +' + n; if (!petOk(petOf(st, id))) { canBuy = false; note = 'Спершу улюбленець'; } }
     if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { canBuy = false; if (sh.uid === id) on = nextHour(0); else note = '🛡 має ' + nameOf(st, sh.uid); } }
-    return { key: k, icon: B.icon, label: B.label, price: boostPrice(st, k, now, id), base: B.own ? boostPrice(st, k, now, id) : B.price, again: k === 'easy' || k === 'leash', desc: desc, until: on, canBuy: canBuy, note: note, step: B.step };
+    return { key: k, icon: B.icon, label: B.label, price: boostPrice(st, k, now, id), base: B.own ? boostPrice(st, k, now, id) : B.price, again: k === 'leash', desc: desc, until: on, canBuy: canBuy, note: note, step: B.step };
   });
 }
 function buyBoost(st, user, k, q) {
   const id = String(user.id), B = BOOSTS[k], now = Date.now(), day = dayKey(now, st.cfg);
   if (!B) { q.out.push('Такого немає'); return; }
   st.boosts = st.boosts || {}; const b = st.boosts[id] = st.boosts[id] || {};
-  const e0 = b.easy && b.easy.day === day ? b.easy : null;
-  if (k === 'easy' && e0 && (e0.n || 1) >= B.max) { q.out.push('Сьогодні вже ' + B.max + ' з ' + B.max + ' 😴'); return; }
   if (k === 'shield') { const sh = shieldOf(st, now); if (sh) { q.out.push(sh.uid === id ? 'Захист уже твій 🛡' : 'Захист уже має ' + nameOf(st, sh.uid) + ' 🛡'); return; } }
   if (k === 'choco' && !XMAS_ON()) { q.out.push('Свято минуло'); return; }
   if ((k === 'hunt' || k === 'leash') && !petOk(petOf(st, id))) { q.out.push('Улюбленця ще немає'); return; }
   const e = B.own ? { p: boostPrice(st, k, now, id), n: 0 } : boostPx(st, k, now), price = boostPrice(st, k, now, id), x = inv(st, id); if (x.gems < price) { q.out.push('Не вистачає ' + money(price - x.gems) + ' 💎'); return; }
-  const before = doneToday(st, id, now), p = st.people[id];
   x.gems = money(x.gems - price); dayAdd(st, id, 'shop', price);
   if (k === 'leash') { b.leash = { day: day, n: leashN(st, id, day) + 1 }; const ls = routeLeash(st, id, now); q.out.push('🦮 Ще один крок маршруту відкрито: ' + ricon(ls.c) + ' ' + rcrop(ls.c).label + '!'); return; }
   e.n++; if (e.n % 2 === 0) e.p = Math.min(Math.round(B.price * 1.5), e.p + B.step); // every 2nd purchase today: dearer for everybody
-  if (k === 'easy') { const r = e0 || { day: day, n: 0, uah: 0 }; if (e0 && r.n === undefined) r.n = 1; r.n++; r.uah = money((r.uah || 0) + easyUah(st)); b.easy = r; }
   if (k === 'shield') st.shield = { day: day, uid: id };
   if (k === 'choco') b.choco = { until: Math.max(now, (b.choco || {}).until || 0) + 86400000 };
   if (k === 'hunt') b.hunt = { until: Math.max(now, (b.hunt || {}).until || 0) + 86400000 };
-  q.out.push(B.icon + ' ' + B.label + (k === 'easy' ? ' +' + easyUah(st) + ' грн у норму (🐷 скарбничку дня не відкриває — для неї потрібен справжній урожай)' : ' — увімкнено!'));
-  if (k === 'easy' && p && before < p.norm && doneToday(st, id, now) >= p.norm) { const line = streakNow(st, id, now); q.out.push('🎯 Норму виконано!'); if (st.group) sayK(st, 'easy:' + id, '😴 🎯 ' + esc(p.name) + ' ✅' + line); }
+  q.out.push(B.icon + ' ' + B.label + ' — увімкнено!');
 }
 function settleContests(st, at) {
   const day = dayKey(at, st.cfg); st.contestDone = st.contestDone || {};
@@ -2244,7 +2223,7 @@ function person(st, user) {
   if (!p) {
     const name = user.first_name || user.username || ('id ' + user.id);
     const share = String(user.id) === String(st.owner) ? 50 : st.cfg.share;
-    p = st.people[user.id] = { name: name, female: isFemale(name), share: share, norm: normFor(st.cfg, share) };
+    p = st.people[user.id] = { name: name, female: isFemale(name), norm: st.cfg.norm };
   }
   return p;
 }
@@ -2410,7 +2389,7 @@ function myDash(st, id) {
   lines.push(TRUST_ON(st) ? GEM + ' ' + b(x.gems) : '💰 Баланс: ' + grn(st.balance[id] || 0) + ' · ' + GEM + ' ' + b(x.gems));
   if (pe) {
     const done = doneToday(st, id, now), norm = pe.norm || 0;
-    lines.push('🎯 Сьогодні: ' + b(money(done) + ' / ' + norm + ' грн') + ' ' + (norm && done >= norm ? '✅ норму виконано' : sbar(norm ? done / norm : 0)));
+    lines.push('🎯 Сьогодні: ' + b(done + ' / ' + zbir(norm)) + ' ' + (norm && done >= norm ? '✅ норму виконано' : sbar(norm ? done / norm : 0)));
   }
   const n = streakOf(st, id, now);
   lines.push('🔥 Стрік: ' + b(n + ' ' + plural(n, ['день', 'дні', 'днів'])));
@@ -2447,8 +2426,7 @@ function sendMenu(st) {
 // "Я вже зібрав(ла)…": which harvest to count
 function earlyKeyboard(st) {
   return { inline_keyboard: [
-    [button('🌱 Грядки (+' + rewardNow(st, 'beds') + ' грн)', 'done:beds')],
-    [button(KINDS.plots.title(st.cfg) + ' (+' + KINDS.plots.reward(st.cfg) + ' грн)', 'done:plots')],
+    [button('🧺 Уся ферма (+' + remGems(st, 'both') + ' ' + GEM + ')', 'done:both')], // 21.12: one harvest = the whole farm
     [button('◂ Назад', 'menu:back')],
   ] };
 }
@@ -2543,11 +2521,11 @@ function fire(kind, e) {
     if (kind === 'nag') { postNag(st); saveState(st); return; }
     if (kind === 'quest') { postQuest(st); armQuest(st); saveState(st); return; }
     if (!inWindow(Date.now(), st.cfg)) { startTimer(st, kind, 0); saveState(st); return; } // night: wait for the morning
-    // Together: if the other kind is due within `together` minutes, wait for it and send one reminder for both.
-    const other = kind === 'beds' ? 'plots' : 'beds', ot = st.timers[other], wait = ot ? ot.due - Date.now() : Infinity;
-    if (st.cfg.together && wait <= 90 * 1000) { cancelTimer(st, other); postBoth(st); saveState(st); return; }
-    if (st.cfg.together && wait <= st.cfg.together * 60 * 1000) { startTimerAt(st, kind, ot.due); saveState(st); return; }
-    postReminder(st, kind);
+    // 21.12: one harvest = the whole farm — wait for the other half, then one reminder for both
+    const other = kind === 'beds' ? 'plots' : 'beds', ot = st.timers[other];
+    if (ot && ot.due - Date.now() > 90 * 1000) { startTimerAt(st, kind, ot.due); saveState(st); return; }
+    if (ot) cancelTimer(st, other);
+    postBoth(st);
     saveState(st);
   });
 }
@@ -2585,12 +2563,12 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
 const BOT_VER = '420'; // set by bump.sh on every push
-const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
+const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
   get bedCrop() { return (REF_OVR || {}).bedCrop || REF_DEF.bedCrop; }, get bundleCrop() { return (REF_OVR || {}).bundleCrop || REF_DEF.bundleCrop; },
   get bundleShare() { const v = (REF_OVR || {}).bundleShare; return v === undefined ? REF_DEF.bundleShare : v; }, get runs() { return (REF_OVR || {}).runs || REF_DEF.runs; },
-  get bedRuns() { const o = REF_OVR || {}; return o.bedRuns || o.runs || REF_DEF.bedRuns; }, get plotRuns() { const o = REF_OVR || {}; return o.plotRuns || o.runs || REF_DEF.plotRuns; }, // harvests a day: seedbeds and composters/bundles apart
+  get bedRuns() { return REF.runs; }, get plotRuns() { return REF.runs; }, // 21.12: one harvest = the whole farm
 };
 function refCfg(c) { // the farm's config as in the reference day
   const f = farmCalc(c), nTot = (c.neutral || 0) + (c.nbundles || 0), nb = Math.round(nTot * REF.bundleShare);
@@ -2598,8 +2576,8 @@ function refCfg(c) { // the farm's config as in the reference day
     bundles: Math.round(f.spots * REF.bundleShare), nbundles: nb, neutral: nTot - nb });
 }
 function farmMax(c) {
-  const r = refCfg(c), e = extraMax(c); // what work earns in a reference day (the harvester's pay): reachable by anyone who does their share
-  return money(REF.bedRuns * KINDS.beds.reward(r) + REF.plotRuns * KINDS.plots.reward(r) + e.quest + e.auto);
+  const r = refCfg(c); // 21.12: the farm alone: N harvests of the whole farm (no quests, no bank)
+  return money(REF.runs * (KINDS.beds.reward(r) + KINDS.plots.reward(r)));
 }
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
@@ -2672,13 +2650,13 @@ function grantIncome(st, x) {
   credit(st, { id: x.uid }, q ? 'quest' : 'auto', x.uah, x.day === dayKey(Date.now(), c) ? Date.now() : x.at, x.cur === 'uah'); // counts for the day's norm either way
   return t;
 }
-function normFor(c, share) { return Math.max(5, Math.round(farmMax(c) * share / 100 / 5) * 5); } // whole fives: easy to remember
-function overStep(c) { return normFor(c, c.overPct); }
-// what counts for the norm: UAH earned today (harvests and pet finds, before money set aside for goals)
+// what counts for the norm: harvests today (one harvest = the whole farm, a one-time harvest too)
 function doneToday(st, id, now) {
-  const r = today(st, now)[id], e = ((st.boosts || {})[id] || {}).easy, n = (r ? money(r.g !== undefined ? r.g : r.uah) : 0) + (e && e.day === dayKey(now, st.cfg) ? e.uah : 0); // 🛡 easy norm counts as one harvest
+  const r = today(st, now)[id], n = r ? r.h || 0 : 0;
   return onVacation(st, id, now) ? Math.max(n, st.people[id] ? st.people[id].norm : 0) : n;
 }
+function uahToday(st, id, now) { const r = today(st, now)[id]; return r ? money(r.g !== undefined ? r.g : r.uah) : 0; } // the day's income that used to be the norm (the app's «Сьогодні»)
+function zbir(n) { n = Math.ceil(n); return n + ' ' + plural(n, ['збір', 'збори', 'зборів']); }
 function onVacation(st, id, now) { return !!(st.vacation[dayKey(now, st.cfg)] || {})[id] || advRest(st, now); } // 🗓 25, 27, 31.12: a holiday for all
 function allNormsDone(st, now) {
   const ids = Object.keys(st.people);
@@ -2702,7 +2680,7 @@ function normLine(st, now) {
   if (!ids.length) return '';
   return '🎯 Норма на сьогодні: ' + ids.map(function (id) {
     const n = doneToday(st, id, now), norm = st.people[id].norm;
-    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : ' ' + Math.floor(n) + '/' + norm + ' грн' + (n >= norm ? ' 🔥' : ''));
+    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : ' ' + n + '/' + norm + (n >= norm ? ' 🔥' : ''));
   }).join(', ');
 }
 function earnedOf(r) { return r ? money((r.g !== undefined ? r.g : r.uah) + (r.x || 0)) : 0; } // all of the income: what went to the norm (also taken in crystals) + outside the norm
@@ -2776,6 +2754,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   ['d:' + day, 'w:' + weekKey(day), 'm:' + monthKey(now)].forEach(function (key) {
     const b = st.stats[key] = st.stats[key] || {};
     const r = b[user.id] = b[user.id] || { n: 0, uah: 0 };
+    if (harvest && st._hn) r.h = (r.h || 0) + 1; // 21.12: one press = one harvest for the norm, however many kinds it credits
     if (harvest) { r.n += 1; r.k = r.k || {}; const what = kind === 'beds' ? 'b_' + (st._crop || (nightFirst(st, kind, now) ? 'tc' : st.cfg.bedCrop)) : kind; r.k[what] = (r.k[what] || 0) + 1; } // what was harvested: who likes what
     if (!counts && r.g === undefined) r.g = r.uah; // the norm part is set before money that doesn't count (investments) comes in
     if (counts) r.g = money((r.g !== undefined ? r.g : r.uah) + gross);
@@ -2787,6 +2766,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     if (harvest || GK[kind]) { const L = st._gm || [['am', harvest ? 'farm' : kind, gross]]; L.forEach(function (e) { gameAdd(st, String(user.id), now, e[0], e[1], e[2]); }); }
     delete st._gm;
   }
+  delete st._hn;
   if (pn && before < pn && doneToday(st, String(user.id), now) >= pn) { if (harvest) snowAdd(st, String(user.id), SNOW.norm); housePiece(st, String(user.id), dayKey(now, st.cfg)); advKey(st, String(user.id), now);
     if (!harvest && st.group) { const sl = streakNow(st, String(user.id), now); if (sl) sayK(st, 'streakNow', '🎯 ' + esc((st.people[user.id] || {}).name || '') + ' ✅' + sl); } } // 🧩 the norm is closed: a puzzle piece
   if (harvest && (kind === 'beds' || kind === 'plots')) investNorm(st, kind, now);
@@ -2795,17 +2775,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
     const ks = keys.filter(function (k) { return k[0] === p[0]; });
     ks.slice(0, Math.max(0, ks.length - p[1])).forEach(function (k) { delete st.stats[k]; });
   });
-  // over the norm: +1 💎 for every full overStep UAH, at most overMax a day (the same for every crop)
-  const p = st.people[user.id];
-  if (!counts || !p) return 0;
-  const c = st.cfg, gl = gemLog(st, day, user.id), done = doneToday(st, user.id, now);
-  const due = Math.min(c.overMax, Math.max(0, Math.floor((done - p.norm) / overStep(c) + 1e-9))), add = due - (gl.overN || 0);
-  if (add <= 0) return 0;
-  gl.overN = due;
-  const all = add + gemBoost(st, user.id, add); // 💎 season: +20%
-  inv(st, user.id).gems += all;
-  gl.bonus += all;
-  return all;
+  return 0;
 }
 function gemLog(st, day, id) {
   const d = st.gemLog[day] = st.gemLog[day] || {};
@@ -2826,17 +2796,7 @@ function closeReminder(st, kind) {
   if (st.open[kind]) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: st.open[kind], reply_markup: { inline_keyboard: [] } });
   delete st.open[kind];
 }
-function postReminder(st, kind) {
-  const c = st.cfg, K = KINDS[kind], now = Date.now(), k = ((st.count[dayKey(now, c)] || {})[kind] || 0) + 1;
-  closeReminder(st, kind);
-  const r = sayKS(st, 'rem:' + kind, TRUST_ON(st) ? remText(st, kind, now) : K.title(c) + MSG.postReminder.hotovi_zbir + k + MSG.postReminder.sohodni +
-    '\n👉 ' + K.todo(c, k) +
-    MSG.postReminder.n_nahoroda_za + grn(K.reward(hcfg(st, kind, now))) + (nightFirst(st, kind, now) ? MSG.postReminder.nichnyi_urozhai_iak : '') +
-    (normLine(st, now) ? '\n' + normLine(st, now) : '') + raceLine(st, now) + (kind === 'plots' ? petRemLine(st) : ''), harvestButtons(kind, st));
-  if (r && r.result && r.result.message_id) st.open[kind] = r.result.message_id;
-  if (!st.timers.nag) armNag(st, c.nagAfter);
-}
-// One reminder for both kinds; "Зібрано все!" counts as two harvests (two norms) for the person.
+// 21.12: one reminder for the whole farm; "Зібрано!" = one harvest for the norm.
 function postBoth(st) {
   const c = st.cfg, now = Date.now(), cnt = st.count[dayKey(now, c)] || {};
   closeReminder(st, 'beds'); closeReminder(st, 'plots');
@@ -2876,7 +2836,7 @@ function postNag(st) {
   const risk = atRisk(st, now), late = hourOf(now) >= WARN_HOUR; // in the last 2 hours: tag them
   if (risk.length) text += '\n' + risk.map(function (id) {
     const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
-    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + MSG.postNag.strik + n + MSG.postNag.shche + Math.ceil(left);
+    return '🔥 ' + (late ? mention(st, id) : b(nameOf(st, id))) + MSG.postNag.strik + n + MSG.postNag.shche + zbir(left);
   }).join('\n');
   if (st.nagEdit && (st.nagMsgs || []).length === 1 && st.nagMsgs[0] === st.nagEdit) { // 14.12: one nag message that changes, not a new one every time
     const e = tg('editMessageText', { chat_id: st.group, message_id: st.nagEdit, text: text, parse_mode: 'HTML', reply_markup: NAG_BUTTON });
@@ -2911,7 +2871,7 @@ function postEvening(st, streaks, divs) {
   const ids = Object.keys(st.people);
   const norms = ids.map(function (id) {
     const n = doneToday(st, id, now), norm = st.people[id].norm;
-    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : n >= norm ? ' 🔥' : ' ' + Math.floor(n) + '/' + norm + MSG.postEvening.hrn);
+    return esc(st.people[id].name) + (onVacation(st, id, now) ? ' 🏖' : n >= norm ? ' 🔥' : ' ' + n + '/' + zbir(norm));
   }).join(', ');
   const anyMoney = !TRUST_ON(st) && Object.keys(st.balance).some(function (id) { return st.balance[id] > 0; });
   const head = MSG.postEvening.pidsumky_dnia_n +
@@ -3167,7 +3127,7 @@ function raceStatus(st, now) {
 // What one day off pays: the person's norm × the average reward of one harvest.
 function dayPay(st, id) {
   const c = st.cfg, p = st.people[id];
-  return Math.round(p ? p.norm : c.norm); // the norm is UAH a day
+  return Math.round(p ? p.normUah || 0 : 0); // 21.12: the old ₴ norm (the norm itself is harvests now)
 }
 // A random prize the bank can pay for; its value leaves the bank at once.
 function drawPrize(st, id) {
@@ -3317,7 +3277,7 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
     .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
     .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
-function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.norm) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
+function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.normUah) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
@@ -3378,7 +3338,6 @@ function earnText(st, id, game) {
     }).join('') +
     '\n━━━━━━━━━━━━━━━━━━━━' +
     '\n🔥 ' + b(MSG.earnText.norma_shchodnia) + MSG.earnText.za_strik_5 + GEM +
-    '\n🚜 ' + b(MSG.earnText.ponad_normu) + (p ? ' (' + p.norm + MSG.earnText.hrn : '') + ' — +1 ' + GEM + MSG.earnText.za_kozhni + overStep(st.cfg) + MSG.earnText.hrn_do + st.cfg.overMax + MSG.earnText.na_den + (g.bonus ? MSG.earnText.sohodni_vzhe + g.bonus + ' ' + GEM : '') +
     MSG.earnText.n_nzrobyv_la + esc(ownerName(st)) + MSG.earnText.pidtverdzhuie_i_krystaly;
 }
 function earnWowText(st, id) {
@@ -3820,7 +3779,7 @@ function streakWarnText(st, id, now) {
   const left = st.people[id].norm - doneToday(st, id, now), n = streakOf(st, id, now);
   const t = STREAK_WARN[Math.floor(Math.random() * STREAK_WARN.length)];
   return t.replace('{name}', mention(st, id)).replace(MSG.streakWarnText.zrobyv, verb(st.people[id] || {}, MSG.streakWarnText.zrobyv_2, MSG.streakWarnText.zrobyla)).replace('{streak}', b(n + ' ' + plural(n, [MSG.streakWarnText.den, MSG.streakWarnText.dni, MSG.streakWarnText.dniv])))
-    .replace('{left}', b(Math.ceil(left) + MSG.streakWarnText.hrn)).replace(MSG.streakWarnText.zrobyv_la, st.people[id].female ? MSG.streakWarnText.zrobyla : MSG.streakWarnText.zrobyv_2);
+    .replace('{left}', b(zbir(left))).replace(MSG.streakWarnText.zrobyv_la, st.people[id].female ? MSG.streakWarnText.zrobyla : MSG.streakWarnText.zrobyv_2);
 }
 function atRisk(st, now) {
   return Object.keys(st.people).filter(function (id) {
@@ -3910,7 +3869,7 @@ function useCoupon(st, user, itemId, q) {
   if (!it || !x.coupons[itemId]) { toast(q, MSG.useCoupon.tsoho_vzhe_nemaie); return false; }
   if (it.off) { toast(q, '⏸ Тимчасово недоступно — можна повернути ' + GEM); return false; }
   const nd = money(doneToday(st, uid, Date.now())); // a coupon works only after today's norm is done
-  if (p.norm && nd < p.norm) { toast(q, MSG.useCoupon.spershu_norma_kupon + p.norm + MSG.useCoupon.hrn_zaraz + nd + MSG.useCoupon.shche + money(p.norm - nd) + ')'); return false; }
+  if (p.norm && nd < p.norm) { toast(q, MSG.useCoupon.spershu_norma_kupon + zbir(p.norm) + ' (зараз ' + nd + MSG.useCoupon.shche + zbir(p.norm - nd) + ')'); return false; }
   if (CHORES.indexOf(itemId) >= 0) {
     st.choreDay = st.choreDay || {};
     const used = st.choreDay[uid];
@@ -5149,7 +5108,7 @@ const FAQ = [
     } },
     { q: '🎯 Що таке норма?', a: function (st, id) {
       const p = st.people[id], n = p ? p.norm : st.cfg.norm;
-      return 'Це скільки гривень треба заробити за день. У тебе зараз — ' + b(n + ' грн') + (p ? ': це ' + p.share + '% від звичайного дня нашої ферми (' + farmMax(st.cfg) + ' грн). Більше землі — більша норма і більший заробіток 🏡' : '') + '.\n\nНеважливо, що росте: нарциси кожні 30 хвилин чи бандли раз на півтори години — рахуються гроші 💰\nВиконала норму — день вдався! 🎉 Бот ставить тобі 🔥, і стрік росте.\n\nЗаробила більше — +1 ' + GEM + ' за кожні ' + overStep(st.cfg) + ' грн понад норму (до ' + st.cfg.overMax + ' на день).';
+      return 'Це скільки разів треба зібрати ферму за день. У тебе зараз — ' + b(zbir(n)) + '.\n\nОдин збір — це вся ферма: грядки, хробаки й бандли разом. Одноразовий збір (інша культура чи лише хробаки) теж рахується.\nВиконала норму — день вдався! 🎉 Бот ставить тобі 🔥, і стрік росте.';
     } },
     { q: '☀️ Що за щоденні справи вранці?', a: function (st) {
       return 'Маленькі справи на кожному персонажі:\n' + DAILY.join('\n') +
@@ -5179,7 +5138,7 @@ const FAQ = [
     } },
     { q: '💎 Як заробити кристали?', a: function (st) {
       const t = st.cfg.taskGems;
-      return 'Є три способи:\n\n🔥 Норма щодня: 5 кристалів за перший день, потім 6, 7, 8, а з п\'ятого дня поспіль по 10!\n🚜 Заробіток понад норму: +1 за кожні ' + overStep(st.cfg) + ' грн (до ' + st.cfg.overMax + ' на день)\n📜 Завдання: ' +
+      return 'Є два способи:\n\n🔥 Норма щодня: 5 кристалів за перший день, потім 6, 7, 8, а з п\'ятого дня поспіль по 10!\n📜 Завдання: ' +
         TASKS.map(function (x) { return x.label.charAt(0).toLowerCase() + x.label.slice(1) + ' (+' + t[x.id] + ')'; }).join(', ') +
         '.\nЗавдання можна робити скільки завгодно разів, хоч на кожному персонажі! Натисни кнопку, ' + esc(ownerName(st)) + ' підтвердить 👍';
     } },
@@ -5709,8 +5668,8 @@ function settingsText(st, page) {
     SHOP.map(function (it) { const pr = (c.shopPrices || {})[it.id]; return it.icon + ' ' + esc(it.label) + ': ' + b((pr || it.price) + ' ' + GEM) + (pr && pr !== it.price ? MSG.settingsText.bulo + it.price + ')' : '') + (it.kid ? MSG.settingsText.lyshe_marii : ''); }).join('\n') +
     MSG.settingsText.n_korm + b(c.pet.food + ' ' + GEM) + MSG.settingsText.nabir_u_sezon + b(c.pet.packN + MSG.settingsText.za + c.pet.pack + ' ' + GEM);
   if (page === 'crop') return PAGES.crop + MSG.settingsText.nzaraz + bedCrop(c).label + MSG.settingsText.vyberit_kulturu;
-  if (page === 'norms') return PAGES.norms + MSG.settingsText.netalonnyi_den_fermy + b(farmMax(c) + MSG.settingsText.hrn) + MSG.settingsText.etalon_hriadky_cactus +
-    (people.map(function (id) { const p = st.people[id]; return '  ' + colorOf(st, id) + ' ' + esc(p.name) + ': ' + p.share + '% → ' + b(p.norm + MSG.settingsText.hrn) + MSG.settingsText.na_den + (p.female ? '♀' : '♂'); }).join('\n') || MSG.settingsText.shche_nikoho_nemaie) +
+  if (page === 'norms') return PAGES.norms + '\n🎯 Норма — скільки разів зібрати всю ферму за день:\n' +
+    (people.map(function (id) { const p = st.people[id]; return '  ' + colorOf(st, id) + ' ' + esc(p.name) + ': ' + b(zbir(p.norm)) + MSG.settingsText.na_den + (p.female ? '♀' : '♂'); }).join('\n') || MSG.settingsText.shche_nikoho_nemaie) +
     MSG.settingsText.n_shchob_bot;
   if (page === 'plots') return PAGES.plots + MSG.settingsText.nasha_zasnovnytska_zemlia +
     Object.keys(PLOTS).map(function (k) { return '  ' + PLOTS[k].label + ': ' + b(c[k] + MSG.settingsText.sht); }).join('\n') +
@@ -5722,7 +5681,7 @@ function settingsText(st, page) {
     MSG.settingsText.nnahoroda_za_zbir + grn(KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + grn(KINDS.plots.reward(c)) + MSG.settingsText.pislia + c.bankPct + MSG.settingsText.u_bank;
   if (page === 'timers') return PAGES.timers + MSG.settingsText.n_hriadky_kozhni + every(c.bedTimer, bedCrop(c).min) + next('beds') +
     '\n  ' + plotType(c).icon + ' ' + plotType(c).label + MSG.settingsText.kozhni + every(c.plotTimer, plotType(c).min) + next('plots') +
-    MSG.settingsText.n_razom_iakshcho + plotType(c).label.toLowerCase() + MSG.settingsText.hotovi_z_riznytseiu + b(c.together ? c.together + MSG.settingsText.khv : MSG.settingsText.t0_vymkneno) + MSG.settingsText.chekaiu_na_piznishe +
+    '\nНагадування одне на всю ферму — коли готове все.' +
     MSG.settingsText.n_iak_roste;
   if (page === 'nag') return PAGES.nag + MSG.settingsText.n_iakshcho_nahaduvannia + (c.nagAfter ? b(c.nagAfter + MSG.settingsText.khv) + MSG.settingsText.klychu_kozhnu_khvylynu : b(MSG.settingsText.vymkneno)) +
     MSG.settingsText.n_hifok_i + (st.gifs || []).length + MSG.settingsText.shchob_dodaty_nadishlit;
@@ -5731,8 +5690,7 @@ function settingsText(st, page) {
   if (page === 'season') return seasonSettingsText(st);
   if (page === 'pets') return petSettingsText(st);
   if (page === 'gems') return PAGES.gems + MSG.settingsText.n_obmin_1 + GEM + ' = ' + b(c.gemUah + MSG.settingsText.hrn) + MSG.settingsText.za_zbir + b('+' + c.harvestGem + ' ' + GEM) + MSG.settingsText.kultura_1_hod + c.harvestGem / 2 + ')' + '\n' + TASKS.map(function (t) { return t.icon + ' ' + t.label + ': ' + b(c.taskGems[t.id] + ' ' + GEM); }).join('\n') +
-    MSG.settingsText.n_n_krystaly + (people.map(function (id) { return esc(st.people[id].name) + ' ' + b(inv(st, id).gems); }).join(', ') || '—') + MSG.settingsText.knopky_vnyzu_tochno +
-    MSG.settingsText.nzavdannia_mozhna_robyty + GEM + MSG.settingsText.za_kozhni + overStep(c) + MSG.settingsText.hrn_2 + c.overPct + MSG.settingsText.vid_etalonnoho_dnia + c.overMax + MSG.settingsText.na_den_2;
+    MSG.settingsText.n_n_krystaly + (people.map(function (id) { return esc(st.people[id].name) + ' ' + b(inv(st, id).gems); }).join(', ') || '—') + MSG.settingsText.knopky_vnyzu_tochno;
   if (page === 'bundles') {
     const f = farmCalc(c), B = bundleCrop(c);
     return PAGES.bundles +
@@ -5766,7 +5724,7 @@ function settingsKeyboard(st, page) {
   }).concat([back]) };
   if (page === 'norms') return { inline_keyboard: people.map(function (id) {
     const n = st.people[id].name;
-    return [button('➖5% ' + n, 'set:norm:' + id + ':-1'), button('➕5% ' + n, 'set:norm:' + id + ':1'), button(st.people[id].female ? '♀' : '♂', 'set:gender:' + id), button(colorOf(st, id), 'set:color:' + id), button(st.people[id].noNorm ? '🙈' : '👁', 'set:noNorm:' + id)];
+    return [button('➖1 ' + n, 'set:norm:' + id + ':-1'), button('➕1 ' + n, 'set:norm:' + id + ':1'), button(st.people[id].female ? '♀' : '♂', 'set:gender:' + id), button(colorOf(st, id), 'set:color:' + id), button(st.people[id].noNorm ? '🙈' : '👁', 'set:noNorm:' + id)];
   }).concat([back]) };
   if (page === 'plots') return { inline_keyboard: Object.keys(PLOTS).map(function (k) {
     const n = PLOTS[k].label.split(' ')[0];
@@ -5776,8 +5734,7 @@ function settingsKeyboard(st, page) {
     [button('➖15 хв грядки', 'set:bedTimer:-15'), button('➕15 хв грядки', 'set:bedTimer:15')],
     [button('🔄 Грядки: як росте', 'set:bedTimer:0')],
     [button('➖15 хв ' + plotType(c).label.toLowerCase(), 'set:plotTimer:-15'), button('➕15 хв ' + plotType(c).label.toLowerCase(), 'set:plotTimer:15')],
-    [button('🔄 ' + plotType(c).label + ': як росте', 'set:plotTimer:0')],
-    [button('➖5 хв разом', 'set:together:-5'), button('➕5 хв разом', 'set:together:5')], back] };
+    [button('🔄 ' + plotType(c).label + ': як росте', 'set:plotTimer:0')], back] };
   if (page === 'nag') return { inline_keyboard: [
     [button('➖1 хв', 'set:nagAfter:-1'), button('➕1 хв', 'set:nagAfter:1')],
     [button(c.nagAfter ? '🔕 Вимкнути кличі' : '🔔 Увімкнути (10 хв)', 'set:nagToggle')],
@@ -5879,7 +5836,6 @@ function applySetting(st, parts) {
   }
   if (what === 'neutral') { c.neutral = clamp((c.neutral || 0) + +parts[2], 0, 500); return 'bundles'; }
   if (PLOTS[what]) { c[what] = clamp(c[what] + +parts[2], 0, 200); return 'plots'; }
-  if (what === 'together') { c.together = clamp(c.together + +parts[2], 0, 120); return 'timers'; }
   if (what === 'nagAfter') { c.nagAfter = clamp(c.nagAfter + +parts[2], 0, 60); return 'nag'; }
   if (what === 'nagToggle') { c.nagAfter = c.nagAfter ? 0 : 10; return 'nag'; }
   if (what === 'gifsClear') { st.gifs = []; return 'nag'; }
@@ -5909,7 +5865,7 @@ function applySetting(st, parts) {
   if (what === 'restMin') { c.restMin = clamp(c.restMin + +parts[2], 0, c.restMax); return 'race'; }
   if (what === 'restMax') { c.restMax = clamp(c.restMax + +parts[2], c.restMin, 14); return 'race'; }
   if (what === 'raceNow') { if (st.group && !(st.race && st.race.active)) startRace(st, Date.now()); return 'race'; }
-  if (what === 'norm' && st.people[parts[2]]) { const p = st.people[parts[2]]; p.share = clamp(p.share + 5 * +parts[3], 0, 100); p.norm = normFor(c, p.share); return 'norms'; }
+  if (what === 'norm' && st.people[parts[2]]) { const p = st.people[parts[2]]; p.norm = clamp((p.norm || 0) + +parts[3], 0, 30); return 'norms'; }
   if (what === 'gems' && st.people[parts[2]]) { const x = inv(st, parts[2]); x.gems = Math.max(0, x.gems + +parts[3]); return 'gems'; }
   if (what === 'noNorm' && st.people[parts[2]]) { st.people[parts[2]].noNorm = !st.people[parts[2]].noNorm; return 'norms'; } // 👁 shown in the reminders' norm lines or not
   if (what === 'gender' && st.people[parts[2]]) { st.people[parts[2]].female = !st.people[parts[2]].female; return 'norms'; }
@@ -6017,7 +5973,7 @@ function appApi(e) {
       else if (body.action === 'refund') refundCoupon(st, user, String(a.item), q);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
-      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
+      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now);
       else if (body.action === 'task') { const t = taskDef(String(a.id)); if (!t) q.out.push('Такого завдання немає'); else doTask(st, user, String(a.id), id, q, noop, a); }
       else if (body.action === 'item') { // 🎒 use something from the inventory
         const w = String(a.what || '');
@@ -6033,9 +5989,8 @@ function appApi(e) {
       else if (body.action === 'game') appGame(st, id, a, q);
       else if (body.action === 'refSave') {
         if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
-        else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, { bedRuns: REF.bedRuns, plotRuns: REF.plotRuns }, refPick(a)); REF_OVR = st.cfg.ref;
-          Object.keys(st.people).forEach(function (u) { const p = st.people[u]; p.norm = normFor(st.cfg, p.share || 0); });
-          q.out.push('📐 Еталон збережено · норми перераховано'); q.res = appRef(st, id); }
+        else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, { runs: REF.runs }, refPick(a)); REF_OVR = st.cfg.ref;
+          q.out.push('📐 Еталон збережено'); q.res = appRef(st, id); }
       }
       else if (body.action === 'offerBought') {
         const o = offerById(st, String(a.oid));
@@ -6091,25 +6046,23 @@ function appApi(e) {
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
-const DARU_PAY = 1.14; // 🪱 a worms harvest done in Daru form pays +14%
-function appHarvest(st, user, k, crop, q, now, daru) {
-  if (!KINDS[k] || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
-  const p = person(st, user), before = doneToday(st, user.id, now);
+function appHarvest(st, user, k, crop, q, now) {
+  if ((k !== 'both' && !KINDS[k]) || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
+  const p = person(st, user), before = doneToday(st, user.id, now), kinds = kindsOf(k);
   st._cut = 0; st._early = 0; st._hgem = 0; st._own = 0;
   if (crop) st._crop = crop;
-  const rc = routeCrops(st, [k], crop, now); // before the credit: the first seedbed harvest of the day is the night crop
+  const rc = routeCrops(st, kinds, crop, now); // before the credit: the first seedbed harvest of the day is the night crop
   let r = 0, gems = 0;
-  try { r = KINDS[k].reward(hcfg(st, k, now)); if (daru && k === 'plots') r = money(r * DARU_PAY); gems = credit(st, user, k, r, now); } finally { delete st._crop; } // 🐾 worms on Oleksa in Daru form: +14%
-  startTimer(st, k, KINDS[k].cycle(st.cfg));
+  st._hn = 1; // 21.12: one press = one harvest for the norm
+  try { kinds.forEach(function (kk) { const v = KINDS[kk].reward(hcfg(st, kk, now)); r += v; gems += credit(st, user, kk, v, now); }); } finally { delete st._crop; delete st._hn; }
+  r = money(r);
+  ['beds', 'plots'].forEach(function (kk) { startTimer(st, kk, KINDS[kk].cycle(st.cfg)); }); // a one-time harvest restarts the whole farm too
   const saved = st._cut || 0, early = st._early || 0, hgem = st._hgem || 0; r = money(r + (st._own || 0)); delete st._cut; delete st._early; delete st._hgem; delete st._own;
   const reward = money(r - saved); // 7.12: no group messages about app harvests (each one cost ~1 s of waiting)
   const n = doneToday(st, user.id, now), normHit = before < p.norm && n >= p.norm;
   stopNag(st);
-  const shared = st.open && st.open[k] && st.open[k] === st.open[k === 'beds' ? 'plots' : 'beds'];
-  closeReminder(st, k);
-  if (shared) { const o = k === 'beds' ? 'plots' : 'beds'; delete st.open[o]; postReminder(st, o); }
+  closeReminder(st, 'beds'); closeReminder(st, 'plots');
   armNag(st, st.cfg.nagAfter);
-  const what = crop ? 'грядки (' + CROPS[crop].label + ')' : k === 'beds' ? 'грядки' : KINDS.plots.title(st.cfg).replace(/^\S+ /, '').toLowerCase() + (daru && k === 'plots' ? ' у дару 🐾 (+14%)' : '');
   checkAch(st, String(user.id));
   const w = petAfterHarvest(st, String(user.id), rc, now); if (w) { q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); }
   const hpay = st._hpay || 0; delete st._hpay;
@@ -6133,17 +6086,18 @@ function appPet(st, user, data, q) {
 function appFarm(st, id, now) {
   const g = st.cfg.harvestGem || 0, p = st.people[id], day = dayKey(now, st.cfg), week = [];
   for (let i = 6; i >= 0; i--) { // the last 7 days: was the norm done?
-    const d = dayKey(now - i * 86400000, st.cfg), r = (st.stats['d:' + d] || {})[id], got = r ? (r.g !== undefined ? r.g : r.uah) : 0;
-    week.push({ day: d, ok: i === 0 ? doneToday(st, id, now) >= (p.norm || 0) && p.norm > 0 : got >= (p.norm || 0) && p.norm > 0 || onVacation(st, id, now - i * 86400000) });
+    const d = dayKey(now - i * 86400000, st.cfg);
+    week.push({ day: d, ok: i === 0 ? doneToday(st, id, now) >= (p.norm || 0) && p.norm > 0 : [1, 2].indexOf((st.normLog[d] || {})[id]) >= 0 || onVacation(st, id, now - i * 86400000) });
   }
   return {
     now: now, week: week,
-    crops: ['beds', 'plots'].map(function (k) { const t = st.timers[k];
-      return { id: k, name: k === 'beds' ? 'Грядки' : 'Хробаки', icon: k === 'beds' ? ({ narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[st.cfg.bedCrop] || '🌱') : '🪱', crop: k === 'beds' ? bedCrop(st.cfg).label : plotType(st.cfg).label,
-        uah: persUah(st, id, rewardNow(st, k)), gem: harvestGemFor(st, k, now), route: routeMark(st, id, routeCrops(st, [k], '', now), now), cycle: KINDS[k].cycle(st.cfg), due: t ? t.due : 0, ripe: (st.grown || {})[k] || 0 }; }),
+    crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
+      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
+        cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
-      return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: persUah(st, id, KINDS.beds.reward(cf)), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; }),
+      return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: persUah(st, id, KINDS.beds.reward(cf)), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
+      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
@@ -6651,8 +6605,7 @@ function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
   if (!w || w.day !== d) { if (w && (w.st === 'spun' || w.st === 'wait')) { if (((st.normLog[w.day] || {})[id]) === 1) { w.st = 'spun'; wheelTakeW(st, id, w); } else w.st = 'lost'; } w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
 // 🍬 14.12: the daily prize waits for the norm (😴 lazy boost doesn't count); not done by the end of the day → back to Пан Врожайчик
-function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; if (onVacation(st, id, now)) return true; const e = ((st.boosts || {})[id] || {}).easy;
-  return doneToday(st, id, now) - (e && e.day === dayKey(now, st.cfg) ? e.uah || 0 : 0) >= p.norm; }
+function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; return doneToday(st, id, now) >= p.norm; }
 // 🐷 14.12: the day's piggy bank — free 💎 (tree, contest prizes, mail, achievements) wait for the norm, like the wheel's candy
 function piggyOf(st, id, now) { st.piggy = st.piggy || {}; const d = dayKey(now, st.cfg); let p = st.piggy[id];
   if (!p || p.day !== d) { if (p && p.gems > 0 && ((st.normLog[p.day] || {})[id]) === 1) inv(st, id).gems = money(inv(st, id).gems + p.gems); p = st.piggy[id] = { day: d, gems: 0 }; } return p; }
@@ -7173,21 +7126,19 @@ function refPick(a) {
   if (BUNDLES[a.bundleCrop]) o.bundleCrop = String(a.bundleCrop);
   if (a.bundleShare !== undefined) o.bundleShare = Math.max(0, Math.min(1, +a.bundleShare || 0));
   if (a.runs !== undefined) o.runs = Math.max(1, Math.min(20, Math.round(+a.runs || 1)));
-  ['bedRuns', 'plotRuns'].forEach(function (k) { if (a[k] !== undefined) o[k] = Math.max(1, Math.min(20, Math.round(+a[k] || 1))); });
   return o;
 }
 function refNumbers(st, id) {
   const c = st.cfg, r = refCfg(c);
-  const e = extraMax(c);
-  return { max: farmMax(c), beds: money(KINDS.beds.reward(r)), plots: money(KINDS.plots.reward(r)), over: overStep(c), quest: e.quest, auto: e.auto, questPct: c.questPct, chars: (c.chars || []).length,
-    people: Object.keys(st.people).map(function (u) { return { id: u, share: st.people[u].share || 0, norm: normFor(c, st.people[u].share || 0) }; }),
+  return { max: farmMax(c), one: money(KINDS.beds.reward(r) + KINDS.plots.reward(r)), beds: money(KINDS.beds.reward(r)), plots: money(KINDS.plots.reward(r)), runs: REF.runs,
+    people: Object.keys(st.people).map(function (u) { return { id: u, norm: st.people[u].norm || 0 }; }),
     plotsInv: (c.iplots || []).map(function (p) { const d = offerDaily(st, p); return { id: p.id, name: p.name, all: money(d * 30), mine: money(d * shareOf(p, id) * 30) }; }),
     offers: (st.offers || []).map(function (o) { return { id: o.id, name: o.name, all: money(offerDaily(st, o) * 30) }; }) };
 }
 // 🏡 "bought in the game": what changes for everyone once the plot joins the farm (nothing saved here)
 function buyNumbers(st, id) {
   const c = st.cfg, n = refNumbers(st, id);
-  return { max: n.max, beds: money(KINDS.beds.reward(c)), plots: money(KINDS.plots.reward(c)), over: n.over, people: n.people,
+  return { max: n.max, beds: money(KINDS.beds.reward(c)), plots: money(KINDS.plots.reward(c)), people: n.people,
     myMonth: money((c.iplots || []).reduce(function (a, p) { return a + offerDaily(st, p) * shareOf(p, id) * 30; }, 0)) };
 }
 function appBuyPreview(st, id, oid) {
@@ -7198,7 +7149,7 @@ function appBuyPreview(st, id, oid) {
   return { oid: o.id, name: o.name, before: before, after: after, full: offerSum(o) >= o.price - 0.005 };
 }
 function appRef(st, id, draft) {
-  const was = REF_OVR, cur = Object.assign({}, REF_DEF, was || {}, { bedRuns: REF.bedRuns, plotRuns: REF.plotRuns }), now = refNumbers(st, id);
+  const was = REF_OVR, cur = Object.assign({}, REF_DEF, was || {}, { runs: REF.runs }), now = refNumbers(st, id);
   let next = null;
   if (draft) { REF_OVR = Object.assign({}, cur, refPick(draft)); try { next = refNumbers(st, id); } finally { REF_OVR = was; } }
   return { ref: cur, def: REF_DEF, now: now, next: next, edit: String(id) === String(st.owner),
@@ -7209,7 +7160,7 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
   const day = dayKey(now, st.cfg), wk = 'w:' + weekKey(day), mo = 'm:' + monthKey(now);
   const pick = function (key, u) { const r = (st.stats[key] || {})[u || id]; const g = r ? (r.g !== undefined ? r.g : r.uah) : 0; return { n: r ? r.n : 0, uah: r ? money(g + (r.x || 0)) : 0, g: money(g) }; };
   const days = []; for (let i = 6; i >= 0; i--) { const d = dayKey(now - i * 86400000, st.cfg); days.push(Object.assign({ day: d }, pick('d:' + d))); }
-  { const e = ((st.boosts || {})[id] || {}).easy, t = days[6]; if (e && e.day === day && e.uah) { t.easy = money(e.uah); t.g = money(t.g + e.uah); t.uah = money(t.uah + e.uah); } } // 9.12: 😴 the easy norm counts today, so the chart shows it too (it said "not done" when the norm was done)
+  days.forEach(function (x, i) { x.ok = i === 6 ? doneToday(st, id, now) >= ((st.people[id] || {}).norm || 1) : [1, 2].indexOf((st.normLog[x.day] || {})[id]) >= 0; }); // 21.12: the norm is harvests — the chart shows ₴, the norm as ✓
   const mine = st.ach[id] || {}, x = inv(st, id);
   return {
     claim: achUnpaid(st, id).map(function (k) { return Object.assign({ key: k }, achLabel(st, id, k)); }), achGem: st.cfg.achGem || 1, gemUah: st.cfg.gemUah, gemRec: gemRec(st),
@@ -7540,8 +7491,8 @@ function appState(st, id) {
     goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length,
       by: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).map(function (k) { const pp = g.parts[k]; return { id: k, name: nameOf(st, k), v: money(g.price ? pp.uah || 0 : pp.n || 0) }; }).filter(function (x) { return x.v > 0; }).sort(function (a2, b2) { return b2.v - a2.v; }) }; }),
     me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem || trFarmOn(st, id), tfarm: trFarmOn(st, id), fundOn: FUND_ON(st), fundCan: !FUND_ON(st), gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
-      gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: money(doneToday(st, id, now)), norm: p.norm || 0,
-      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; const e = ((st.boosts || {})[id] || {}).easy; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0), easy: e && e.day === dayKey(now, st.cfg) ? money(e.uah) : 0 }; })(), // the rest of "done" is the farm; extra = outside the norm
+      gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: doneToday(st, id, now), uah: uahToday(st, id, now), norm: p.norm || 0,
+      src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
       games: ((st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}).gm || null, // 🎮 { am: { farm, pet, auto, quest, invest, c_<id> }, asia: …, wow: … }
       invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
       wallet: money((st.invWallet || {})[id] || 0) },
@@ -8011,6 +7962,7 @@ function onButton(q) {
     let reward = 0, gems = 0;
     st._cut = 0; st._early = 0; st._hgem = 0;
     const rc = routeCrops(st, mine, '', now); // 🗺️ before the credit (the night crop)
+    st._hn = 1; // one press = one harvest for the norm
     mine.forEach(function (k) {
       const r = KINDS[k].reward(hcfg(st, k, now)); // the first seedbed harvest of the day: the night crop
       gems += credit(st, user, k, r, now); reward += r;
@@ -8033,11 +7985,7 @@ function onButton(q) {
     const petAsk = petAfterHarvest(st, String(user.id), rc, now); // 🗺️ a route stop = a walk
     const petSay = function (head) { if (petAsk) sayTo(st, user.id, head + petAsk.text, petAsk.kb, q); };
     if (fromMenu) { // "Я вже зібрав(ла)…" in the menu
-      mine.forEach(function (k) {
-        const shared = st.open && st.open[k] && st.open[k] === st.open[k === 'beds' ? 'plots' : 'beds'];
-        closeReminder(st, k);
-        if (shared) { const o = k === 'beds' ? 'plots' : 'beds'; delete st.open[o]; postReminder(st, o); } // the other part still waits
-      });
+      closeReminder(st, 'beds'); closeReminder(st, 'plots');
       armNag(st, st.cfg.nagAfter);
       if (eph) edit(MSG.onButton.zarakhovano + grn(reward), null); else edit(old, menuKeyboard(st));
       sayK(st, 'harvest', '✅ ' + esc(p.name) + ' · ' + (kind === 'beds' ? '🌱' : kind === 'both' ? '🌱🪱' : '🪱') + ' ' + payTxt + savedLine + (nextLine() ? MSG.onButton.dali + nextLine() : '') + normDone);
@@ -8092,7 +8040,7 @@ function onMedia(msg) {
 function startDay(st) {
   cancelTimer(st, 'beds'); cancelTimer(st, 'plots'); // postReminder closes the old reminders
   if (!st.timers.daily || !st.timers.evening) scheduleDayEvents(st);
-  if (st.cfg.together) postBoth(st); else { postReminder(st, 'beds'); postReminder(st, 'plots'); }
+  postBoth(st);
 }
 
 const CMDS_V = 2; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
