@@ -2695,8 +2695,8 @@ function gameAdd(st, uid, at, game, cat, uah) {
 function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
   if (harvest) {
-    const full = money(KINDS[kind].full(hcfg(st, kind, now)) * (st._daru && kind === 'plots' ? DARU_PAY : 1)); // 🐾 21.12 Daru form: worms & bundles +14% // the piggy bank gets its share of founder land only
-    { const fee = money(full * trTax(st)); uahAmount = money(full - fee); st._own = 0; // 🏦 14.12: one rule — 20% of every harvest buys new plots, no rent, no shares
+    const full = KINDS[kind].full(hcfg(st, kind, now)), daruB = st._daru && kind === 'plots' ? money(full * (DARU_PAY - 1)) : 0; // 🐾 21.12 Daru form: worms & bundles +14%, added in full after the tax // the piggy bank gets its share of founder land only
+    { const fee = money(full * trTax(st)); uahAmount = money(full - fee + daruB); st._own = 0; // 🏦 14.12: one rule — 20% of every harvest buys new plots, no rent, no shares
       st.landSave = money((st.landSave || 0) + fee); /* 21.12: the plot money lives on the farm, in gold (₴ before 21.12 converted once at today's rate) */ st.landGold = (st.landGold === undefined ? uahGold(st.cfg, st.landSave - fee) : st.landGold) + uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); }
     const R = st.race;
     if (R && R.active && day >= R.start && day <= R.end) R.scores[user.id] = (R.scores[user.id] || 0) + 1;
@@ -5438,12 +5438,12 @@ function appFarm(st, id, now) {
   return {
     now: now, week: week,
     crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
-      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), pu: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
+      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
         cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
       return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: persUah(st, id, KINDS.beds.reward(cf)), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
-      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), pu: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
+      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
