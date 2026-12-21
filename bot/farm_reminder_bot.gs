@@ -1513,6 +1513,7 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // on: 'YYYY-MM-DD', or '' = hidden, no date yet. ann: the in-game teaser by days left (only the days listed are shown).
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
+  pzdeal: { on: '', ann: {} }, // 🧩 puzzles can be traded in deals (Maria's idea, 21.12)
   pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
     3: 'Скоро оновлення! Залишилось всього 3 дні!',
     2: 'Нова розвага вже скоро! Всього 2 дні!\nНакопичуй пазли, бо скоро вони тобі знадобляться🫵😉',
@@ -7037,7 +7038,7 @@ function appLooks(st, id) {
 }
 // 🔁 trades for the app: the same deals as in the bot (st.trades)
 function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key === 'fund' ? '₴ нерухомості' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
-function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈' }[key] || (it ? it.icon : '🏡'); }
+function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈', pc: '🧩' }[key] || (it ? it.icon : '🏡'); }
 function trItem(st, key, n) { const pl = trPlot(st, key); return { key: key, n: n, icon: trIcon(st, key), label: trName(st, key).replace(/^\S+\s/, ''), unit: trUnit(key), pct: pl ? money(n / pl.price * 100) : null,
   worth: pl ? money(n) : null, month: pl ? Math.round(n / pl.price * offerDaily(st, pl) * 30) : null }; }
 function appTrades(st, id) {
@@ -7590,18 +7591,19 @@ function trHave(st, id, key) {
   if (key === 'cash') return money(x.cash);
   if (key === 'frz') return x.freeze;
   if (key === 'food') return x.food;
+  if (key === 'pc') return houseOf(st, id).pc || 0;
   if (key.indexOf('c_') === 0) return x.coupons[key.slice(2)] || 0;
   if (key === 'fund') return FUND_ON(st) ? fundFree(st, id) : 0; // 📈 shares that have done their month
   const p = trPlot(st, key); return p ? money(p.shares[id] || 0) : 0;
 }
 function trKeys(st, id) { // what this person could give now
   const x = inv(st, id), keys = (TRUST_ON(st) ? ['gem', 'food', 'ice', 'vac', 'frz'] : ['uah', 'gem', 'food', 'ice', 'vac', 'cash', 'frz']).concat(Object.keys(x.coupons).map(function (k) { return 'c_' + k; }))
-    .concat(TRUST_ON(st) ? [] : FUND_ON(st) ? ['fund'] : (st.cfg.iplots || []).map(function (p) { return 's_' + p.id; })); // 7.12: the fund's shares replace the old plot parts
+    .concat(featOn('pzdeal') && houseOn() ? ['pc'] : []).concat(TRUST_ON(st) ? [] : FUND_ON(st) ? ['fund'] : (st.cfg.iplots || []).map(function (p) { return 's_' + p.id; })); // 7.12: the fund's shares replace the old plot parts
   return keys.filter(function (k) { return trHave(st, id, k) > 0; });
 }
 function trName(st, key) {
   const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null, p = trPlot(st, key);
-  return { uah: '💰 Гривні', gem: GEM + ' Кристали', ice: '🍦 Морозиво', vac: '🏖 Відпустка', cash: '💵 Грошовий приз', frz: '❄️ Заморозка стріку', food: '🍖 Корм', fund: '📈 Акції фонду' }[key] ||
+  return { uah: '💰 Гривні', gem: GEM + ' Кристали', ice: '🍦 Морозиво', vac: '🏖 Відпустка', cash: '💵 Грошовий приз', frz: '❄️ Заморозка стріку', food: '🍖 Корм', fund: '📈 Акції фонду', pc: '🧩 Пазли' }[key] ||
     (it ? it.icon + ' ' + it.label : p ? '🏡 Частка «' + p.name + '»' : key);
 }
 function trLabel(st, key, n) { // one line of a deal
@@ -7682,6 +7684,7 @@ function trMove(st, from, to, key, n) {
   else if (key === 'cash') { x.cash = money(x.cash - n); y.cash = money(y.cash + n); led(st, 'cash:' + from, 'cash:' + to, n, 'trade'); }
   else if (key === 'frz') { x.freeze -= n; y.freeze += n; }
   else if (key === 'food') { x.food -= n; y.food += n; }
+  else if (key === 'pc') { houseOf(st, from).pc -= n; houseOf(st, to).pc = (houseOf(st, to).pc || 0) + n; }
   else if (key.indexOf('c_') === 0) { const k = key.slice(2); x.coupons[k] -= n; if (!x.coupons[k]) delete x.coupons[k]; y.coupons[k] = (y.coupons[k] || 0) + n; }
   else if (key === 'fund') { const F = fundOf(st), lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now(), L = F.lots[from] || []; let left = n, at = now; // oldest free shares go; the new owner keeps their date (no new lock)
     L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); if (t > 0) { l.n -= t; left -= t; at = Math.min(at, l.at); } });
