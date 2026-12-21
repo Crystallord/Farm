@@ -1560,7 +1560,7 @@ function loadState() {
   const s = readState();
   const st = s ? JSON.parse(s) : {}; LED_PEND = {}; LED_GVAL = {}; LED_GL = null;
   st.cfg = Object.assign({}, DEFAULTS, st.cfg || {});
-  REF_OVR = st.cfg.ref || null; pricesApply(st);
+  pricesApply(st);
   if (!st.cfg.mig16 && st.cfg.plots16 === 10) st.cfg.plots16 = 12; // bought 2 more 16×16 on 9.11
   st.cfg.mig16 = true;
   if (st.cfg.taskGems.daily === undefined) st.cfg.taskGems = Object.assign({ daily: 5 }, st.cfg.taskGems); // dailies moved to crystals
@@ -1624,7 +1624,6 @@ function loadState() {
     const c = st.cfg; (c.iplots || []).forEach(function (p) { if (PLOTS[p.type]) c[p.type] = (c[p.type] || 0) + 1; }); c.iplots = [];
     (st.offers || []).forEach(function (o) { Object.keys(o.pledges || {}).forEach(function (id) { const v = money(o.pledges[id] || 0); if (v > 0) { st.balance[id] = money((st.balance[id] || 0) + v); led(st, 'pl:' + id, 'bal:' + id, v, 'back'); } }); }); // open fundraisings: the money goes back
     st.offers = []; c.iplots1208 = true; }
-  if (!st.cfg.ref1208 && !SANDBOX) { st.cfg.ref = Object.assign({}, st.cfg.ref || {}, { bedCrop: 'narcissus' }); st.cfg.ref1208 = true; REF_OVR = st.cfg.ref; } // 8.12: the reference day plants what pays best per labor
   if (!st.cfg.fee1207 && !SANDBOX) { st.cfg.bankPct = 25; st.cfg.fee1207 = true; } // 7.12: the owner's 25% tax
   if (!st.cfg.noBeta1201 && !SANDBOX) { // 1.12: the beta copy is dropped — free its properties
     try { stClear('BETA'); } catch (e) {}
@@ -1713,9 +1712,8 @@ function loadState() {
     st.petFix10 = true;
   }
   if (!st.cfg.normH) { // 21.12: the norm is harvests a day (one harvest = the whole farm), set by hand; the old ₴ norm stays as normUah (❄️ price, a day off)
-    const hv = KINDS.beds.reward(refCfg(st.cfg)) + KINDS.plots.reward(refCfg(st.cfg)) || 1;
+    const hv = KINDS.beds.reward(st.cfg) + KINDS.plots.reward(st.cfg) || 1;
     Object.keys(st.people).forEach(function (id) { const p = st.people[id]; p.normUah = p.norm || 0; p.norm = Math.max(1, Math.round(p.normUah / hv)); delete p.share; });
-    if (st.cfg.ref) { st.cfg.ref.runs = st.cfg.ref.plotRuns || st.cfg.ref.runs || REF_DEF.runs; delete st.cfg.ref.bedRuns; delete st.cfg.ref.plotRuns; }
     st.cfg.bankPct = 0; st.cfg.norm = 3; st.cfg.normH = true;
   }
   if (st.names) {                 // v5 kept only names
@@ -2378,7 +2376,7 @@ const FOLDERS = {
     [['🏡 Наша ферма', 'menu:farm'], ['📈 Статистика', 'menu:table']],
     [['😴 Пауза до завтра', 'menu:pause']] ] },
 };
-const FOLDER_OF = { pet: 'my', stats: 'my', payout: 'my', inv: 'my', ach: 'my', trade: 'my', myinv: 'my', invest: 'farmg', earn: 'play', shop: 'play', race: 'play', goals: 'play', farm: 'farmg', table: 'farmg' };
+const FOLDER_OF = { pet: 'my', stats: 'my', inv: 'my', ach: 'my', trade: 'my', earn: 'play', shop: 'play', race: 'play', farm: 'farmg', table: 'farmg' };
 function folderView(f, st, id) {
   const F = FOLDERS[f];
   return { text: f === 'my' && st && id ? myDash(st, String(id)) : F.title + '\n' + F.text, kb: { inline_keyboard: F.rows.map(function (r) { return r.map(function (x) { return button(x[0], x[1]); }); }).concat([[button('✖️ Закрити', 'menu:close')]]) } };
@@ -2557,26 +2555,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-// The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
-// 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
-// depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
 const BOT_VER = '421'; // set by bump.sh on every push
-const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6 };
-let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
-const REF = {
-  get bedCrop() { return (REF_OVR || {}).bedCrop || REF_DEF.bedCrop; }, get bundleCrop() { return (REF_OVR || {}).bundleCrop || REF_DEF.bundleCrop; },
-  get bundleShare() { const v = (REF_OVR || {}).bundleShare; return v === undefined ? REF_DEF.bundleShare : v; }, get runs() { return (REF_OVR || {}).runs || REF_DEF.runs; },
-  get bedRuns() { return REF.runs; }, get plotRuns() { return REF.runs; }, // 21.12: one harvest = the whole farm
-};
-function refCfg(c) { // the farm's config as in the reference day
-  const f = farmCalc(c), nTot = (c.neutral || 0) + (c.nbundles || 0), nb = Math.round(nTot * REF.bundleShare);
-  return Object.assign({}, c, { bedCrop: REF.bedCrop, bundleCrop: REF.bundleCrop, bedTimer: 0, plotTimer: 0,
-    bundles: Math.round(f.spots * REF.bundleShare), nbundles: nb, neutral: nTot - nb });
-}
-function farmMax(c) {
-  const r = refCfg(c); // 21.12: the farm alone: N harvests of the whole farm (no quests, no bank)
-  return money(REF.runs * (KINDS.beds.reward(r) + KINDS.plots.reward(r)));
-}
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -3887,20 +3866,6 @@ function earlyBonus(st, id, now) {
   inv(st, id).gems += 1;
   return 1;
 }
-// 🏡 season: +3 💎 for the first pledge of the day; taken back if the pledge is withdrawn before the purchase
-function investBonus(st, id) {
-  if (!seasonOn(st, 'invest')) return 0;
-  const x = sp(st, String(id)), day = dayKey(Date.now(), st.cfg);
-  if (x.inv[day]) return 0;
-  x.inv[day] = 1; x.invGems += SEASON_INV_GEMS; inv(st, id).gems += SEASON_INV_GEMS;
-  return SEASON_INV_GEMS;
-}
-function investBonusBack(st, id) {
-  if (!seasonOn(st, 'invest')) return 0;
-  const x = sp(st, String(id)), g = x.invGems, w = inv(st, id);
-  w.gems = Math.max(0, w.gems - g); x.invGems = 0; x.inv = {};
-  return g;
-}
 function dayDots(st, x) {
   const today = dayKey(Date.now(), st.cfg), fin = st.season.final;
   return seasonDays(st.season).map(function (d) { return d > today ? '⬜' : x.days[d] || x.inv[d] ? '✅' : d < today || fin ? '❌' : '⏳'; }).join('');
@@ -4107,21 +4072,10 @@ function iplotGold(c, p) { // gold one harvest of this plot gives: { beds, plots
 function investFull(c, kind) { // UAH value of one harvest on all investor plots
   return (c.iplots || []).reduce(function (a, p) { return a + iplotGold(c, p)[kind]; }, 0) * c.uahPer1000 / 1000;
 }
-// 💼 the day's gold of one investor plot: the seedbeds from what was really harvested (cnt.bg, per bed), harvests from before 3.12 at the set crop
-function iplotDayGold(c, p, cnt) { const g = iplotGold(c, p), P = PLOTS[p.type];
-  return P.beds * (cnt.bg || 0) + Math.max(0, (cnt.beds || 0) - (cnt.bn || 0)) * g.beds + (cnt.plots || 0) * g.plots; }
 function iplotTaxDay(c, p) { return (TAX_CERTS[p.type] || 0) * CERT_GOLD / 7 * c.uahPer1000 / 1000; }
-function shareOf(p, id) { return p.shares[id] ? p.shares[id] / p.price : 0; }
 function pct(x) { return Math.round(x * 100) + '%'; }
 function plotLabel(p) { return '«' + esc(p.name) + '» ' + typeLabel(p.type).replace(' з будинком', ''); }
 
-// Evening: pay the owners for today's harvests; returns lines for the summary.
-// What a plot has already earned its owners today (the same sum the evening will pay): to watch it grow during the day.
-function divSoFar(st, p, now) {
-  const c = st.cfg, day = dayKey(now, c), cnt = st.count[day] || {};
-  const gross = iplotDayGold(c, p, cnt) * c.uahPer1000 / 1000 * (100 - c.invWage) / 100;
-  return { beds: cnt.beds || 0, plots: cnt.plots || 0, gross: money(gross), net: Math.max(0, gross - iplotTaxDay(c, p)), tax: iplotTaxDay(c, p) };
-}
 // 💼 A harvest on an investor plot counts for its owners' norms at once, whoever harvested ("it was my land").
 // Their share of what the evening will pay for this harvest (after the plot's daily tax); the money itself still comes in the evening.
 // ---- 🏦 «Фонд Ферми» (beta, 3.12): all the farm's land is one fund. 1 share = 1 ₴, always; the income is only dividends.
@@ -4159,64 +4113,6 @@ function fundOf(st) {
 function fundShares(st, id) { return ((fundOf(st).lots[id]) || []).reduce(function (a, l) { return a + l.n; }, 0); }
 function fundTotal(st) { const L = fundOf(st).lots; return Object.keys(L).reduce(function (a, id) { return a + fundShares(st, id); }, 0); }
 function persUah(st, id, uah) { return money(uah * (1 - trTax(st))); } // a harvest's pay: all of it but the 20% for new plots
-function landGold(st, uah) { return Math.round(uah * 1000 / st.cfg.uahPer1000 / 100) * 100; }
-function fundSave(st, id, n, q) { // 🏠 the owner puts money aside for a new plot: +FUND_GEM_BUY 💎 per ₴; it can only be spent on plots
-  const own = String(st.owner); if (String(id) !== own) return; n = Math.floor(+n || 0); const bal = st.balance[own] || 0;
-  if (n < 1) { q.out.push('Скільки гривень відкласти?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
-  st.balance[own] = money(bal - n); st.landSave = money((st.landSave || 0) + n); led(st, 'bal:' + own, 'save', n, 'buy');
-  const g = money(n * FUND_GEM_BUY), x = inv(st, own); x.gems = money(x.gems + g);
-  q.out.push('🏠 +' + n + ' ₴ на нову ділянку = +' + fmtG(landGold(st, n)) + ' відклади · 💎 +' + g);
-}
-function fundPlot(st, id, a, q) { // 🏠 the owner bought a new plot in the game: its gold → land → his нерухомість; paid from his balance as far as it goes
-  const own = String(st.owner); if (String(id) !== own) return; const F = fundOf(st), c = st.cfg;
-  if (a.del) { const B = (F.buys || []).filter(function (x) { return x.id === a.del; })[0]; if (!B) return; if (fundShares(st, own) < B.uah) { q.out.push('Цю землю вже хтось купив — прибрати не можна'); return; }
-    const O = F.lots[own], k = O.findIndex(function (l) { return l.buy === B.id && l.n >= B.uah; }); if (k >= 0) { O[k].n = money(O[k].n - B.uah); if (O[k].n <= 0) O.splice(k, 1); } else { fundMove(st, own, '__', B.uah, 0); delete F.lots.__; } c['plots' + B.size] = Math.max(0, (c['plots' + B.size] || 0) - 1); F.adj = money((F.adj || 0) - B.adj); F.buys = F.buys.filter(function (x) { return x !== B; }); F.land = fundLand(st);
-    if (B.paid) { if (B.save) { st.landSave = money((st.landSave || 0) + B.paid); led(st, 'dad', 'save', B.paid, 'plot'); } else { st.balance[own] = money((st.balance[own] || 0) + B.paid); led(st, 'dad', 'bal:' + own, B.paid, 'plot'); } } q.out.push('🗑 Ділянку ' + B.size + '×' + B.size + ' прибрано' + (B.save ? ' · ' + B.paid + ' ₴ повернуто на рахунок ділянки' : '')); return; }
-  const size = +a.size, gold = Math.round(+a.gold); if ([8, 16, 24, 28].indexOf(size) < 0 || !(gold > 0) || gold > 10000000) { q.out.push('Вкажи розмір і ціну в золоті'); return; }
-  const uah = money(gold * c.uahPer1000 / 1000), sv = money(st.landSave || 0); if (sv < uah) { q.out.push('На рахунку ділянки ' + fmtG(landGold(st, sv)) + ' (' + grn(sv) + '), бракує ' + fmtG(landGold(st, uah - sv)) + ' (' + grn(money(uah - sv)) + ')'); return; }
-  const was = fundLandValue(c); c['plots' + size] = (c['plots' + size] || 0) + 1; const adj = money(uah - (fundLandValue(c) - was));
-  const paid = uah; st.landSave = money(sv - uah); led(st, 'save', 'dad', paid, 'plot');
-  const bid = 'b' + Date.now().toString(36); F.buys = (F.buys || []).concat([{ id: bid, size: size, gold: gold, uah: uah, adj: adj, paid: paid, save: 1, at: Date.now() }]); F.adj = money((F.adj || 0) + adj);
-  (F.lots[own] = F.lots[own] || []).push({ n: uah, at: Date.now(), plot: size, gold: gold, buy: bid }); F.land = fundLand(st);
-  q.out.push('🏠 Ділянка ' + size + '×' + size + ' · +' + uah + ' ₴ нерухомості · з рахунку ділянки −' + fmtG(gold));
-}
-// паї change hands with the owner (Сашко): buying takes them from his, selling gives them back; the money goes between the balances
-function fundMove(st, from, to, n, at) { const F = fundOf(st), L = F.lots[from] || []; let left = n;
-  L.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); l.n -= t; left -= t; });
-  F.lots[from] = L.filter(function (l) { return l.n > 0; }); if (n - left > 0) (F.lots[to] = F.lots[to] || []).push({ n: n - left, at: at }); return n - left; }
-function fundBuy(st, id, n, q) {
-  n = Math.floor(+n || 0); const bal = st.balance[id] || 0;
-  if (n < 1) { q.out.push('Скільки гривень вкласти?'); return; } if (bal < n) { q.out.push('Не вистачає грошей: є ' + grn(bal)); return; }
-  const own = String(st.owner); if (id === own) { q.out.push('Уся інша земля й так твоя 🙂'); return; } if (fundShares(st, own) < n) { q.out.push('Стільки землі зараз немає'); return; }
-  const x = inv(st, id); st.balance[id] = money(bal - n); st.balance[own] = money((st.balance[own] || 0) + n); led(st, 'bal:' + id, 'bal:' + own, n, 'buy'); fundMove(st, own, id, n, Date.now());
-  const g = money(n * FUND_GEM_BUY); x.gems = money(x.gems + g); q.out.push('🏠 Вкладено ' + n + ' ₴ у нерухомість · 💎 +' + g);
-  sayK(st, 'fundbuy:' + id, '🏠 ' + esc(nameOf(st, id)) + ' ' + verb(person(st, { id: id }), MSG.fundBuy.vklav, MSG.fundBuy.vklala) + ' ' + n + MSG.fundBuy.u_nerukhomist_fermy);
-}
-function fundSell(st, id, n, q) {
-  n = Math.floor(+n || 0); const F = fundOf(st), L = F.lots[id] || [], lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now();
-  const free = L.filter(function (l) { return now - l.at >= lock; }).reduce(function (a, l) { return a + l.n; }, 0);
-  if (n < 1) { q.out.push('Скільки гривень?'); return; } if (n > free) { q.out.push('Продати можна ' + free + ' — решта ще працює своє коло'); return; }
-  const own = String(st.owner); if (id === own) return;
-  let left = n; L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); l.n -= t; left -= t; });
-  F.lots[id] = L.filter(function (l) { return l.n > 0; }); (F.lots[own] = F.lots[own] || []).push({ n: n, at: 0 }); // тато викуповує
-  st.balance[own] = money((st.balance[own] || 0) - n); st.balance[id] = money((st.balance[id] || 0) + n); led(st, 'bal:' + own, 'bal:' + id, n, 'sell');
-  q.out.push('💰 Продано нерухомість на ' + n + ' ₴ · +' + grn(n));
-}
-// 🔁 auto-reinvest: at the evening the day's dividends buy shares (one lot a week, from Monday; the lock counts from Monday)
-// and the player gets FUND_GEM_RE 💎 for every UAH (to take from the dividend card)
-function fundMonday(now, c) { const d = new Date(dayKey(now, c) + 'T00:00:00'), w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w); return d; }
-function fundReinto(st, id, amt, now) { // amt UAH of dividends → shares in this week's lot (from Monday) + FUND_GEM_RE 💎 at once
-  const F = fundOf(st), mon = fundMonday(now, st.cfg), wk = dayKey(mon.getTime(), st.cfg); amt = money(Math.min(amt, (st.invWallet || {})[id] || 0)); if (amt <= 0) return 0;
-  const own = String(st.owner); if (id === own) { st.invWallet[id] = money(st.invWallet[id] - amt); st.landSave = money((st.landSave || 0) + amt); led(st, 'wal:' + id, 'save', amt, 're'); // the owner's rent → savings for a new plot
-    const g0 = money(amt * FUND_GEM_RE), x0 = inv(st, id); x0.gems = money(x0.gems + g0); F.last = F.last || {}; F.last[id] = { day: dayKey(now, st.cfg), amt: amt, g: g0 }; return g0; }
-  amt = Math.min(amt, fundShares(st, own)); if (amt <= 0) return 0;
-  st.invWallet[id] = money(st.invWallet[id] - amt); st.balance[own] = money((st.balance[own] || 0) + amt); led(st, 'wal:' + id, 'bal:' + own, amt, 're');
-  fundMove(st, own, '__', amt, 0); delete F.lots.__; // the owner's паї go to this week's lot
-  const L = F.lots[id] = F.lots[id] || []; let lot = L.filter(function (l) { return l.wk === wk; })[0];
-  if (!lot) { lot = { n: 0, at: mon.getTime(), wk: wk, re: 1 }; L.push(lot); } lot.n = money(lot.n + amt);
-  const g = money(amt * FUND_GEM_RE), x = inv(st, id); x.gems = money(x.gems + g);
-  F.last = F.last || {}; F.last[id] = { day: dayKey(now, st.cfg), amt: amt, g: g }; return g;
-}
 function investNorm(st, kind, now) {
   // 🏦 14.12: the family fund replaced land income
 }
@@ -4307,196 +4203,6 @@ function gstat(st, id) { st.gstat = st.gstat || {}; return st.gstat[id] = st.gst
 function goalsTake(st, id, wage) {
   return 0; // 🏦 14.12: shared goals are gone, the money goes to the fund
 }
-function finishGoal(st, g) {
-  const ok = Object.keys(g.parts).filter(function (id) { return gIn(g, id); });
-  if (seasonOn(st, 'team') && String(st.season.goalId) === String(g.id)) { st.season.won = true; st.season.team = ok; }
-  const vals = {}; ok.forEach(function (id) { vals[id] = g.price ? g.parts[id].uah : g.parts[id].n; });
-  if (g.mid) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: g.mid, reply_markup: { inline_keyboard: [] } });
-  sayK(st, 'goal:' + g.id, '🎉🎉🎉 ' + b(MSG.finishGoal.tsil_dosiahnuto) + '\n\n🤝 ' + b(esc(g.name)) + ' — ' + goalForText(st, g) + '\n' + shareBar(st, vals, g.price || g.count) + ' 100%' +
-    (g.price ? MSG.finishGoal.n_my_razom + b(g.price + MSG.finishGoal.hrn) : '\n🚜 ' + g.n + ' ' + plural(g.n, [MSG.finishGoal.zbir, MSG.finishGoal.zbory, MSG.finishGoal.zboriv]) + MSG.finishGoal.razom) +
-    MSG.finishGoal.n_ndiakuiemo_n + ok.sort(function (a, c) { return g.parts[c].n - g.parts[a].n; }).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + g.parts[id].n + ' ' + plural(g.parts[id].n, [MSG.finishGoal.zbir, MSG.finishGoal.zbory, MSG.finishGoal.zboriv]); }).join('\n') +
-    MSG.finishGoal.n_ntse_zrobyly);
-  if (st.owner) say(st.owner, MSG.finishGoal.tsil + esc(g.name) + '» (' + goalForText(st, g) + MSG.finishGoal.dosiahnuto + (g.price ? MSG.finishGoal.vidkladeno + money(g.fund) + MSG.finishGoal.hrn_z_nahorod : '.'));
-  ok.forEach(function (id) { gstat(st, id).done++; }); if (g.price) Object.keys(g.parts).forEach(function (id) { led(st, 'goal:' + id, 'dad', (g.parts[id] || {}).uah, 'goal'); });
-  gstat(st, g.by).dreams++;
-  if (g.for !== 'all' && g.for !== 'p:' + g.by) gstat(st, g.by).gifts++;
-  st.goalHist = (st.goalHist || []).concat([{ name: g.name, price: g.price, count: g.count, n: g.n, by: g.by, for: g.for, at: Date.now() }]).slice(-30);
-  st.goals2 = goalList(st).filter(function (x) { return x !== g; });
-  ok.concat([String(g.by)]).forEach(function (id) { checkAch(st, id); });
-}
-function cancelGoal(st, g, who) {
-  Object.keys(g.parts).forEach(function (id) {
-    const x = g.parts[id]; if (!x.uah) return;
-    st.balance[id] = money((st.balance[id] || 0) + x.uah); led(st, 'goal:' + id, 'bal:' + id, x.uah, 'back'); gstat(st, id).saved = Math.max(0, money(gstat(st, id).saved - x.uah));
-  });
-  st.goals2 = goalList(st).filter(function (x) { return x !== g; });
-  if (g.mid) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: g.mid, reply_markup: { inline_keyboard: [] } });
-  sayK(st, 'goal:' + g.id, MSG.cancelGoal.tsil + esc(g.name) + MSG.cancelGoal.skasovano + esc(nameOf(st, who)) + ').' + (g.fund ? MSG.cancelGoal.vidkladene_povernulos_kozhnomu : ''));
-}
-// --- the menu view and the creation wizard (personal messages)
-function goalsView(st, id) {
-  const list = goalList(st);
-  const t = '🤝 ' + b('Спільні цілі') + '\n\n' + (list.length ? list.map(function (g) {
-    const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id];
-    return '• ' + b(esc(g.name)) + ' ' + pct(Math.min(1, sum / total)) + (me ? ' · ' + (me.s === 'ok' ? 'ти в цілі ✅' : me.s === 'wait' ? 'тебе запросили ⏳' : 'без тебе') : '');
-  }).join('\n') : 'Поки цілей немає. Придумай першу! ✨') +
-    '\n\nЦіль — це мрія, на яку збираємо разом: піца, LEGO, подарунок мамі. Якщо вона коштує гроші, частинка з кожного збору відкладається на неї, і коли смужка заповниться — гроші вже є 🎉';
-  const rows = list.map(function (g) {
-    const me = g.parts[id];
-    return me && me.s === 'wait' ? [button('✅ Беру участь: ' + g.name, 'gj:' + g.id + ':1'), button('🙅', 'gj:' + g.id + ':0')] : [button('👀 ' + g.name, 'gv:' + g.id)];
-  });
-  rows.push([button('➕ Нова ціль', 'gw:new')]);
-  return { text: t, kb: withBack({ inline_keyboard: rows }, 'goals') };
-}
-function goalView(st, g, id) {
-  const boss = String(id) === String(g.by) || String(id) === String(st.owner), rows = [];
-  if (boss && g.price) rows.push([button('➖5%', 'gp:' + g.id + ':-5'), button('➖1%', 'gp:' + g.id + ':-1'), button('➕1%', 'gp:' + g.id + ':1'), button('➕5%', 'gp:' + g.id + ':5')]);
-  if (boss) rows.push([button('❌ Скасувати ціль', 'gx:' + g.id)]);
-  if (gIn(g, id) && String(id) !== String(g.by)) rows.push([button('🚪 Вийти з цілі', 'gq:' + g.id)]);
-  rows.push([button('⬅️ Усі цілі', 'menu:goals')]);
-  return { text: goalCard(st, g, true) + (boss ? pctTable(st, g, true) : ''), kb: { inline_keyboard: rows } };
-}
-function wizGoal(st, id) { // the wizard state as a goal, for the summary and the estimate
-  const w = st.wiz[id], parts = {};
-  parts[id] = { s: 'ok', n: 0, uah: 0 };
-  Object.keys(w.inv || {}).forEach(function (k) { if (w.inv[k]) parts[k] = { s: 'wait', n: 0, uah: 0 }; });
-  return { id: 0, name: w.name, price: w.price, count: w.count || 0, pct: w.pct || 0, by: String(id), for: w.for, parts: parts, fund: 0, n: 0 };
-}
-function wizView(st, id) {
-  const w = st.wiz[id], others = Object.keys(st.people).filter(function (k) { return String(k) !== String(id); });
-  const cancel = [button('❌ Скасувати', 'gw:cancel')];
-  const head = '✨ ' + b('Нова ціль') + (w.name ? ': ' + b(esc(w.name)) : '') + '\n\n';
-  if (!w.name) return { text: head + '✏️ Як назвемо ціль? Обери готову або напиши свою в чат так:\n' + b('/n Морозиво всій родині'),
-    kb: { inline_keyboard: [0, 3, 6].map(function (i) { return GOAL_IDEAS.slice(i, i + 3).map(function (x, j) { return button(x, 'gw:idea:' + (i + j)); }); }).concat([cancel]) } };
-  if (w.price === undefined) return { text: head + '💰 Скільки вона коштує? Обери або напиши точну суму: ' + b('/n 75') + '\nЯкщо це не річ, а подія (похід, вечір настолок) — обери «Безкоштовна».',
-    kb: { inline_keyboard: [[button('🆓 Безкоштовна', 'gw:price:0')]].concat([GOAL_PRICES.slice(0, 3), GOAL_PRICES.slice(3, 6), GOAL_PRICES.slice(6)].map(function (r) { return r.map(function (x) { return button(x + ' грн', 'gw:price:' + x); }); })).concat([cancel]) } };
-  if (!w.price && !w.count) return { text: head + '🚜 Скільки зборів зробимо разом, щоб її досягти? Або напиши: ' + b('/n 35'), kb: { inline_keyboard: [GOAL_COUNTS.map(function (x) { return button(String(x), 'gw:count:' + x); }), cancel] } };
-  if (w.price && !w.pct) return { text: head + '🐷 Яку частину з кожного збору відкладати на ціль?\n10% — це 10 копійок з кожної гривні. Більше відкладаєш — швидше досягнеш, але менше лишається на балансі.',
-    kb: { inline_keyboard: [GOAL_PCTS.slice(0, 3).map(function (x) { return button(x + '%', 'gw:pct:' + x); }), GOAL_PCTS.slice(3).map(function (x) { return button(x + '%', 'gw:pct:' + x); }), cancel] } };
-  if (!w.for) return { text: head + '🎁 Для кого ця ціль?',
-    kb: { inline_keyboard: [[button('🙋 Для себе', 'gw:for:me'), button('👨‍👩‍👧 Для всієї сім\'ї', 'gw:for:all')]]
-      .concat(others.map(function (k) { return [button('🎁 Для ' + nameOf(st, k), 'gw:for:' + k)]; }))
-      .concat([[button('✏️ Для когось іншого', 'gw:for:other')], cancel]) } };
-  if (others.length && !w.invDone) return { text: head + '👥 Кого покличемо в ціль? Вони мають погодитись — і тоді з їхніх зборів теж відкладатиметься.' + (w.price ? '' : '\n(Ціль безкоштовна — нічого не відніматиметься.)'),
-    kb: { inline_keyboard: others.map(function (k) { return [button(((w.inv || {})[k] ? '✅ ' : '⬜ ') + nameOf(st, k), 'gw:inv:' + k)]; }).concat([[button('Далі ▶️', 'gw:invdone')], cancel]) } };
-  const g = wizGoal(st, id), rows = [];
-  if (w.price) {
-    rows.push([button('➖5%', 'gw:adj:pct:-5'), button('➖1%', 'gw:adj:pct:-1'), button('➕1%', 'gw:adj:pct:1'), button('➕5%', 'gw:adj:pct:5')]);
-    rows.push([button('-100', 'gw:adj:price:-100'), button('-10', 'gw:adj:price:-10'), button('-1', 'gw:adj:price:-1'), button('+1', 'gw:adj:price:1'), button('+10', 'gw:adj:price:10'), button('+100', 'gw:adj:price:100')]);
-  } else rows.push([button('-10', 'gw:adj:count:-10'), button('-1', 'gw:adj:count:-1'), button('+1', 'gw:adj:count:1'), button('+10', 'gw:adj:count:10')]);
-  rows.push([button('✅ Створити ціль', 'gw:ok')], cancel);
-  return { text: head + '📋 Перевір:\n' + goalCard(st, g, true).split('\n').slice(1).join('\n') +
-    (Object.keys(g.parts).length > 1 ? '\n(рахуємо так, ніби всі запрошені погодяться)' : '') + pctTable(st, g, true) +
-    '\n\n' + (w.price ? '💡 Кнопки міняють % і бюджет у гривнях. Точну суму можна написати: ' + b('/n 137') : '💡 Точну кількість зборів можна написати: ' + b('/n 35')), kb: { inline_keyboard: rows } };
-}
-function onGoalButton(st, user, parts, q, edit, eph) {
-  const id = String(user.id), a = parts[0];
-  st.wiz = st.wiz || {}; st.wait = st.wait || {};
-  const show = function (v) { edit(v.text, v.kb); };
-  if (a === 'gw') {
-    const w = st.wiz[id] = st.wiz[id] || {};
-    const what = parts[1], v = parts[2];
-    if (what === 'new') { st.wiz[id] = {}; st.wait[id] = 'gname'; toast(q, ''); const x = wizView(st, id); if (eph) show(x); else sayTo(st, id, x.text, x.kb, q); return; }
-    if (what === 'cancel') { delete st.wiz[id]; delete st.wait[id]; toast(q, MSG.onGoalButton.skasovano); show(goalsView(st, id)); return; }
-    if (what === 'idea') { w.name = GOAL_IDEAS[+v] || 'Ціль'; delete st.wait[id]; }
-    else if (what === 'price') w.price = +v;
-    else if (what === 'count') w.count = +v;
-    else if (what === 'pct') {
-      if (cutOf(st, id) + +v > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.zabahato_ty_vzhe + cutOf(st, id) + MSG.onGoalButton.v_inshykh_tsiliakh + GOAL_MAX_CUT + '%)'); return; }
-      w.pct = +v;
-    } else if (what === 'for') {
-      if (v === 'other') { st.wait[id] = 'gfor'; toast(q, ''); edit(MSG.onGoalButton.dlia_koho_napyshy + b(MSG.onGoalButton.n_mama), { inline_keyboard: [[button('❌ Скасувати', 'gw:cancel')]] }); return; }
-      w.for = v === 'all' ? 'all' : 'p:' + (v === 'me' ? id : v);
-    } else if (what === 'inv') { w.inv = w.inv || {}; w.inv[v] = !w.inv[v]; }
-    else if (what === 'invdone') w.invDone = true;
-    else if (what === 'adj') {
-      const d = +parts[3];
-      if (v === 'pct') { const n = Math.max(1, Math.min(GOAL_MAX_CUT, w.pct + d)); if (cutOf(st, id) + n > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.maksymum + GOAL_MAX_CUT + MSG.onGoalButton.na_vsi_tsili); return; } w.pct = n; }
-      if (v === 'price') w.price = Math.max(1, w.price + d);
-      if (v === 'count') w.count = Math.max(1, w.count + d);
-      const g0 = wizGoal(st, id);
-      toast(q, (w.price ? w.pct + '% · ' + w.price + MSG.onGoalButton.hrn : w.count + MSG.onGoalButton.zboriv) + ' → ' + etaShort(st, g0, true)); show(wizView(st, id)); return;
-    } else if (what === 'ok') {
-      if (!w.name || !w.for) { toast(q, MSG.onGoalButton.shche_ne_vse); return; }
-      const g = wizGoal(st, id); g.id = st.goalSeq = (st.goalSeq || 0) + 1; g.at = Date.now();
-      goalList(st).push(g); delete st.wiz[id];
-      const p = st.people[id];
-      const r = sayKS(st, 'goal:' + g.id, '🎯 ' + esc(nameOf(st, id)) + ' ' + verb(p, MSG.onGoalButton.prydumav, MSG.onGoalButton.prydumala) + MSG.onGoalButton.novu_tsil_n + goalCard(st, g, true) +
-        (Object.keys(g.parts).length > 1 ? '\n\n' + Object.keys(g.parts).filter(function (k) { return k !== id; }).map(function (k) { return mention(st, k); }).join(', ') + MSG.onGoalButton.vy_z_namy : ''), goalKeyboard(st, g));
-      g.mid = r && r.result ? r.result.message_id : null;
-      toast(q, MSG.onGoalButton.tsil_stvoreno); show(goalsView(st, id));
-      Object.keys(g.parts).filter(function (k) { return k !== id; }).forEach(function (k) { // a personal invitation too
-        sayTo(st, k, '💌 ' + esc(nameOf(st, id)) + ' ' + verb(p, MSG.onGoalButton.klyche, MSG.onGoalButton.klyche) + MSG.onGoalButton.tebe_v_tsil + goalCard(st, g, true) +
-          (g.price ? MSG.onGoalButton.n_niakshcho_pohodyshsia + g.pct + MSG.onGoalButton.vidkladatymetsia_na_tsiu : MSG.onGoalButton.n_ntsil_bezkoshtovna),
-          { inline_keyboard: [[button('✅ Беру участь', 'gj:' + g.id + ':1'), button('🙅 Не цього разу', 'gj:' + g.id + ':0')]] });
-      });
-      return;
-    }
-    toast(q, ''); show(wizView(st, id)); return;
-  }
-  const g = goalById(st, parts[1]);
-  if (!g) { toast(q, MSG.onGoalButton.tsiiei_tsili_vzhe); show(goalsView(st, id)); return; }
-  if (a === 'gv') { toast(q, ''); show(goalView(st, g, id)); return; }
-  if (a === 'gj') {
-    const x = g.parts[id];
-    if (!x) { toast(q, MSG.onGoalButton.tebe_ne_klykaly); return; }
-    if (x.s !== 'wait') { toast(q, x.s === 'ok' ? MSG.onGoalButton.ty_vzhe_v : MSG.onGoalButton.ty_vzhe + verb(st.people[id] || {}, MSG.onGoalButton.vidpoviv, MSG.onGoalButton.vidpovila)); return; }
-    if (parts[2] === '1' && g.price && cutOf(st, id) + g.pct > GOAL_MAX_CUT) { toast(q, MSG.onGoalButton.ne_mozhna_razom + GOAL_MAX_CUT + MSG.onGoalButton.vidkladan); return; }
-    x.s = parts[2] === '1' ? 'ok' : 'no';
-    toast(q, x.s === 'ok' ? MSG.onGoalButton.ty_v_tsili + (g.price ? MSG.onGoalButton.z_tvoikh_zboriv + g.pct + '%' : '') : MSG.onGoalButton.dobre_bez_tebe);
-    refreshGoal(st, g);
-    if (eph) show(goalsView(st, id));
-    return;
-  }
-  const boss = id === String(g.by) || id === String(st.owner);
-  if (!boss) { toast(q, MSG.onGoalButton.tse_mozhe_lyshe); return; }
-  if (a === 'gp') {
-    const n = Math.max(1, Math.min(GOAL_MAX_CUT, g.pct + +parts[2]));
-    const over = Object.keys(g.parts).filter(function (k) { return gIn(g, k) && cutOf(st, k, g) + n > GOAL_MAX_CUT; });
-    if (over.length) { toast(q, esc(nameOf(st, over[0])) + MSG.onGoalButton.vzhe_vidkladaie_bahato); return; }
-    g.pct = n; refreshGoal(st, g);
-    const e = goalEta(st, g);
-    toast(q, n + MSG.onGoalButton.teper + etaShort(st, g) + MSG.onGoalButton.pry_povnykh_normakh); show(goalView(st, g, id)); return;
-  }
-  if (a === 'gq') { // 🚪 a participant leaves: nothing more is set aside; what they put in stays or comes back
-    const x = g.parts[id];
-    if (!gIn(g, id)) { toast(q, MSG.onGoalButton.tebe_v_tsii); return; }
-    if (String(id) === String(g.by)) { toast(q, MSG.onGoalButton.ty_avtor_mozhna); return; }
-    if (!parts[2]) { toast(q, ''); const put = g.price ? money(x.uah || 0) : 0;
-      edit(MSG.onGoalButton.vyity_z + esc(g.name) + MSG.onGoalButton.nbilshe_nichoho_ne + (put ? MSG.onGoalButton.n_nty_vzhe + verb(st.people[id] || {}, MSG.onGoalButton.vklav, MSG.onGoalButton.vklala) + ' ' + put + MSG.onGoalButton.hrn_shcho_z : ''),
-        { inline_keyboard: (put ? [[button('🎁 Лишити в цілі', 'gq:' + g.id + ':keep')], [button('💰 Повернути ' + put + ' грн собі', 'gq:' + g.id + ':back')]] : [[button('Так, вийти', 'gq:' + g.id + ':keep')]]).concat([[button('⬅️ Назад', 'gv:' + g.id)]]) }); return; }
-    let back = 0;
-    if (parts[2] === 'back' && g.price && x.uah) { back = money(x.uah); g.fund = Math.max(0, money(g.fund - back)); st.balance[id] = money((st.balance[id] || 0) + back); led(st, 'goal:' + id, 'bal:' + id, back, 'back'); gstat(st, id).saved = Math.max(0, money(gstat(st, id).saved - back)); x.uah = 0; }
-    x.s = 'no'; refreshGoal(st, g);
-    sayK(st, 'goal:' + g.id, '🚪 ' + esc(nameOf(st, id)) + ' ' + verb(st.people[id] || {}, MSG.onGoalButton.vyishov, MSG.onGoalButton.vyishla) + MSG.onGoalButton.z_tsili + esc(g.name) + '»' + (back ? MSG.onGoalButton.i + verb(st.people[id] || {}, MSG.onGoalButton.zabrav, MSG.onGoalButton.zabrala) + MSG.onGoalButton.svoi + back + MSG.onGoalButton.hrn : '') + '.');
-    toast(q, back ? '💰 ' + back + MSG.onGoalButton.hrn_povernulos_na : MSG.onGoalButton.ty + verb(st.people[id] || {}, MSG.onGoalButton.vyishov, MSG.onGoalButton.vyishla) + MSG.onGoalButton.z_tsili_2); show(goalsView(st, id)); return;
-  }
-  if (a === 'gx') {
-    if (parts[2] !== 'ok') { toast(q, ''); edit(MSG.onGoalButton.tochno_skasuvaty + esc(g.name) + '»?' + (g.fund ? MSG.onGoalButton.nvidkladeni + money(g.fund) + MSG.onGoalButton.hrn_povernutsia_kozhnomu : ''), { inline_keyboard: [[button('Так, скасувати', 'gx:' + g.id + ':ok'), button('Ні', 'gv:' + g.id)]] }); return; }
-    cancelGoal(st, g, id); toast(q, MSG.onGoalButton.skasovano); show(goalsView(st, id)); return;
-  }
-}
-// Text typed in the group while the wizard waits for a name
-// "/n LEGO" works always (commands reach the bot even in privacy mode); plain text only if the bot sees all messages.
-function onGoalText(st, msg, given) {
-  const id = String(msg.from.id); let w = (st.wait || {})[id];
-  const wz = st.wiz && st.wiz[id], num = String(given !== undefined ? given : msg.text).trim().replace(',', '.');
-  if (!w && wz && wz.name && /^\d+(\.\d+)?$/.test(num)) w = 'gnum'; // an exact budget or number of harvests
-  if (!w || !wz) { if (given !== undefined) sayTo(st, id, MSG.onGoalText.spershu_natysny_spilni); return given !== undefined; }
-  const t = String(given !== undefined ? given : msg.text).trim().slice(0, 40);
-  if (!t) return given !== undefined;
-  tg('deleteMessage', { chat_id: st.group, message_id: msg.message_id });
-  if (w === 'gnum') {
-    const x = parseFloat(t.replace(',', '.'));
-    if (!(x > 0)) { sayTo(st, id, MSG.onGoalText.napyshy_chyslo_napryklad); return true; }
-    if (wz.price === undefined || wz.price > 0) wz.price = money(x); else wz.count = Math.round(x);
-  } else if (w === 'gname') st.wiz[id].name = t; else st.wiz[id].for = 't:' + t;
-  delete st.wait[id];
-  const v = wizView(st, id), e = ((st.eph || {})[id] || {}).view;
-  const r = e && e.e ? tg('editEphemeralMessageText', { chat_id: st.group, receiver_user_id: Number(id), ephemeral_message_id: e.e, text: v.text, parse_mode: 'HTML', reply_markup: v.kb }) : null;
-  if (!r || !r.ok) sayTo(st, id, v.text, v.kb);
-  return true;
-}
 
 // ---- fundraising for a new plot: the owner opens it with /newplot 16 575 Сонячна
 function offerSum(o) { return Object.keys(o.pledges).reduce(function (a, k) { return a + o.pledges[k]; }, 0); }
@@ -4532,7 +4238,6 @@ function shareBar(st, parts, goal) {
   while (total() > target) { let k = 0; cells.forEach(function (x, i) { if (x - exact[i] > cells[k] - exact[k] && x > 1) k = i; }); if (cells[k] <= 1) break; cells[k]--; }
   return ids.map(function (id, i) { return new Array(cells[i] + 1).join(colorOf(st, id)); }).join('') + new Array(BAR - total() + 1).join('⬜');
 }
-function offerById(st, oid) { return st.offers.filter(function (o) { return o.id === oid; })[0] || (oid ? null : st.offers[0]) || null; }
 function typeLabel(t) { return PLOTS[t].label.replace(' гільдії', ''); }
 function offerText(st, o) {
   const sum = offerSum(o), d = offerDaily(st, o), left = money(Math.max(0, o.price - sum));
@@ -4589,194 +4294,12 @@ function refreshOffer(st, o) { // one fundraising, or all of them
     if (o.mid) tg('editMessageText', { chat_id: st.group, message_id: o.mid, text: offerText(st, o), parse_mode: 'HTML', reply_markup: offerKeyboard(st, o) });
   });
 }
-function pledge(st, user, oid, what, q) {
-  const o = offerById(st, oid), p = person(st, user);
-  if (!o) { toast(q, MSG.pledge.tsei_zbir_uzhe); return; }
-  const id = String(user.id), mine = o.pledges[id] || 0, bal = st.balance[id] || 0;
-  if (what === 'back') {
-    if (!mine) { toast(q, MSG.pledge.ty_shche_nichoho); return; }
-    st.balance[id] = money(bal + mine); delete o.pledges[id]; led(st, 'pl:' + id, 'bal:' + id, mine, 'back');
-    const lost = investBonusBack(st, id);
-    toast(q, '↩️ ' + mine + MSG.pledge.hrn_povernuto_na);
-    sayK(st, 'pledge', '↩️ ' + esc(p.name) + ' ' + verb(p, MSG.pledge.zabrav, MSG.pledge.zabrala) + MSG.pledge.svii_vnesok + mine + MSG.pledge.hrn_z_dilianky + esc(o.name) + '».' +
-      (lost ? MSG.pledge.n_sezonni_krystaly + lost + ' ' + GEM : ''));
-    refreshOffer(st, o); refreshSeason(st); return;
-  }
-  const left = money(o.price - offerSum(o));
-  let amt = what === 'all' ? Math.min(bal, left) : +what;
-  amt = money(Math.min(amt, left));
-  if (left <= 0) { toast(q, MSG.pledge.dilianku_vzhe_povnistiu); return; }
-  if (amt < Math.min(INV_MIN, left)) { toast(q, MSG.pledge.minimum + Math.min(INV_MIN, left) + MSG.pledge.hrn); return; }
-  if (bal < amt) { toast(q, MSG.pledge.na_balansi_lyshe + money(bal) + MSG.pledge.hrn); return; }
-  st.balance[id] = money(bal - amt); o.pledges[id] = money(mine + amt); led(st, 'bal:' + id, 'pl:' + id, amt, 'plot');
-  toast(q, '💼 +' + amt + MSG.pledge.hrn);
-  if (offerSum(o) >= o.price - 0.005 && st.owner) say(st.owner, MSG.pledge.na + esc(o.name) + MSG.pledge.zibrano_100 + o.price + MSG.pledge.hrn_kupuite_dilianku, settingsKeyboard(st, 'invest'));
-  const bonus = investBonus(st, id);
-  sayK(st, 'pledge', '💼 ' + esc(p.name) + ' ' + verb(p, MSG.pledge.vklav, MSG.pledge.vklala) + ' ' + b(amt + MSG.pledge.hrn) + MSG.pledge.u_dilianku + esc(o.name) + MSG.pledge.teper_tse + pct(o.pledges[id] / o.price) +
-    MSG.pledge.dilianky_nna_balansi + money(st.balance[id]) + MSG.pledge.hrn_2 + (bonus ? MSG.pledge.n_sezonnyi_bonus + bonus + ' ' + GEM + '!' : '') + seasonLine(st));
-  refreshOffer(st, o); refreshSeason(st);
-}
-function closeOffer(st, o, bought) {
-  if (!o) return;
-  if (o.mid) tg('editMessageReplyMarkup', { chat_id: st.group, message_id: o.mid, reply_markup: { inline_keyboard: [] } });
-  st.offers = st.offers.filter(function (x) { return x !== o; });
-  if (st.msgs) delete st.msgs['offer:' + o.id]; // the finished card stays in the chat as a record
-  if (!bought) {
-    Object.keys(o.pledges).forEach(function (id) { st.balance[id] = money((st.balance[id] || 0) + o.pledges[id]); led(st, 'pl:' + id, 'bal:' + id, o.pledges[id], 'back'); });
-    sayK(st, 'offerEnd', MSG.closeOffer.zbir_na + esc(o.name) + MSG.closeOffer.skasovano_usi_vnesky);
-    return;
-  }
-  if (seasonOn(st, 'invest')) st.season.bought = dayKey(Date.now(), st.cfg);
-  Object.keys(o.pledges).forEach(function (id) { led(st, 'pl:' + id, 'land', o.pledges[id], 'plot'); });
-  const shares = Object.assign({}, o.pledges); // bought only at 100%: the shares are exactly what people put in
-  const plot = { id: 'p' + Date.now().toString(36), name: o.name, type: o.type, price: o.price, gold: o.gold || null, since: dayKey(Date.now(), st.cfg), shares: shares, got: {}, days: {} };
-  st.cfg.iplots = (st.cfg.iplots || []).concat([plot]);
-  dropK(st, 'pledge'); sayK(st, 'offerEnd', '🎉 ' + b('«' + plot.name + MSG.closeOffer.kuplena) + '\n🏡 ' + typeLabel(plot.type) + MSG.closeOffer.n_nvlasnyky_n +
-    Object.keys(shares).map(function (id) { return colorOf(st, id) + ' ' + esc(nameOf(st, id)) + ' — ' + pct(shareOf(plot, id)) + ' (' + shares[id] + MSG.closeOffer.hrn; }).join('\n') +
-    MSG.closeOffer.n_nz_sohodnishnoho);
-  checkAchAll(st);
-}
 
 // ---- 💼 Інвестиції (Ферма → 💼): a short family view, then a personal portfolio and a page per plot or fundraising.
 // The numbers are the reference day (REF): what a plot gives its owners a day if every harvest is done.
 const LAND_GOALS = [1, 10, 25, 50, 100, 200, 500, 1000, 2000];
-// monospace lines without Telegram's "copy" header that <pre> gets: each line its own <code>
-function mono(t) { return String(t).split('\n').map(function (l) { return '<code>' + esc(l.replace(/ /g, '\u00a0')) + '</code>'; }).join('\n'); }
-function padR(t, n) { t = String(t); return t + ' '.repeat(Math.max(1, n - t.length)); }
-function padL(t, n) { t = String(t); return ' '.repeat(Math.max(0, n - t.length)) + t; }
-function kpi(rows) { // an aligned table in a monospace block: [label, value]
-  const w = rows.reduce(function (a, r) { return Math.max(a, r[0].length); }, 0) + 2, v = rows.reduce(function (a, r) { return Math.max(a, r[1].length); }, 0);
-  return '\n' + mono(rows.map(function (r) { return padR(r[0], w) + padL(r[1], v); }).join('\n')) + '\n';
-}
 function sbar(x) { const n = Math.max(x > 0 ? 1 : 0, Math.min(10, Math.round(x * 10))); return '▰'.repeat(n) + '▱'.repeat(10 - n); }
 function num(x) { const v = money(x); return v >= 100 ? String(Math.round(v)) : String(v); }
-function plotGold(st, p) { return p.gold || p.price * 1000 / st.cfg.uahPer1000; }
-function myShares(st, id) { return (st.cfg.iplots || []).filter(function (p) { return p.shares[id]; }); }
-function plotToday(st, p, id) { // { amt, paid } what the share has earned today
-  const day = dayKey(Date.now(), st.cfg);
-  if ((p.days || {})[day]) return { amt: money(p.days[day][id] || 0), paid: true };
-  return { amt: money(divSoFar(st, p, Date.now()).net * shareOf(p, id)), paid: false };
-}
-function famInvText(st) {
-  const list = st.cfg.iplots || [];
-  const value = list.reduce(function (a, p) { return a + p.price; }, 0), day = list.reduce(function (a, p) { return a + offerDaily(st, p); }, 0);
-  let t = '💼 ' + b(MSG.famInvText.investytsii_rodyny);
-  if (list.length) t += '\n' + kpi([[MSG.famInvText.zemlia_v_investytsiiakh, num(value) + MSG.famInvText.hrn], [MSG.famInvText.prynosyt_misiats, '+' + mon(day) + MSG.famInvText.hrn]]);
-  else t += MSG.famInvText.n_npoky_nemaie + (st.offers.length ? MSG.famInvText.persha_vzhe_zbyraietsia : MSG.famInvText.skoro_bude);
-  list.forEach(function (p) {
-    t += '\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(MSG.famInvText.z_budynkom, '') + ' · +' + mon(offerDaily(st, p)) + MSG.famInvText.hrn_mis +
-      '\n   ' + shareBar(st, p.shares, p.price) +
-      '\n   ' + Object.keys(p.shares).map(function (id) { return esc(nameOf(st, id)) + ' ' + pct(shareOf(p, id)); }).join(' · ') + '\n';
-  });
-  st.offers.forEach(function (o) {
-    t += '\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(MSG.famInvText.z_budynkom, '') + MSG.famInvText.zbir + pct(Math.min(1, offerSum(o) / o.price)) +
-      '\n   ' + offerBar(st, o) +
-      '\n   ' + (offerSum(o) >= o.price - 0.005 ? MSG.famInvText.zibrano_skoro_kupymo : MSG.famInvText.shche_treba + num(o.price - offerSum(o)) + MSG.famInvText.hrn) + ' → +' + mon(offerDaily(st, o)) + MSG.famInvText.hrn_mis_n;
-  });
-  return t.replace(/\n+$/, '');
-}
-function famInvKeyboard(st) {
-  const items = (st.cfg.iplots || []).map(function (p) { return button('🏡 ' + p.name + ' ›', 'ivp:' + p.id); })
-    .concat(st.offers.map(function (o) { return button('🏗 ' + o.name + ' ›', 'ivo:' + o.id); })), rows = [[button('👤 Мій портфель ›', 'menu:myinv')]];
-  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
-  return withBack({ inline_keyboard: rows }, 'invest');
-}
-function myInvText(st, id) {
-  const mine = myShares(st, id), w = money((st.invWallet || {})[id] || 0);
-  const value = mine.reduce(function (a, p) { return a + p.shares[id]; }, 0);
-  const day = mine.reduce(function (a, p) { return a + offerDaily(st, p) * shareOf(p, id); }, 0);
-  const pl = money(st.offers.reduce(function (a, o) { return a + (o.pledges[id] || 0); }, 0));
-  let t = '💼 ' + b(MSG.myInvText.portfel + nameOf(st, id));
-  if (mine.length) {
-    const rows = [[MSG.myInvText.vartist_chastok, num(value) + MSG.myInvText.hrn], [MSG.myInvText.dokhid_misiats, '+' + mon(day) + MSG.myInvText.hrn]];
-    if (value > 0 && day > 0) rows.push([MSG.myInvText.dokhidnist, Math.round(day * 30 / value * 100) + MSG.myInvText.mis], [MSG.myInvText.okupnist, '≈' + Math.round(value / day) + ' ' + plural(Math.round(value / day), [MSG.myInvText.den, MSG.myInvText.dni, MSG.myInvText.dniv])]);
-    if (pl) rows.push([MSG.myInvText.vkladeno_v_zbory, num(pl) + MSG.myInvText.hrn]);
-    t += '\n' + kpi(rows) + MSG.myInvText.do_vyplaty + grn(w);
-  } else {
-    t += MSG.myInvText.n_na_balansi + grn(st.balance[id] || 0) + (pl ? MSG.myInvText.u_zborakh + grn(pl) : '') + (w ? MSG.myInvText.n_do_vyplaty + grn(w) : '') +
-      MSG.myInvText.n_npoky_v + (st.offers.length ? MSG.myInvText.zaraz_ide_zbir : MSG.myInvText.koly_ferma_vidkryie);
-  }
-  mine.forEach(function (p) {
-    const d = offerDaily(st, p) * shareOf(p, id), td = plotToday(st, p, id), x = divSoFar(st, p, Date.now());
-    t += '\n\n🏡 ' + b(p.name) + ' · ' + typeLabel(p.type).replace(MSG.myInvText.z_budynkom, '') +
-      '\n   ' + sbar(shareOf(p, id)) + '  ' + pct(shareOf(p, id)) +
-      '\n   +' + mon(d) + MSG.myInvText.hrn_mis + num(d) + MSG.myInvText.na_den +
-      MSG.myInvText.n_sohodni + b('+' + td.amt + MSG.myInvText.hrn) + (td.paid ? MSG.myInvText.uzhe_v : MSG.myInvText.hriadky + x.beds + MSG.myInvText.z + REF.bedRuns + MSG.myInvText.bandly + x.plots + MSG.myInvText.z + REF.plotRuns + ')');
-  });
-  st.offers.filter(function (o) { return o.pledges[id]; }).forEach(function (o) {
-    const my = o.pledges[id] || 0;
-    t += '\n\n🏗 ' + b(o.name) + ' · ' + typeLabel(o.type).replace(MSG.myInvText.z_budynkom, '') + MSG.myInvText.ide_zbir +
-      '\n   ' + sbar(Math.min(1, offerSum(o) / o.price)) + '  ' + pct(Math.min(1, offerSum(o) / o.price)) + MSG.myInvText.zibrano +
-      '\n   ' + (my ? MSG.myInvText.tvii_vnesok + my + MSG.myInvText.hrn_2 + mon(offerDaily(st, o) * my / o.price) + MSG.myInvText.hrn_mis_2 : MSG.myInvText.t100_hrn + mon(offerDaily(st, o) * 100 / o.price) + MSG.myInvText.hrn_mis_2);
-  });
-  return t;
-}
-function myInvKeyboard(st, id) {
-  const w = money((st.invWallet || {})[id] || 0), rows = [];
-  const items = myShares(st, id).map(function (p) { return button('🏡 ' + p.name + ' ›', 'ivp:' + p.id); })
-    .concat(st.offers.filter(function (o) { return o.pledges[id]; }).map(function (o) { return button('🏗 ' + o.name + ' ›', 'ivo:' + o.id); }));
-  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
-  if (w > 0) rows.push([button('💰 Забрати ' + w + ' грн', 'ivtake:' + id)]);
-  rows.push([button('🏡 Усі інвестиції ферми ›', 'menu:invest')]);
-  rows.push([button('⬅️ 👤 Я', 'menu:my')]);
-  return { inline_keyboard: rows };
-}
-function plotDetailText(st, p) {
-  const c = st.cfg, x = offerInfo(st, p), r = refCfg(c), g = iplotGold(r, p), d = x.owners;
-  const ids = Object.keys(p.shares), w = Math.max(5, ids.reduce(function (a, id) { return Math.max(a, nameOf(st, id).length); }, 0) + 1);
-  const bedsG = g.beds * REF.bedRuns, plotsG = g.plots * REF.plotRuns;
-  const gu = function (gold) { return gold * c.uahPer1000 / 1000; }, gt = (TAX_CERTS[p.type] || 0) * CERT_GOLD / 7;
-  const L = function (l, v) { return padR(l, 24) + padL(v, 9); }, line = '─'.repeat(33);
-  const day = dayKey(Date.now(), c), week = Object.keys(p.days || {}).sort().slice(-7).reduce(function (a, k) { return a + Object.keys(p.days[k]).reduce(function (s, id) { return s + p.days[k][id]; }, 0); }, 0);
-  const got = Object.keys(p.got || {}).reduce(function (a, id) { return a + p.got[id]; }, 0);
-  const todayAll = (p.days || {})[day] ? Object.keys(p.days[day]).reduce(function (a, id) { return a + p.days[day][id]; }, 0) : divSoFar(st, p, Date.now()).net;
-  return '🏡 ' + b(p.name) + ' · ' + esc(typeLabel(p.type)) +
-    MSG.plotDetailText.nkuplena + shortDate(p.since) + ' · ' + fmtGold(plotGold(st, p)) + ' = ' + grn(p.price) +
-    '\n\n👥 ' + b(MSG.plotDetailText.vlasnyky) + '\n' + shareBar(st, p.shares, p.price) +
-    '\n' + mono(padR('', w) + padL(MSG.plotDetailText.chastka, 7) + padL(MSG.plotDetailText.vartist, 9) + padL(MSG.plotDetailText.den, 6) + padL(MSG.plotDetailText.mis, 5) + '\n' +
-      ids.map(function (id) { const s = shareOf(p, id); return padR(nameOf(st, id), w) + padL(pct(s), 7) + padL(num(p.shares[id]), 9) + padL(num(d * s), 6) + padL(Math.round(d * s * 30), 5); }).join('\n')) +
-    '\n\n📊 ' + b(MSG.plotDetailText.iak_rakhuietsia) + MSG.plotDetailText.etalonnyi_den_n + mono(
-      MSG.plotDetailText.za_den_hriadky + REF.bedRuns + MSG.plotDetailText.khrobaky + REF.plotRuns + ' ' + plural(REF.plotRuns, [MSG.plotDetailText.zbir, MSG.plotDetailText.zbory, MSG.plotDetailText.zboriv]) + MSG.plotDetailText.u_hryvniakh_n +
-      (x.beds ? L(x.beds + MSG.plotDetailText.hriadky_cact_turm, money(gu(bedsG))) + '\n' : '') +
-      L(x.spots + MSG.plotDetailText.mists_bandl_komp, money(gu(plotsG))) + '\n' + line + '\n' +
-      L(MSG.plotDetailText.dilianka_za_den, money(x.uah)) + '\n' +
-      L('− ' + c.invWage + MSG.plotDetailText.tomu_khto_zbyraie, '−' + money(x.wage)) + '\n' +
-      (x.tax > 0 ? L(MSG.plotDetailText.podatok_za_den, '−' + money(x.tax)) + '\n' : '') + line + '\n' +
-      L(MSG.plotDetailText.vlasnykam_za_den, money(d)) +
-      (x.tax > 0 ? MSG.plotDetailText.n_npodatok + (TAX_CERTS[p.type] || 0) + MSG.plotDetailText.sert_tyzh + CERT_GOLD + 'g = ' + fmtGold(gt * 7) + MSG.plotDetailText.tyzh_7 + fmtGold(gt) + MSG.plotDetailText.den_2 : '')) +
-    '\n\n📆 ' + b(MSG.plotDetailText.fakt) + MSG.plotDetailText.nsohodni + money(todayAll) + MSG.plotDetailText.t7_dniv + money(week) + MSG.plotDetailText.nvsoho_zarobyla_vlasnykam + grn(got);
-}
-function plotDetailKeyboard(st, p, id) {
-  const rows = [];
-  if (p.shares[id] && String(id) !== String(st.owner)) {
-    const from = addDays(p.since, SELL_AFTER), ok = dayKey(Date.now(), st.cfg) >= from;
-    rows.push([button(ok ? '💸 Продати частку' : '💸 Продати частку (з ' + shortDate(from) + ')', 'ivsell:' + p.id + ':' + id)]);
-  }
-  rows.push([button('👤 Мій портфель', 'menu:myinv'), button('⬅️ 💼 Інвестиції', 'menu:invest')]);
-  return { inline_keyboard: rows };
-}
-function offerDetailKeyboard(st, o) {
-  return { inline_keyboard: offerKeyboard(st, o).inline_keyboard.concat([[button('👤 Мій портфель', 'menu:myinv'), button('⬅️ 💼 Інвестиції', 'menu:invest')]]) };
-}
-function sellShare(st, user, plotId, owner, confirm, q, edit) {
-  if (String(owner) !== String(user.id)) { toast(q, MSG.sellShare.tse_ne_tvoia); return; }
-  const p = (st.cfg.iplots || []).filter(function (x) { return x.id === plotId; })[0], id = String(user.id), pe = person(st, user);
-  if (!p || !p.shares[id]) { toast(q, MSG.sellShare.tsiiei_chastky_vzhe); return; }
-  const from = addDays(p.since, SELL_AFTER);
-  if (dayKey(Date.now(), st.cfg) < from) { toast(q, MSG.sellShare.prodaty_mozhna_z + shortDate(from) + MSG.sellShare.zemlia_liubyt_terpinnia); return; }
-  const amt = p.shares[id];
-  if (!confirm) {
-    toast(q, '');
-    edit(MSG.sellShare.prodaty_svoiu_chastku + pct(shareOf(p, id)) + MSG.sellShare.dilianky + esc(p.name) + '»?\n' + esc(nameOf(st, st.owner)) + MSG.sellShare.vykupyt_ii_za + grn(amt) + MSG.sellShare.ntodi_shchodennyi_dokhid + money((p.got || {})[id] || 0) + MSG.sellShare.hrn_vony_lyshaiutsia,
-      { inline_keyboard: [[button('✅ Так, продати', 'ivsellok:' + p.id + ':' + id), button('❌ Ні, хай працює', 'ivinv:' + id)]] });
-    return;
-  }
-  delete p.shares[id]; p.shares[st.owner] = money((p.shares[st.owner] || 0) + amt);
-  st.balance[id] = money((st.balance[id] || 0) + amt); led(st, 'dad', 'bal:' + id, amt, 'sell');
-  toast(q, '+' + amt + MSG.sellShare.hrn);
-  sayK(st, 'sell', '↩️ ' + esc(pe.name) + ' ' + verb(pe, MSG.sellShare.prodav, MSG.sellShare.prodala) + MSG.sellShare.svoiu_chastku_dilianky + esc(p.name) + MSG.sellShare.za + grn(amt) + MSG.sellShare.hroshi_vzhe_na);
-  edit(myInvText(st, id), myInvKeyboard(st, id));
-}
 function landText(st) {
   const c = st.cfg, list = c.iplots || [];
   const founder = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return c[k] + ' × ' + PLOTS[k].label.replace(MSG.landText.z_budynkom, ''); });
@@ -4785,20 +4308,6 @@ function landText(st) {
     MSG.landText.nz_nei + (100 - c.bankPct) + MSG.landText.tomu_khto_zibrav + c.bankPct + MSG.landText.u_skarbnychku +
     '\n\n🌱 ' + b(MSG.landText.investorska) + (list.length ? '\n' + list.map(function (p) { return plotLabel(p); }).join(' · ') + MSG.landText.ndetali_i_chastky + c.invWage + MSG.landText.tomu_khto_zibrav + (100 - c.invWage) + MSG.landText.vlasnykam : MSG.landText.npoky_nemaie_skoro) +
     MSG.landText.n_n_u + grn(st.bank);
-}
-function investSettingsText(st) {
-  const c = st.cfg, list = st.offers;
-  return PAGES.invest + MSG.investSettingsText.ninvestorski_dilianky + b(c.invWage + '%') + MSG.investSettingsText.tomu_khto_zibrav + b((100 - c.invWage) + '%') + MSG.investSettingsText.vlasnykam_bez_skarbnychky +
-    MSG.investSettingsText.npodatok_16_16 + TAX_CERTS.plots16 + MSG.investSettingsText.sertyfikativ_tyzh_vidnimaietsia +
-    MSG.investSettingsText.nminimalnyi_vnesok + INV_MIN + MSG.investSettingsText.hrn_prodaty_chastku + SELL_AFTER + MSG.investSettingsText.dniv_za_tsinoiu +
-    '\n\n' + list.map(function (o, i) {
-      return '🏗 ' + (list.length > 1 ? (i + 1) + '. ' : '') + MSG.investSettingsText.zbir + esc(o.name) + '», ' + typeLabel(o.type) + ', ' + b(fmtGold(o.gold || o.price * 1000 / c.uahPer1000)) + ' = ' + o.price + MSG.investSettingsText.hrn_n + offerBar(st, o) + MSG.investSettingsText.zibrano + money(offerSum(o)) + MSG.investSettingsText.hrn_vlasnykam + mon(offerDaily(st, o)) + MSG.investSettingsText.hrn_mis +
-        Object.keys(o.pledges).map(function (id) { return '\n   ' + esc(nameOf(st, id)) + ' ' + pct(o.pledges[id] / o.price) + ' → ≈ ' + mon(offerDaily(st, o) * o.pledges[id] / o.price) + MSG.investSettingsText.hrn_mis; }).join('') +
-        (offerSum(o) >= o.price - 0.005 ? MSG.investSettingsText.n_100_mozhna : MSG.investSettingsText.nkupuiemo_lyshe_koly);
-    }).join('\n\n') + (list.length ? MSG.investSettingsText.n_n_insha + (list.length > 1 ? MSG.investSettingsText.dlia_kilkokh_zboriv : '') + MSG.investSettingsText.u_zoloti_iakshcho : '') +
-    MSG.investSettingsText.vidkryty + (list.length ? MSG.investSettingsText.shche_odyn_zbir : MSG.investSettingsText.zbir_na_novu) + MSG.investSettingsText.napyshit_meni_tut +
-    ((c.iplots || []).length ? '\n\n' + (c.iplots || []).map(function (p) { const d = offerDaily(st, p); return '• ' + plotLabel(p) + MSG.investSettingsText.z + shortDate(p.since) + ', ' + p.price + MSG.investSettingsText.hrn_vlasnykam + mon(d) + MSG.investSettingsText.hrn_mis_2 +
-      Object.keys(p.shares).map(function (id) { return esc(nameOf(st, id)) + ' ' + pct(shareOf(p, id)) + ' → ' + mon(d * shareOf(p, id)); }).join(', '); }).join('\n') : '');
 }
 
 
@@ -5571,7 +5080,6 @@ function settingsText(st, page) {
   if (page === 'nag') return PAGES.nag + MSG.settingsText.n_iakshcho_nahaduvannia + (c.nagAfter ? b(c.nagAfter + MSG.settingsText.khv) + MSG.settingsText.klychu_kozhnu_khvylynu : b(MSG.settingsText.vymkneno)) +
     MSG.settingsText.n_hifok_i + (st.gifs || []).length + MSG.settingsText.shchob_dodaty_nadishlit;
   if (page === 'race') return raceSettingsText(st);
-  if (page === 'invest') return investSettingsText(st);
   if (page === 'season') return seasonSettingsText(st);
   if (page === 'pets') return petSettingsText(st);
   if (page === 'gems') return PAGES.gems + MSG.settingsText.n_obmin_1 + GEM + ' = ' + b(c.gemUah + MSG.settingsText.hrn) + MSG.settingsText.za_zbir + b('+' + c.harvestGem + ' ' + GEM) + MSG.settingsText.kultura_1_hod + c.harvestGem / 2 + ')' + '\n' + TASKS.map(function (t) { return t.icon + ' ' + t.label + ': ' + b(c.taskGems[t.id] + ' ' + GEM); }).join('\n') +
@@ -5648,10 +5156,6 @@ function settingsKeyboard(st, page) {
   })).concat(people.map(function (id) { // each person's crystals: the label shows how many there are now
     return [button(st.people[id].name + ' ' + inv(st, id).gems + GEM, 'noop'), button('−10', 'set:gems:' + id + ':-10'), button('−1', 'set:gems:' + id + ':-1'), button('+1', 'set:gems:' + id + ':1'), button('+10', 'set:gems:' + id + ':10')]; }), [back]) };
   if (page === 'pets') return petSettingsKeyboard(st);
-  if (page === 'invest') return { inline_keyboard: st.offers.map(function (o) {
-      const n = st.offers.length > 1 ? ' «' + o.name + '»' : '';
-      return [offerSum(o) >= o.price - 0.005 ? button('✅ Куплено' + n, 'ivdone:' + o.id) : lockedButton('✅ Куплено' + n + ' — після 100%'), button('❌ Скасувати' + (n || ' збір'), 'ivcancel:' + o.id)]; })
-    .concat([[button('➖ 5% тому, хто зібрав', 'set:invWage:-5'), button('➕ 5% тому, хто зібрав', 'set:invWage:5')], back]) };
   if (page === 'season') {
     const race = st.race && st.race.active && !st.season;
     return { inline_keyboard: (st.season ? [[button('🏁 Завершити з підсумками', 'sn:stop')], [button('🗑 Скасувати без нагород', 'sn:kill')]]
@@ -5726,7 +5230,6 @@ function applySetting(st, parts) {
   if (what === 'gifsClear') { st.gifs = []; return 'nag'; }
   if (what === 'task' && c.taskGems[parts[2]] !== undefined) { c.taskGems[parts[2]] = clamp(c.taskGems[parts[2]] + +parts[3], 0, 100); return 'gems'; }
   if (what === 'earlyHour') { c.earlyHour = clamp(c.earlyHour + +parts[2], c.dayStart + 1, c.dayEnd); return 'season'; }
-  if (what === 'invWage') { c.invWage = clamp(c.invWage + +parts[2], 0, 100); return 'invest'; }
   if (what === 'bankPct') { c.bankPct = clamp(c.bankPct + +parts[2], 0, 40); return 'race'; }
   if (what === 'sp') { const it = shopItem(parts[2]); if (!it) return 'shop'; c.shopPrices = c.shopPrices || {}; c.shopPrices[it.id] = clamp((c.shopPrices[it.id] || it.price) + +parts[3], 1, 999); if (c.shopPrices[it.id] === it.price) delete c.shopPrices[it.id]; return 'shop'; }
   if (what === 'shopDaily') { c.shopDaily = clamp(c.shopDaily + +parts[2], 1, 20); return 'shop'; }
@@ -5767,24 +5270,6 @@ function gemRec(st) {
     Object.keys(b).forEach(function (u) { const r = b[u] || {}; uah += r.g !== undefined ? r.g : r.uah || 0; });
     Object.keys(L).forEach(function (u) { gems += L[u].gin || 0; }); }
   return gems > 0 && uah > 0 ? { uah: money(uah / gems), per: money(gems / uah), days: 14 } : null;
-}
-function gxView(st, id) {
-  const r = gemRec(st);
-  return { text: '💱 ' + b('Обміну з ботом більше немає') + '\nКристали міняй з іншими в 🔁 Торгівлі — ви самі домовляєтесь про ціну.' + (r ? '\n\n💡 Рекомендована ціна: ' + b('1 ' + GEM + ' ≈ ' + r.uah + ' грн') + '\n(заробіток ферми ÷ усі нові ' + GEM + ' за ' + r.days + ' днів)' : ''),
-    kb: { inline_keyboard: [[button('⬅️ 🎒 Інвентар', 'menu:inv')]] } };
-}
-function gemExchange(st, user, what, q, edit, eph) {
-  const id = String(user.id), x = inv(st, id), p = person(st, user);
-  const show = function (v) { if (eph) edit(v.text, v.kb); else sayTo(st, id, v.text, v.kb, q, 'inv'); };
-  if (eph === true) { q.out.push('Обміну з ботом немає — міняйся в 🔁 Торгівлі'); return; }
-  toast(q, ''); show(gxView(st, id)); return;
-  const n = what === 'all' ? x.gems : Math.floor(+what);
-  if (!(n > 0) || n > x.gems) { toast(q, MSG.gemExchange.stilky_krystaliv_nemaie); show(gxView(st, id)); return; }
-  const uah = money(n * st.cfg.gemUah);
-  x.gems -= n; st.balance[id] = money((st.balance[id] || 0) + uah);
-  toast(q, '💱 ' + n + ' ' + GEM + ' → +' + uah + MSG.gemExchange.hrn);
-  sayK(st, 'gx', '💱 ' + esc(p.name) + ' ' + verb(p, MSG.gemExchange.obminiav, MSG.gemExchange.obminiala) + ' ' + n + ' ' + GEM + MSG.gemExchange.na + grn(uah));
-  show(gxView(st, id));
 }
 // 🎁 The whole bank, split equally between everyone, onto their balances
 function splitBank(st) {
@@ -5842,8 +5327,6 @@ function appApi(e) {
       }
       if (body.action === 'harvCur') { st.people[id].harvGem = !!(a.gem === true || a.gem === 'true'); saveState(st); return { ok: true, toast: st.people[id].harvGem ? '💎 Збір тепер платить кристалами' : '₴ Збір тепер платить гривнями', state: appState(st, id) }; }
       if (body.action === 'houseLive') { const hu = a && a.uid ? String(a.uid) : id; if (!houseOn() || !st.people[hu]) return { ok: true, res: { guests: [] } }; const r = houseLive(st, hu); if (hu !== id) { r.guests = r.guests.filter(function (g) { return g.id !== id; }); delete r.chg; } return { ok: true, res: r }; } // at my place, or the other guests where I am visiting
-      if (body.action === 'buyPreview') return { ok: true, res: appBuyPreview(st, id, String(a.oid)) };
-      if (body.action === 'refPreview') return { ok: true, res: appRef(st, id, a && Object.keys(a).length ? a : null) }; // nothing saved, no full state
       let changed = true;
       if (body.action === 'buy') buy(st, user, String(a.item), id, q, noop);
       else if (body.action === 'goodsAdd' || body.action === 'goodsBuy') goodsOp(st, id, body.action, a, q);
@@ -5871,18 +5354,6 @@ function appApi(e) {
       else if (body.action === 'trust') appTrust(st, id, a, q);
       else if (body.action === 'tr') appTrade(st, user, a, q);
       else if (body.action === 'game') appGame(st, id, a, q);
-      else if (body.action === 'refSave') {
-        if (String(id) !== String(st.owner)) q.out.push('Змінювати може лише власник ферми');
-        else { st.cfg.ref = Object.assign({}, REF_DEF, st.cfg.ref || {}, { runs: REF.runs }, refPick(a)); REF_OVR = st.cfg.ref;
-          q.out.push('📐 Еталон збережено'); q.res = appRef(st, id); }
-      }
-      else if (body.action === 'offerBought') {
-        const o = offerById(st, String(a.oid));
-        if (String(id) !== String(st.owner)) q.out.push('Підтверджує лише власник ферми');
-        else if (!o) q.out.push('Цей збір уже закрито');
-        else if (offerSum(o) < o.price - 0.005) q.out.push('Ще не зібрано 100%');
-        else { closeOffer(st, o, true); q.out.push('🎉 «' + o.name + '» куплена! Норми й заробіток перераховано'); }
-      }
       else if (body.action === 'tree') appTree(st, user, a, q);
       else if (body.action === 'house') appHouse(st, user, a, q);
       else if (body.action === 'betaReset') { if (SANDBOX) { stClear('BETA'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
@@ -5892,25 +5363,6 @@ function appApi(e) {
       else if (body.action === 'prize') claimPrize(st, id, String(a.id || 'all'), q);
       else if (body.action === 'excl') buyExcl(st, id, String(a.key), q);
       else if (body.action === 'claim') appClaim(st, id, String(a.key || 'all'), q);
-      else if (body.action === 'pledge') pledge(st, user, String(a.oid), String(a.amt), q);
-      else if (body.action === 'fundBuy') { if (FUND_ON(st)) fundBuy(st, id, a.n, q); }
-      else if (body.action === 'fundSave') { if (FUND_ON(st)) fundSave(st, id, a.n, q); }
-      else if (body.action === 'fundPlot') { if (FUND_ON(st)) fundPlot(st, id, a, q); }
-      else if (body.action === 'fundSell') { if (FUND_ON(st)) fundSell(st, id, a.n, q); }
-      else if (body.action === 'fundRe') { if (FUND_ON(st)) { const F = fundOf(st); F.re = F.re || {}; F.re[id] = !F.re[id]; q.out.push(F.re[id] ? '🔁 Оренда щовечора реінвестуватиметься в нерухомість · 💎 ×' + FUND_GEM_RE : 'Автореінвест вимкнено'); } }
-      else if (body.action === 'fundReNow') { if (FUND_ON(st)) { const w = money((st.invWallet || {})[id] || 0), g = fundReinto(st, id, w, Date.now()); q.out.push(g ? (String(id) === String(st.owner) ? '🔁 +' + w + ' ₴ на нову ділянку = +' + fmtG(landGold(st, w)) + ' відклади' : '🔁 +' + w + ' ₴ нерухомості') + ' · 💎 +' + g : 'Поки нічого реінвестувати'); } }
-      else if (body.action === 'fundGems') { if (FUND_ON(st)) { const F = fundOf(st), g = money((F.gw || {})[id] || 0); if (g > 0) { F.gw[id] = 0; const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g); } } }
-      else if (body.action === 'fundCfg') { if (String(id) === String(st.owner)) { const k = String(a.k), v = Math.round(+a.v);
-          if (k === 'fee') st.cfg.bankPct = Math.max(0, Math.min(40, v)); if (k === 'keep') st.cfg.fundKeep = Math.max(0, Math.min(100, v)); if (k === 'live' && !SANDBOX) st.cfg.fundLive = !!a.v; q.out.push('✅ Збережено'); } }
-      else if (body.action === 'ivtake') {
-        const w = money((st.invWallet || {})[id] || 0);
-        if (w <= 0) q.out.push('Поки нічого забирати');
-        else if (a.cur === 'gem') { const g = money(w * (st.cfg.gemPerUah || 1)); st.invWallet[id] = 0; ledGem(st, 'wal:' + id, id, w, 'wallet'); const x = inv(st, id); x.gems = money(x.gems + g); q.out.push('💎 +' + g + ' кристалів');
-          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), MSG.appApi.zabrav, MSG.appApi.zabrala) + MSG.appApi.dokhid_iz_zemli + g + ' 💎! 🌱'); checkAch(st, id); }
-        else { st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); led(st, 'wal:' + id, 'bal:' + id, w, 'wallet'); q.out.push('💰 +' + w + ' грн на баланс');
-          sayK(st, 'ivtake', '🏦 ' + esc(person(st, user).name) + ' ' + verb(person(st, user), MSG.appApi.zabrav, MSG.appApi.zabrala) + MSG.appApi.dokhid_iz_zemli + grn(w) + '! 🌱'); checkAch(st, id); }
-      }
-      else if (body.action === 'sell') sellShare(st, user, String(a.pid), id, true, q, noop);
       else if (body.action === 'decide') { if (String(id) !== String(st.owner)) q.out.push('Підтверджує лише власник'); else { decideTasks(st, !!a.ok, String(a.which), q, noop); postPending(st); } }
       else if (body.action === 'wear') { const pet = petOf(st, id); const why = petOk(pet) ? petCloth(st, id, String(a.slot), String(a.item)) : 'Улюбленця ще немає'; q.out.push(why ? why.replace(/<[^>]+>/g, '') : '👕 Обновка!'); }
       else changed = false; // 'state': just look
@@ -6985,43 +6437,6 @@ function appSetGrow(st, user, a, q) {
   if (a.neutral !== undefined) c.neutral = clamp(Math.round(+a.neutral || 0), 0, 500);
   q.out.push('🌱 Збережено');
 }
-// 📐 the reference day: what norms and investment incomes are counted from. preview = the same numbers for a draft, nothing saved
-function refPick(a) {
-  const o = {};
-  if (CROPS[a.bedCrop]) o.bedCrop = String(a.bedCrop);
-  if (BUNDLES[a.bundleCrop]) o.bundleCrop = String(a.bundleCrop);
-  if (a.bundleShare !== undefined) o.bundleShare = Math.max(0, Math.min(1, +a.bundleShare || 0));
-  if (a.runs !== undefined) o.runs = Math.max(1, Math.min(20, Math.round(+a.runs || 1)));
-  return o;
-}
-function refNumbers(st, id) {
-  const c = st.cfg, r = refCfg(c);
-  return { max: farmMax(c), one: money(KINDS.beds.reward(r) + KINDS.plots.reward(r)), beds: money(KINDS.beds.reward(r)), plots: money(KINDS.plots.reward(r)), runs: REF.runs,
-    people: Object.keys(st.people).map(function (u) { return { id: u, norm: st.people[u].norm || 0 }; }),
-    plotsInv: (c.iplots || []).map(function (p) { const d = offerDaily(st, p); return { id: p.id, name: p.name, all: money(d * 30), mine: money(d * shareOf(p, id) * 30) }; }),
-    offers: (st.offers || []).map(function (o) { return { id: o.id, name: o.name, all: money(offerDaily(st, o) * 30) }; }) };
-}
-// 🏡 "bought in the game": what changes for everyone once the plot joins the farm (nothing saved here)
-function buyNumbers(st, id) {
-  const c = st.cfg, n = refNumbers(st, id);
-  return { max: n.max, beds: money(KINDS.beds.reward(c)), plots: money(KINDS.plots.reward(c)), people: n.people,
-    myMonth: money((c.iplots || []).reduce(function (a, p) { return a + offerDaily(st, p) * shareOf(p, id) * 30; }, 0)) };
-}
-function appBuyPreview(st, id, oid) {
-  const o = offerById(st, oid); if (!o) return null;
-  const before = buyNumbers(st, id), was = st.cfg.iplots;
-  st.cfg.iplots = (was || []).concat([{ id: 'preview', name: o.name, type: o.type, price: o.price, gold: o.gold || null, since: dayKey(Date.now(), st.cfg), shares: Object.assign({}, o.pledges), got: {}, days: {} }]);
-  let after; try { after = buyNumbers(st, id); } finally { st.cfg.iplots = was; }
-  return { oid: o.id, name: o.name, before: before, after: after, full: offerSum(o) >= o.price - 0.005 };
-}
-function appRef(st, id, draft) {
-  const was = REF_OVR, cur = Object.assign({}, REF_DEF, was || {}, { runs: REF.runs }), now = refNumbers(st, id);
-  let next = null;
-  if (draft) { REF_OVR = Object.assign({}, cur, refPick(draft)); try { next = refNumbers(st, id); } finally { REF_OVR = was; } }
-  return { ref: cur, def: REF_DEF, now: now, next: next, edit: String(id) === String(st.owner),
-    crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { return { key: k, label: CROPS[k].label, min: CROPS[k].min }; }),
-    bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min }; }) };
-}
 function appMe(st, id, now) { // 👤 stats, records, the family this week, the next achievements, the inventory
   const day = dayKey(now, st.cfg), wk = 'w:' + weekKey(day), mo = 'm:' + monthKey(now);
   const pick = function (key, u) { const r = (st.stats[key] || {})[u || id]; const g = r ? (r.g !== undefined ? r.g : r.uah) : 0; return { n: r ? r.n : 0, uah: r ? money(g + (r.x || 0)) : 0, g: money(g) }; };
@@ -7353,14 +6768,12 @@ function appState(st, id) {
   return {
     dwheel: dw,
     trust: trustView(st, id),
-    goals: goalList(st).filter(function (g) { return !goalDone(g); }).map(function (g) { const total = g.price || g.count, sum = g.price ? g.fund : g.n, me = g.parts[id], e = goalEta(st, g); return { name: g.name, price: g.price || 0, count: g.count || 0, sum: money(sum), total: total, p: Math.min(1, total ? sum / total : 0), pct: g.price ? g.pct : 0, me: me ? me.s : '', mine: me ? money(me.uah || 0) : 0, myN: me ? me.n || 0 : 0, h: e.h, d: e.d, n: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).length,
-      by: Object.keys(g.parts).filter(function (k) { return gIn(g, k); }).map(function (k) { const pp = g.parts[k]; return { id: k, name: nameOf(st, k), v: money(g.price ? pp.uah || 0 : pp.n || 0) }; }).filter(function (x) { return x.v > 0; }).sort(function (a2, b2) { return b2.v - a2.v; }) }; }),
-    me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem || trFarmOn(st, id), tfarm: trFarmOn(st, id), fundOn: FUND_ON(st), fundCan: !FUND_ON(st), gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
+    goals: [], // 🏦 14.12: shared goals are gone (the fund)
+    me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem || trFarmOn(st, id), tfarm: trFarmOn(st, id), fundOn: false, fundCan: false, gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: doneToday(st, id, now), uah: uahToday(st, id, now), norm: p.norm || 0,
       src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
       games: ((st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}).gm || null, // 🎮 { am: { farm, pet, auto, quest, invest, c_<id> }, asia: …, wow: … }
-      invest: money(myShares(st, id).reduce(function (a, pl) { return a + offerDaily(st, pl) * shareOf(pl, id); }, 0) * 30),
-      wallet: money((st.invWallet || {})[id] || 0) },
+      invest: 0, wallet: 0 },
     petStage: pet ? pet.stage || 'ok' : 'none',
     pet: ok ? { kind: pet.kind, icon: PET_KINDS[pet.kind].icon, name: pet.name, female: !!pet.female, level: petLevel(pet), xp: pet.xp,
       xpFrom: PET_XP[petLevel(pet) - 1] || 0, xpTo: PET_XP[petLevel(pet)] || null, fed: Math.round(pet.fed), min: P.min, help: petPct(st, pet),
@@ -7657,13 +7070,6 @@ function onButton(q) {
     const page = applySetting(st, parts);
     saveState(st); toast(q, parts[1] === 'page' ? '' : MSG.onButton.zberezheno); edit(settingsText(st, page), settingsKeyboard(st, page)); return;
   }
-  if (action === 'ivdone' || action === 'ivcancel') { // the owner, private chat
-    const o = offerById(st, parts[1]);
-    if (!isOwner || !o) { toast(q, MSG.onButton.nemaie_vidkrytoho_zboru); return; }
-    if (action === 'ivdone' && offerSum(o) < o.price - 0.005) { toast(q, MSG.onButton.shche_ne_100 + money(offerSum(o)) + MSG.onButton.z + o.price + MSG.onButton.hrn); return; }
-    closeOffer(st, o, action === 'ivdone'); saveState(st); toast(q, action === 'ivdone' ? '🎉' : MSG.onButton.skasovano);
-    edit(settingsText(st, 'invest'), settingsKeyboard(st, 'invest')); return;
-  }
   if (action === 'sn') { // seasons, the owner's private chat
     if (!isOwner) { toast(q, MSG.onButton.sezony_obyraie_vlasnyk); return; }
     onSeasonButton(st, parts, q, edit); saveState(st); return;
@@ -7693,7 +7099,6 @@ function onButton(q) {
     else toast(q, parts[1] === 'ok' ? MSG.onButton.tse_stara_dovidka : ''); saveState(st); return; }
   if (action === 'trt') { if (String(user.id) === String(st.owner)) treatGiven(st, parts[1], q, edit); saveState(st); return; } // ✅ these buttons live in the owner's private chat
   if (String(chat) !== String(st.group)) { toast(q, MSG.onButton.tsei_chat_ne); return; }
-  if (/^g[wvjpxq]$/.test(action)) { onGoalButton(st, user, parts, q, edit, eph); saveState(st); return; }
   const p = person(st, user);
   const kind = parts[1] === 'slot' ? 'plots' : parts[1];
   const K = KINDS[kind];
@@ -7716,18 +7121,15 @@ function onButton(q) {
     else if (kind === 'early') sayTo(st, user.id, MSG.onButton.meniu_shcho_ty + verb(st.people[String(user.id)] || {}, MSG.onButton.zibrav, MSG.onButton.zibrala) + '?', earlyKeyboard(st), q, 'early');
     else if (kind === 'back') { if (eph) edit(MSG.onButton.meniu_zakryto, null); else edit(old, menuKeyboard(st)); }
     else if (kind === 'stats') sayTo(st, user.id, statsText(st, now), withBack(null, 'stats'), q, 'stats');
-    else if (kind === 'farm') sayTo(st, user.id, farmText(st) + '\n\n' + landText(st) + goalList(st).map(function (g) { return '\n\n' + goalCard(st, g); }).join(''), withBack(null, 'farm'), q, 'farm');
+    else if (kind === 'farm') sayTo(st, user.id, farmText(st) + '\n\n' + landText(st), withBack(null, 'farm'), q, 'farm');
     else if (kind === 'pet') { if (eph) edit(petCard(st, String(user.id)), petKeyboard(st, String(user.id))); else sayTo(st, user.id, petCard(st, String(user.id)), petKeyboard(st, String(user.id)), q); }
     else if (kind === 'trade') { const v = tradeHome(st, String(user.id)); if (eph) edit(v.text, v.kb); else sayTo(st, user.id, v.text, v.kb, q, 'trade'); }
-    else if (kind === 'myinv') { if (eph) edit(myInvText(st, String(user.id)), myInvKeyboard(st, String(user.id))); else sayTo(st, user.id, myInvText(st, String(user.id)), myInvKeyboard(st, String(user.id)), q, 'invest'); }
-    else if (kind === 'invest') { if (eph) edit(famInvText(st), famInvKeyboard(st)); else sayTo(st, user.id, famInvText(st), famInvKeyboard(st), q, 'invest'); }
     else if (kind === 'table') { const w = weekKey(dayKey(now, st.cfg)); sendViewTo(st, user.id, weekView(st, w), weekKeyboard(st, w), q, 'table'); }
     else if (kind === 'inv') sayTo(st, user.id, invText(st, user.id), invKeyboard(st, user.id), q, 'inv');
     else if (kind === 'race') sayTo(st, user.id, raceStatus(st, now), withBack(null, 'race'), q, 'race');
     else if (kind === 'shop') sayTo(st, user.id, shopText(st, user.id), shopKeyboard(st, user.id), q, 'shop');
     else if (kind === 'earn') { if (eph) edit(earnPickText(st, user.id), earnPickKeyboard(st, user.id)); else sayTo(st, user.id, earnPickText(st, user.id), earnPickKeyboard(st, user.id), q, 'earn'); }
     else if (kind === 'faq') sayK(st, 'faq', faqText(), faqKeyboard());
-    else if (kind === 'goals') { const v = goalsView(st, String(user.id)); if (eph) edit(v.text, v.kb); else sayTo(st, user.id, v.text, v.kb, q, 'goals'); } // questions are for everyone
     else if (kind === 'ach') { checkAch(st, String(user.id)); sayTo(st, user.id, achText(st, String(user.id)), withBack(null, 'ach'), q, 'ach'); saveState(st); }
     else if (kind === 'pause') {
       ['beds', 'plots'].forEach(function (k) { cancelTimer(st, k); closeReminder(st, k); });
@@ -7762,31 +7164,6 @@ function onButton(q) {
   if (action === 'task') { doTask(st, user, parts[1], parts[2], q, edit); saveState(st); return; }
   if (action === 'faq') { onFaq(st, user, parts, q, edit); return; }
   if (action === 'quiz') { toast(q, '🧠'); sendQuiz(st); return; }
-  if (action === 'iv') { // old cards: iv:20
-    const oid = parts.length > 2 ? parts[1] : null;
-    pledge(st, user, oid, parts[parts.length - 1], q);
-    const o = offerById(st, oid); if (eph) { if (o) edit(offerText(st, o), offerDetailKeyboard(st, o)); else edit(famInvText(st), famInvKeyboard(st)); }
-    saveState(st); return;
-  }
-  if (action === 'ivp' || action === 'ivo') { // a plot's or a fundraising's page
-    toast(q, '');
-    const p = action === 'ivp' ? (st.cfg.iplots || []).filter(function (x) { return x.id === parts[1]; })[0] : null, o = action === 'ivo' ? offerById(st, parts[1]) : null;
-    const t = p ? plotDetailText(st, p) : o ? offerText(st, o) : famInvText(st), kb = p ? plotDetailKeyboard(st, p, String(user.id)) : o ? offerDetailKeyboard(st, o) : famInvKeyboard(st);
-    if (eph) edit(t, kb); else sayTo(st, user.id, t, kb, q, 'invest');
-    return;
-  }
-  if (action === 'ivshow') { toast(q, ''); const o = offerById(st, parts[1] || null); if (o) { showOffer(st, o); saveState(st); } return; }
-  if (action === 'ivsell' || action === 'ivsellok') { sellShare(st, user, parts[1], parts[2], action === 'ivsellok', q, edit); saveState(st); return; }
-  if (action === 'ivtake') { // move the land income from 💼 to the balance
-    const id = String(user.id), w = money((st.invWallet || {})[id] || 0), pe = person(st, user);
-    if (parts[1] !== id) { toast(q, MSG.onButton.tse_ne_tvoi); return; }
-    if (w <= 0) { toast(q, MSG.onButton.poky_nichoho_zabyraty); edit(myInvText(st, id), myInvKeyboard(st, id)); return; }
-    st.invWallet[id] = 0; st.balance[id] = money((st.balance[id] || 0) + w); led(st, 'wal:' + id, 'bal:' + id, w, 'wallet');
-    toast(q, '💰 +' + w + MSG.onButton.hrn_na_balans);
-    sayK(st, 'ivtake', '🏦 ' + esc(pe.name) + ' ' + verb(pe, MSG.onButton.zabrav, MSG.onButton.zabrala) + MSG.onButton.dokhid_iz_zemli + grn(w) + '! 🌱');
-    edit(myInvText(st, id), myInvKeyboard(st, id)); checkAch(st, id); saveState(st); return;
-  }
-  if (action === 'ivinv') { toast(q, ''); edit(myInvText(st, String(user.id)), myInvKeyboard(st, String(user.id))); return; }
   if (action === 'daily') {
     if (parts[1] === 'done') {
       startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); // drop a pending "later", wait for tomorrow morning
@@ -7998,8 +7375,8 @@ function onMessage(msg) {
     if (!u) { say(st.group, '🎂 Напиши так: /bday Ім\'я 27.12'); return; }
     st.people[u].bday = ('0' + m[3]).slice(-2) + '-' + ('0' + m[2]).slice(-2); saveState(st); say(st.group, '🎂 Записав: ' + esc(st.people[u].name) + ' — ' + m[2] + '.' + m[3]); return;
   }
-  if (cmd === 'n') { if (!onPetName(st, msg, arg)) onGoalText(st, msg, arg); saveState(st); return; }
-  if (!cmd && (onPetName(st, msg, text) || onGoalText(st, msg))) { saveState(st); return; }
+  if (cmd === 'n') { onPetName(st, msg, arg); saveState(st); return; }
+  if (!cmd && onPetName(st, msg, text)) { saveState(st); return; }
   if (cmd === 'go') { startDay(st); saveState(st); return; }
   if (cmd === 'menu' || cmd === 'start') {
     tg('deleteMessage', { chat_id: st.group, message_id: msg.message_id }); // the "/menu" itself; works when the bot is an admin
