@@ -6426,7 +6426,7 @@ const ADV_DISC = { n: 5, k: 3 }, ADV_BDAY = 100, ADV_STYLE_GEMS = 10;
 const ADV = [ // index = window − 1 · it: the item it lets you buy · gift: a free item (on its date, no key) · b: bonus (gem, disc, style, bday)
   { it: 'garland' }, { it: 'balls' }, { it: 'gifts' }, { it: 'sock', b: { gem: 10 } }, { it: 'canes' }, { it: 'wbowl' }, { it: 'wbed' }, { it: 'wrug' },
   { it: 'star', b: { disc: 1 } }, { it: 'wlamp' }, { it: 'wtoys' }, { it: 'icicles' }, { it: 'fire', b: { style: 1 } }, { it: 'roof' }, { it: 'sock2' },
-  { it: 'wbowl2' }, { it: 'wbed2', b: { gem: 10 } }, { it: 'wrug2' }, { it: 'wmail' }, { it: 'xbone' }, { it: 'shelf', b: { disc: 1 } }, { b: { gem: 10 } },
+  { it: 'wbowl2' }, { it: 'wbed2', b: { gem: 10 } }, { it: 'wrug2' }, { it: 'wmail' }, { it: 'xbone' }, { it: 'shelf', b: { disc: 1 } }, { it: 'wcurt', b: { gem: 10 } },
   { it: 'shelf2' }, { b: { style: 1, gem: 10 } }, { gift: 'snowman', b: { gem: 50 } }, { b: { disc: 1 } }, { gift: 'snowman3', b: { bday: 1 } },
   { b: { gem: 10 } }, { b: { style: 1 } }, { b: { disc: 1 } }, { gift: 'snowman2', b: { gem: 50 } }];
 function advLive(st, now) { return featOn('advent'); } // the calendar is shown and the shop is locked by it
