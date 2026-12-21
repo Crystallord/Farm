@@ -1029,7 +1029,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .gm-rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm-rt{background:#1C212A;border:1px solid #252B35;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}.gm-rw{grid-column:1/-1}
 .gm-rh{display:flex;align-items:center;gap:8px}.gm-rh .gm-ei{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}.gm-rn{flex:1;min-width:0}.gm-rn b{display:block;font-size:14px}.gm-rn small{display:block;font-size:10.5px;color:#8B95A5;line-height:1.25}
 .gm-rs{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rs small{font-size:11px;color:#8B95A5;font-weight:600}.gm-rb{height:6px;border-radius:4px;background:#2A313C;overflow:hidden}.gm-rb i{display:block;height:100%;border-radius:4px}
-.gm-rr{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.gm-rr b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rr small{font-size:11px;color:#8B95A5}.gm-rf{margin-left:auto;display:flex;gap:8px;font-size:12px;font-weight:700}.gm-rf i{font-style:normal}.gm-ro{font-size:11px}.gm-cut{background:#262C36;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-top:8px}.gm-cut1{display:flex;align-items:center;gap:6px;font-size:13px}.gm-cut1 span{margin-left:auto;font-size:11.5px;color:#8B95A5;display:flex;align-items:center;gap:3px}.gm-cut2{display:flex;gap:6px;align-items:center}.gm-cut2 button{flex:1;height:32px;border-radius:9px;border:0;background:#323A46;color:#E8ECF2;font-weight:700;font-size:13px}.gm-cut2 button:disabled{opacity:.35}.gm-cut2 small{flex:none;font-size:11px;color:#8B95A5;margin-left:4px}.gm-rk{display:flex;align-items:center;gap:8px}.gm-rk .gm-rb{flex:1;height:4px}.gm-rk small{font-size:10.5px;color:#8B95A5;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gm-rr{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}.gm-rr b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rr small{font-size:11px;color:#8B95A5}.gm-rf{margin-left:auto;display:flex;gap:8px;font-size:12px;font-weight:700}.gm-rf i{font-style:normal}.gm-ro{font-size:11px}.gm-cut{background:#262C36;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-top:8px}.gm-cut1{display:flex;align-items:center;gap:6px;font-size:13px}.gm-cut1 span{margin-left:auto;font-size:11.5px;color:#8B95A5;display:flex;align-items:center;gap:3px}.gm-cut2{display:flex;gap:6px;align-items:center}.gm-cut2 button{flex:1;height:32px;border-radius:9px;border:0;background:#323A46;color:#E8ECF2;font-weight:700;font-size:13px}.gm-cut2 button:disabled{opacity:.35}.gm-cut2 .gm-cuton{background:#2E8B6F;color:#fff}.gm-cut2 small{flex:none;font-size:11px;color:#8B95A5;margin-left:4px}.gm-rk{display:flex;align-items:center;gap:8px}.gm-rk .gm-rb{flex:1;height:4px}.gm-rk small{font-size:10.5px;color:#8B95A5;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gm-btn{height:46px;border-radius:13px;border:0;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;color:#1A0E0E;background:linear-gradient(#FF8C7A,#F2604F);width:100%}
 .gm-btn small{font-weight:600;opacity:.75}
 .gm-btn.gm-g{background:#45D6B5;color:#0E2A24}
@@ -3131,6 +3131,7 @@ function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.u
  while(dt>0){const h=Math.min(dt,1/24),un=gmUn(g,M),fr=gmCap(g,un),kr=gmLvE(g,'k',un)*GM.RATE,t0=t;t+=h*864e5;
   const p=g.p=g.p||{},tk=(r,f,v)=>{p[r]=(p[r]||0)+v;const n=Math.floor(p[r]+1e-9);if(n>0){p[r]-=n;g[f]=(g[f]||0)+n}return n}; // 21.12: income lands in whole ticks, spending is smooth
   tk('k','S',kr*h);tk('w','W',gmLvE(g,'w',un)*GM.RATE*h);tk('i','I',gmLvE(g,'i',un)*GM.RATE*h);{const mk=Math.min(gmLvE(g,'a',un)*GM.RATE*h,g.I||0);g.I-=mk;tk('a','A',mk)}
+  gmAutoCut(g,M);
   if(g.cut){let w=gmWork(g),cap=Math.floor(g.S+1e-9);for(const k in g.cut){const c=g.cut[k];if(!(k in g.own)||g.own[k]){delete g.cut[k];continue}if(w>cap){const d=Math.min(c.n,w-cap);c.n-=d;w-=d}
    c.p=(c.p||0)+c.n*h*24;if(c.p>=GMCUT-1e-9){delete g.cut[k];g.mead=g.mead||{};g.mead[k]=1;gmLog(g,'🪓 Ліс вирубано — тут тепер луг, можна ставити поле',t)}}}
   g.F-=g.S*h;tk('f','F',fr*h);g.F=Math.min(gmStore(g),g.F);if(g.F<0){g.F=0;if(g.S>fr){if(!g.hung)gmLog(g,'😩 Їжа скінчилась — голодні солдати йдуть додому',t);g.hung=1;g.S=Math.floor(fr+1e-9)}}else g.hung=0;
@@ -3147,7 +3148,10 @@ function gmLog(g,x,t){g.log.unshift({t:t||Date.now(),x});g.log=g.log.slice(0,60)
 function gmVis(g,M){const ent=new Set(Object.keys(g.own).map(k=>M.val[k])),vis=new Set(ent);ent.forEach(v=>(M.vadj[v]||[]).forEach(w=>vis.add(w)));return vis}
 function gmFront(g,M,vis){const f=new Set();for(const k in g.own)gmNb(k).forEach(n=>{if(n&&!M.mount.has(n)&&!(n in g.own)&&vis.has(M.val[n]))f.add(n)});return f}
 function gmBal(){return Math.max(0,Math.floor(GMEARN+(GMG.ret||0)-GMG.spent))} // ret: 💠 given back for lost tiles
-function gmFree(){return GMG.S-gmGuard(GMG,GMM)-gmWork(GMG)}
+function gmFree(){return GMG.S-gmGuard(GMG,GMM)-gmWork(GMG)+gmAutoW(GMG)} // auto loggers drop the axe when you attack
+function gmAutoCut(g,M){if(!g.cut)return;const AU=Object.keys(g.cut).filter(k=>g.cut[k].auto&&k in g.own&&!g.own[k]);if(!AU.length)return;let av=Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g); // 21.12: free soldiers walk to the chosen clearings, spread evenly
+ while(av>0){const k=AU.reduce((a,b)=>g.cut[b].n<g.cut[a].n?b:a);g.cut[k].n++;av--}}
+function gmAutoW(g){let n=0;for(const k in g.cut||{})if(g.cut[k].auto)n+=g.cut[k].n;return n}
 function gmWork(g){let n=0;for(const k in g.cut||{})n+=g.cut[k].n;return n} // 21.12: soldiers at the forest clearing: no fighting, no guarding, still eat
 function gmTy(g,M,k){return g.mead&&g.mead[k]?'meadow':M.type[M.val[k]]} // a cleared forest tile is meadow
 const GMCUT=10; // man-hours to clear one forest tile
@@ -3282,7 +3286,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  else if(own&&!b){const canF=t!=='forest';h=hd('village','#C9D1DC','#262C36',tn+' · вільна',sm('1 рівень = '+LV+' 💠 = +1 на день'+(canF?'':' · поле — після вирубки')));
   if(!canF){const c=(g.cut||{})[k]||{n:0,p:0},av=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g)),left=GMCUT-(c.p||0);
    h+=`<div class="gm-cut"><div class="gm-cut1">${gi('wood-axe',16,'#D9A877')}<b>Вирубка лісу</b><span>${c.n?`${c.n} ${gi('crossed-swords',11,'#FF8C7A')} · готово через ${gmTm(left/c.n/24)}`:`${GMCUT} трудогодин`}</span></div><div class="gm-rb"><i style="width:${Math.min(100,(c.p||0)/GMCUT*100)}%;background:#D9A877"></i></div>
-   <div class="gm-cut2">${[-5,-1,1,5].map(d=>`<button data-gmb="cut:${d}" ${d<0?(c.n?'':'disabled'):(av?'':'disabled')}>${d>0?'+':'−'}${Math.abs(d)}</button>`).join('')}<small>вільних ${av}</small></div></div>`}
+   <div class="gm-cut2">${[-1,1].map(d=>`<button data-gmb="cut:${d}" ${d<0?(c.n?'':'disabled'):(av?'':'disabled')}>${d>0?'+1':'−1'}</button>`).join('')}<button data-gmb="cutA" class="${c.auto?'gm-cuton':''}">${c.auto?'Авто ✓':'Авто'}</button><small>вільних ${av}</small></div>${c.auto?'<small class="gm-ro" style="color:#8B95A5">Нові вільні солдати самі йдуть рубати. Для штурму їх забирають першими.</small>':''}</div>`}
   ['f','k','g','a'].forEach(c=>act(c,GMBC[c][0],GMB[c][1],LV+' 💠',bal>=LV&&(c!=='f'||canF),c==='f'));fortA();if(bal<LV)note=`Бракує ${LV-bal} 💠 — вони приходять з кожної гривні у фонді`}
  else if(own){const c=b[0],B=GMB[c],C=GMBC[c],lv=+b.slice(1),mx=gmMax(c);h=hd(C[0],C[1],C[2],B[1],pips(lv,mx),'+'+gmBy(c,lv),B[2].replace('/день','')+' / день');
   act('up','upgrade','Рівень',lv>=mx?'макс.':LV+' 💠',bal>=LV&&lv<mx,1);fortA();act('sell','receive-money','Продати','+'+lv*LV+' 💠',1)}
@@ -3301,11 +3305,13 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  s.innerHTML=h.replace(/<small>([^<]*)<\/small>/g,(m,x)=>'<small>'+gmTx(x,11)+'</small>').replace(/<div class="gm-pn">([^<]*)<\/div>/,(m,x)=>'<div class="gm-pn">'+gmTx(x,12)+'</div>');s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>{if(x.dataset.gmb==='close'){hap('light');GMSEL=null;gmRender();return}gmDo(x.dataset.gmb)})}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'||a==='atkA'){const d=GMM.def[k],fs=Math.floor(gmFree()+1e-9),fa=a==='atkA'?Math.min(gmArmF(g,GMM),fs):0;if(g.atk||fs+fa<=d)return; // 21.12: an armoured soldier hits for 2; armour dies with its soldier
-  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);g.S-=ca+cp;g.A=(g.A||0)-ca;g.atk={k,end:now+GM.ATK,d:ca+cp,a:ca};gmLog(g,'🚩 Штурм почався · захист '+d+(ca?' · 🛡 '+ca:''))}
+  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);{let need=ca+cp-Math.max(0,Math.floor(g.S-gmGuard(g,GMM)-gmWork(g)+1e-9));for(const q in g.cut||{}){if(need<=0)break;const c=g.cut[q];if(!c.auto)continue;const d=Math.min(c.n,need);c.n-=d;need-=d}}
+  g.S-=ca+cp;g.A=(g.A||0)-ca;g.atk={k,end:now+GM.ATK,d:ca+cp,a:ca};gmLog(g,'🚩 Штурм почався · захист '+d+(ca?' · 🛡 '+ca:''))}
  else if(a==='fort'){if((g.W||0)<10||!(k in g.own)||g.own[k]==='v'||(g.fort&&g.fort[k]))return;g.W-=10;g.fort=g.fort||{};g.fort[k]=1;gmLog(g,'🧱 Укріплення збудовано · −10 🪵')}
  else if(a==='unfort'){if(!g.fort||!g.fort[k])return;delete g.fort[k];g.W=(g.W||0)+5;gmLog(g,'🧱 Укріплення розібрано · +5 🪵')}
  else if(a.startsWith('cut:')){if(!(k in g.own)||g.own[k]||gmTy(g,GMM,k)!=='forest'||GMM.site[k])return;g.cut=g.cut||{};const c=g.cut[k]||{n:0,p:0},av=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,GMM).A-gmWork(g));
-  const dl=+a.slice(4);c.n=dl>0?c.n+Math.min(dl,av):Math.max(0,c.n+dl);if(c.n||c.p)g.cut[k]=c;if(!c.n&&!c.p)delete g.cut[k]}
+  const dl=+a.slice(4);c.n=dl>0?c.n+Math.min(dl,av):Math.max(0,c.n+dl);if(c.n||c.p||c.auto)g.cut[k]=c;else delete g.cut[k]}
+ else if(a==='cutA'){if(!(k in g.own)||g.own[k]||gmTy(g,GMM,k)!=='forest'||GMM.site[k])return;g.cut=g.cut||{};const c=g.cut[k]||{n:0,p:0};c.auto=!c.auto;g.cut[k]=c;if(!c.auto&&!c.n&&!c.p)delete g.cut[k];gmAutoCut(g,GMM)}
  else if(a.startsWith('ea')){const [,e,dlt]=a.split(':'),E=gmGuardE(g,GMM).find(x=>x[0]+'|'+x[1]===e);if(!E)return;g.ea=g.ea||{};const nv=(g.ea[e]||0)+ +dlt;
   if(nv<0||nv>Math.floor(E[3]/2)||(+dlt>0&&gmArmF(g,GMM)<1))return;if(nv)g.ea[e]=nv;else delete g.ea[e]}
  else if(a==='sell'){const b=g.own[k];if(!b||b==='v')return;const r=+b.slice(1)*GM.LV;g.own[k]='';g.ret=(g.ret||0)+r;gmLog(g,GMB[b[0]][0]+' '+GMB[b[0]][1]+' продано · +'+r+' 💠')}
