@@ -658,7 +658,7 @@ input[type=range]{touch-action:none}
 .cpick button .e{font-size:24px}.cpick button small{font-size:10.5px;color:var(--mute);font-weight:800}.cpick button.on{background:#e9ffef;box-shadow:0 0 0 3px #2fb45c}
 .split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.split i{display:block;height:100%}.split .b{background:#ffb020}.split .c{background:#c08a5a}
 .gsave{position:sticky;bottom:0;padding-top:6px;background:linear-gradient(transparent,var(--bg) 30%)}
-.lx{margin:18px 0 4px}.lx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.lx-h small,.lx-n small{color:var(--mute);font-weight:800;font-size:12px}
+.lx{margin:0 0 4px}.lx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.lx-h small,.lx-n small{color:var(--mute);font-weight:800;font-size:12px}
 .lx-p{background:#f6f2ff;border-radius:16px;padding:10px 12px;margin-bottom:10px}.lx-n{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:4px}
 .lx-r{display:grid;grid-template-columns:1fr 40px 52px 40px;align-items:center;gap:4px;padding:3px 0;font-weight:800;font-size:14px}.lx-r b{text-align:center}.lx-r .lx-0{color:var(--mute)}
 .lx-r button{height:36px;border:0;border-radius:10px;background:#fff;color:#5b3fd6;font:900 18px Nunito,sans-serif;box-shadow:0 2px 0 #e6dcff;cursor:pointer}.lx-r button:disabled{opacity:.35}
@@ -1899,7 +1899,7 @@ function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDat
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const e=HI.find(x=>x.id===+b.dataset.u);if(!(await confirmTG(`Відкотити «${e.label.replace(/<[^>]+>/g,'')}» (${e.who})?`)))return;hap('heavy');
   if(DEMO){e.undone=true;histDraw();return}const r=await act('undo',{id:e.id});if(r&&r.res){HI=r.res;histDraw()}})}
-$('taxbtn').onclick=()=>{landSheet();$('lxb').scrollIntoView()};$('histbtn').onclick=histSheet;$('monbtn').onclick=()=>monSheet();$('charbtn').onclick=charSheet;
+$('taxbtn').onclick=taxSheet;$('histbtn').onclick=histSheet;$('monbtn').onclick=()=>monSheet();$('charbtn').onclick=charSheet;
 // ===================== 🍬 treats: real sweets for real hryvnias; a basket, paid from the UAH balance; the owner hands them out
 const IMGB=location.pathname.includes('/v2/')?'../':'';let shView='main',CART={};
 const tItem=id=>((S.treats||{}).items||[]).find(x=>x.id===id);
@@ -2095,16 +2095,16 @@ function taxHtml(X){const g=(x,k)=>TXD[x.id][k]*x.inc[k]/100,sum=x=>TXK.reduce((
  <p class="hint">Діє на нові доходи. Кристали всі отримують повністю — податок зменшує лише те, що йде у фонд.</p>`}
 function taxDraw(X){const el=$('lxb');if(!el)return;el.innerHTML=taxHtml(X);
  el.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const [u,k,d]=b.dataset.tx.split('|');TXD[u][k]=Math.max(0,Math.min(50,TXD[u][k]+ +d));hap('light');taxDraw(X)});
- $('lxs').onclick=async()=>{hap('heavy');const r=await act('tax',{tax:TXD});if(r&&r.ok&&$('lxb'))landSheet()}}
-function landSheet(){const fm=(S.fstats&&S.fstats.farm)||{};const L=fm.landLog||[],X=fm.tax||[];TXD=X.reduce((o,x)=>(o[x.id]=Object.assign({},x.pct),o),{});
+ $('lxs').onclick=async()=>{hap('heavy');const r=await act('tax',{tax:TXD});if(r&&r.ok&&$('lxb'))taxSheet()}}
+function taxSheet(){const X=((S.fstats||{}).farm||{}).tax||[];TXD=X.reduce((o,x)=>(o[x.id]=Object.assign({},x.pct),o),{});
+ sheet(`<div class="lx" id="lxb"></div><button class="ghostb" onclick="unsheet()">Закрити</button>`);taxDraw(X)}
+function landSheet(){const fm=(S.fstats&&S.fstats.farm)||{};const L=fm.landLog||[];
  sheet(`<h3>🏠 На нові ділянки</h3><p>Є <b>${fmt(fm.bankG||0)} g</b>. Списати на потреби ферми (підписки, земля).</p>
  <input class="nwi" id="lng" inputmode="numeric" placeholder="Скільки золота, g">
  <input class="nwi" id="lnw" maxlength="60" placeholder="На що (напр.: підписка Марії)" style="margin-top:8px">
  <button class="buy big" id="lngo" style="margin-top:10px">Списати</button>
- <div class="lx" id="lxb"></div>
  ${L.length?`<div class="cmp"><h5>Останні списання</h5>${L.map(x=>`<div class="tz-row"><span>${esc(x.why||'—')}<small>${new Date(x.at).toLocaleDateString('uk-UA')}</small></span><b>−${fmt(x.g)} g</b></div>`).join('')}</div>`:''}
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
- taxDraw(X);
  $('lngo').onclick=async()=>{const g=Math.round(+$('lng').value.replace(/\s/g,'')||0),why=$('lnw').value.trim();if(!(g>0))return toast('Введи суму');
   if(!(await confirmTG(`Списати ${fmt(g)} g з ділянок${why?' на «'+why+'»':''}?`)))return;hap('heavy');const r=await act('land',{g,why});if(r&&r.ok)fullStats()}}
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.landb'))landSheet()});
