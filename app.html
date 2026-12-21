@@ -1131,6 +1131,7 @@ if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.s
     <div class="nf"><span class="left" id="left">…</span><span class="nx" id="ms"></span></div>
   </div>
   <button class="newtr" id="logbtn">🆕 Що нового</button>
+  <button class="newtr" id="taxbtn" style="display:none">🏠 Податок на нову ділянку</button>
   <button class="newtr" id="monbtn" style="display:none">💰 Рух грошей · золото в грі</button>
   <button class="newtr" id="histbtn" style="display:none">🛠 Історія дій · відкат</button>
   <button class="newtr" id="charbtn" style="display:none">👥 Персонажі · сервер, гірскор, автоферма</button>
@@ -1602,7 +1603,7 @@ setInterval(shopTimer,1000);shopTimer();
 let achAll=false;
 const GCOL=['#2fb45c','#ff9a3c','#5b9cf5','#e46fb0','#a77de8','#f2c14e'];
 const gcol=id=>{const L=(S.people||[]).map(p=>String(p.id)),i=L.indexOf(String(id));return GCOL[(i<0?L.length:i)%GCOL.length]};
-function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('monbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
+function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('taxbtn').style.display=S.me.owner?'block':'none';$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('monbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
  $('mava').innerHTML=ava(mp.look,72);$('mtitle').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('stylebtn').onclick=styleSheet;$('mava').onclick=styleSheet;
  $('mname').innerHTML=nm(P(S.me.id));renderTrades();$('machs').textContent=`🏅 ${M.ach.got} з ${M.ach.total} досягнень · 🔥 ${S.me.streak} ${plural(S.me.streak,['день','дні','днів'])}`;
  $('trio').innerHTML='<small style="grid-column:1/-1;text-align:center;font-weight:800;color:var(--mute)">Зароблено на фермі</small>'+[['Сьогодні',M.today],['Тиждень',M.week],['Місяць',M.month]].map(([l,x])=>`<div><b>${dia(x.uah)}</b><small>${l} · ${x.n} ${plural(x.n,['збір','збори','зборів'])}</small></div>`).join('');
@@ -1898,7 +1899,7 @@ function histDraw(){const t=x=>{const d=new Date(x),n=new Date();return (d.toDat
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{const e=HI.find(x=>x.id===+b.dataset.u);if(!(await confirmTG(`Відкотити «${e.label.replace(/<[^>]+>/g,'')}» (${e.who})?`)))return;hap('heavy');
   if(DEMO){e.undone=true;histDraw();return}const r=await act('undo',{id:e.id});if(r&&r.res){HI=r.res;histDraw()}})}
-$('histbtn').onclick=histSheet;$('monbtn').onclick=()=>monSheet();$('charbtn').onclick=charSheet;
+$('taxbtn').onclick=()=>{landSheet();$('lxb').scrollIntoView()};$('histbtn').onclick=histSheet;$('monbtn').onclick=()=>monSheet();$('charbtn').onclick=charSheet;
 // ===================== 🍬 treats: real sweets for real hryvnias; a basket, paid from the UAH balance; the owner hands them out
 const IMGB=location.pathname.includes('/v2/')?'../':'';let shView='main',CART={};
 const tItem=id=>((S.treats||{}).items||[]).find(x=>x.id===id);
