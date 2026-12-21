@@ -1713,6 +1713,12 @@ function loadState() {
     Object.keys(st.pets).forEach(function (id) { const pet = st.pets[id]; if (pet.stage === 'ok' && !pet.meals) { pet.fed = Math.min(pet.fed, 10); pet.fedAt = Date.now(); } });
     st.petFix10 = true;
   }
+  if (!st.cfg.normH2) { // 21.12 evening: harvests made before v421 had no r.h → the day showed 0 harvests; one harvest = max(beds, worms) presses of that day
+    Object.keys(st.stats || {}).filter(function (k) { return k.indexOf('d:') === 0; }).forEach(function (k) { const b = st.stats[k];
+      Object.keys(b).forEach(function (u) { const r = b[u], K = r.k || {}; if (!r.n) return;
+        const beds = Object.keys(K).filter(function (x) { return x.indexOf('b_') === 0; }).reduce(function (a, x) { return a + K[x]; }, 0);
+        r.h = Math.max(r.h || 0, beds, K.plots || 0); }); });
+    st.cfg.normH2 = true; }
   if (!st.cfg.normH) { // 21.12: the norm is harvests a day (one harvest = the whole farm), set by hand; the old ₴ norm stays as normUah (❄️ price, a day off)
     const hv = KINDS.beds.reward(st.cfg) + KINDS.plots.reward(st.cfg) || 1;
     Object.keys(st.people).forEach(function (id) { const p = st.people[id]; p.normUah = p.norm || 0; p.norm = Math.max(1, Math.round(p.normUah / hv)); delete p.share; });
