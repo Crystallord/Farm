@@ -2689,7 +2689,7 @@ function gameAdd(st, uid, at, game, cat, uah) {
 function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
   if (harvest) {
-    const full = KINDS[kind].full(hcfg(st, kind, now)); // the piggy bank gets its share of founder land only
+    const full = money(KINDS[kind].full(hcfg(st, kind, now)) * (st._daru && kind === 'plots' ? DARU_PAY : 1)); // 🐾 21.12 Daru form: worms & bundles +14% // the piggy bank gets its share of founder land only
     { const fee = money(full * trTax(st)); uahAmount = money(full - fee); st._own = 0; // 🏦 14.12: one rule — 20% of every harvest buys new plots, no rent, no shares
       st.landSave = money((st.landSave || 0) + fee); /* 21.12: the plot money lives on the farm, in gold (₴ before 21.12 converted once at today's rate) */ st.landGold = (st.landGold === undefined ? uahGold(st.cfg, st.landSave - fee) : st.landGold) + uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); ledGold(st, String(user.id), 'am', uahGold(st.cfg, fee)); }
     const R = st.race;
@@ -5342,7 +5342,7 @@ function appApi(e) {
       else if (body.action === 'refund') refundCoupon(st, user, String(a.item), q);
       else if (body.action === 'use') { const cr = useCoupon(st, user, String(a.item), q); if (cr === 'burn') q.out.push('🛡 Фух, не сьогодні… Купон згорів 🔥'); else if (cr) q.out.push('🎟 Купон використано! Дивись у групі'); }
       else if (body.action === 'feed') { const pet = petOf(st, id); if (!petOk(pet)) q.out.push('Улюбленця ще немає'); else { const why = petFeed(st, id, now); q.out.push(why ? why.replace(/<[^>]+>/g, '') : '🍖 Ням! +' + st.cfg.pet.feed + '% ситості'); } }
-      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now);
+      else if (body.action === 'harvest') appHarvest(st, user, String(a.kind), a.crop ? String(a.crop) : '', q, now, !!a.daru);
       else if (body.action === 'task') { const t = taskDef(String(a.id)); if (!t) q.out.push('Такого завдання немає'); else doTask(st, user, String(a.id), id, q, noop, a); }
       else if (body.action === 'item') { // 🎒 use something from the inventory
         const w = String(a.what || '');
@@ -5385,7 +5385,8 @@ function appApi(e) {
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
-function appHarvest(st, user, k, crop, q, now) {
+const DARU_PAY = 1.14; // 🪱 worms & bundles harvested in Daru form pay +14% (beds: the bonus doesn't work there)
+function appHarvest(st, user, k, crop, q, now, daru) {
   if ((k !== 'both' && !KINDS[k]) || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now), kinds = kindsOf(k);
   st._cut = 0; st._early = 0; st._hgem = 0; st._own = 0;
@@ -5393,7 +5394,7 @@ function appHarvest(st, user, k, crop, q, now) {
   const rc = routeCrops(st, kinds, crop, now); // before the credit: the first seedbed harvest of the day is the night crop
   let r = 0, gems = 0;
   st._hn = 1; // 21.12: one press = one harvest for the norm
-  try { kinds.forEach(function (kk) { const v = KINDS[kk].reward(hcfg(st, kk, now)); r += v; gems += credit(st, user, kk, v, now); }); } finally { delete st._crop; delete st._hn; }
+  try { kinds.forEach(function (kk) { let v = KINDS[kk].reward(hcfg(st, kk, now)); if (daru && kk === 'plots') { v = money(v * DARU_PAY); st._daru = 1; } r += v; gems += credit(st, user, kk, v, now); }); } finally { delete st._crop; delete st._hn; delete st._daru; }
   r = money(r);
   ['beds', 'plots'].forEach(function (kk) { startTimer(st, kk, KINDS[kk].cycle(st.cfg)); }); // a one-time harvest restarts the whole farm too
   const saved = st._cut || 0, early = st._early || 0, hgem = st._hgem || 0; r = money(r + (st._own || 0)); delete st._cut; delete st._early; delete st._hgem; delete st._own;
@@ -5431,12 +5432,12 @@ function appFarm(st, id, now) {
   return {
     now: now, week: week,
     crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
-      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
+      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: persUah(st, id, rewardNow(st, 'both')), pu: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
         cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
       return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: persUah(st, id, KINDS.beds.reward(cf)), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
-      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
+      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: persUah(st, id, rewardNow(st, 'plots')), pu: persUah(st, id, rewardNow(st, 'plots')), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
