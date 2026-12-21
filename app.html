@@ -1218,7 +1218,7 @@ function drop(e){if(!e||!e.isConnected)return;e.classList.add('out');setTimeout(
 function toast(t,kind,el){el=el||toastEl();const k=kind||(/немає|не вистачає|не можна|помилка|спершу|зайнято|не вдалося|лише|уже|ще не|😕/i.test(t)?'err':/[+✅🎉💸🎁]|готово|куплено|збережено|вдягнуто/i.test(t)?'ok':'');
  el.className='tst '+k;el.innerHTML=`<span class="ti2">${k==='ok'?'✅':k==='err'?'⚠️':'💬'}</span><span>${t.replace(/^✅\s*/,'')}</span>`;clearTimeout(el._t);el._t=setTimeout(()=>drop(el),k==='err'?4200:2800);return el}
 function pendToast(t){const e=toastEl();e.className='tst pend';e.innerHTML=`<span class="sp2"></span><span>${t}</span>`;return e}
-const PEND={harvest:'Збираю…',task:'Надсилаю на перевірку…',buy:'Купую…',food:'Купую корм…',tr:'Надсилаю угоду…',claim:'Забираю нагороду…',prize:'Забираю приз…',look:'Вдягаю…',excl:'Купую…',boost:'Вмикаю буст…',item:'Використовую…',pet:'Хвилинку…',grow:'Зберігаю…',decide:'Підтверджую…',undo:'Відкочую…'};
+const PEND={harvest:'Збираю…',land:'Списую…',task:'Надсилаю на перевірку…',buy:'Купую…',food:'Купую корм…',tr:'Надсилаю угоду…',claim:'Забираю нагороду…',prize:'Забираю приз…',look:'Вдягаю…',excl:'Купую…',boost:'Вмикаю буст…',item:'Використовую…',pet:'Хвилинку…',grow:'Зберігаю…',decide:'Підтверджую…',undo:'Відкочую…'};
 function plus(el,txt,col){const r=el.getBoundingClientRect(),p=document.createElement('div');p.className='plus';p.textContent=txt;if(col)p.style.color=col;
  p.style.left=(r.left+r.width/2-30)+'px';p.style.top=(r.top-10)+'px';document.body.appendChild(p);setTimeout(()=>p.remove(),1200)}
 function fly(from,to,char,n,done){const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();let k=0;
@@ -1909,7 +1909,7 @@ function farmStats(){const F=S.fstats,per=fsPer,x=Object.assign({farm:0,auto:0,q
  <p class="hint">«Від макс.» — скільки ₴ принесли квести від найбільшого, що цей персонаж міг заробити за ${per==='today'||per==='yday'?'день':'дні періоду'} (з його доступними квестами й цінами його сервера)</p>
  <div class="sect" style="margin:14px 2px 6px"><b>🌾 Разом</b></div>
  <div class="ftot"><div><b>${fmt(Math.round(F.farm.week.uah))} ₴</b><small>за тиждень</small></div><div><b>${fmt(Math.round(F.farm.month.uah))} ₴</b><small>за місяць</small></div><div><b>${fmt(F.farm.all.n)}</b><small>зборів усього</small></div>
-  <div><b>${fmt(Math.round(F.farm.all.uah))} ₴</b><small>зароблено на фермі</small></div><div><b>${fmt(F.farm.bankG)} g</b><small>🏠 на нові ділянки</small></div><div><b>${F.farm.plots}</b><small>🏡 ділянок</small></div></div>
+  <div><b>${fmt(Math.round(F.farm.all.uah))} ₴</b><small>зароблено на фермі</small></div><div ${S.me.owner?'class="landb" style="cursor:pointer"':''}><b>${fmt(F.farm.bankG)} g</b><small>🏠 на нові ділянки${S.me.owner?' ✏️':''}</small></div><div><b>${F.farm.plots}</b><small>🏡 ділянок</small></div></div>
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);fsWire()}
 const PCOL=['#ff8a2b','#7b5cff','#2fb45c','#2b9bff','#ff5d8f','#c9a227'];
 function fullStats(){const F=S.fstats;if(!F)return;if(fsView==='farm')return farmStats();const pp=F.people,per=fsPer,met=fsMet,val=p=>met==='gin'?(p.fun[per]||{}).gin||0:(p[per]||{}).uah||0;
@@ -1937,7 +1937,7 @@ function fullStats(){const F=S.fstats;if(!F)return;if(fsView==='farm')return far
  <div class="lg">${pp.map((p,j)=>`<span><i style="background:${PCOL[j%6]}"></i>${nm(P(p.id))}</span>`).join('')}</div>
  <div class="sect" style="margin:10px 2px 6px"><b>🌾 Уся ферма</b></div>
  <div class="ftot"><div><b>${fmt(Math.round(F.farm.week.uah))} ₴</b><small>за тиждень</small></div><div><b>${fmt(Math.round(F.farm.month.uah))} ₴</b><small>за місяць</small></div><div><b>${fmt(F.farm.all.n)}</b><small>зборів усього</small></div>
-  <div><b>${fmt(Math.round(F.farm.all.uah))} ₴</b><small>зароблено на фермі</small></div><div><b>${fmt(F.farm.bankG)} g</b><small>🏠 на нові ділянки</small></div><div><b>${F.farm.plots}</b><small>🏡 ділянок</small></div></div>
+  <div><b>${fmt(Math.round(F.farm.all.uah))} ₴</b><small>зароблено на фермі</small></div><div ${S.me.owner?'class="landb" style="cursor:pointer"':''}><b>${fmt(F.farm.bankG)} g</b><small>🏠 на нові ділянки${S.me.owner?' ✏️':''}</small></div><div><b>${F.farm.plots}</b><small>🏡 ділянок</small></div></div>
  <button class="ghostb" onclick="unsheet()">Закрити</button>`);
  fsWire();
  $('sheet').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{fsMet=b.dataset.m;hap('light');fullStats()})}
@@ -2042,6 +2042,17 @@ function growSheet(){const G=S.grow;if(!G)return;if(!GD)GD={bedCrop:G.bedCrop,bu
  $('sheet').querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;D[k]=Math.max(0,D[k]+ +b.dataset.d);hap('light');keep()});
  if($('gsave'))$('gsave').onclick=async()=>{hap('heavy');const r=await act('grow',D);if(r&&r.ok){GD=null;unsheet();confetti()}}}
 $('growb').onclick=()=>{GD=null;growSheet()};
+// 🏠 21.12 the owner spends the plot pot (gold) on farm needs
+function landSheet(){const fm=(S.fstats&&S.fstats.farm)||{};const L=fm.landLog||[];
+ sheet(`<h3>🏠 На нові ділянки</h3><p>Є <b>${fmt(fm.bankG||0)} g</b>. Списати на потреби ферми (підписки, земля).</p>
+ <input class="nwi" id="lng" inputmode="numeric" placeholder="Скільки золота, g">
+ <input class="nwi" id="lnw" maxlength="60" placeholder="На що (напр.: підписка Марії)" style="margin-top:8px">
+ <button class="buy big" id="lngo" style="margin-top:10px">Списати</button>
+ ${L.length?`<div class="cmp"><h5>Останні списання</h5>${L.map(x=>`<div class="tz-row"><span>${esc(x.why||'—')}<small>${new Date(x.at).toLocaleDateString('uk-UA')}</small></span><b>−${fmt(x.g)} g</b></div>`).join('')}</div>`:''}
+ <button class="ghostb" onclick="unsheet()">Закрити</button>`);
+ $('lngo').onclick=async()=>{const g=Math.round(+$('lng').value.replace(/\s/g,'')||0),why=$('lnw').value.trim();if(!(g>0))return toast('Введи суму');
+  if(!(await confirmTG(`Списати ${fmt(g)} g з ділянок${why?' на «'+why+'»':''}?`)))return;hap('heavy');const r=await act('land',{g,why});if(r&&r.ok)fullStats()}}
+document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.landb'))landSheet()});
 // ===================== ❄️ WINTER
 let snowMade=false;
 // 🧸 the house: a piece for each closed norm, a full puzzle opens the next item of the room

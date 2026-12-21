@@ -5359,6 +5359,7 @@ function appApi(e) {
       else if (body.action === 'house') appHouse(st, user, a, q);
       else if (body.action === 'betaReset') { if (SANDBOX) { stClear('BETA'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
       else if (body.action === 'grow') appSetGrow(st, user, a, q);
+      else if (body.action === 'land') appLandSpend(st, user, a, q);
       else if (body.action === 'pet') appPet(st, user, String(a.data || 'pet:card'), q);
       else if (body.action === 'boost') buyBoost(st, user, String(a.key), q);
       else if (body.action === 'prize') claimPrize(st, id, String(a.id || 'all'), q);
@@ -6361,7 +6362,7 @@ function appTrade(st, user, a, q) {
   q.out.push('?');
 }
 // 📊 the whole farm: everyone side by side (a bit of competition)
-function appFarmStats(st, now) {
+function appFarmStats(st, now, id) {
   const day = dayKey(now, st.cfg), wk = 'w:' + weekKey(day), mo = 'm:' + monthKey(now), yd = addDays(day, -1), lw = addDays(weekKey(day), -7);
   const pick = function (key, u) { const r = (st.stats[key] || {})[u]; const g = r ? (r.g !== undefined ? r.g : r.uah) : 0; return { n: r ? r.n : 0, uah: r ? money(g + (r.x || 0)) : 0, g: money(g) }; }; // uah: all income (with the tasks outside the norm), g: what counted for the norm
   const days = []; for (let i = 13; i >= 0; i--) days.push(dayKey(now - i * 86400000, st.cfg));
@@ -6418,7 +6419,7 @@ function appFarmStats(st, now) {
     const A = (st.qall || {})[ch] || {}; o.all = { quest: money(A.q || 0), auto: money(A.a || 0), n: A.n || {}, pct: null };
     return o; });
   return { days: days, people: people, src: src, chars: chars, quests: QUESTS.map(function (q) { return { id: q.id, label: q.label }; }),
-    farm: { today: tot('today'), week: tot('week'), month: tot('month'), all: tot('all'), bankG: Math.round(st.landGold !== undefined ? st.landGold : uahGold(st.cfg, st.landSave || 0)), plots: Object.keys(PLOTS).reduce(function (a, k) { return a + (+st.cfg[k] || 0); }, 0) } };
+    farm: { today: tot('today'), week: tot('week'), month: tot('month'), all: tot('all'), bankG: Math.round(st.landGold !== undefined ? st.landGold : uahGold(st.cfg, st.landSave || 0)), landLog: String(id) === String(st.owner) ? (st.landLog || []).slice(-10).reverse() : [], plots: Object.keys(PLOTS).reduce(function (a, k) { return a + (+st.cfg[k] || 0); }, 0) } };
 }
 // 🌱 what grows: seedbeds crop, bundles on our plots, neutral land (the owner changes it in the app)
 function appGrow(st, id) {
@@ -6427,6 +6428,14 @@ function appGrow(st, id) {
     crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
     bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min, gold: money(bundleHarvest(Object.assign({}, c, { bundleCrop: k })).gold) }; }),
     compGold: money(composterHarvest().gold), plotMin: plotType(c).min, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
+}
+// 🏠 21.12 the owner spends the plot pot (gold) on farm needs: subscriptions, land. Log in st.landLog (last 30).
+function appLandSpend(st, user, a, q) {
+  if (String(user.id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  const have = st.landGold !== undefined ? st.landGold : uahGold(st.cfg, st.landSave || 0), g = Math.round(+a.g || 0), why = String(a.why || '').slice(0, 60);
+  if (!(g > 0) || g > have) { q.out.push('Сума від 1 до ' + Math.floor(have) + ' g'); return; }
+  st.landGold = have - g; st.landLog = (st.landLog || []).concat([{ at: Date.now(), g: g, why: why }]).slice(-30);
+  q.out.push('🏠 −' + g + ' g' + (why ? ' · ' + why : ''));
 }
 function appSetGrow(st, user, a, q) {
   if (String(user.id) !== String(st.owner)) { q.out.push('Змінювати може лише власник ферми'); return; }
@@ -6797,7 +6806,7 @@ function appState(st, id) {
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },
     gemUah: st.cfg.gemUah,
     ver: BOT_VER, xmasEnd: xmasOn(st) ? XMAS_END : '', farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: null, fund: null, my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
-    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now), winter: appWinter(st, id, now), feat: featView(), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const t = exclLeft(st, id, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: t ? String(id) : null, until: t }; }),
+    trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now, id), winter: appWinter(st, id, now), feat: featView(), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const t = exclLeft(st, id, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: t ? String(id) : null, until: t }; }),
   };
 }
 
