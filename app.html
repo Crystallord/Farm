@@ -1029,7 +1029,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 .gm-rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.gm-rt{background:#1C212A;border:1px solid #252B35;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}.gm-rw{grid-column:1/-1}
 .gm-rh{display:flex;align-items:center;gap:8px}.gm-rh .gm-ei{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}.gm-rn{flex:1;min-width:0}.gm-rn b{display:block;font-size:14px}.gm-rn small{display:block;font-size:10.5px;color:#8B95A5;line-height:1.25}
 .gm-rs{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rs small{font-size:11px;color:#8B95A5;font-weight:600}.gm-rb{height:6px;border-radius:4px;background:#2A313C;overflow:hidden}.gm-rb i{display:block;height:100%;border-radius:4px}
-.gm-rr{display:flex;align-items:baseline;gap:5px}.gm-rr b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rr small{font-size:11px;color:#8B95A5}.gm-rf{margin-left:auto;display:flex;gap:8px;font-size:12px;font-weight:700}.gm-rf i{font-style:normal}.gm-ro{font-size:11px}
+.gm-rr{display:flex;align-items:baseline;gap:5px}.gm-rr b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}.gm-rr small{font-size:11px;color:#8B95A5}.gm-rf{margin-left:auto;display:flex;gap:8px;font-size:12px;font-weight:700}.gm-rf i{font-style:normal}.gm-ro{font-size:11px}.gm-rk{display:flex;align-items:center;gap:8px}.gm-rk .gm-rb{flex:1;height:4px}.gm-rk small{font-size:10.5px;color:#8B95A5;white-space:nowrap;font-variant-numeric:tabular-nums}
 .gm-btn{height:46px;border-radius:13px;border:0;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;color:#1A0E0E;background:linear-gradient(#FF8C7A,#F2604F);width:100%}
 .gm-btn small{font-weight:600;opacity:.75}
 .gm-btn.gm-g{background:#45D6B5;color:#0E2A24}
@@ -3129,8 +3129,9 @@ function gmGuard(g,M){const T=gmGuardT(g,M);let s=0;for(const k in T)s+=T[k];ret
 // 🌾 16.12 food is a STOCK: fields add to it, every soldier eats 1 a day from it; an empty barn sends the hungry ones home
 function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.ug=g.ug||{};const M=GMM;
  while(dt>0){const h=Math.min(dt,1/24),un=gmUn(g,M),fr=gmCap(g,un),kr=gmLvE(g,'k',un)*GM.RATE,t0=t;t+=h*864e5;
-  g.S+=kr*h;g.W=(g.W||0)+gmLvE(g,'w',un)*GM.RATE*h;g.I=(g.I||0)+gmLvE(g,'i',un)*GM.RATE*h;{const mk=Math.min(gmLvE(g,'a',un)*GM.RATE*h,g.I);g.I-=mk;g.A=(g.A||0)+mk}
-  g.F=Math.min(gmStore(g),g.F+(fr-g.S)*h);if(g.F<0){g.F=0;if(g.S>fr){if(!g.hung)gmLog(g,'😩 Їжа скінчилась — голодні солдати йдуть додому',t);g.hung=1;g.S=fr}}else g.hung=0;
+  const p=g.p=g.p||{},tk=(r,f,v)=>{p[r]=(p[r]||0)+v;const n=Math.floor(p[r]+1e-9);if(n>0){p[r]-=n;g[f]=(g[f]||0)+n}return n}; // 21.12: income lands in whole ticks, spending is smooth
+  tk('k','S',kr*h);tk('w','W',gmLvE(g,'w',un)*GM.RATE*h);tk('i','I',gmLvE(g,'i',un)*GM.RATE*h);{const mk=Math.min(gmLvE(g,'a',un)*GM.RATE*h,g.I||0);g.I-=mk;tk('a','A',mk)}
+  g.F-=g.S*h;tk('f','F',fr*h);g.F=Math.min(gmStore(g),g.F);if(g.F<0){g.F=0;if(g.S>fr){if(!g.hung)gmLog(g,'😩 Їжа скінчилась — голодні солдати йдуть додому',t);g.hung=1;g.S=Math.floor(fr+1e-9)}}else g.hung=0;
   for(const e in g.ug)if(!un.E.has(e))delete g.ug[e];
   if(t>=(g.ugAt||0))un.E.forEach(e=>{if(g.own[e.split('|')[0]]!=='v'&&!(e in g.ug))g.ug[e]=t}); // every bare edge is its own die; any tile can be lost, only the castle stays
   if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))for(const e in g.ug){const k=e.split('|')[0];if(!(k in g.own)){delete g.ug[e];continue}const n=gmRisk(g,e,t);if(n<1)continue;let hs=g.seed|0;for(const c of e)hs=hs*31+c.charCodeAt(0)|0;
@@ -3164,6 +3165,7 @@ async function gmOpen0(){hap('light');let w=$('gmw');if(!w){document.body.insert
  if(g.ug)for(const k in g.ug)if(k.indexOf('|')<0){const u=g.ug[k];delete g.ug[k];gmNb(k).forEach((n,i)=>{g.ug[k+'|'+i]=u})} // 19.12: tile timers → edge timers (stale ones drop on the next tick)
  if(g.v<6){let r=0;for(const k in g.own){const b=g.own[k];if(b&&b!=='v'){const n=+b.slice(1);r+=n%3;if(n>=3)g.own[k]=b[0]+Math.floor(n/3);else g.own[k]=''}} // 18.12: levels of 10 💠 → levels of 30; the leftover 💠 come back whole
   const bn=g.barn||0;r+=bn%3;g.barn=Math.floor(bn/3);if(r){g.ret=(g.ret||0)+r*10;gmLog(g,'🔁 Рівні тепер по 30 💠 — повернуто '+r*10+' 💠 залишку')}g.v=6;mig=1}
+ if(g.v<7){const p=g.p={};[['k','S'],['w','W'],['i','I'],['a','A']].forEach(([r,f])=>{const v=g[f]||0;p[r]=v-Math.floor(v+1e-9);g[f]=Math.floor(v+1e-9)});p.f=0;g.v=7;mig=1} // 21.12: production comes in whole-unit ticks; the fraction is the progress to the next one
  const done=gmTick(GMG,Date.now());GMV='map';GMSEL=null;GMFIRST=1;try{TG.disableVerticalSwipes&&TG.disableVerticalSwipes()}catch(e){}gmRender();if(fresh||done||mig)gmSave();
  clearInterval(GMTI);GMTI=setInterval(gmSec,1000)}
 function gmClose(){clearInterval(GMTI);try{TG.enableVerticalSwipes&&TG.enableVerticalSwipes()}catch(e){}const w=$('gmw');if(w)w.classList.remove('gm-on');if(GMSV){clearTimeout(GMSV);gmSaveNow()}}
@@ -3171,13 +3173,15 @@ function gmSave(){clearTimeout(GMSV);GMSV=setTimeout(gmSaveNow,600)}
 async function gmSaveNow(){GMSV=null;const r=await call('game',{op:'save',s:JSON.stringify(GMG),spent:GMG.spent,ret:GMG.ret||0});
  if(r&&r.res){GMEARN=+r.res.earned||GMEARN;if(r.toast)toast(r.toast)}else if(r&&r.error)toast(r.msg||'Не збереглось','err')}
 function gmSec(){if(!$('gmw')||!$('gmw').classList.contains('gm-on'))return clearInterval(GMTI);if(gmTick(GMG,Date.now())){gmSave();gmRender();return}gmChips();
- if(GMV==='map'&&Math.floor(GMG.S)!==GMDN){gmRender();return} // a new soldier walks onto the map
+ if(GMV==='map'&&Math.floor(GMG.S)!==GMDN){gmRender();return}
+ if(GMV==='eco'){const b=$('gmb');if(b){const y=b.scrollTop;b.innerHTML=gmEco();b.scrollTop=y}} // a new soldier walks onto the map
  const t=$('gmtm');if(t&&GMG.atk){const s=Math.max(0,Math.ceil((GMG.atk.end-Date.now())/1000));t.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+function gmTm(days){const sec=Math.max(1,Math.ceil(days*86400)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>=48?Math.floor(h/24)+' дн':h?h+' год '+m+' хв':m+':'+String(sec%60).padStart(2,'0')}
 function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),fr=gmCap(g,un),gd=gmGuard(g,GMM),kr=gmLvE(g,'k',un)*GM.RATE,net=fr-g.S,d1=v=>Math.abs(v)<10?(Math.floor(v*10)/10).toLocaleString('uk-UA'):gmI(Math.floor(v));
- const tm=days=>{const sec=Math.max(1,Math.ceil(days*86400)),h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h>=48?Math.floor(h/24)+' дн':h?h+' год '+m+' хв':m+':'+String(sec%60).padStart(2,'0')};
+ const tm=gmTm;
  const full=g.F>=gmStore(g)-1e-6,ft=net>=0?(fr?(full?'повна':'+'+d1(net)+'/д'):'нема полів'):g.F>0?'на '+tm(g.F/-net):'голод!';
  const ftip=net>=0?(fr?(full?'Комора повна':'Їжі прибуває +'+d1(net)+' на день'):'Збудуй поле'):g.F>0?'Їжі вистачить на '+tm(g.F/-net):'Голод! Солдати йдуть додому';
- const at=!kr?'Збудуй казарму':'Новий солдат через '+tm((Math.floor(g.S+1e-9)+1-g.S)/kr);
+ const at=!kr?'Збудуй казарму':'Новий солдат через '+tm((1-((g.p||{}).k||0))/kr);
  const cap=(ic,col,val,sub,tip,dot)=>`<button class="gm-cap" data-tip="${tip}">${gi(ic,17,col)}<span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</span>${dot?`<em>${dot}</em>`:''}</button>`; // 21.12: resource capsules, tap = details
  let h=`<div class="gm-caps">${cap('cut-diamond','#45D6B5',gmI(gmBal()),'капітал','💠 Капітал: приходить з кожної нової гривні у фонді')}${cap('wheat','#F2B544',d1(g.F)+'<i>/'+gmI(gmStore(g))+'</i>',ft,ftip)}${cap('crossed-swords','#FF7A6B',gmI(Math.floor(g.S+1e-9)),gd?'варта '+un.A+'/'+gd:'армія',at+(un.E.size?' · незахищених кордонів: '+un.E.size:''),un.E.size)}<button class="gm-cx" onclick="gmClose()" aria-label="Закрити">✕</button></div>`;
  if(g.W||g.I||g.A||gmLv(g,'w')||gmLv(g,'i'))h+=`<div class="gm-caps gm-c2">${cap('wood-pile','#D9A877',gmI(Math.floor(g.W||0)),'','🪵 Дерево: з лісопилок, іде на укріплення')}${cap('metal-bar','#C4CDD9',gmI(Math.floor(g.I||0)),'','⛓️ Залізо: з шахт, кузня робить з нього обладунки')}${cap('breastplate','#E8ECF2',gmI(Math.floor(g.A||0)),'','🛡 Обладунки: на варті ' + gmArmU(g,GMM) + ', вільних ' + gmArmF(g,GMM))}</div>`;
@@ -3305,7 +3309,7 @@ function gmEco(){const g=GMG,M=GMM,un=gmUn(g,M),R=GM.RATE,LV=GM.LV; // 21.12: ec
  const own=Object.keys(g.own),vis=gmVis(g,M),vEnt=new Set(own.map(k=>M.val[k])),vClr=[...vEnt].filter(v=>M.vcells[v].every(k=>k in g.own||k===M.boss)).length;
  const sites=Object.keys(M.site),sv=sites.filter(k=>vis.has(M.val[k])||k in g.own),so=sites.filter(k=>k in g.own).length,forts=Object.keys(g.fort||{}).filter(k=>k in g.own).length;
  const now=Date.now(),risk=Math.max(0,...[...un.E].map(e=>g.ug&&g.ug[e]&&now>=g.ug[e]+864e5?Math.min(100,(gmRisk(g,e,now)+1)*5):0));
- const sgn=v=>(v>=0?'+':'')+gmF(v),tmD=d=>{const h=Math.round(d*24);return h>=48?Math.floor(h/24)+' дн':h?h+' год':'<1 год'},tile=(ic,col,name,sub,mk,use,stock,cap,note,warn,wide)=>{const net=mk-use;return `<div class="gm-rt${wide?' gm-rw':''}"><div class="gm-rh"><span class="gm-ei" style="background:${col}22">${gi(ic,22,col)}</span><span class="gm-rn"><b>${name}</b><small>${sub}</small></span><span class="gm-rs">${stock}${cap?`<small>/${gmI(cap)}</small>`:''}</span></div>${cap?`<div class="gm-rb"><i style="width:${Math.min(100,(g.F||0)/cap*100)}%;background:${col}"></i></div>`:''}<div class="gm-rr"><b style="color:${warn?'#FF8C7A':net>0?'#3EE0BE':'#8B95A5'}">${sgn(net)}</b><small>/ добу</small>${use?`<span class="gm-rf"><i style="color:#3EE0BE">▲ ${gmF(mk)}</i><i style="color:#FF8C7A">▼ ${gmF(use)}</i></span>`:''}</div>${note?`<small class="gm-ro" style="color:${warn?'#FF8C7A':'#8B95A5'}">${note}</small>`:''}</div>`};
+ const sgn=v=>(v>=0?'+':'')+gmF(v),tmD=d=>{const h=Math.round(d*24);return h>=48?Math.floor(h/24)+' дн':h?h+' год':'<1 год'},tile=(ic,col,name,sub,mk,use,stock,cap,note,warn,wide,r)=>{const net=mk-use,pr=(g.p||{})[r]||0;return `<div class="gm-rt${wide?' gm-rw':''}"><div class="gm-rh"><span class="gm-ei" style="background:${col}22">${gi(ic,22,col)}</span><span class="gm-rn"><b>${name}</b><small>${sub}</small></span><span class="gm-rs">${stock}${cap?`<small>/${gmI(cap)}</small>`:''}</span></div>${cap?`<div class="gm-rb"><i style="width:${Math.min(100,(g.F||0)/cap*100)}%;background:${col}"></i></div>`:''}<div class="gm-rr"><b style="color:${warn?'#FF8C7A':net>0?'#3EE0BE':'#8B95A5'}">${sgn(net)}</b><small>/ добу</small>${use?`<span class="gm-rf"><i style="color:#3EE0BE">▲ ${gmF(mk)}</i><i style="color:#FF8C7A">▼ ${gmF(use)}</i></span>`:''}</div>${mk>0?`<div class="gm-rk"><div class="gm-rb"><i style="width:${pr*100}%;background:${col}99"></i></div><small>+1 через ${gmTm((1-pr)/mk)}</small></div>`:''}${note?`<small class="gm-ro" style="color:${warn?'#FF8C7A':'#8B95A5'}">${note}</small>`:''}</div>`};
  const tip=bare?`${bare} кордонів без варти: будівлі там працюють на 50%${risk?`, а шанс утратити клітинку вже ${risk}% кожні 6 год`:''}. Потрібно ще ${gmI(gd-onG)} ⚔️, або постав <b>укріплення</b> чи видай обладунки.`
   :!lv('f')?'Почни з <b>поля</b>: їжа накопичується в коморі, а кожен солдат з’їдає 1 на день.'
   :g.S>cap&&(g.F||0)<(g.S-cap)*3?'Солдатів більше, ніж родять поля: комора скоро спорожніє. Наступні 💠 краще вкласти в <b>поле</b>.'
@@ -3314,11 +3318,11 @@ function gmEco(){const g=GMG,M=GMM,un=gmUn(g,M),R=GM.RATE,LV=GM.LV; // 21.12: ec
  return `<div class="gm-pad"><div class="gm-card gm-hero"><span style="font-size:12px;color:#8B95A5;font-weight:600">Імперія дає реального доходу</span><div class="gm-big">${(inv*.01/30).toFixed(2).replace('.',',')} ₴<small>/ день</small></div>
  <div class="gm-g3"><div>Вкладено<b>${gmI(inv)} ₴</b></div><div>За місяць<b>≈ ${gmI(inv*.01)} ₴</b></div><div>За рік<b>≈ ${gmI(inv*.12)} ₴</b></div></div></div>
  <div class="gm-sec"><span>Виробництво за добу</span><span>усього +${gmF(cap+kr+wr+ir+ar)} / добу</span></div>
- <div class="gm-rg">${tile('wheat','#F2B544','Їжа',`поля ${lv('f')}&nbsp;рів. · їсть армія ${gmF(g.S)}`,cap,g.S,gmF(g.F||0),gmStore(g),cap<g.S?`Комора спорожніє за ${tmD((g.F||0)/(g.S-cap))}`:(g.F||0)>=gmStore(g)-.01?'Комора повна':cap>g.S?`Комора наповниться за ${tmD((gmStore(g)-(g.F||0))/(cap-g.S))}`:'',cap<g.S,1)}
- ${tile('crossed-swords','#FF8C7A','Солдати',`казарми ${lv('k')}&nbsp;рів.`,kr,0,S,0,'',0)}
- ${tile('wood-pile','#D9A877','Дерево',`лісопилки ${lv('w')}&nbsp;рів.`,wr,0,gmF(g.W||0),0,'',0)}
- ${tile('metal-bar','#C4CDD9','Залізо',`шахти ${lv('i')}&nbsp;рів.`,ir,ar,gmF(g.I||0),0,'',0)}
- ${tile('breastplate','#E8ECF2','Обладунки',`кузні ${lv('a')}&nbsp;рів.`,ar,0,gmF(g.A||0),0,lv('a')&&ar<fa?'Бракує заліза':'',lv('a')&&ar<fa)}</div>
+ <div class="gm-rg">${tile('wheat','#F2B544','Їжа',`поля ${lv('f')}&nbsp;рів. · їсть армія ${gmF(g.S)}`,cap,g.S,gmF(g.F||0),gmStore(g),cap<g.S?`Комора спорожніє за ${tmD((g.F||0)/(g.S-cap))}`:(g.F||0)>=gmStore(g)-.01?'Комора повна':cap>g.S?`Комора наповниться за ${tmD((gmStore(g)-(g.F||0))/(cap-g.S))}`:'',cap<g.S,1,'f')}
+ ${tile('crossed-swords','#FF8C7A','Солдати',`казарми ${lv('k')}&nbsp;рів.`,kr,0,S,0,'',0,0,'k')}
+ ${tile('wood-pile','#D9A877','Дерево',`лісопилки ${lv('w')}&nbsp;рів.`,wr,0,gmI(Math.floor(g.W||0)),0,'',0,0,'w')}
+ ${tile('metal-bar','#C4CDD9','Залізо',`шахти ${lv('i')}&nbsp;рів.`,ir,ar,gmF(g.I||0),0,'',0,0,'i')}
+ ${tile('breastplate','#E8ECF2','Обладунки',`кузні ${lv('a')}&nbsp;рів.`,ar,0,gmF(g.A||0),0,lv('a')&&ar<fa?'Бракує заліза':'',lv('a')&&ar<fa,0,'a')}</div>
  <div class="gm-sec"><span>Армія</span><span>варта ${onG}/${gd}</span></div>
  <div class="gm-card"><div class="gm-bar"><i style="width:${free/tot*100}%;background:#FF7A6B"></i><i style="width:${Math.min(onG,S)/tot*100}%;background:#8E6BFF"></i></div>
  <div class="gm-leg"><span><i style="background:#FF7A6B"></i>Вільні ${free}</span><span><i style="background:#8E6BFF"></i>На варті ${onG}</span></div><div class="gm-leg">${gi('breastplate',14,'#E8ECF2')}<span>Обладунки: на варті ${aU} · вільних ${gmArmF(g,M)}</span></div></div>
