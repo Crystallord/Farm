@@ -1640,6 +1640,14 @@ function loadState() {
     try { stClear('BETA'); } catch (e) {}
     st.cfg.noBeta1201 = true;
   }
+  if (!st.cfg.shelf2112) { // 21.12: the festive shelf moved from its own slot to looks w1/w2 of the toy shelf (shown one, if any, goes on)
+    Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return; h.own = h.own || {};
+      ['v1', 'v2'].forEach(function (v, n) { if (h.own['pet:shelf:' + v] || h.open['pet:shelf'] === v) h.own['pet:wshelf:w' + (n + 1)] = 1; delete h.own['pet:shelf:' + v]; });
+      const on = h.open['pet:shelf']; delete h.open['pet:shelf'];
+      if (on) { h.open['pet:wshelf'] = on === 'v2' ? 'w2' : 'w1'; h.pos = h.pos || {}; const p = h.pos['pet:shelf'] || { x: 13, y: 31 }; if (!h.pos['pet:wshelf']) h.pos['pet:wshelf'] = { x: p.x + 2.75, y: p.y + 6 }; }
+      if (h.pos) delete h.pos['pet:shelf']; });
+    st.cfg.shelf2112 = true;
+  }
   if (!st.cfg.xbone2012) { // 20.12: the festive bone moved from its own wall slot to a look of the roof bone
     Object.keys(st.house || {}).forEach(function (u) { const h = st.house[u]; if (!h || !h.open) return;
       const had = h.open['pet:xbone'] || (h.own || {})['pet:xbone:v1']; delete h.open['pet:xbone']; if (h.own) delete h.own['pet:xbone:v1']; if (h.pos) delete h.pos['pet:xbone'];
@@ -2575,7 +2583,7 @@ function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
 // The farm's reference day (еталон), the base of norms, plot income and payback: Cactus/Turmeric in the seedbeds,
 // 2/3 of the composter spots as Clover bundles and 1/3 as composters (worms), 6 harvests of each a day. It does not
 // depend on what is planted today, only on the land: more plots or neutral land -> more pay per harvest -> a bigger norm.
-const BOT_VER = '416'; // set by bump.sh on every push
+const BOT_VER = '417'; // set by bump.sh on every push
 const REF_DEF = { bedCrop: 'narcissus', bundleCrop: 'clover', bundleShare: 2 / 3, runs: 6, bedRuns: 6, plotRuns: 6 };
 let REF_OVR = null; // the owner's reference day (st.cfg.ref), set when the state is loaded
 const REF = {
@@ -6264,9 +6272,9 @@ const HOUSE = [{"id": "pet", "name": "Будка улюбленця", "icon": "�
   S('bone').looks.push({ id: 'w1', c: '#e0b35a', name: 'Святкова з вінком', xmas: 1 }); // 20.12: the festive bone is a look of the roof bone, not a wall item
   R.slots.push({ id: 'snowman2', name: 'Сніговик у шапці', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f5f5f5', name: 'У шапці', xmas: 1 }] }); // 15.12: the snowman family stands together (gifts of the advent calendar)
   R.slots.push({ id: 'snowman3', name: 'Сніговичка з бантиком', icon: '⛄', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#f7e3ea', name: 'Сніговичка', xmas: 1 }] });
-  R.slots.push({ id: 'shelf', name: 'Святкова поличка', icon: '🖼', pieces: 0, xmas: 1, looks: [{ id: 'v1', c: '#d7b48a', name: 'Сніжинка й ялинка', xmas: 1 }, { id: 'v2', c: '#c9a27a', name: 'Олень і пінгвін', xmas: 1 }] });
 })();
 HOUSE[0].slots.push.apply(HOUSE[0].slots, [{"id": "curtain", "feat": "pzdrag", "name": "Штори", "icon": "🪟", "pieces": 8, "looks": [{"id": "v1", "c": "#fcf3e2", "name": "Кремові", "free": true}, {"id": "v2", "c": "#f7d5df", "name": "Рожеві", "free": true}, {"id": "v3", "c": "#d4efe0", "name": "М'ятні", "free": true}, {"id": "v4", "c": "#d6e4f7", "name": "Блакитні", "price": 8}, {"id": "v5", "c": "#efe0f7", "name": "Бузкові", "price": 8}]}, {"id": "picture", "feat": "pzdrag", "name": "Картина", "icon": "🖼", "pieces": 9, "looks": [{"id": "v1", "c": "#d9a06b", "name": "Дерев'яна рамка", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла рамка", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева рамка", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна рамка", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна рамка", "price": 8}]}, {"id": "wshelf", "feat": "pzdrag", "name": "Поличка з іграшками", "icon": "📚", "pieces": 10, "looks": [{"id": "v1", "c": "#f0d2a8", "name": "Дерев'яна", "free": true}, {"id": "v2", "c": "#f4eee4", "name": "Біла", "free": true}, {"id": "v3", "c": "#e9b3c4", "name": "Рожева", "free": true}, {"id": "v4", "c": "#a9d8c0", "name": "М'ятна", "price": 8}, {"id": "v5", "c": "#b9cdea", "name": "Блакитна", "price": 8}]}]); // 15.12: year-round wall items for 🧩 after the five pieced ones
+HOUSE[0].slots.filter(function (x) { return x.id === 'wshelf'; })[0].looks.push({ id: 'w1', c: '#d7b48a', name: 'Сніжинка й ялинка', xmas: 1 }, { id: 'w2', c: '#c9a27a', name: 'Олень і пінгвін', xmas: 1 }); // 21.12: the festive shelves are looks of the toy shelf, not a separate item
 const HOUSE_LIVE = true; // kill-switch: false = the doghouse only in the beta
 function houseOn() { return HOUSE_LIVE || SANDBOX; }
 function houseOf(st, u) {
@@ -6372,15 +6380,15 @@ const XMAS = [ // kind: orn — on the tree (+1 💎 to the route chest); look �
   { id: 'xbone', icon: '🦴', name: 'Святкова кісточка', snow: 140, kind: 'deco', slot: 'bone', look: 'w1', pc: 3, ext: 1 },
   { id: 'snowman2', icon: '⛄', name: 'Сніговик у шапці', snow: 150, kind: 'deco', slot: 'snowman2', look: 'v1', pc: 3, ext: 1, gift: 1 },
   { id: 'snowman3', icon: '⛄', name: 'Сніговичка з бантиком', snow: 150, kind: 'deco', slot: 'snowman3', look: 'v1', pc: 3, ext: 1, gift: 1 },
-  { id: 'shelf', icon: '🖼', name: 'Святкова поличка', snow: 160, kind: 'deco', slot: 'shelf', look: 'v1', pc: 3, ext: 1, wall: 1 },
-  { id: 'shelf2', icon: '🖼', name: 'Поличка з оленем', snow: 180, kind: 'deco', slot: 'shelf', look: 'v2', pc: 3, ext: 1 },
+  { id: 'shelf', icon: '🖼', name: 'Святкова поличка', snow: 160, kind: 'deco', slot: 'wshelf', look: 'w1', pc: 3, ext: 1 },
+  { id: 'shelf2', icon: '🖼', name: 'Поличка з оленем', snow: 180, kind: 'deco', slot: 'wshelf', look: 'w2', pc: 3, ext: 1 },
 ];
 const XM_PC_SNOW = 50; // 🧩 one a day for 50 ❄️
 const XM_PC = 1; // 🧩 a puzzle piece for every Christmas step (7.12)
 const XM_FX = { orn: '+1 💎 до скрині маршруту', look: '+3 💛', hung: '−5% голоду', dbl: '+10% шанс подвоїти 💎 скрині', deco: '+1 ❄️ щоразу, коли заряджаєш ялинку' }; // 3.12: once a day (the chest), not every walk
 function xmFx(i) { return i.kind === 'look' && i.act === 'walk' ? '+1 💛 за кожну зупинку маршруту' : XM_FX[i.kind]; }
 function XMAS_ON() { if (SANDBOX) return true; const md = Utilities.formatDate(new Date(), 'Europe/Kiev', 'MM-dd'); return md >= '12-01' || md <= '01-07'; }
-function xmAvail(h, i) { if (i.gift) return true; return i.kind === 'look' || i.kind === 'deco' && !i.wall && i.slot !== 'shelf' ? !!h.open['pet:' + i.slot] : true; } // a look of an item needs the item itself // a winter look needs the item itself (puzzles first)
+function xmAvail(h, i) { if (i.gift) return true; return i.kind === 'look' || i.kind === 'deco' && !i.wall && i.slot !== 'wshelf' ? !!h.open['pet:' + i.slot] : true; } // a look of an item needs the item itself // a winter look needs the item itself (puzzles first)
 function xmOf(h) { return h.xmas = h.xmas || { snow: 0, own: {} }; }
 function xmasCare(h, act) { const o = (h.xmas || {}).own || {}; return XMAS.filter(function (x) { return x.kind === 'look' && x.act === act && o[x.id]; }).length * (act === 'walk' ? 1 : 3); } // the winter rug: +1 a stop (walks are many)
 function xmasFx(h) { const o = (h.xmas || {}).own || {}, n = function (k) { return XMAS.filter(function (x) { return x.kind === k && o[x.id]; }).length; };
