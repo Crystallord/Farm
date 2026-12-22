@@ -1188,7 +1188,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='445';
+const APP_VER='446';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2947,20 +2947,21 @@ function bdMerge(E){const M={};E.forEach(x=>{const k=bdKey(x.n),o=M[k]=M[k]||{ke
 // kinds of income: the fund (each one's by units) + the names typed in ⚙️, one colour each everywhere
 function bdKinds(C){const K=[{key:'*',n:'Фонд',c:BDF}];C.B.inc.filter(x=>x.a>0).forEach(x=>{const k=bdKey(x.n);if(!K.some(y=>y.key===k))K.push({key:k,n:x.n.trim(),c:BDP[K.length-1]||BDS})});return K}
 const bdBy=(K,I)=>K.map(k=>({k,v:I.filter(x=>(x.fund?'*':bdKey(x.n))===k.key).reduce((a,x)=>a+x.mo,0)})).filter(x=>x.v>.01);
-// people → expenses: a person's bar is his kinds of income, they pay his expenses from the top down (the fund first); '' = items nobody owns yet
-function bdFlow(C){const K=bdKinds(C),S0=C.B.people.map(p=>({id:p.id,n:p.name})).concat({id:'',n:'Без людини'}).map(p=>Object.assign(p,C.view(p.id))).filter(p=>p.got>.5||p.need>.5);S0.forEach(p=>{p.seg=bdBy(K,p.I);if(p.bal<-.01)p.seg.push({k:{n:'Бракує',c:BDR},v:-p.bal});p.si=0;p.su=0});
+const BDW=['#1296AD','#D0438A','#4A5B7C','#8A6D3B','#6B7280'];
+// people → expenses: a person's bar is his kinds of income, his streams and his parts of the expenses wear his own colour (BDW); '' = items nobody owns yet
+function bdFlow(C){const K=bdKinds(C),S0=C.B.people.map(p=>({id:p.id,n:p.name})).concat({id:'',n:'Без людини'}).map(p=>Object.assign(p,C.view(p.id))).filter(p=>p.got>.5||p.need>.5);S0.forEach(p=>{p.seg=bdBy(K,p.I);if(p.bal<-.01)p.seg.push({k:{n:'Бракує',c:BDR},v:-p.bal});const i=C.B.people.findIndex(z=>z.id===p.id);p.c=i<0?BDS:BDW[i%BDW.length]});
  const g=Object.keys(BDG),D=bdMerge(C.view('all').E).sort((a,b)=>g.indexOf(a.g)-g.indexOf(b.g)||b.v-a.v);if(D.length>12){const t=D.slice().sort((a,b)=>b.v-a.v).slice(11);t.forEach(x=>D.splice(D.indexOf(x),1));D.push({key:'…',n:'Інші витрати',g:'own',v:t.reduce((a,x)=>a+x.v,0),in:t.map(x=>x.key)})}
  D.forEach(d=>d.p=S0.map(p=>({p,v:p.E.filter(x=>d.in?d.in.includes(bdKey(x.n)):bdKey(x.n)===d.key).reduce((a,x)=>a+x.mo,0)})).filter(x=>x.v>.01));
  const L=S0.filter(p=>p.bal>.5).map(p=>({p,v:p.bal}));if(L.length)D.push({key:'+',n:'Лишається',v:L.reduce((a,x)=>a+x.v,0),p:L});return{S0,D,K}}
-function bdRiver(C){const{S0,D,K}=bdFlow(C),tot=D.reduce((a,d)=>a+d.v,0),k=230/tot,x0=10,x1=196,m=103,sz=(X,f,mn)=>X.map(o=>Math.max(f(o)*k,mn)),sv=o=>Math.max(o.got,o.need),hs=sz(S0,sv,46),hd=sz(D,o=>o.v,32),sum=X=>X.reduce((a,v)=>a+v+6,-6),H=Math.max(sum(hs),sum(hd))+8;
+function bdRiver(C){const{S0,D,K}=bdFlow(C),tot=D.reduce((a,d)=>a+d.v,0),k=230/tot,x0=17,x1=196,m=103,sz=(X,f,mn)=>X.map(o=>Math.max(f(o)*k,mn)),sv=o=>Math.max(o.got,o.need),hs=sz(S0,sv,46),hd=sz(D,o=>o.v,32),sum=X=>X.reduce((a,v)=>a+v+6,-6),H=Math.max(sum(hs),sum(hd))+8;
  const put=(X,h,f)=>{const g=X.length>1?Math.min(40,(H-8-sum(h))/(X.length-1)):0;let y=4+(H-8-sum(h)-g*(X.length-1))/2;X.forEach((o,i)=>{o.c0=y+h[i]/2;o.y=o.c0-f(o)*k/2;o.u=0;y+=h[i]+6+g})};put(S0,hs,sv);put(D,hd,o=>o.v);let o='',l='';
- D.forEach(d=>{let t=d.y;d.p.forEach(({p,v},i)=>{let r=v;while(r>.01&&p.si<p.seg.length){const g=p.seg[p.si],q=Math.min(r,g.v-p.su),h=q*k,a=p.y+p.u,b=t;p.u+=h;t+=h;p.su+=q;r-=q;if(g.v-p.su<.01){p.si++;p.su=0}
-  o+=`<path d="M${x0} ${a.toFixed(1)}C${m} ${a.toFixed(1)} ${m} ${b.toFixed(1)} ${x1} ${b.toFixed(1)}v${h.toFixed(1)}C${m} ${(b+h).toFixed(1)} ${m} ${(a+h).toFixed(1)} ${x0} ${(a+h).toFixed(1)}Z" fill="${g.k.c}" opacity="${BUD.x&&BUD.x!==d.key&&BUD.x!=='p:'+p.id?.08:.28}"/>`;
-  l+=`<rect x="${x1}" y="${b.toFixed(1)}" width="10" height="${Math.max(1.5,h).toFixed(1)}" fill="${g.k.c}"/>`}
+ D.forEach(d=>{let t=d.y;d.p.forEach(({p,v},i)=>{const h=v*k,a=p.y+p.u,b=t;p.u+=h;t+=h;
+  o+=`<path d="M${x0} ${a.toFixed(1)}C${m} ${a.toFixed(1)} ${m} ${b.toFixed(1)} ${x1} ${b.toFixed(1)}v${h.toFixed(1)}C${m} ${(b+h).toFixed(1)} ${m} ${(a+h).toFixed(1)} ${x0} ${(a+h).toFixed(1)}Z" fill="${p.c}" opacity="${BUD.x&&BUD.x!==d.key&&BUD.x!=='p:'+p.id?.08:.3}"/>`;
+  l+=`<rect x="${x1}" y="${b.toFixed(1)}" width="10" height="${Math.max(1.5,h).toFixed(1)}" fill="${p.c}"/>`;
   if(i<d.p.length-1)l+=`<rect x="${x1-1}" y="${(t-1).toFixed(1)}" width="12" height="2" fill="#fff"/>`});
   l+=`<g data-bdx="${tzE(d.key)}" style="cursor:pointer"><rect x="${x1}" y="${(d.c0-Math.max(16,d.v*k/2)).toFixed(1)}" width="130" height="${Math.max(32,d.v*k).toFixed(1)}" fill="transparent"/>${bdT(x1+16,d.c0-2,(d.g?BDG[d.g][0]:'💰')+' '+bdCut(d.n,12),{s:12.5,w:700})}${bdT(x1+16,d.c0+13,bdN(d.v)+' ₴',{s:12.5})}</g>`});
  S0.forEach(p=>{let y=p.y;l+=`<g data-bdx="p:${p.id}" style="cursor:pointer"><rect x="0" y="${(p.c0-Math.max(23,sv(p)*k/2)).toFixed(1)}" width="100" height="${Math.max(46,sv(p)*k).toFixed(1)}" fill="transparent"/>`+p.seg.map(g=>{const h=g.v*k,z=y;y+=h;return `<rect x="0" y="${z.toFixed(1)}" width="12" height="${Math.max(1.5,h).toFixed(1)}" fill="${g.k.c}"/>`}).join('')
-  +bdT(19,p.c0-8,bdCut(p.n,12),{s:13,w:700})+bdT(19,p.c0+7,bdN(p.got)+' ₴',{s:12.5})+(p.bal<-.5?bdT(19,p.c0+21,'бракує '+bdN(p.bal),{s:11.5,w:600}):'')+'</g>'});
+  +`<rect x="13.5" y="${p.y.toFixed(1)}" width="3.5" height="${Math.max(1.5,sv(p)*k).toFixed(1)}" fill="${p.c}"/>`+bdT(21,p.c0-8,bdCut(p.n,12),{s:13,w:700})+bdT(21,p.c0+7,bdN(p.got)+' ₴',{s:12.5})+(p.bal<-.5?bdT(21,p.c0+21,'бракує '+bdN(p.bal),{s:11.5,w:600}):'')+'</g>'});
  const X=D.find(d=>d.key===BUD.x),Q=S0.find(p=>'p:'+p.id===BUD.x),kd=c=>`<i class="bd-k" style="background:${c}"></i>`,ro=(n,v,t)=>`<div class="tz-row"><span>${n}<small>${Math.round(v/t*100)}%</small></span><b>${bdN(v)} ₴</b></div>`,leg=K.filter(z=>S0.some(p=>p.seg.some(g=>g.k===z)));if(S0.some(p=>p.bal<-.5))leg.push({n:'Бракує',c:BDR});
  return `<div class="bd-lg">${leg.map(z=>`<span>${kd(z.c)}${tzE(z.n)}</span>`).join('')}</div>`+bdSvg(Math.ceil(H),o+l,'Хто скільки отримує й на що витрачає')+(X?`<div class="bd-l"><div class="tz-cap"><span>${X.g?BDG[X.g][0]:'💰'} ${tzE(X.n)}</span><span>${bdN(X.v)} ₴</span></div>${X.p.map(({p,v})=>ro(tzE(p.n),v,X.v)).join('')}</div>`:Q&&Q.got>.5?`<div class="bd-l"><div class="tz-cap"><span>${tzE(Q.n)} · доходи</span><span>${bdN(Q.got)} ₴</span></div>${bdBy(K,Q.I).map(g=>ro(kd(g.k.c)+tzE(g.k.n),g.v,Q.got)).join('')}</div>`:'')}
 function bdList(C,E){if(!BUD.g||!BDG[BUD.g])return '';const X=bdMerge(E.filter(x=>x.g===BUD.g)).sort((a,b)=>b.v-a.v),F=bdMerge(C.view('all').E);return X.length?`<div class="bd-l"><div class="tz-cap"><span>${BDG[BUD.g][0]} ${BDG[BUD.g][1]}</span></div>${X.map(x=>{const f=(F.find(y=>y.key===x.key)||x).v;return `<div class="tz-row"><span>${tzE(x.n)}${f-x.v>.5?`<small>${Math.round(x.v/f*100)}% від ${bdN(f)} ₴ на родину</small>`:''}</span><b>${bdN(x.v)} ₴</b></div>`}).join('')}</div>`:''}
