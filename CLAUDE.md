@@ -65,6 +65,7 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
   % by person and income in `cfg.tax`, the owner's panel (default: harvests 20%, the rest 0). 💎 are always paid in full; farm income is shown in 💎 only.
 - The unit (пай) price floats (since 23.12.2026): `trPrice` = `trNav` / units; ВЧА = ОВДП at nominal + accrued coupons + REIT at the live price + cash.
   Deposits buy units at the price of the day; the payout of the 1st lowers ВЧА. The bot keeps its cash in the «Готівка (бот)» row of the sheet's tab «Активи».
+  `trDeal` (app: «Купив або продав папір») changes «Активи» and logs to «Операції»; `trNavLog` adds a daily row to «Історія ВЧА».
 - The old UAH balance, rent, shares, goals, payouts are off when `TRUST_ON(st)` — don't revive them.
 
 ## Code map
