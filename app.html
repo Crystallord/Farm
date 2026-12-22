@@ -110,7 +110,7 @@ body.tzon{overflow:hidden}
 .tz-bars em{position:absolute;left:0;right:0;border-top:1.5px dashed #0F1B2D;font:700 10px Inter,sans-serif;font-style:normal;text-align:right;padding-top:2px}
 .tz-stk{display:flex;height:12px;border-radius:6px;overflow:hidden}
 .tz-home{min-height:100%;display:flex;flex-direction:column}
-.tz-home .tz-in{padding-bottom:56px}
+.tz-home .tz-in{padding-bottom:56px;width:100%;box-sizing:border-box}
 .tz-farm{flex:1;position:relative;background:#FFE9C2;color:#4A2E12;font-family:Nunito,system-ui,sans-serif;padding:24px 18px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .tz-farm>svg{position:absolute;left:0;top:-34px;width:100%;height:36px}
 .tz-farm h2{font-size:26px;font-weight:900;margin:0;display:flex;align-items:center;justify-content:space-between}
@@ -2790,9 +2790,8 @@ const tzSt=x=>x.st==='ok'?'<b style="color:#0B6B4F;font-size:13px">Зарахо�
 const tzSrc=s=>s==='farm'?'з ферми':String(s||'');
 function tzHome(T){const me=T.me,cr=(S.farm&&S.farm.crops)||[],rd=cr.filter(c=>leftMs(c)<=0).length;
  return `<div class="tz-home"><div class="tz-in">${tzHd('Фонд',false)}
- <div class="tz-card">${tzCap(me)}<div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays('me',me))}${tzKidsLine(T)}
- <div class="tz-g2"><div class="tz-tile">Можна витратити<b>${tzM(me.avail)} ₴</b></div><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b></div></div>
- <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div>${tzGrow(T)}</div>
+ <div class="tz-card"><div class="tz-cap"><span>Твій щомісячний дохід</span></div><div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>
+ <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div></div>
  <div class="tz-farm"><svg viewBox="0 0 390 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 L0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14 L390 36 Z" fill="#FFE9C2"/><path d="M0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14" fill="none" stroke="#6CBF4B" stroke-width="5" stroke-linecap="round"/></svg>
  <h2>Пан Врожайчик<span>💎 ${fmt(Math.floor(S.me.gems||0))}</span></h2>
  <div class="tz-fcard">${rd?`🌱 Готово до збору: ${rd}`:'🌱 Усе росте'}<small>Зароблене йде у фонд · накопичено ≈ ${tzM(me.farm)} ₴</small></div>
