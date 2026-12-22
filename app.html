@@ -995,7 +995,7 @@ body.winter .crop.ready .beam{display:none}body.winter .crop{overflow:visible}
 #gmw .gm-body.gm-pan{overflow:hidden;touch-action:none}
 .gm-mp{transform-origin:0 0;position:absolute;left:0;top:0}
 #gmw .gm-zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:2}
-#gmw .gm-zb button{width:42px;height:42px;border-radius:12px;border:1px solid #2C3340;background:rgba(23,27,34,.92);color:#E8ECF2;font:700 20px Inter,sans-serif;display:grid;place-items:center}
+#gmw .gm-zb .gm-zoff{border-color:#FF8C7A}#gmw .gm-zb button{width:42px;height:42px;border-radius:12px;border:1px solid #2C3340;background:rgba(23,27,34,.92);color:#E8ECF2;font:700 20px Inter,sans-serif;display:grid;place-items:center}
 .gm-mp polygon[data-k]{cursor:pointer}
 .gm-pad{padding:14px 14px 30px;display:flex;flex-direction:column;gap:12px}
 .gm-card{background:#1C212A;border:1px solid #252B35;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
@@ -3136,12 +3136,12 @@ function gmMap(seed){const rnd=gmRnd(seed),cells=[],W=Math.sqrt(3)*GM.R;
  return {cells,val,mount,vd,vadj,type,def,vcells,start,boss,fl,W:W*GM.COLS+W/2+8,H:1.5*GM.R*GM.ROWS+GM.R+8}}
 function gmNew(){GM.COLS=31;GM.ROWS=41;let seed,M;do{seed=Math.floor(Math.random()*2e9);M=gmMap(seed)}while(M.cells.length-M.mount.size<500);const own={[M.start]:'v'};M.vcells[0].forEach(k=>{if(k!==M.start)own[k]=''});return {v:4,seed,cols:31,rows:41,own,S:0,at:Date.now(),atk:null,log:[{t:Date.now(),x:'🏰 Імперія заснована'}],spent:0}}
 function gmLv(g,ch){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=+b.slice(1)}return n}
-function gmUn(g,M,S){const un=new Set(),E=new Set();let A=0,n=Math.floor((S==null?g.S-gmWork(g):S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
+function gmUn(g,M,S){const un=new Set(),E=new Set();let A=0,n=g.noG?0:Math.floor((S==null?g.S-gmWork(g):S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
  gmGuardE(g,M).sort((a,b)=>gmBL(g.own[b[0]])-gmBL(g.own[a[0]])||a[2]-b[2]).forEach(([k,i,c])=>{if(n>=c){n-=c;A+=c}else{un.add(k);E.add(k+'|'+i)}});un.E=E;un.A=A;return un}
 const gmBL=b=>!b?0:b==='v'?-1:+b.slice(1);
 function gmLvE(g,ch,un){un=un||gmUn(g,GMM);let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=(+b.slice(1))*(un.has(k)?.5:1)}return n} // a bare tile works at half speed
 function gmCap(g,un){return gmLvE(g,'f',un)*GM.RATE}
-const GMH6=216e5;function gmRisk(g,k,t){const u=g.ug&&g.ug[k];if(u==null)return 0;const n=Math.floor(t/GMH6)-Math.floor((u+864e5)/GMH6);return Math.max(0,n)} // checks passed after a bare day: the n-th one takes the tile with 5%·n
+const GMH6=216e5;function gmRisk(g,k,t){const u=g.ug&&g.ug[k];if(u==null)return 0;const n=Math.floor(t/GMH6)-Math.floor(u/GMH6);return Math.max(0,n)} // 22.12: checks passed since the edge went bare (no grace day): the n-th one takes the tile with 5%·n
 const GMBARN=GM.RATE,GMCASTLE=10; // 🏚 16.12 the castle stores 10 food; a barn level (castle or a tile) holds 1 day of a field level, 1:1 like the barracks
 function gmStore(g){return GMCASTLE+GMBARN*((g.barn||0)+gmLv(g,'g'))}
 function gmGuardE(g,M){const ok=n=>n&&!M.mount.has(n)&&!(n in g.own)&&n!==M.boss,kc={},E=[]; // 19.12: every enemy next to us needs ⌈½ def⌉ guards on ITS border, split over our tiles touching it (≥1 each); a tile holds the sum
@@ -3173,7 +3173,7 @@ function gmLog(g,x,t){g.log.unshift({t:t||Date.now(),x});g.log=g.log.slice(0,60)
 function gmVis(g,M){const ent=new Set(Object.keys(g.own).map(k=>M.val[k])),vis=new Set(ent);ent.forEach(v=>(M.vadj[v]||[]).forEach(w=>vis.add(w)));return vis}
 function gmFront(g,M,vis){const f=new Set();for(const k in g.own)gmNb(k).forEach(n=>{if(n&&!M.mount.has(n)&&!(n in g.own)&&vis.has(M.val[n]))f.add(n)});return f}
 function gmBal(){return Math.max(0,Math.floor(GMEARN+(GMG.ret||0)-GMG.spent))} // ret: 💠 given back for lost tiles
-function gmFree(){return GMG.S-gmGuard(GMG,GMM)-gmWork(GMG)+gmAutoW(GMG)} // auto loggers drop the axe when you attack
+function gmFree(){return GMG.S-(GMG.noG?0:gmGuard(GMG,GMM))-gmWork(GMG)+gmAutoW(GMG)} // auto loggers drop the axe when you attack
 function gmAutoCut(g,M){if(!g.cut)return;const AU=Object.keys(g.cut).filter(k=>g.cut[k].auto&&k in g.own&&!g.own[k]);if(!AU.length)return;let av=Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g); // 21.12: free soldiers walk to the chosen clearings, spread evenly
  while(av>0){const k=AU.reduce((a,b)=>g.cut[b].n<g.cut[a].n?b:a);g.cut[k].n++;av--}}
 function gmAutoW(g){let n=0;for(const k in g.cut||{})if(g.cut[k].auto)n+=g.cut[k].n;return n}
@@ -3226,8 +3226,8 @@ function gmRender(){const w=$('gmw');
  <nav class="gm-nav">${[['map','treasure-map','Мапа'],['eco','village','Господарство'],['log','scroll-quill','Хроніка']].map(([k,i,l])=>`<button class="${GMV===k?'gm-on':''}" data-gmv="${k}" aria-label="${l}">${gi(i,26)}</button>`).join('')}</nav>`;
  gmChips();w.querySelectorAll('[data-gmv]').forEach(b=>b.onclick=()=>{hap('light');GMV=b.dataset.gmv;GMSEL=null;gmRender()});
  const b=$('gmb');if(GMV==='map'){b.querySelectorAll('[data-k]').forEach(p=>p.onclick=()=>{if(GMDRAG)return;hap('light');GMSEL=p.dataset.k;gmRender()});
-  b.insertAdjacentHTML('beforeend','<div class="gm-zb"><button data-gz="in">＋</button><button data-gz="out">－</button><button data-gz="home">'+gi('castle',20,'#FFD76A')+'</button></div>');
-  b.querySelectorAll('[data-gz]').forEach(x=>x.onclick=e=>{e.stopPropagation();hap('light');const z=x.dataset.gz;if(z==='home'){GMZ.s=1;gmCenter(GMM.start);gmClampZ();gmApplyZ()}else gmZoom(z==='in'?1.3:1/1.3,b.clientWidth/2,b.clientHeight/2)});
+  b.insertAdjacentHTML('beforeend','<div class="gm-zb"><button data-gz="in">＋</button><button data-gz="out">－</button><button data-gz="home">'+gi('castle',20,'#FFD76A')+'</button><button data-gz="guard" class="'+(GMG.noG?'gm-zoff':'')+'" aria-label="Варта">'+gi('tower-flag',20,GMG.noG?'#FF8C7A':'#8E6BFF')+'</button></div>');
+  b.querySelectorAll('[data-gz]').forEach(x=>x.onclick=e=>{e.stopPropagation();hap('light');const z=x.dataset.gz;if(z==='guard'){toast(GMG.noG?'Варта повертається на кордони':'Варту знято: усі солдати в армії, кордони голі');gmDo('noG');return}if(z==='home'){GMZ.s=1;gmCenter(GMM.start);gmClampZ();gmApplyZ()}else gmZoom(z==='in'?1.3:1/1.3,b.clientWidth/2,b.clientHeight/2)});
   if(GMFIRST){GMFIRST=0;const n=Object.keys(GMG.own).length;GMZ={x:0,y:0,s:n<20?2:n<80?1.4:1};gmCenter(GMM.start)}gmClampZ();gmApplyZ();gmPanWire(b);gmSheet()}}
 function gmApplyZ(){const m=document.querySelector('#gmb .gm-mp');if(!m)return;m.style.transform=`translate(${GMZ.x}px,${GMZ.y}px)`; // the SVG itself is resized: vector stays sharp at any zoom
  const v=m.firstElementChild;v.setAttribute('width',GMM.W*GMZ.s);v.setAttribute('height',(GMM.H+150)*GMZ.s)}
@@ -3306,7 +3306,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  const pips=(lv,mx)=>`<span class="gm-lv">${Array.from({length:mx},(_,i)=>`<i${i<lv?' class="on"':''}></i>`).join('')}</span>`,sm=x=>`<small>${x}</small>`;
  const act=(code,ic,label,price,on,main)=>acts.push(`<button class="gm-act${main?' gm-am':''}" data-gmb="${code}" ${on?'':'disabled'}>${gi(ic,20)}<b>${label}</b><small>${price}</small></button>`);
  const fortA=()=>{if(b==='v')return;if(g.fort&&g.fort[k])act('unfort','stone-wall','Розібрати','+5 🪵',1);else act('fort','stone-wall','Укріпити','10 🪵',(g.W||0)>=10)};
- if(b==='v'){h=hd('castle','#FFD76A','#4A4020','Столиця',sm('Комора замку · '+gmF(GMCASTLE+GMBARN*(g.barn||0))+' їжі'),'рів. '+(g.barn||0),'комори');act('barn','granary','Комора','+1 · '+LV+' 💠',bal>=LV&&(g.barn||0)<GM.MAXL,1)}
+ if(b==='v'){h=hd('castle','#FFD76A','#4A4020','Столиця',sm('Комора замку · '+gmF(GMCASTLE+GMBARN*(g.barn||0))+' їжі'),'рів. '+(g.barn||0),'комори');act('barn','granary','Комора','+1 · '+LV+' 💠',bal>=LV&&(g.barn||0)<GM.MAXL,1);act('noG','tower-flag',g.noG?'Поставити варту':'Зняти варту',g.noG?'кордони під захист':'всі в армію',1)}
  else if(own&&!b&&M.site[k]){const c=M.site[k],B=GMB[c],C=GMBC[c];h=hd(C[0],C[1],C[2],c==='w'?'Ділянка лісопилки':'Рудна жила',sm('+1 '+B[2]+' за рівень · до 10'));act(c,C[0],B[1],LV+' 💠',bal>=LV,1);fortA()}
  else if(own&&!b){const canF=t!=='forest';h=hd('village','#C9D1DC','#262C36',tn+' · вільна',sm('1 рівень = '+LV+' 💠 = +1 на день'+(canF?'':' · поле — після вирубки')));
   if(!canF){const c=(g.cut||{})[k]||{n:0,p:0},av=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g)),left=GMCUT-(c.p||0);
@@ -3323,20 +3323,21 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
   const fs=Math.floor(free+1e-9),fa=Math.min(gmArmF(g,M),fs);if(fr&&!g.atk&&fa&&fs+fa>d){const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);act('atkA','breastplate','З обладунками','−'+(ca+cp)+' ⚔️ · −'+ca+' 🛡',1)}
   if(why)note=why}
  if(own){const E=gmGuardE(g,M).filter(e=>e[0]===k),U=gmUn(g,M).E,af=gmArmF(g,M); // every enemy edge: its need, who stands there, armour by hand
-  if(E.length){const bare=E.filter(e=>U.has(k+'|'+e[1])).length,now=Date.now(),hot=E.map(e=>k+'|'+e[1]).filter(e=>U.has(e)&&g.ug&&g.ug[e]&&now>=g.ug[e]+864e5).map(e=>Math.min(100,(gmRisk(g,e,now)+1)*5));
+  if(E.length){const bare=E.filter(e=>U.has(k+'|'+e[1])).length,now=Date.now(),hot=E.map(e=>k+'|'+e[1]).filter(e=>U.has(e)&&g.ug&&g.ug[e]).map(e=>Math.min(100,(gmRisk(g,e,now)+1)*5));
    h+=`<div class="gm-eh"><span>Кордони${bare?` · <b class="gm-pno">${bare} без варти${b&&b!=='v'?' · працює 50%':''}${hot.length?' · 🎲 '+hot.join('%, ')+'%':''}</b>`:''}</span><span>${gi('breastplate',12,'#C9D1DC')} вільних ${af}</span></div><div class="gm-egs">${E.map(([,i,so,c,a])=>{const n=gmNb(k)[i],e=k+'|'+i,ok=!U.has(e);
     return `<div class="gm-eg ${ok?'gm-eok':'gm-eno'}"><div class="gm-e1"><span>${GMDIR[i]} ворог ${M.def[n]}</span><b>${ok?'✓':'!'}</b></div><div class="gm-e2"><span>${so}${gi('crossed-swords',11,'#FF8C7A')}${a?' '+a+gi('breastplate',11,'#E8ECF2'):''}</span><button data-gmb="ea:${e}:-1" ${a?'':'disabled'}>−</button><button data-gmb="ea:${e}:1" ${a<Math.floor(c/2)&&af?'':'disabled'}>+${gi('breastplate',11)}</button></div></div>`}).join('')}</div>`}}
  if(note)h+=`<div class="gm-pn">${note}</div>`;if(acts.length)h+=`<div class="gm-acts">${acts.join('')}</div>`;
  s.innerHTML=h.replace(/<small>([^<]*)<\/small>/g,(m,x)=>'<small>'+gmTx(x,11)+'</small>').replace(/<div class="gm-pn">([^<]*)<\/div>/,(m,x)=>'<div class="gm-pn">'+gmTx(x,12)+'</div>');s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>{if(x.dataset.gmb==='close'){hap('light');GMSEL=null;gmRender();return}gmDo(x.dataset.gmb)})}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'||a==='atkA'){const d=GMM.def[k],fs=Math.floor(gmFree()+1e-9),fa=a==='atkA'?Math.min(gmArmF(g,GMM),fs):0;if(g.atk||fs+fa<=d)return; // 21.12: an armoured soldier hits for 2; armour dies with its soldier
-  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);{let need=ca+cp-Math.max(0,Math.floor(g.S-gmGuard(g,GMM)-gmWork(g)+1e-9));for(const q in g.cut||{}){if(need<=0)break;const c=g.cut[q];if(!c.auto)continue;const d=Math.min(c.n,need);c.n-=d;need-=d}}
+  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);{let need=ca+cp-Math.max(0,Math.floor(g.S-(g.noG?0:gmGuard(g,GMM))-gmWork(g)+1e-9));for(const q in g.cut||{}){if(need<=0)break;const c=g.cut[q];if(!c.auto)continue;const d=Math.min(c.n,need);c.n-=d;need-=d}}
   g.S-=ca+cp;g.A=(g.A||0)-ca;g.atk={k,end:now+GM.ATK,d:ca+cp,a:ca};gmLog(g,'🚩 Штурм почався · захист '+d+(ca?' · 🛡 '+ca:''))}
  else if(a==='fort'){if((g.W||0)<10||!(k in g.own)||g.own[k]==='v'||(g.fort&&g.fort[k]))return;g.W-=10;g.fort=g.fort||{};g.fort[k]=1;gmLog(g,'🧱 Укріплення збудовано · −10 🪵')}
  else if(a==='unfort'){if(!g.fort||!g.fort[k])return;delete g.fort[k];g.W=(g.W||0)+5;gmLog(g,'🧱 Укріплення розібрано · +5 🪵')}
  else if(a.startsWith('cut:')){if(!(k in g.own)||g.own[k]||gmTy(g,GMM,k)!=='forest'||GMM.site[k])return;g.cut=g.cut||{};const c=g.cut[k]||{n:0,p:0},av=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,GMM).A-gmWork(g));
   const dl=+a.slice(4);c.n=dl>0?c.n+Math.min(dl,av):Math.max(0,c.n+dl);if(c.n||c.p||c.auto)g.cut[k]=c;else delete g.cut[k]}
  else if(a==='cutA'){if(!(k in g.own)||g.own[k]||gmTy(g,GMM,k)!=='forest'||GMM.site[k])return;g.cut=g.cut||{};const c=g.cut[k]||{n:0,p:0};c.auto=!c.auto;g.cut[k]=c;if(!c.auto&&!c.n&&!c.p)delete g.cut[k];gmAutoCut(g,GMM)}
+ else if(a==='noG'){g.noG=g.noG?0:1;gmLog(g,g.noG?'🚩 Варту знято — усі солдати в армії, кордони голі':'🛡 Варта повернулась на кордони')}
  else if(a.startsWith('ea')){const [,e,dlt]=a.split(':'),E=gmGuardE(g,GMM).find(x=>x[0]+'|'+x[1]===e);if(!E)return;g.ea=g.ea||{};const nv=(g.ea[e]||0)+ +dlt;
   if(nv<0||nv>Math.floor(E[3]/2)||(+dlt>0&&gmArmF(g,GMM)<1))return;if(nv)g.ea[e]=nv;else delete g.ea[e]}
  else if(a==='sell'){const b=g.own[k];if(!b||b==='v')return;const r=+b.slice(1)*GM.LV;g.own[k]='';g.ret=(g.ret||0)+r;gmLog(g,GMB[b[0]][0]+' '+GMB[b[0]][1]+' продано · +'+r+' 💠')}
@@ -3349,7 +3350,7 @@ function gmEco(){const g=GMG,M=GMM,un=gmUn(g,M),R=GM.RATE,LV=GM.LV; // 21.12: ec
  const gd=gmGuard(g,M),onG=un.A,aU=gmArmU(g,M),S=Math.floor(g.S+1e-9),wk=gmWork(g),free=Math.max(0,S-onG-wk),tot=Math.max(S,1),bare=un.E.size;
  const own=Object.keys(g.own),vis=gmVis(g,M),vEnt=new Set(own.map(k=>M.val[k])),vClr=[...vEnt].filter(v=>M.vcells[v].every(k=>k in g.own||k===M.boss)).length;
  const sites=Object.keys(M.site),sv=sites.filter(k=>vis.has(M.val[k])||k in g.own),so=sites.filter(k=>k in g.own).length,forts=Object.keys(g.fort||{}).filter(k=>k in g.own).length;
- const now=Date.now(),risk=Math.max(0,...[...un.E].map(e=>g.ug&&g.ug[e]&&now>=g.ug[e]+864e5?Math.min(100,(gmRisk(g,e,now)+1)*5):0));
+ const now=Date.now(),risk=Math.max(0,...[...un.E].map(e=>g.ug&&g.ug[e]?Math.min(100,(gmRisk(g,e,now)+1)*5):0));
  const sgn=v=>(v>=0?'+':'')+gmF(v),tmD=d=>{const h=Math.round(d*24);return h>=48?Math.floor(h/24)+' дн':h?h+' год':'<1 год'},tile=(ic,col,name,sub,mk,use,stock,cap,note,warn,wide,r)=>{const net=mk-use,pr=(g.p||{})[r]||0;return `<div class="gm-rt${wide?' gm-rw':''}"><div class="gm-rh"><span class="gm-ei" style="background:${col}22">${gi(ic,22,col)}</span><span class="gm-rn"><b>${name}</b><small>${sub}</small></span><span class="gm-rs">${stock}${cap?`<small>/${gmI(cap)}</small>`:''}</span></div>${cap?`<div class="gm-rb"><i style="width:${Math.min(100,(g.F||0)/cap*100)}%;background:${col}"></i></div>`:''}<div class="gm-rr"><b style="color:${warn?'#FF8C7A':net>0?'#3EE0BE':'#8B95A5'}">${sgn(net)}</b><small>/ добу</small>${use?`<span class="gm-rf"><i style="color:#3EE0BE">▲ ${gmF(mk)}</i><i style="color:#FF8C7A">▼ ${gmF(use)}</i></span>`:''}</div>${mk>0?`<div class="gm-rk"><div class="gm-rb"><i style="width:${pr*100}%;background:${col}99"></i></div><small>+1 через ${gmTm((1-pr)/mk)}</small></div>`:''}${note?`<small class="gm-ro" style="color:${warn?'#FF8C7A':'#8B95A5'}">${note}</small>`:''}</div>`};
  const tip=bare?`${bare} кордонів без варти: будівлі там працюють на 50%${risk?`, а шанс утратити клітинку вже ${risk}% кожні 6 год`:''}. Потрібно ще ${gmI(gd-onG)} ⚔️, або постав <b>укріплення</b> чи видай обладунки.`
   :!lv('f')?'Почни з <b>поля</b>: їжа накопичується в коморі, а кожен солдат з’їдає 1 на день.'
