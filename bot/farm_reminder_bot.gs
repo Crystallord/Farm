@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '447'; // set by bump.sh on every push
+const BOT_VER = '448'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6645,7 +6645,7 @@ function loanSees(st, id) { // the owner + the names in the sheet's «Бачат
   return String(id) === String(st.owner) || who.indexOf(String(nameOf(st, id)).toLowerCase()) >= 0;
 }
 // 📊 22.12 the family budget: incomes and expenses typed in the app (T.bud), the fund's payouts and the assets come from here, the loan from loanView. All sums live in the state only
-const BUD_G = ['home', 'food', 'car', 'kid', 'own'];
+const BUD_G = ['home', 'food', 'car', 'kid', 'own', 'save']; // save = «Відкладаємо», not a spending
 function budView(st) {
   const T = trustOf(st), B = T.bud || {}, F = {}, reit = T.assets.filter(function (x) { return /REIT/i.test(x.name); }).reduce(function (a, x) { return a + (+x.amt || 0); }, 0);
   Object.keys(T.units).forEach(function (k) { const m = trMonthly(T, k); if (m) F[k] = m; });
