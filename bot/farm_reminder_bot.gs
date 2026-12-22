@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '451'; // set by bump.sh on every push
+const BOT_VER = '452'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -7378,14 +7378,11 @@ function startDay(st) {
   postBoth(st);
 }
 
-const CMDS_V = 2; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
+const CMDS_V = 3; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
 function setCommands(st) {
   tg('setMyCommands', { scope: { type: 'chat', chat_id: Number(st.owner) }, commands: [
     { command: 'update', description: 'Оновити бота з GitHub' }, { command: 'backup', description: 'Резервна копія зараз' },
-    { command: 'beta', description: 'Бета — тестова копія' }, { command: 'menu', description: 'Налаштування ферми' },
-    { command: 'news', description: 'Новина для родини' }, { command: 'candy', description: 'Цукерки колеса' },
-    { command: 'gems', description: 'Задати кристали: /gems Ім’я 45' },
-    { command: 'app', description: 'Підключити міні-застосунок' }, { command: 'diag', description: 'Перевірка бота в групі' }] });
+    { command: 'beta', description: 'Бета — тестова копія' }, { command: 'menu', description: 'Налаштування ферми' }] });
   tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
     { command: 'menu', description: 'Меню ферми' }, { command: 'stats', description: 'Статистика' }, { command: 'go', description: 'Почати день' }] });
 }
@@ -7499,7 +7496,7 @@ function setup() {
   const url = props().getProperty('WEBAPP_URL') + '?k=' + encodeURIComponent(props().getProperty('SECRET'));
   Logger.log(JSON.stringify(tg('setWebhook', { url: url, allowed_updates: ['message', 'callback_query'],
     drop_pending_updates: true })));
-  setCommands();
+  setCommands(loadState());
   migrate();
 }
 // ---------------------------------------------------------------- 🔄 code from GitHub
@@ -7537,7 +7534,7 @@ function setupPolling() {
   Logger.log(JSON.stringify(tg('deleteWebhook', { drop_pending_updates: false })));
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'poll') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('poll').timeBased().everyMinutes(1).create();
-  setCommands();
+  setCommands(loadState());
   migrate();
 }
 // After an update: clear timers of old versions and plan the morning checklist and the evening summary.
@@ -7553,17 +7550,6 @@ function migrate() {
     saveState(st);
     Logger.log(settingsText(st));
   });
-}
-// Only three commands in the "/" list; everything else is in /menu.
-function setCommands() {
-  Logger.log(JSON.stringify(tg('setMyCommands', { commands: [
-    { command: 'menu', description: 'Меню ферми: статистика, гроші, нагадування' },
-    { command: 'go', description: 'Почати день' },
-    { command: 'iam', description: 'Як мене звати: /iam Марія' },
-  ] })));
-  Logger.log(JSON.stringify(tg('setMyCommands', { scope: { type: 'all_private_chats' }, commands: [
-    { command: 'menu', description: 'Налаштування бота' },
-  ] })));
 }
 
 /* ---------------------------------------------------------------- FUTURE: the private chat with Марія (not built yet)
