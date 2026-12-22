@@ -110,7 +110,7 @@ body.tzon{overflow:hidden}
 .tz-bars em{position:absolute;left:0;right:0;border-top:1.5px dashed #0F1B2D;font:700 10px Inter,sans-serif;font-style:normal;text-align:right;padding-top:2px}
 .tz-stk{display:flex;height:12px;border-radius:6px;overflow:hidden}
 .tz-home{min-height:100%;display:flex;flex-direction:column}
-.tz-home .tz-in{padding-bottom:56px}
+.tz-home .tz-in{padding-bottom:56px;width:100%;box-sizing:border-box}
 .tz-farm{flex:1;position:relative;background:#FFE9C2;color:#4A2E12;font-family:Nunito,system-ui,sans-serif;padding:24px 18px max(26px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
 .tz-farm>svg{position:absolute;left:0;top:-34px;width:100%;height:36px}
 .tz-farm h2{font-size:26px;font-weight:900;margin:0;display:flex;align-items:center;justify-content:space-between}
@@ -1189,7 +1189,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='456';
+const APP_VER='457';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -2790,8 +2790,7 @@ const tzSt=x=>x.st==='ok'?'<b style="color:#0B6B4F;font-size:13px">Зарахо�
 const tzSrc=s=>s==='farm'?'з ферми':String(s||'');
 function tzHome(T){const me=T.me,cr=(S.farm&&S.farm.crops)||[],rd=cr.filter(c=>leftMs(c)<=0).length;
  return `<div class="tz-home"><div class="tz-in">${tzHd('Фонд',false)}
- <div class="tz-card">${tzCap(me)}<div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays('me',me))}${tzKidsLine(T)}
- <div class="tz-g2"><div class="tz-tile">Можна витратити<b>${tzM(me.avail)} ₴</b></div><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b></div></div>
+ <div class="tz-card"><div class="tz-cap"><span>Твій щомісячний дохід</span></div><div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>
  <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div></div>
  <div class="tz-farm"><svg viewBox="0 0 390 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 L0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14 L390 36 Z" fill="#FFE9C2"/><path d="M0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14" fill="none" stroke="#6CBF4B" stroke-width="5" stroke-linecap="round"/></svg>
  <h2>Пан Врожайчик<span>💎 ${fmt(Math.floor(S.me.gems||0))}</span></h2>
@@ -2802,7 +2801,7 @@ function tzMe(T){const me=T.me,w=(me.dep||[]).filter(x=>x.st==='wait');
   return `<div class="tz-row"><span>${dd} · ${nm}</span><b style="${h.amt>0?'color:#0B6B4F':''}">${h.amt>0?'+':'−'}${tzM(Math.abs(h.amt))} ₴</b></div>`}).join('');
  return `<div class="tz-in">${tzHd('Фонд',true)}
  <div class="tz-card">${tzCap(me)}<div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays('me',me))}${tzKidsLine(T)}
- <div class="tz-row" style="border-top:1px solid #E6E8EC;border-bottom:0"><span class="tz-mut" style="font-size:14px">Наступна виплата · ${tzNext()}</span><b>${tzM(tzTot(T))} ₴</b></div></div>
+ <div class="tz-row" style="border-top:1px solid #E6E8EC;border-bottom:0"><span class="tz-mut" style="font-size:14px">Наступна виплата · ${tzNext()}</span><b>${tzM(tzTot(T))} ₴</b></div></div>${tzGrow(T)}
  <div class="tz-card"><div class="tz-row" style="border:0;min-height:0"><span class="tz-mut">Можна витратити</span><b style="font-size:26px">${tzM(me.avail)} ₴</b></div>
  <div class="tz-g2"><button class="tz-btn l" data-tzgo="shop">${tzIco(TZI.shop,18)}Крамниця</button><button class="tz-btn" id="tzcard">${tzIco(TZI.card,18)}На картку</button></div>
  ${TZF.card?`<div class="tz-amt"><input id="tzcamt" inputmode="decimal" value="${Math.floor(me.avail)||''}" aria-label="Сума на картку">₴</div><button class="tz-btn" id="tzcgo">Надіслати на картку</button>`:''}
@@ -2879,6 +2878,7 @@ function tzWire(T){const w=$('tzw'),q=s=>w.querySelector(s),on=(s,f)=>{const e=q
  {const e=w.querySelector('#tzterm');if(e)e.onchange=()=>{TZTERM=Math.max(1,Math.min(20,+e.value||10));try{localStorage.setItem('tzterm',TZTERM)}catch(x){}renderTrust()}}
  w.querySelectorAll('[data-tzcur]').forEach(b=>b.onclick=()=>{hap('light');TZCUR=b.dataset.tzcur;try{localStorage.setItem('tzcur',TZCUR)}catch(e){}renderTrust()});
  w.querySelectorAll('[data-tzgo]').forEach(b=>b.onclick=()=>{hap('light');tzGo(b.dataset.tzgo||null)});
+ w.querySelectorAll('[data-tzgk]').forEach(b=>b.onclick=()=>{hap('light');TZGK=b.dataset.tzgk;renderTrust()});
  on('#tzas',()=>{if(T.admin||TZAS)tzGo('adm')});
  on('#tzcard',()=>{TZF.card=!TZF.card;renderTrust()});
  on('#tzcgo',async()=>{const v=+String($('tzcamt').value).replace(',','.');if(!(v>0))return;TZF.card=false;await tzAct('out',{amt:v})});
@@ -2920,6 +2920,14 @@ function tzGuideReady(){try{if(S&&S.trust&&!TZAS)localStorage.setItem('tzadult',
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 // 🏠 15.12 LOAN: progress of paying it off, the payment chart for all the years, ₴/$ (owner + names from the sheet; no buttons)
 var TZCUR='uah',TZTERM=10;try{TZCUR=localStorage.getItem('tzcur')||'uah';TZTERM=+localStorage.getItem('tzterm')||10}catch(e){}
+var TZGK=''; // 🌳 23.12 the capital tile under the income: whose line is open ('' = your own)
+function tzGrow(T){const G=(T.grow||[]).filter(g=>g.s.length);if(!G.length)return '';const g=G.find(x=>x.k===TZGK)||G[0],S0=g.s,N=S0.length,[,val,paid]=S0[N-1],up=val-paid,nm=k=>k===''?'Весь фонд':k==='kids'?'Дитячі':g0===k?'Мій':((T.admin&&T.admin.people.find(p=>p.k===k))||{name:k}).name,g0=G[0].k;
+ const W=310,H=112,V=S0.flatMap(r=>[r[1],r[2]]),hi=Math.max(...V),lo0=Math.min(...V),lo=lo0-(hi-lo0||hi)*.15,X=i=>8+i/(N-1||1)*(W-20),Y=v=>H-4-(v-lo)/(hi-lo||1)*(H-26),pl=j=>S0.map((r,i)=>X(i).toFixed(1)+','+Y(r[j]).toFixed(1)).join(' ');
+ const st=Math.ceil(N/6),lab=S0.map((r,i)=>i).filter(i=>(N-1-i)%st===0),sh=v=>v>=1e6?fmt(Math.round(v/1000))+'к':(v/1000).toFixed(1).replace('.',',')+'к';
+ return `<div class="tz-card"><div class="tz-cap"><span>${g===G[0]?'Твій капітал':g.k===''?'Капітал фонду':'Капітал · '+tzE(nm(g.k))}</span></div><div class="tz-big">${fmt(Math.round(val))} ₴</div>
+ ${G.length>1?`<div class="tz-chips">${G.map(x=>`<button class="tz-chip ${x===g?'on':''}" data-tzgk="${x.k}">${tzE(nm(x.k))}</button>`).join('')}</div>`:''}
+ ${N>1?`<svg viewBox="0 0 ${W} ${H+16}" width="100%" role="img" aria-label="Графік капіталу"><polygon points="${X(0)},${H} ${pl(1)} ${X(N-1)},${H}" fill="#0B6B4F" opacity=".1"/><polyline points="${pl(2)}" fill="none" stroke="#A3ABB7" stroke-width="2" stroke-dasharray="4 3"/><polyline points="${pl(1)}" fill="none" stroke="#0B6B4F" stroke-width="2.5" stroke-linejoin="round"/>${lab.map(i=>{const e=i===N-1,a=e?'end':i?'middle':'start',x=e?W:i?X(i):0;return `<circle cx="${X(i)}" cy="${Y(S0[i][1])}" r="${e?5:3.5}" fill="#0B6B4F"/><text x="${x}" y="${Y(S0[i][1])-9}" font-size="10.5" font-weight="700" fill="#0B6B4F" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${a}">${sh(S0[i][1])}</text><text x="${x}" y="${H+13}" font-size="10" fill="#5A6575" text-anchor="${a}">${e?'зараз':TZMON[+S0[i][0].slice(5,7)-1]+(S0[i][0].slice(5,7)==='01'?" '"+S0[i][0].slice(2,4):'')}</text>`}).join('')}</svg>`:''}
+ <p class="tz-mut">Внесено ${fmt(Math.round(paid))} ₴ (пунктир) · приріст <b style="color:${up<0?'#C2492F':'#0B6B4F'}">${up<0?'−':'+'}${fmt(Math.round(Math.abs(up)))} ₴</b> · пай ${tzM(T.price)} ₴</p></div>`}
 function tzLoan(T){const L=T.loan;if(!L)return tzHome(T);const D=TZCUR==='usd',ix=D?2:1,cs=D?'$':'₴',m=v=>fmt(Math.round(v))+' '+cs,sh=v=>(v/1000).toFixed(1).replace('.',',')+'к';
  const t=Math.min(Math.max(1,Math.round(TZTERM)),L.n/12),a=+L.from.slice(0,4)*12+ +L.from.slice(5,7)-1+t*12,endM=Math.floor(a/12)+'-'+String(a%12+1).padStart(2,'0'),mn=s=>TZMON2[+s.slice(5,7)-1];
  const A=L.rows,R=A.filter(r=>r[0]<=endM),fut=R.filter(r=>!r[3]),lr=R[R.length-1],lu=t*12<L.n?Math.max(0,L.bal-L.body*fut.length):0,lump=D&&lu?lu*lr[2]/lr[1]:lu;

@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '456'; // set by bump.sh on every push
+const BOT_VER = '457'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6783,7 +6783,9 @@ function trNavLog(ss, T) { // 📈 tab «Історія ВЧА»: one row a day 
   if (SANDBOX) return;
   try { const sh = trTab(ss, 'Історія ВЧА', ['Дата', 'ВЧА', 'НКД', 'Паїв', 'Ціна паю']), n = sh.getLastRow(), d = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM-dd');
     const row = [d.split('-').reverse().join('.'), money(trNav(T)), +T.nkd || 0, Math.round(trUnits(T) * 10000) / 10000, money(trPrice(T))];
-    if (n > 1 && trSheetDate(sh.getRange(n, 1).getValue()) === d) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row); } catch (e) { console.warn('Історія ВЧА: ' + e); }
+    if (n > 1 && trSheetDate(sh.getRange(n, 1).getValue()) === d) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+    const M = {}; sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().forEach(function (r) { const x = trSheetDate(r[0]), p = trSheetNum(r[4]); if (x.slice(8) >= '02' && p > 0 && !M[x.slice(0, 7)]) M[x.slice(0, 7)] = p; }); T.nmon = M; // the price of each month right after its payout (the morning of the 2nd)
+  } catch (e) { console.warn('Історія ВЧА: ' + e); }
 }
 function trDeal(st, A) { // 🧾 bought or sold a paper: the quantity in «Активи», the bot's cash and a row in «Операції». Returns the error text or ''
   const T = trustOf(st), id = props().getProperty('FUND_SHEET'); if (SANDBOX) return 'У беті справжню таблицю не змінюю'; if (!id) return 'Таблицю не підключено';
@@ -6904,6 +6906,13 @@ function trPaySeries(T, uid) { // 📈 the income line: a point on every day the
   if (out.length && Math.abs(out[out.length - 1].amt - cur) >= 0.5) out.push({ m: now.slice(0, 7), d: now, amt: cur });
   return out;
 }
+function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴] on the 2nd of every month (after the payout) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
+  const H = (T.uhist || []).filter(function (x) { return !k || x.k === k; }), now = trDay(Date.now()), M = T.nmon || {}, out = []; if (!H.length) return out;
+  const at = function (d, p) { let u = 0, a = 0; H.forEach(function (x) { if (x.d <= d) { u += x.u; a += x.amt || x.u * 1000; } }); return [d, money(u * p), money(a)]; };
+  let m = H.reduce(function (a, x) { return x.d < a ? x.d : a; }, now).slice(0, 7), p = 1000;
+  for (; m + '-02' < now; m = m.slice(5) === '12' ? +m.slice(0, 4) + 1 + '-01' : m.slice(0, 5) + ('0' + (+m.slice(5) + 1)).slice(-2)) { if (m > '2026-12') p = M[m] || p; out.push(at(m + '-02', p)); }
+  out.push(at(now, trPrice(T))); return out;
+}
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
   const T = trustOf(st), own = String(id) === String(st.owner), mk = monthKey(Date.now()), price = trPrice(T), U = trUnits(T);
   const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
@@ -6914,6 +6923,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), nav: money(trNav(T)), nkd: +T.nkd || 0, cashQ: +T.cashQ || 0, total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k), value: money((+T.units[k] || 0) * price) }; }) };
+  v.grow = [String(id)].concat(own ? ['', TR_KIDS].concat(Object.keys(T.units).filter(function (k) { return k !== String(id) && k !== TR_KIDS; })) : []).map(function (k) { return { k: k, s: trGrow(T, k) }; }); // everyone only their own capital, the owner anybody's and the whole fund
   v.loan = loanView(st, id); if (loanSees(st, id)) v.bud = budView(st);
   return v;
 }
