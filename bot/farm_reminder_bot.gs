@@ -2518,7 +2518,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); { trPay(st, Date.now()); trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); { trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); trPay(st, Date.now()); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -6598,6 +6598,15 @@ function trReitPull(st) { // 🏢 the IREIT certificate price from the public In
     const m = /Ціна купівлі 1 сертифіката\D{0,40}?(\d+[,.]\d+)/.exec(t) || /ВЧА на 1 сертифікат\D{0,40}?(\d+[,.]\d+)/.exec(t); if (!m) return false;
     const v = +m[1].replace(',', '.'); if (!(v > 0 && v < 1000)) return false; T.reitPx = v; T.reitAt = Date.now(); return true; } catch (e) { return false; }
 }
+const REIT_NET = 0.0808; // the public Inzhur figure for November 2026: a start value until the first news is read
+function trReitDivPull(st) { // 🏢 the last monthly dividend of one IREIT certificate after tax, from the Inzhur news; not read → the last known one stays
+  const T = trustOf(st), get = function (u) { const r = UrlFetchApp.fetch('https://www.inzhur.reit' + u, { muteHttpExceptions: true }); return r.getResponseCode() === 200 ? r.getContentText() : ''; };
+  try { const u = (/\/news\/[a-z0-9-]*viplativ-dividendi-za-[a-z0-9-]+/.exec(get('/news')) || [])[0]; if (!u || u === T.reitNews) return;
+    const t = get(u).replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\s+/g, ' '), re = /₴\s*(\d+[,.]\d+)\s*\|[^₴]{0,40}?після податків/g, L = []; let m;
+    while ((m = re.exec(t))) L.push(+m[1].replace(',', '.'));
+    const v = Math.min.apply(null, L); if (!(v > 0 && v < (+T.reitPx || 11) * 0.03)) return; // the page also has the 12-month sum: the month is the smaller one
+    T.reitNet = v; T.reitNews = u; } catch (e) { console.warn('Inzhur news: ' + e); }
+}
 function loanDay(v) { // a sheet cell with a date: a Date, «2024-11-26», «2024-12» or «26.11.2024» → 'yyyy-MM-dd'
   if (v instanceof Date) return Utilities.formatDate(v, 'Europe/Kiev', 'yyyy-MM-dd');
   const s = String(v || '').trim(), m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s), d = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(s);
@@ -6728,21 +6737,21 @@ function trSheetDate(v) { // a cell with a date: a Date, «2027-01-13» or «13.
 function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Script Properties FUND_SHEET), tab «Активи»: assets + the coupon calendar
   const T = trustOf(st), id = props().getProperty('FUND_SHEET'); if (!id) return false;
   try {
-    const ss = SpreadsheetApp.openById(id); trJournalPull(st, ss);
+    const ss = SpreadsheetApp.openById(id); trJournalPull(st, ss); trReitDivPull(st);
     const sh = ss.getSheetByName('Активи'); if (!sh) return false;
     const V = sh.getDataRange().getValues(), H = V[0].map(function (h) { return String(h); });
     const col = function (re) { for (let i = 0; i < H.length; i++) if (re.test(H[i])) return i; return -1; };
     const c = { id: col(/ISIN/i), t: col(/^Тип/), q: col(/Кількість/), bank: col(/Де лежить/), who: col(/На кого/), cur: col(/Валюта/), px: col(/^Ціна/), mat: col(/Погашення/), cp: col(/Купон/) };
     if (c.id < 0 || c.q < 0) return false;
     const num = function (v) { return +String(v).replace(/[\s ]/g, '').replace(',', '.') || 0; }, cell = function (r, k) { return c[k] < 0 ? '' : r[c[k]]; };
-    const today = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM') + '-01', ev = {}, assets = [];
+    const today = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM') + '-01', now = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM-dd'), ev = {}, assets = []; let bonds = 0, certs = 0; // bonds: coupons ₴ a year
     V.slice(1).forEach(function (r) {
       const name = String(cell(r, 'id')).trim(), t = String(cell(r, 't')).trim(), q = num(cell(r, 'q')); if (!name || !(q > 0) || /^РАЗОМ/i.test(name)) return;
       const bond = /^UA\d{10}$/.test(name), reit = /REIT/i.test(t + name);
       const px = bond ? 1000 : reit && +T.reitPx > 0 ? +T.reitPx : num(cell(r, 'px')) || 1; // ВЧА: ОВДП at nominal, IREIT at the live price
       assets.push({ id: 'a' + (assets.length + 1), name: (bond ? 'ОВДП ' : '') + name.slice(0, 34), amt: money(q * px), who: String(cell(r, 'who')).slice(0, 40), bank: String(cell(r, 'bank')).slice(0, 40), cur: String(cell(r, 'cur') || 'UAH').slice(0, 5) });
-      if (!bond) return;
-      const mat = trSheetDate(cell(r, 'mat')), rate = num(cell(r, 'cp')); if (!mat) return;
+      if (reit) certs += q; if (!bond) return;
+      const mat = trSheetDate(cell(r, 'mat')), rate = num(cell(r, 'cp')); if (!mat) return; if (mat > now) bonds += q * 1000 * rate / 100;
       const add = function (d, k, amt) { const key = d + k + name; ev[key] = ev[key] || { d: d, k: k, amt: 0, isin: name }; ev[key].amt = money(ev[key].amt + amt); };
       if (mat >= today) add(mat, 'r', q * 1000);
       const m0 = Date.UTC(+mat.slice(0, 4), +mat.slice(5, 7) - 1, +mat.slice(8, 10)); // ОВДП coupons: twice a year, every 182 days back from the maturity
@@ -6750,7 +6759,8 @@ function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Scrip
     });
     if (!assets.length) return false;
     T.assets = assets.slice(0, 40); T.cal = Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
-    T.calAt = T.sheetAt = Date.now(); return true;
+    T.reitDiv = money(certs * (+T.reitNet || REIT_NET)); T.avg = money(bonds / 12 + T.reitDiv); // 💰 the fund's monthly income counts itself: coupons + REIT dividends
+    T.calAt = T.sheetAt = T.avgAt = Date.now(); return true;
   } catch (e) { console.warn('FUND_SHEET: ' + e); return false; }
 }
 function trCalMonths(T, from, n) { // coupons + redemptions per month, from 'yyyy-MM'
@@ -6776,9 +6786,9 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (A.on != null && !SANDBOX) st.cfg.trustOn = !!A.on; // 🚀 the release: the fund for the whole farm
     if (A.units && typeof A.units === 'object' && !T.unitsAt) { const U = {}; Object.keys(A.units).forEach(function (k) { const v = +A.units[k]; if (v > 0) U[String(k)] = Math.round(v * 10000) / 10000; }); T.units = U; }
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
-    if (A.avg != null) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
+    if (A.avg != null && !T.avgAt) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
-    if (A.reitPx != null) T.reitPx = n(A.reitPx); if (A.reitDiv != null) T.reitDiv = n(A.reitDiv); // 🏢 IREIT certificate price, REIT dividends ₴ a month
+    if (A.reitPx != null) T.reitPx = n(A.reitPx); if (A.reitDiv != null && !T.avgAt) T.reitDiv = n(A.reitDiv); // 🏢 IREIT certificate price, REIT dividends ₴ a month
     if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
@@ -6852,7 +6862,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
-    months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
+    months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k) }; }) };
   v.loan = loanView(st, id); if (loanSees(st, id)) v.bud = budView(st);
   return v;
 }
