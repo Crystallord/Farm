@@ -6722,7 +6722,10 @@ function trJournalPull(st, ss) { // 📒 tab «Журнал внесків» is 
     if (bad.length) { console.warn('Журнал внесків: немає Telegram ID для ' + bad.join(', ')); return false; } // never half-count the units
     if (!Object.keys(U).length) return false;
     Object.keys(U).forEach(function (k) { if (!(U[k] > 0)) delete U[k]; });
-    T.units = U; T.uhist = H2.slice(0, 500); T.unitsAt = Date.now(); return true;
+    T.units = U; T.uhist = H2.slice(0, 500); T.unitsAt = Date.now();
+    if (!T.woFix) { T.woFix = 1; const now = T.avg / trUnits(T); // 🧹 23.12 once: the write-off is gone from the sheet, so the income of one unit logged with it is brought to the full units
+      (T.rlog || []).forEach(function (x) { if (x.d <= '2026-12-22' || (x.d === '2026-12-23' && x.r > now * 1.007)) x.r *= 0.9850922901911856; }); }
+    return true;
   } catch (e) { console.warn('Журнал внесків: ' + e); return false; }
 }
 function trJournalAdd(st, d) { // ✍️ an approved deposit from the app → a new row in «Журнал внесків», so the sheet stays the one ledger
