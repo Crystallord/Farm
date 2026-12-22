@@ -1717,11 +1717,20 @@ function loadState() {
         const beds = Object.keys(K).filter(function (x) { return x.indexOf('b_') === 0; }).reduce(function (a, x) { return a + K[x]; }, 0);
         r.h = Math.max(r.h || 0, beds, K.plots || 0); }); });
     st.cfg.normH2 = true; }
-  if (!st.cfg.normH) { // 21.12: the norm is harvests a day (one harvest = the whole farm), set by hand; the old ₴ norm stays as normUah (❄️ price, a day off)
+  if (!st.cfg.normH) { // 21.12: the norm is harvests a day (one harvest = the whole farm), set by hand; the old ₴ norm stays as normUah (a day off)
     const hv = KINDS.beds.reward(st.cfg) + KINDS.plots.reward(st.cfg) || 1;
     Object.keys(st.people).forEach(function (id) { const p = st.people[id]; p.normUah = p.norm || 0; p.norm = Math.max(1, Math.round(p.normUah / hv)); delete p.share; });
     st.cfg.bankPct = 0; st.cfg.norm = 3; st.cfg.normH = true;
   }
+  if (!st.cfg.frz1222) { // 22.12: the kid's ❄️ bought at the stale price (40 − 5 coupon = 35 💎) is taken back as if it never happened: 💎, the coupon use, the week's ×2
+    Object.keys(st.shopWeek || {}).forEach(function (u) { const W = st.shopWeek[u], x = st.inv[u]; if (u === String(st.owner) || !x || !(W.freeze > 0) || W.w !== weekKey(dayKey(Date.now(), st.cfg))) return;
+      const has = function (e, k, v) { return e.d.some(function (c) { return c[0].join() === 'inv,' + u + ',' + k && Math.abs(c[1] - v) < 0.01; }); };
+      const e = (st.hist || []).filter(function (h) { return has(h, 'gems', -35) && has(h, 'freeze', 1); })[0];
+      if (!e || !e.u) { // not rolled back by hand yet
+        if (e) histUndo(st, e.id); else { x.gems = money((x.gems || 0) + 35); x.freeze = (x.freeze || 0) - 1; x.bought = Math.max(0, (x.bought || 0) - 1); if (x.disc) x.disc.left++; }
+        x.freeze = Math.max(0, x.freeze || 0); if ((st.trackSnap || {})[u]) st.trackSnap[u].g = money(st.trackSnap[u].g + 35); }
+      W.freeze -= 1; });
+    st.cfg.frz1222 = true; }
   if (st.names) {                 // v5 kept only names
     Object.keys(st.names).forEach(function (id) {
       st.people[id] = st.people[id] || { name: st.names[id], female: isFemale(st.names[id]), norm: st.cfg.norm };
@@ -2561,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '441'; // set by bump.sh on every push
+const BOT_VER = '442'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -3222,7 +3231,7 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
     .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
     .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
-function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round((p && p.normUah) || 14)); } // 14.12: a ❄️ costs the person's daily norm in 💎, each next one this week ×2
+function freezeBase(st, id) { const p = st.people[String(id)]; return Math.max(1, Math.round(((p && p.norm) || 1) * (KINDS.beds.full(st.cfg) + KINDS.plots.full(st.cfg)))); } // 22.12: a ❄️ costs the person's day of farming (norm × one full harvest) in 💎, each next one this week ×2
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
@@ -6511,7 +6520,7 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
       x.cash ? [{ what: 'cash', icon: '💰', label: 'Грошовий приз', n: money(x.cash), unit: 'грн', act: 'Забрати' }] : [],
       Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k), cd = (st.choreDay || {})[id], blocked = CHORES.indexOf(k) >= 0 && cd && cd.day === dayKey(now, st.cfg), pn = (st.people[id] || {}).norm || 0, nd = money(doneToday(st, id, now)), noNorm = pn && nd < pn;
         return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], pr: it.price + ' 💎', act: it.off || blocked || noNorm ? '' : 'Використати', rf: it.off ? couponBack(st, it) : 0, note: it.off ? '⏸ тимчасово недоступно' : blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
-      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: (shopItem('freeze') || {}).price + ' 💎' }] : [],
+      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: freezeBase(st, id) + ' 💎' }] : [],
       x.food ? [{ what: '', icon: '🍖', label: 'Корм', n: x.food, note: 'для улюбленця', pr: FOOD_GEMS + ' 💎' }] : [],
       (houseOf(st, id).pc || 0) > 0 ? [{ what: 'pieces', icon: '🧩', label: 'Пазли', n: houseOf(st, id).pc, act: 'Вкласти', pr: HOUSE_PIECE_GEMS + ' 💎' }] : [],
       (houseOf(st, id).bones || 0) > 0 ? [{ what: 'bones', icon: '🦴', label: 'Кісточки', n: houseOf(st, id).bones, act: 'Подарувати' }] : []),
