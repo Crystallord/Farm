@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '455'; // set by bump.sh on every push
+const BOT_VER = '456'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6770,6 +6770,7 @@ function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Scrip
     const cash = trCashRow(T, sh, V, c, bot, came, now); if (cash) assets.push({ id: 'bot', name: 'Готівка (бот)', amt: cash, who: '', bank: '', cur: 'UAH' });
     T.nkd = money(nkd); T.assets = assets.slice(0, 40); T.cal = Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
     T.reitDiv = money(certs * (+T.reitNet || REIT_NET)); T.avg = money(bonds / 12 + T.reitDiv); // 💰 the fund's monthly income counts itself: coupons + REIT dividends
+    if (!T.woFix) { T.woFix = 1; T.rlog = []; } // 🧹 23.12 once: the days logged with the cancelled write-off and the typed income go; the income line starts from today's income of one unit
     T.calAt = T.sheetAt = T.avgAt = Date.now(); trNavLog(ss, T); return true;
   } catch (e) { console.warn('FUND_SHEET: ' + e); return false; }
 }
