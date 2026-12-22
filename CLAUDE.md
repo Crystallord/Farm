@@ -63,6 +63,8 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 - The farm pays 💎 to the player; the ₴ value piles up in the fund as «накопичено» (≈, by gold price).
   When gold is sold, piles are credited at the real price. A share of the income → new plots (`landSave`/`landGold`):
   % by person and income in `cfg.tax`, the owner's panel (default: harvests 20%, the rest 0). 💎 are always paid in full; farm income is shown in 💎 only.
+- The unit (пай) price floats (since 23.12.2026): `trPrice` = `trNav` / units; ВЧА = ОВДП at nominal + accrued coupons + REIT at the live price + cash.
+  Deposits buy units at the price of the day; the payout of the 1st lowers ВЧА. The bot keeps its cash in the «Готівка (бот)» row of the sheet's tab «Активи».
 - The old UAH balance, rent, shares, goals, payouts are off when `TRUST_ON(st)` — don't revive them.
 
 ## Code map
