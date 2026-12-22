@@ -26,3 +26,4 @@ One file, one global stylesheet: a short class name used twice = two components 
 Old code keeps its names; when a block is reworked, move it to a prefix.
 | `fz-` | 👨‍👩‍👧 «Ферма сьогодні» mini-dashboards (feature famdash, 21.12) |
 | `lx-` | 🏠 податок на нову ділянку, the owner's panel (22.12) |
+| `bd-` | 📊 «Бюджет» родини (22.12) |
