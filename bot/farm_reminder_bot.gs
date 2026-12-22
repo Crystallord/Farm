@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '443'; // set by bump.sh on every push
+const BOT_VER = '444'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6652,7 +6652,8 @@ function budView(st) {
   const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || F[p.id]; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
   if (F[TR_KIDS]) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, inc: B.inc || [], exp: B.exp || [], y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
+  const ln = {}; if (B.ln) Object.assign(ln, B.ln); else ln[String(st.owner)] = 100; // who pays the loan, %
+  return { v: B.v || 0, ln: ln, inc: B.inc || [], exp: B.exp || [], y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
 }
 function budSave(st, A, q) {
   const T = trustOf(st), v0 = (T.bud || {}).v || 0, ok = budView(st).people.map(function (p) { return p.id; }).concat('all');
@@ -6660,7 +6661,8 @@ function budSave(st, A, q) {
   const L = function (X, exp) { return (Array.isArray(X) ? X : []).slice(0, 60).map(function (x, i) {
     const o = { id: String(x.id || 'b' + i).slice(0, 20), n: String(x.n || '').trim().slice(0, 40) || 'Без назви', k: ok.indexOf(String(x.k)) < 0 ? 'all' : String(x.k), a: money(Math.min(1e8, Math.max(0, +x.a || 0))), y: x.y ? 1 : 0, m: Math.min(12, Math.max(0, Math.round(+x.m || 0))) };
     if (exp) o.g = BUD_G.indexOf(x.g) < 0 ? 'own' : x.g; return o; }); }, pc = function (x) { return Math.min(100, Math.max(0, +x || 0)); };
-  T.bud = { v: v0 + 1, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), y: pc(A.y), r: pc(A.r) }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
+  const ln = {}; Object.keys(A.ln || {}).forEach(function (k) { if (k !== 'all' && ok.indexOf(k) >= 0 && pc(A.ln[k])) ln[k] = pc(A.ln[k]); }); if (!Object.keys(ln).length) ln[String(st.owner)] = 100;
+  T.bud = { v: v0 + 1, ln: ln, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), y: pc(A.y), r: pc(A.r) }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
 }
 function loanView(st, id) { // only the owner and the names in the sheet's «Бачать» row
   const L = trustOf(st).loan; if (!L || !L.p || !loanSees(st, id)) return null;
