@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '446'; // set by bump.sh on every push
+const BOT_VER = '447'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6649,10 +6649,12 @@ const BUD_G = ['home', 'food', 'car', 'kid', 'own'];
 function budView(st) {
   const T = trustOf(st), B = T.bud || {}, F = {}, reit = T.assets.filter(function (x) { return /REIT/i.test(x.name); }).reduce(function (a, x) { return a + (+x.amt || 0); }, 0);
   Object.keys(T.units).forEach(function (k) { const m = trMonthly(T, k); if (m) F[k] = m; });
+  const kt = st.people[T.kidsTo] ? T.kidsTo : '', own = function (X) { return (X || []).map(function (x) { return kt && x.k === TR_KIDS ? Object.assign({}, x, { k: kt }) : x; }); }; // the kids' units belong to whoever gets their payout (⚙️ of the fund)
+  if (kt && F[TR_KIDS]) { F[kt] = money((F[kt] || 0) + F[TR_KIDS]); delete F[TR_KIDS]; }
   const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || F[p.id]; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
   if (F[TR_KIDS]) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, ln: B.ln || {}, inc: B.inc || [], exp: B.exp || [], y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
+  return { v: B.v || 0, ln: B.ln || {}, inc: own(B.inc), exp: own(B.exp), y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
 }
 function budSave(st, A, q) {
   const T = trustOf(st), v0 = (T.bud || {}).v || 0, ok = budView(st).people.map(function (p) { return p.id; }).concat('all');
