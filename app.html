@@ -2791,8 +2791,8 @@ const tzSrc=s=>s==='farm'?'з ферми':String(s||'');
 function tzHome(T){const me=T.me,cr=(S.farm&&S.farm.crops)||[],rd=cr.filter(c=>leftMs(c)<=0).length;
  return `<div class="tz-home"><div class="tz-in">${tzHd('Фонд',false)}
  <div class="tz-card">${tzCap(me)}<div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays('me',me))}${tzKidsLine(T)}
- <div class="tz-g2"><div class="tz-tile">Можна витратити<b>${tzM(me.avail)} ₴</b></div><div class="tz-tile" data-tzgo="grow" role="button" tabindex="0" style="cursor:pointer">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}% ›<b>${fmt(Math.round(me.value))} ₴</b></div></div>
- <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div></div>
+ <div class="tz-g2"><div class="tz-tile">Можна витратити<b>${tzM(me.avail)} ₴</b></div><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b></div></div>
+ <button class="tz-link" data-tzgo="me">Відкрити фонд ${tzIco(TZI.arr,18)}</button></div>${tzGrow(T)}</div>
  <div class="tz-farm"><svg viewBox="0 0 390 36" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36 L0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14 L390 36 Z" fill="#FFE9C2"/><path d="M0 22 C 60 2, 120 2, 175 16 C 230 30, 300 6, 390 14" fill="none" stroke="#6CBF4B" stroke-width="5" stroke-linecap="round"/></svg>
  <h2>Пан Врожайчик<span>💎 ${fmt(Math.floor(S.me.gems||0))}</span></h2>
  <div class="tz-fcard">${rd?`🌱 Готово до збору: ${rd}`:'🌱 Усе росте'}<small>Зароблене йде у фонд · накопичено ≈ ${tzM(me.farm)} ₴</small></div>
@@ -2802,12 +2802,12 @@ function tzMe(T){const me=T.me,w=(me.dep||[]).filter(x=>x.st==='wait');
   return `<div class="tz-row"><span>${dd} · ${nm}</span><b style="${h.amt>0?'color:#0B6B4F':''}">${h.amt>0?'+':'−'}${tzM(Math.abs(h.amt))} ₴</b></div>`}).join('');
  return `<div class="tz-in">${tzHd('Фонд',true)}
  <div class="tz-card">${tzCap(me)}<div class="tz-big">${fmt(Math.round(tzTot(T)))} ₴<small>/ місяць</small></div>${tzHalf(me)}${tzLine(tzPays('me',me))}${tzKidsLine(T)}
- <div class="tz-row" style="border-top:1px solid #E6E8EC;border-bottom:0"><span class="tz-mut" style="font-size:14px">Наступна виплата · ${tzNext()}</span><b>${tzM(tzTot(T))} ₴</b></div></div>
+ <div class="tz-row" style="border-top:1px solid #E6E8EC;border-bottom:0"><span class="tz-mut" style="font-size:14px">Наступна виплата · ${tzNext()}</span><b>${tzM(tzTot(T))} ₴</b></div></div>${tzGrow(T)}
  <div class="tz-card"><div class="tz-row" style="border:0;min-height:0"><span class="tz-mut">Можна витратити</span><b style="font-size:26px">${tzM(me.avail)} ₴</b></div>
  <div class="tz-g2"><button class="tz-btn l" data-tzgo="shop">${tzIco(TZI.shop,18)}Крамниця</button><button class="tz-btn" id="tzcard">${tzIco(TZI.card,18)}На картку</button></div>
  ${TZF.card?`<div class="tz-amt"><input id="tzcamt" inputmode="decimal" value="${Math.floor(me.avail)||''}" aria-label="Сума на картку">₴</div><button class="tz-btn" id="tzcgo">Надіслати на картку</button>`:''}
  <div class="tz-row" style="border-top:1px solid #EEF0F3;border-bottom:0"><span>Автоматично на картку<small>виплата 1-го числа одразу йде на картку</small></span><button class="tz-sw ${me.auto?'on':''}" id="tzauto" aria-label="Автоматично на картку"></button></div></div>
- <div class="tz-g2"><div class="tz-tile" data-tzgo="grow" role="button" tabindex="0" style="cursor:pointer">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}% ›<b>${fmt(Math.round(me.value))} ₴</b><span>${String(me.units).replace('.',',')} паю по ${tzM(T.price)} ₴</span></div><div class="tz-tile">${w.length?'Заявка на внесок':'Заявок немає'}<b>${w.length?fmt(w.reduce((a,x)=>a+x.amt,0))+' ₴':'—'}</b>${w.length?'<span style="color:#A15C00;font-weight:600">Обробляється</span>':''}</div></div>
+ <div class="tz-g2"><div class="tz-tile">Мій фонд · ${(me.share*100).toFixed(2).replace('.',',')}%<b>${fmt(Math.round(me.value))} ₴</b><span>${String(me.units).replace('.',',')} паю по ${tzM(T.price)} ₴</span></div><div class="tz-tile">${w.length?'Заявка на внесок':'Заявок немає'}<b>${w.length?fmt(w.reduce((a,x)=>a+x.amt,0))+' ₴':'—'}</b>${w.length?'<span style="color:#A15C00;font-weight:600">Обробляється</span>':''}</div></div>
  ${H?`<div class="tz-sec">Історія</div><div class="tz-list">${H}</div>`:''}</div>`}
 function tzSteps(n){return `<div class="tz-steps">${['Накопичується','Продаж · заявка','Зараховано'].map((t,i)=>`<div class="${i<n-1?'on':i===n-1?(n===1?'on':'cur'):''}"><i></i>${i+1}. ${t}</div>`).join('')}</div>`}
 function tzDep(T){const me=T.me;
@@ -2921,17 +2921,14 @@ function tzGuideReady(){try{if(S&&S.trust&&!TZAS)localStorage.setItem('tzadult',
 function tzTasks(on){hap('light');document.body.classList.toggle('tztasks',!!on);if(on)$('v_tasks').scrollTop=0}
 // 🏠 15.12 LOAN: progress of paying it off, the payment chart for all the years, ₴/$ (owner + names from the sheet; no buttons)
 var TZCUR='uah',TZTERM=10;try{TZCUR=localStorage.getItem('tzcur')||'uah';TZTERM=+localStorage.getItem('tzterm')||10}catch(e){}
-var TZGK=null; // 🌳 23.12 how the fund grows: whose line is open (null = the first one)
-function tzGrow(T){const G=(T.grow||[]).filter(g=>g.s.length);if(!G.length)return tzHome(T);const g=G.find(x=>x.k===TZGK)||G[0],S0=g.s,N=S0.length,[,val,paid]=S0[N-1],up=val-paid,nm=k=>k===''?'Весь фонд':k==='kids'?'Дитячі':k===G.find(x=>x.k&&x.k!=='kids').k?'Мій фонд':((T.admin&&T.admin.people.find(p=>p.k===k))||{name:k}).name;
- const W=340,H=180,V=S0.flatMap(r=>[r[1],r[2]]),hi=Math.max(...V),lo0=Math.min(...V),lo=lo0-(hi-lo0||hi)*.15,X=i=>20+i/(N-1||1)*(W-44),Y=v=>H-8-(v-lo)/(hi-lo||1)*(H-34),pl=j=>S0.map((r,i)=>X(i).toFixed(1)+','+Y(r[j]).toFixed(1)).join(' ');
- const st=Math.ceil(N/6),lab=S0.map((r,i)=>i).filter(i=>(N-1-i)%st===0),sh=v=>v>=1e6?fmt(Math.round(v/1000))+'к':(v/1000).toFixed(1).replace('.',',')+'к',sg=v=>(v<0?'−':'+')+fmt(Math.round(Math.abs(v)))+' ₴';
- return `<div class="tz-in">${tzHd('Ріст фонду',true)}
+var TZGK=''; // 🌳 23.12 the capital tile under the income: whose line is open ('' = your own)
+function tzGrow(T){const G=(T.grow||[]).filter(g=>g.s.length);if(!G.length)return '';const g=G.find(x=>x.k===TZGK)||G[0],S0=g.s,N=S0.length,[,val,paid]=S0[N-1],up=val-paid,nm=k=>k===''?'Весь фонд':k==='kids'?'Дитячі':g0===k?'Мій':((T.admin&&T.admin.people.find(p=>p.k===k))||{name:k}).name,g0=G[0].k;
+ const W=310,H=112,V=S0.flatMap(r=>[r[1],r[2]]),hi=Math.max(...V),lo0=Math.min(...V),lo=lo0-(hi-lo0||hi)*.15,X=i=>8+i/(N-1||1)*(W-20),Y=v=>H-4-(v-lo)/(hi-lo||1)*(H-26),pl=j=>S0.map((r,i)=>X(i).toFixed(1)+','+Y(r[j]).toFixed(1)).join(' ');
+ const st=Math.ceil(N/6),lab=S0.map((r,i)=>i).filter(i=>(N-1-i)%st===0),sh=v=>v>=1e6?fmt(Math.round(v/1000))+'к':(v/1000).toFixed(1).replace('.',',')+'к';
+ return `<div class="tz-card"><div class="tz-cap"><span>${g===G[0]?'Твій капітал':g.k===''?'Капітал фонду':'Капітал · '+tzE(nm(g.k))}</span></div><div class="tz-big">${fmt(Math.round(val))} ₴</div>
  ${G.length>1?`<div class="tz-chips">${G.map(x=>`<button class="tz-chip ${x===g?'on':''}" data-tzgk="${x.k}">${tzE(nm(x.k))}</button>`).join('')}</div>`:''}
- <div class="tz-card"><div class="tz-cap"><span>${tzE(nm(g.k))} зараз</span></div><div class="tz-big">${fmt(Math.round(val))} ₴</div>
- <div class="tz-g2"><div class="tz-tile">Внесено<b>${fmt(Math.round(paid))} ₴</b></div><div class="tz-tile">Приріст<b style="color:${up<0?'#C2492F':'#0B6B4F'}">${sg(up)}</b></div></div>
- <p class="tz-mut">Ціна паю ${tzM(T.price)} ₴. Щомісячні виплати в приріст не входять.</p></div>
- ${N>1?`<div class="tz-sec">Вартість по місяцях</div><div class="tz-card" style="padding:14px 0 12px"><svg viewBox="0 0 ${W} ${H+20}" width="100%" role="img" aria-label="Графік вартості"><polygon points="${X(0)},${H} ${pl(1)} ${X(N-1)},${H}" fill="#0B6B4F" opacity=".1"/><polyline points="${pl(2)}" fill="none" stroke="#A3ABB7" stroke-width="2" stroke-dasharray="4 3"/><polyline points="${pl(1)}" fill="none" stroke="#0B6B4F" stroke-width="2.5" stroke-linejoin="round"/>${lab.map(i=>{const e=i===N-1,a=e?'end':i?'middle':'start',x=e?W-6:i?X(i):6;return `<circle cx="${X(i)}" cy="${Y(S0[i][1])}" r="${e?5:3.5}" fill="#0B6B4F"/><text x="${x}" y="${Y(S0[i][1])-10}" font-size="10.5" font-weight="700" fill="#0B6B4F" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${a}">${sh(S0[i][1])}</text><text x="${x}" y="${H+16}" font-size="9.5" fill="#5A6575" text-anchor="${a}">${e?'зараз':TZMON[+S0[i][0].slice(5,7)-1]+(S0[i][0].slice(5,7)==='01'?" '"+S0[i][0].slice(2,4):'')}</text>`}).join('')}</svg>
- <p class="tz-mut" style="padding:0 16px">Зелене — вартість, пунктир — скільки внесено. Точки — на початок місяця, після виплати. До 23.12.2026 пай завжди коштував 1 000 ₴.</p></div>`:''}</div>`}
+ ${N>1?`<svg viewBox="0 0 ${W} ${H+16}" width="100%" role="img" aria-label="Графік капіталу"><polygon points="${X(0)},${H} ${pl(1)} ${X(N-1)},${H}" fill="#0B6B4F" opacity=".1"/><polyline points="${pl(2)}" fill="none" stroke="#A3ABB7" stroke-width="2" stroke-dasharray="4 3"/><polyline points="${pl(1)}" fill="none" stroke="#0B6B4F" stroke-width="2.5" stroke-linejoin="round"/>${lab.map(i=>{const e=i===N-1,a=e?'end':i?'middle':'start',x=e?W:i?X(i):0;return `<circle cx="${X(i)}" cy="${Y(S0[i][1])}" r="${e?5:3.5}" fill="#0B6B4F"/><text x="${x}" y="${Y(S0[i][1])-9}" font-size="10.5" font-weight="700" fill="#0B6B4F" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="${a}">${sh(S0[i][1])}</text><text x="${x}" y="${H+13}" font-size="10" fill="#5A6575" text-anchor="${a}">${e?'зараз':TZMON[+S0[i][0].slice(5,7)-1]+(S0[i][0].slice(5,7)==='01'?" '"+S0[i][0].slice(2,4):'')}</text>`}).join('')}</svg>`:''}
+ <p class="tz-mut">Внесено ${fmt(Math.round(paid))} ₴ (пунктир) · приріст <b style="color:${up<0?'#C2492F':'#0B6B4F'}">${up<0?'−':'+'}${fmt(Math.round(Math.abs(up)))} ₴</b> · пай ${tzM(T.price)} ₴</p></div>`}
 function tzLoan(T){const L=T.loan;if(!L)return tzHome(T);const D=TZCUR==='usd',ix=D?2:1,cs=D?'$':'₴',m=v=>fmt(Math.round(v))+' '+cs,sh=v=>(v/1000).toFixed(1).replace('.',',')+'к';
  const t=Math.min(Math.max(1,Math.round(TZTERM)),L.n/12),a=+L.from.slice(0,4)*12+ +L.from.slice(5,7)-1+t*12,endM=Math.floor(a/12)+'-'+String(a%12+1).padStart(2,'0'),mn=s=>TZMON2[+s.slice(5,7)-1];
  const A=L.rows,R=A.filter(r=>r[0]<=endM),fut=R.filter(r=>!r[3]),lr=R[R.length-1],lu=t*12<L.n?Math.max(0,L.bal-L.body*fut.length):0,lump=D&&lu?lu*lr[2]/lr[1]:lu;
@@ -3108,8 +3105,8 @@ function renderTrust(){try{tzFarm()}catch(e){}try{tzGuideReady()}catch(e){}let w
  if(!w){document.body.insertAdjacentHTML('beforeend','<div id="tzw"></div><nav class="tz-nav" id="tznav"></nav><button class="tz-fl" id="tzfl">🏦 Фонд</button>');w=$('tzw');$('tzfl').onclick=()=>tzGo('home')}
  $('tzfl').style.display=TZ?'none':'';w.classList.toggle('on',!!TZ);document.body.classList.toggle('tzon',!!TZ);$('tznav').style.display=TZ&&TZ!=='home'?'flex':'none';
  if(!TZ)return;
- w.innerHTML=({home:tzHome,me:tzMe,dep:tzDep,shop:tzShop,grow:tzGrow,loan:tzLoan,bud:tzBud,adm:tzAdm}[TZ]||tzHome)(T);tzWire(T);if(TZ==='bud')bdWire(T);
- $('tznav').innerHTML=[['me','Я'],['dep','Поповнення'],['shop','Крамниця'],...(T.bud?[['bud','Бюджет']]:[]),['adm','Управління']].map(([k,l])=>{const lk=k==='adm'&&!T.admin&&!TZAS;return `<button data-tzv="${k}" class="${TZ===k||(TZ==='loan'&&k==='bud')||(TZ==='grow'&&k==='me')?'on':''}" ${lk?'disabled':''}>${tzIco(lk?TZI.lock:TZI[k],22)}${l}</button>`}).join('');
+ w.innerHTML=({home:tzHome,me:tzMe,dep:tzDep,shop:tzShop,loan:tzLoan,bud:tzBud,adm:tzAdm}[TZ]||tzHome)(T);tzWire(T);if(TZ==='bud')bdWire(T);
+ $('tznav').innerHTML=[['me','Я'],['dep','Поповнення'],['shop','Крамниця'],...(T.bud?[['bud','Бюджет']]:[]),['adm','Управління']].map(([k,l])=>{const lk=k==='adm'&&!T.admin&&!TZAS;return `<button data-tzv="${k}" class="${TZ===k||(TZ==='loan'&&k==='bud')?'on':''}" ${lk?'disabled':''}>${tzIco(lk?TZI.lock:TZI[k],22)}${l}</button>`}).join('');
  $('tznav').querySelectorAll('[data-tzv]').forEach(b=>b.onclick=()=>{hap('light');tzGo(b.dataset.tzv)});
 }
 function renderWinter(){const W=S.winter||{};const on=!!W.design;document.body.classList.toggle('winter',on);

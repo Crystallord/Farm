@@ -6923,8 +6923,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
   if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), nav: money(trNav(T)), nkd: +T.nkd || 0, cashQ: +T.cashQ || 0, total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k), value: money((+T.units[k] || 0) * price) }; }) };
-  v.grow = [{ k: String(id), s: trGrow(T, String(id)) }].concat(v.kids ? [{ k: TR_KIDS, s: trGrow(T, TR_KIDS) }] : []); // everyone their own share, the owner anybody's and the whole fund
-  if (own) v.grow = [{ k: '', s: trGrow(T, '') }].concat(v.grow, Object.keys(T.units).filter(function (k) { return k !== String(id) && k !== TR_KIDS; }).map(function (k) { return { k: k, s: trGrow(T, k) }; }));
+  v.grow = [String(id)].concat(own ? ['', TR_KIDS].concat(Object.keys(T.units).filter(function (k) { return k !== String(id) && k !== TR_KIDS; })) : []).map(function (k) { return { k: k, s: trGrow(T, k) }; }); // everyone only their own capital, the owner anybody's and the whole fund
   v.loan = loanView(st, id); if (loanSees(st, id)) v.bud = budView(st);
   return v;
 }
