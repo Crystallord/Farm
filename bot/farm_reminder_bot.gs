@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '454'; // set by bump.sh on every push
+const BOT_VER = '455'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -3646,7 +3646,7 @@ function mention(st, id) { return '<a href="tg://user?id=' + id + '">' + esc(nam
 function streakNow(st, id, now) {
   id = String(id); dwRelease(st, id, now);
   const day = dayKey(now, st.cfg), p = st.people[id];
-  if (!p || doneToday(st, id, now) < p.norm) return '';
+  if (!p || !p.norm || doneToday(st, id, now) < p.norm) return ''; // 22.12: norm 0 = not farming → no streak
   const s = st.streak[id] = st.streak[id] || { n: 0, last: '', best: 0 }, x = inv(st, id);
   if (s.last === day) { // the evening summary already ran today: the norm came later — fix the day it marked as missed / frozen
     const L = (st.normLog[day] || {})[id];
@@ -3684,12 +3684,12 @@ function settleStreaks(st, now) {
       if (st.normLog[day][id] === 1) out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (s.gems ? ' · +' + s.gems + ' ' + GEM : '') + extraGems(st, day, id));
       return;
     }
-    const cont = s.last === addDays(day, -1), done = doneToday(st, id, now) >= st.people[id].norm;
+    const cont = s.last === addDays(day, -1), zero = !st.people[id].norm, done = !zero && doneToday(st, id, now) >= st.people[id].norm; // 22.12: norm 0 → no streak, no freeze used
     if (done) {
       s.n = cont ? s.n + 1 : 1; s.last = day; s.best = Math.max(s.best || 0, s.n);
       const g = gemsFor(s.n) + gemBoost(st, id, gemsFor(s.n)); x.gems += g; s.gems = g; st.normLog[day][id] = 1;
       out.push('🔥 ' + name + ': ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + ' підряд' + (g ? ' · +' + g + ' ' + GEM : '') + extraGems(st, day, id));
-    } else if (cont && s.n > 0 && x.freeze > 0) {
+    } else if (!zero && cont && s.n > 0 && x.freeze > 0) {
       x.freeze -= 1; s.last = day; st.normLog[day][id] = 2; // the streak stays, without crystals
       out.push('❄️ ' + name + ': заморозка врятувала стрік ' + b(s.n + ' ' + plural(s.n, ['день', 'дні', 'днів'])) + '' + extraGems(st, day, id));
     } else {
@@ -5941,7 +5941,7 @@ function wheelTake(st, id, r, i) { return wheelTakeW(st, id, r.wheels[i]); }
 function dWheel(st, id) { const d = dayKey(Date.now(), st.cfg); st.dwheel = st.dwheel || {}; let w = st.dwheel[id];
   if (!w || w.day !== d) { if (w && (w.st === 'spun' || w.st === 'wait')) { if (((st.normLog[w.day] || {})[id]) === 1) { w.st = 'spun'; wheelTakeW(st, id, w); } else w.st = 'lost'; } w = st.dwheel[id] = { day: d, st: 'ready' }; } return w; }
 // 🍬 14.12: the daily prize waits for the norm; not done by the end of the day → back to Пан Врожайчик
-function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p) return false; return doneToday(st, id, now) >= p.norm; }
+function dwNormOk(st, id, now) { id = String(id); const p = st.people[id]; if (!p || !p.norm) return false; return doneToday(st, id, now) >= p.norm; }
 // 🐷 14.12: the day's piggy bank — free 💎 (tree, contest prizes, mail, achievements) wait for the norm, like the wheel's candy
 function piggyOf(st, id, now) { st.piggy = st.piggy || {}; const d = dayKey(now, st.cfg); let p = st.piggy[id];
   if (!p || p.day !== d) { if (p && p.gems > 0 && ((st.normLog[p.day] || {})[id]) === 1) inv(st, id).gems = money(inv(st, id).gems + p.gems); p = st.piggy[id] = { day: d, gems: 0 }; } return p; }
