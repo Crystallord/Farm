@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '448'; // set by bump.sh on every push
+const BOT_VER = '449'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6654,7 +6654,14 @@ function budView(st) {
   const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || F[p.id]; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
   if (F[TR_KIDS]) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, ln: B.ln || {}, inc: own(B.inc), exp: own(B.exp), y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
+  return { v: B.v || 0, ln: B.ln || {}, sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
+}
+function budScSave(st, A, q) { // 🔮 scenarios: only the changes on top of the budget (what, how much, from which month to which), the app counts the rest
+  const T = trustOf(st), B = T.bud = T.bud || { v: 0 }, S = function (x, n) { return String(x == null ? '' : x).trim().slice(0, n); }, mo = function (x) { return /^20\d\d-(0[1-9]|1[0-2])$/.test(x) ? x : ''; };
+  if ((+A.v || 0) !== (B.v || 0)) { q.res = { ok: 0 }; toast(q, 'Бюджет щойно змінили на іншому пристрої. Відкрий сценарій ще раз'); return; }
+  B.sc = (Array.isArray(A.sc) ? A.sc : []).slice(0, 12).map(function (s, i) { return { id: S(s.id, 20) || 's' + i, n: S(s.n, 40) || 'Без назви', ch: (Array.isArray(s.ch) ? s.ch : []).slice(0, 30).map(function (c, j) {
+    return { id: S(c.id, 20) || 'c' + j, t: ['set', 'inc', 'exp'].indexOf(c.t) < 0 ? 'exp' : c.t, r: S(c.r, 20), n: S(c.n, 40), a: money(Math.min(1e8, Math.max(0, +c.a || 0))), f: mo(c.f), u: mo(c.u), one: c.one ? 1 : 0 }; }).filter(function (c) { return c.f; }) }; });
+  B.v = (B.v || 0) + 1; B.at = Date.now(); q.res = { ok: 1 }; toast(q, '🔮 Сценарії збережено');
 }
 function budSave(st, A, q) {
   const T = trustOf(st), v0 = (T.bud || {}).v || 0, ok = budView(st).people.map(function (p) { return p.id; }).concat('all');
@@ -6663,7 +6670,7 @@ function budSave(st, A, q) {
     const o = { id: String(x.id || 'b' + i).slice(0, 20), n: String(x.n || '').trim().slice(0, 40) || 'Без назви', k: ok.indexOf(String(x.k)) < 0 ? 'all' : String(x.k), a: money(Math.min(1e8, Math.max(0, +x.a || 0))), y: x.y ? 1 : 0, m: Math.min(12, Math.max(0, Math.round(+x.m || 0))) };
     if (exp) o.g = BUD_G.indexOf(x.g) < 0 ? 'own' : x.g; return o; }); }, pc = function (x) { return Math.min(100, Math.max(0, +x || 0)); };
   const ln = {}; Object.keys(A.ln || {}).forEach(function (k) { const v = money(Math.min(1e8, Math.max(0, +A.ln[k] || 0))); if (k !== 'all' && ok.indexOf(k) >= 0 && v) ln[k] = v; }); // who gives how much for the loan, ₴ a month
-  T.bud = { v: v0 + 1, ln: ln, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), y: pc(A.y), r: pc(A.r) }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
+  T.bud = { v: v0 + 1, ln: ln, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), y: pc(A.y), r: pc(A.r), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
 }
 function loanView(st, id) { // only the owner and the names in the sheet's «Бачать» row
   const L = trustOf(st).loan; if (!L || !L.p || !loanSees(st, id)) return null;
@@ -6763,6 +6770,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'goods') { goodsOp(st, id, 'goodsBuy', { k: A.k, n: A.n }, q, true); return; } // 🍬 a candy from the owner's stock
   if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? MSG.appTrust.vyplaty_itymut_odrazu : MSG.appTrust.vyplaty_lyshaiutsia_v); return; }
   if (op === 'bud' && loanSees(st, id)) { budSave(st, A, q); return; }
+  if (op === 'budsc' && loanSees(st, id)) { budScSave(st, A, q); return; }
   if (!own) { toast(q, MSG.appTrust.lyshe_dlia_upravlinnia); return; }
   if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
     if (A.on != null && !SANDBOX) st.cfg.trustOn = !!A.on; // 🚀 the release: the fund for the whole farm
