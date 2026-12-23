@@ -2115,7 +2115,7 @@ function appContest(st, id, now) {
 }
 // ↩️ Action history: what each press changed in money, crystals and stats (numbers only), so the owner can roll it back.
 // A snapshot of these parts is taken when the state loads; saveState logs the difference under the current action.
-const HIST_ROOTS = ['balance', 'inv', 'stats', 'bank', 'gemLog', 'dayLog', 'snow', 'qlog', 'qall', 'count', 'invWallet', 'house'];
+const HIST_ROOTS = ['balance', 'inv', 'stats', 'bank', 'gemLog', 'dayLog', 'snow', 'qlog', 'qall', 'count', 'invWallet', 'house', 'landGold'];
 let HSNAP = null, ACT = null;
 function histPick(st) { const o = {}; HIST_ROOTS.forEach(function (k) { if (st[k] !== undefined) o[k] = st[k]; }); return JSON.stringify(o); }
 function numDiff(a, b, path, out) {
@@ -2170,7 +2170,7 @@ function btnLabel(st, parts) { // a bot button, said the same way as in the app
 function appHistory(st) {
   return (st.hist || []).slice().reverse().map(function (e) { return { id: e.id, at: e.at, uid: e.uid, who: nameOf(st, e.uid), label: e.label, undone: !!e.u, sum: histSum(e), n: e.d.length }; });
 }
-const ACT_LABELS = { treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
+const ACT_LABELS = { land: '🏠 Списання золота на землю', tax: '🏠 Відсотки податку', treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
 // 💎 a coarse label for the crystals view: where crystals came from / went to
 const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
   buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
