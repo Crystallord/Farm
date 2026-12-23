@@ -304,7 +304,8 @@ body{padding-bottom:96px}
 .fz-big{position:relative;border-radius:16px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:#fff;box-shadow:inset 0 0 0 2px #e6d8c4}.fz-big>span{font-size:26px;line-height:1.1}.fz-big b{font-size:20px;font-weight:900}.fz-big small{font-size:11px;font-weight:800;color:var(--mute)}
 .fz-big.on{background:linear-gradient(160deg,#5fd88a,#28a957);color:#fff;box-shadow:0 6px 14px rgba(40,169,87,.35)}.fz-big.on small{color:#e9fff0}
 .fz-seg{display:flex;gap:2px;height:7px;margin:4px 2px 3px}.fz-seg i{flex:1;border-radius:3px;background:#efe3d2}.fz-seg i.on{background:#3cc46a}.fz-big.on .fz-seg i{background:rgba(255,255,255,.35)}.fz-big.on .fz-seg i.on{background:#fff}
-.fz-l{display:grid;gap:6px;grid-auto-rows:1fr}.fz-it{position:relative;display:flex;align-items:center;gap:7px;border-radius:12px;padding:6px 9px;background:#f2ede6;font-size:12.5px;font-weight:900;color:#b8ab9a;min-height:30px}
+.fz-l{display:grid;gap:6px;grid-auto-rows:1fr}.fz-it[data-fz]{cursor:pointer}.fz-it[data-fz]:active{transform:scale(.97)}
+.fz-it{position:relative;display:flex;align-items:center;gap:7px;border-radius:12px;padding:6px 9px;background:#f2ede6;font-size:12.5px;font-weight:900;color:#b8ab9a;min-height:30px}
 .fz-it>span{filter:grayscale(1);opacity:.5;font-size:15px}.fz-it em{font-style:normal;margin-left:auto;font-size:11.5px;white-space:nowrap}.fz-it.on,.fz-it.on em{color:#fff}.fz-it.on>span,.fz-it.half>span{filter:none;opacity:1}
 .fz-it.a.on{background:linear-gradient(160deg,#ffd36b,#f0a020);box-shadow:0 4px 10px rgba(240,160,32,.3)}.fz-it.h.on{background:linear-gradient(160deg,#b08cff,#7a4fe0);box-shadow:0 4px 10px rgba(122,79,224,.3)}.fz-it.r.on{background:linear-gradient(160deg,#7cc4ff,#3a8de0);box-shadow:0 4px 10px rgba(58,141,224,.3)}
 .fz-it.half{background:#fff;color:#7a6650;box-shadow:inset 0 0 0 2px #e6d8c4}.fz-it.a.half{box-shadow:inset 0 0 0 2px #ffd36b}.fz-it.h.half{box-shadow:inset 0 0 0 2px #c9b2ff}.fz-it.r.half{box-shadow:inset 0 0 0 2px #a9d6ff}
@@ -1190,7 +1191,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='461';
+const APP_VER='462';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1283,16 +1284,17 @@ const seenTxt=p=>{if(p.id===String(S.me.id))return 'онлайн';const s=p.seen
 const FM_BST=[['🛡','Щит'],['🐾','Полювання'],['☕','Шоколад']];
 // 👨‍👩‍👧 21.12 (feature famdash) «Ферма сьогодні» as mini-dashboards: harvests (→ 🔥) + autofarm / Halcyona / RD of the person's characters
 function famDash(el,L){const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
- const row=(p,k,cls,ic,lab)=>{const D=p.day||{},C=(D.chars||[]).filter(c=>c[k]!==null&&c[k]!==undefined);if(!C.length||(k==='r'&&!D.rd))return '';
+ const row=(p,k,cls,ic,lab)=>{const tap=p.id===String(S.me.id)?` data-fz="${k}"`:'';const D=p.day||{},C=(D.chars||[]).filter(c=>c[k]!==null&&c[k]!==undefined);if(!C.length||(k==='r'&&!D.rd))return '';
   const n=C.filter(c=>c[k]).length,all=n===C.length,miss=C.filter(c=>!c[k]).map(c=>c.n);
   const note=all?(C.length>1?`${n}/${C.length}`:''):n?`${n}/${C.length} · ${esc(miss[0])}`:(k==='r'&&D.rdTill>Date.now()?'до '+hm(D.rdTill):C.length>1?`0/${C.length}`:'');
-  return `<div class="fz-it ${cls}${all?' on':n?' half':''}">${all?'<i class="fz-ck">✓</i>':''}<span>${ic}</span>${lab}<em>${note}</em></div>`};
+  return `<div class="fz-it ${cls}${all?' on':n?' half':''}"${tap}>${all?'<i class="fz-ck">✓</i>':''}<span>${ic}</span>${lab}<em>${note}</em></div>`};
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b></div>${L.map(p=>{const ok=p.done>=p.norm,me=p.id===String(S.me.id),B=(p.look&&p.look.bst)||[],lk=Object.assign({},p.look,{bst:[],shield:false}),left=Math.max(0,Math.ceil(p.norm-p.done));
   const full=ok&&((p.day||{}).chars||[]).every(c=>c.a!==0&&c.h!==0&&(c.r!==0||!p.day.rd)); // gold card: the norm and every tile of the day
   const rows=row(p,'a','a','🐃','Автоферма')+row(p,'h','h','⚔️','Halcyona')+row(p,'r','r','🐉','RD');
   return `<div class="fz-card${full?' lit':''}"><div class="fz-top"><div class="fm-av">${ava(lk,40)}</div><div class="fz-nm"><b>${nmi(p.id,p.name)}</b>${p.earned!=null?`<em>+${dia(p.earned)}</em>`:''}<span class="fz-sub">${ok?'норма ✓':'ще '+zb(left)}${' · '+seenTxt(p)}</span></div>
    <span class="fz-bs">${FM_BST.map(([ic,n])=>`<i class="${B.includes(ic)?'on':''}" title="${n}">${ic}</i>`).join('')}</span><span class="fz-fire${ok?'':' off'}">🔥${p.streak}</span></div>
-   <div class="fz-g"${rows?'':' style="grid-template-columns:1fr"'}><div class="fz-big${ok?' on':''}">${ok?'<i class="fz-ck">✓</i>':''}<span>🧺</span><b>${Math.min(p.done,p.norm)}/${p.norm}</b>${p.norm<=30?`<div class="fz-seg">${Array.from({length:p.norm},(_,k)=>`<i class="${k<p.done?'on':''}"></i>`).join('')}</div>`:''}<small>${ok?'норма':'ще '+left}</small></div>${rows?`<div class="fz-l">${rows}</div>`:''}</div></div>`}).join('')}`}
+   <div class="fz-g"${rows?'':' style="grid-template-columns:1fr"'}><div class="fz-big${ok?' on':''}">${ok?'<i class="fz-ck">✓</i>':''}<span>🧺</span><b>${Math.min(p.done,p.norm)}/${p.norm}</b>${p.norm<=30?`<div class="fz-seg">${Array.from({length:p.norm},(_,k)=>`<i class="${k<p.done?'on':''}"></i>`).join('')}</div>`:''}<small>${ok?'норма':'ще '+left}</small></div>${rows?`<div class="fz-l">${rows}</div>`:''}</div></div>`}).join('')}`;
+ el.querySelectorAll('[data-fz]').forEach(b=>b.onclick=()=>{const k=b.dataset.fz,t=S.tasks&&S.tasks.ar&&S.tasks.ar.find(x=>x.id===(k==='a'?'dog':'quest'));if(t)incSheet(t,k==='h'?'halcy':k==='r'?'rd':null)})} // 23.12 (Maria): tap your own autofarm / Halcyona / RD to mark it right here
 function renderFam(){const el=$('famc');if(!el)return;if(FT('famdash'))return famDash(el,[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm)));const L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(b.done/b.norm)-(a.done/a.norm));
  el.innerHTML=`<div class="fh"><b>👨‍👩‍👧 Ферма сьогодні</b><small style="color:var(--mute);font-weight:800;font-size:12px;margin-left:8px">зароблено на фермі</small></div>${L.map(p=>{const pc=Math.min(100,Math.round(p.done/p.norm*100)),ok=p.done>=p.norm,me=p.id===String(S.me.id),on=me||Date.now()-(p.seen||0)<9e5,
    lk=Object.assign({},p.look,{bst:[],shield:false}),B=(p.look&&p.look.bst)||[];
