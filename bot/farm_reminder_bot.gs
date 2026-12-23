@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '457'; // set by bump.sh on every push
+const BOT_VER = '458'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6906,12 +6906,14 @@ function trPaySeries(T, uid) { // 📈 the income line: a point on every day the
   if (out.length && Math.abs(out[out.length - 1].amt - cur) >= 0.5) out.push({ m: now.slice(0, 7), d: now, amt: cur });
   return out;
 }
-function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴] on the 2nd of every month (after the payout) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
+function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴, (today only) body ₴] on the 2nd of every month (after the payout) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
   const H = (T.uhist || []).filter(function (x) { return !k || x.k === k; }), now = trDay(Date.now()), M = T.nmon || {}, out = []; if (!H.length) return out;
   const at = function (d, p) { let u = 0, a = 0; H.forEach(function (x) { if (x.d <= d) { u += x.u; a += x.amt || x.u * 1000; } }); return [d, money(u * p), money(a)]; };
   let m = H.reduce(function (a, x) { return x.d < a ? x.d : a; }, now).slice(0, 7), p = 1000;
   for (; m + '-02' < now; m = m.slice(5) === '12' ? +m.slice(0, 4) + 1 + '-01' : m.slice(0, 5) + ('0' + (+m.slice(5) + 1)).slice(-2)) { if (m > '2026-12') p = M[m] || p; out.push(at(m + '-02', p)); }
-  out.push(at(now, trPrice(T))); return out;
+  const z = at(now, trPrice(T)), D = +now.slice(8) - 1, u = trUnits(T), mu = H.reduce(function (a, x) { return a + (x.d <= now ? x.u : 0); }, 0); // z[3] = the body: today's value without the part of the month's payout earned since the 1st
+  const due = u ? T.avg * mu / u * ((T.paid === now.slice(0, 7) ? 0 : 1) + D / new Date(+now.slice(0, 4), +now.slice(5, 7), 0).getDate()) : 0;
+  z.push(money(z[1] - due)); out.push(z); return out;
 }
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
   const T = trustOf(st), own = String(id) === String(st.owner), mk = monthKey(Date.now()), price = trPrice(T), U = trUnits(T);
