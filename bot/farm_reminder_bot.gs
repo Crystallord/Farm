@@ -2570,7 +2570,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '460'; // set by bump.sh on every push
+const BOT_VER = '461'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -2628,6 +2628,7 @@ function grantIncome(st, x) {
   Object.keys(L).sort().slice(0, -70).forEach(function (k) { delete L[k]; });
   x.uah = money(gold); x.gems = x.cur === 'gem' ? money(x.uah * c.gemPerUah) : 0;
   const g = gemLog(st, x.day, x.uid); g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + (x.chars || []).length;
+  if (q) { g.q = g.q || {}; g.q[q.id] = (g.q[q.id] || 0) + (x.chars || []).length; } // 23.12: quests count for the one who pressed («Ферма сьогодні»)
   if (x.gems) {
     g.tasks[x.task] = money((g.tasks[x.task] || 0) + x.gems);
     x.gems = money(x.gems + gemBoost(st, x.uid, x.gems)); // 💎 season: +20%
@@ -6324,11 +6325,15 @@ function famDay(st, u, now) {
   const c = st.cfg, day = dayKey(now, c), D = (st.qlog || {})[day] || {}, H = QUESTS.filter(function (q) { return q.id === 'halcy' || q.id === 'rd'; });
   const W = questWindows(st, now).filter(function (w) { return w.q === 'rd' && dayKey(w.s, c) === day; }), till = W.reduce(function (a, w) { return Math.max(a, w.e); }, 0);
   const pend = {}; (st.pend || []).filter(function (x) { return INCOME_TASKS[x.task] && x.day === day; }).forEach(function (x) { (x.chars || []).forEach(function (ch) { const k = x.quest || 'auto'; pend[ch] = pend[ch] || {}; pend[ch][k] = 1; }); });
+  const mine = {}; ((st.gemLog[day] || {})[u] || {}).q && Object.keys(st.gemLog[day][u].q).forEach(function (k) { mine[k] = st.gemLog[day][u].q[k]; }); // 23.12: Halcyona/RD = presses of THIS person on any character, up to the slots of their own characters
+  (st.pend || []).forEach(function (x) { if (x.task === 'quest' && x.day === day && String(x.uid) === String(u)) mine[x.quest] = (mine[x.quest] || 0) + (x.chars || []).length; });
   const chars = (c.chars || []).filter(function (ch) { return String(ch.uid || st.owner) === String(u); }).map(function (ch) {
     const n = (D[ch.name] || {}).n || {}, P = pend[ch.name] || {}, o = { n: ch.name };
     o.a = ch.auto === false ? null : (n.auto || P.auto) ? 1 : 0;
-    H.forEach(function (q) { o[q.id === 'halcy' ? 'h' : 'r'] = (+ch.gs || 0) < (q.gs || 0) ? null : (n[q.id] || P[q.id]) ? 1 : 0; });
+    H.forEach(function (q) { o[q.id === 'halcy' ? 'h' : 'r'] = (+ch.gs || 0) < (q.gs || 0) ? null : 0; });
     return o; }).filter(function (o) { return o.a !== null || o.h !== null || o.r !== null; });
+  const old = !((st.gemLog[day] || {})[u] || {}).q; // a day logged before 23.12: count the old way (own characters)
+  H.forEach(function (q) { const k = q.id === 'halcy' ? 'h' : 'r'; let left = (mine[q.id] || 0) + (old ? (c.chars || []).filter(function (ch) { return String(ch.uid || st.owner) === String(u) && ((D[ch.name] || {}).n || {})[q.id]; }).length : 0); chars.forEach(function (o) { if (o[k] === 0 && left > 0) { o[k] = 1; left--; } }); });
   return { chars: chars, rd: W.length > 0, rdTill: till };
 }
 function appPeople(st) { const now = Date.now(); return Object.keys(st.people).map(function (u) { return { id: u, seen: (st.seen || {})[u] || 0, female: !!st.people[u].female, name: nameOf(st, u), look: lookOf(st, u), owner: String(u) === String(st.owner), done: money(doneToday(st, u, now)), norm: st.people[u].norm || 0, streak: streakOf(st, u, now), earned: earnedOf(today(st, now)[u]), day: famDay(st, u, now) }; }); }
