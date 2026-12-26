@@ -6538,17 +6538,15 @@ function appGame(st, id, a, q) {
 // ⚔️ 26.12 the game runs on two REAL numbers: the fund's yearly yield (income ÷ ВЧА, a share only, no sums) and the NBU yearly inflation
 function gmRates(st) { const T = trustOf(st), nav = trNav(T), yr = nav > 0 && +T.avg > 0 ? T.avg * 12 / nav : 0;
   return { yr: Math.round(yr * 1e4) / 1e4, inf: +T.cpi || 0, infM: T.cpiM || '' }; }
-function trCpiParse(j) { // NBU open data «inflation»: the whole-country CPI to the same month a year ago (≈ 112.3 → 0.123)
-  let v = 0; (Array.isArray(j) ? j : []).forEach(function (x) { const id = String(x.id_api || ''), g = String(x.mcrd081 || x.MCRD081 || 'Total'), ku = x.ku, tz = String(x.tzep || '');
-    if (id && id.indexOf('cpi') < 0) return; if (!/^total$/i.test(g)) return; if (ku != null && ku !== '' && String(ku) !== 'null') return; if (tz && tz.indexOf('PY') < 0) return;
-    const n = +x.value; if (n > 50 && n < 300) v = n / 100 - 1; });
+function trCpiParse(j) { // NBU open data «inflation»: whole-country CPI (ku null, mcrd081 Total), tzep PCCM_ = % to the same month a year ago (11 → 0.11)
+  let v = null; (Array.isArray(j) ? j : []).forEach(function (x) { if (x.id_api === 'prices_price_cpi_' && x.mcrd081 === 'Total' && (x.ku == null || String(x.ku) === 'NULL') && x.tzep === 'PCCM_' && isFinite(+x.value)) v = +x.value / 100; });
   return v; }
 function trCpiPull(st) { // 📉 once a month is enough; tries the last 4 months (the NBU publishes ~10th); not read → the last known value stays
   const T = trustOf(st), now = new Date(); if (T.cpiAt && Date.now() - T.cpiAt < 5 * 86400000) return !!T.cpi;
   for (let i = 1; i <= 4; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), ym = Utilities.formatDate(d, 'Etc/GMT', 'yyyyMM');
     try { const r = UrlFetchApp.fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/inflation?period=m&date=' + ym + '&json', { muteHttpExceptions: true });
       if (r.getResponseCode() !== 200) continue; const v = trCpiParse(JSON.parse(r.getContentText()));
-      if (v > -0.5 && v < 2 && v !== 0) { T.cpi = Math.round(v * 1e4) / 1e4; T.cpiM = ym.slice(0, 4) + '-' + ym.slice(4); T.cpiAt = Date.now(); return true; } } catch (e) {} }
+      if (v != null && v > -0.5 && v < 2) { T.cpi = Math.round(v * 1e4) / 1e4; T.cpiM = ym.slice(0, 4) + '-' + ym.slice(4); T.cpiAt = Date.now(); return true; } } catch (e) {} }
   T.cpiAt = Date.now() - 4 * 86400000; return !!T.cpi; } // failed: try again tomorrow
 function trIcsParse(text) { // ovdp.in.ua calendar (iCal): «SUMMARY:Купон 1 428,00 UAH», «SUMMARY:Погашення 17 000,00 UAH»
   const out = []; String(text || '').replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).forEach(function (ev) {
