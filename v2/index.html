@@ -3426,9 +3426,11 @@ function gmPanWire(b){const P=new Map();let dist=0,moved=0; // one finger drags 
  b.onpointerup=b.onpointercancel=e=>{P.delete(e.pointerId);dist=0};
  b.onwheel=e=>{e.preventDefault();const r=b.getBoundingClientRect();gmZoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)}}
 // 🚶 16.12 people on the map: 1 dot = 1 soldier (red, near the barracks; purple guards walk along the open border), 1 farmer per field level (yellow)
+const GMUS={'#FF7A6B':'s','#A98BFF':'g','#D8DEE8':'a','#F2D16B':'f','#D9A877':'l','#2A0E12':'e'};
 function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+c.charCodeAt(0)|0;return h},MAX=500;let n=0;
  const walk=(x1,y1,x2,y2,col,rnd)=>{if(n++>=MAX)return;const d=(3+rnd()*4).toFixed(1),b=(-rnd()*6).toFixed(1);
-  o.push(`<circle r="${col==='#F2D16B'?1.7:2.1}" fill="${col}" stroke="${col==='#2A0E12'?'#FF8C7A':'#14181F'}" stroke-width=".6"><animate attributeName="cx" values="${x1.toFixed(1)};${x2.toFixed(1)};${x1.toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cy" values="${y1.toFixed(1)};${y2.toFixed(1)};${y1.toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`)};
+  const z=col==='#F2D16B'?5:6,h=z/2,u=GMUS[col]||'s'; // 26.12: unit sprites (Gemini) instead of dots
+  o.push(`<image href="${IMGB}img/gm/u-${u}.png?u1" width="${z}" height="${z}"><animate attributeName="x" values="${(x1-h).toFixed(1)};${(x2-h).toFixed(1)};${(x1-h).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="y" values="${(y1-h).toFixed(1)};${(y2-h).toFixed(1)};${(y1-h).toFixed(1)}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></image>`)};
  const inTile=(k,cnt,col)=>{const [x,y]=gmXY(k),rnd=gmRnd(hash(k+col));for(let i=0;i<cnt;i++){const a=rnd()*6.28,r1=rnd()*R*.6,a2=a+1.5+rnd()*2,r2=rnd()*R*.6;walk(x+r1*Math.cos(a),y+r1*Math.sin(a),x+r2*Math.cos(a2),y+r2*Math.sin(a2),col,rnd)}};
  for(const k in g.own){const b=g.own[k];if(b&&b[0]==='f')inTile(k,+b.slice(1),'#F2D16B')}
  // guards: each open border tile, along its edge facing the strongest enemy
@@ -3445,7 +3447,7 @@ function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+
  (g.atks||[]).forEach(A=>{const T=gmXY(A.k),src=(K.length?K:[M.start]).reduce((a,k)=>{const p=gmXY(k);return (p[0]-T[0])**2+(p[1]-T[1])**2<a[1]?[p,(p[0]-T[0])**2+(p[1]-T[1])**2]:a},[gmXY(M.start),1e18])[0],
   el=Math.max(0,(Date.now()-(A.end-GM.ATK))/1000),dur=GM.ATK/1000,rnd=gmRnd(hash(A.k+'a'));
   for(let q=0;q<Math.min(A.d,MAX);q++){const ox=(rnd()-.5)*R*.8,oy=(rnd()-.5)*R*.8,d=(dur*(.9+rnd()*.1)).toFixed(0);
-   o.push(`<circle r="2.1" fill="#FF7A6B" stroke="#14181F" stroke-width=".6"><animate attributeName="cx" values="${(src[0]+ox).toFixed(1)};${(T[0]+ox*.7).toFixed(1)}" dur="${d}s" begin="-${el.toFixed(0)}s" fill="freeze"/><animate attributeName="cy" values="${(src[1]+oy).toFixed(1)};${(T[1]+oy*.7).toFixed(1)}" dur="${d}s" begin="-${el.toFixed(0)}s" fill="freeze"/></circle>`)}});
+   o.push(`<image href="${IMGB}img/gm/u-s.png?u1" width="6" height="6"><animate attributeName="x" values="${(src[0]+ox-3).toFixed(1)};${(T[0]+ox*.7-3).toFixed(1)}" dur="${d}s" begin="-${el.toFixed(0)}s" fill="freeze"/><animate attributeName="y" values="${(src[1]+oy-3).toFixed(1)};${(T[1]+oy*.7-3).toFixed(1)}" dur="${d}s" begin="-${el.toFixed(0)}s" fill="freeze"/></image>`)}});
  GMDN=Math.floor(g.S);return `<g pointer-events="none">${o.join('')}</g>`}
 function gmHex(x,y,s){let p='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p+=(x+s*Math.cos(a)).toFixed(1)+','+(y+s*Math.sin(a)).toFixed(1)+' '}return p}
 const GMC={meadow:[92,142,64],forest:[58,105,58],steppe:[170,160,88],mount:[104,108,116]};
