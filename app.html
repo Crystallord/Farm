@@ -3384,7 +3384,7 @@ function gmOpen(){return gmOpen0().catch(e=>{const w=$('gmw');if(w)w.innerHTML=`
 async function gmOpen0(){hap('light');let w=$('gmw');if(!w){document.body.insertAdjacentHTML('beforeend','<div id="gmw"></div>');w=$('gmw')}
  w.innerHTML='<div class="gm-pad" style="margin:auto;color:#8B95A5">⏳ Завантажую імперію…</div>';w.classList.add('gm-on');
  const r=await call('game',{op:'load'});if(!r||r.error||!r.res){w.innerHTML=`<div class="gm-pad" style="margin:auto;text-align:center;color:#8B95A5">${(r&&r.msg)||'Не вдалося завантажити'}<br><br><button class="gm-x" onclick="gmClose()">Закрити</button></div>`;return}
- GMEARN=+r.res.earned||0;let g=null;try{g=r.res.s?JSON.parse(r.res.s):null}catch(e){}const fresh=!g;g=g||gmNew();g.spent=Math.max(g.spent||0,+r.res.spent||0);let mig=0;
+ GMEARN=+r.res.earned||0;GMYR=+r.res.yr>0?+r.res.yr:GMYR0;GMINF=+r.res.inf||0;GMINFM=r.res.infM||'';GM.RATE=GM.LV*GMYR/365*100;/* 26.12: a level makes what 30 ₴ earn in the fund in a day, in коп */let g=null;try{g=r.res.s?JSON.parse(r.res.s):null}catch(e){}const fresh=!g;g=g||gmNew();g.spent=Math.max(g.spent||0,+r.res.spent||0);let mig=0;
  if((g.v||1)<2){for(const k in g.own){const b=g.own[k];if(b&&b!=='v')g.own[k]=b[0]+(+b.slice(1)*10)}g.v=2;mig=1} // levels of 100 💠 → levels of 10 💠
  if(!g.cols&&Object.keys(g.own).length<=7){const n=gmNew(),B=Object.values(g.own).filter(b=>b&&b!=='v'),R=Object.keys(n.own).filter(k=>n.own[k]==='');B.forEach((b,i)=>{if(R[i])n.own[R[i]]=b});Object.assign(n,{S:g.S,at:g.at,spent:g.spent,log:g.log});g=n;mig=1}
  GM.COLS=g.cols||13;GM.ROWS=g.rows||60;GMG=g;GMLEG=!g.mp;GMM=g.mp?gmUnpack(g.mp,g.seed):gmMap(g.seed);GMLEG=0;if(!g.mp){g.mp=gmPack(GMM);mig=1}gmSites(GMM); // the first device to open it after 17.12 fixes the map for all
@@ -3506,6 +3506,8 @@ const GMBC={f:['wheat','#F2D16B','#4A4020'],k:['barracks-tent','#FF8C7A','#4A242
 const GMB={f:['🌾','Поле','їжі/день'],k:['⛺','Казарма','солдата/день'],g:['🏚','Комора','місткості'],w:['🪓','Лісопилка','дерева/день'],i:['⛏️','Шахта','заліза/день'],a:['⚒️','Кузня','обладунків/день']};
 const gmMax=c=>c==='w'||c==='i'?10:c==='a'?3:GM.MAXL; // 21.12: sawmill & mine 10 levels, forge 3
 const GMDIR=['→','↘','↙','←','↖','↗'];
+const GMYR0=.1217;let GMYR=GMYR0,GMINF=0,GMINFM=''; // the fund's real yearly yield and NBU inflation (from the bot); .1217 = the old 1 unit a day per level
+const gmPct=v=>(Math.round(v*1000)/10).toLocaleString('uk-UA')+'%';
 const gmBy=(t,lv)=>gmF(lv*GM.RATE); // what N levels of a building give
 function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remove('gm-on');return} // 21.12: province card — header, borders, a row of action buttons
  const vis=gmVis(g,M),own=k in g.own,b=g.own[k],t=gmTy(g,M,k),tn={meadow:'Луг',forest:'Ліс',steppe:'Степ'}[t],bal=gmBal(),LV=GM.LV;let h='',acts=[],note='';
@@ -3514,8 +3516,8 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  const act=(code,ic,label,price,on,main)=>acts.push(`<button class="gm-act${main?' gm-am':''}" data-gmb="${code}" ${on?'':'disabled'}>${gi(ic,20)}<b>${label}</b><small>${price}</small></button>`);
  const fortA=()=>{if(b==='v')return;if(gmGuardE(g,M).some(e=>e[0]===k))act('nod','tower-flag',g.nod&&g.nod[k]?'Захищати':'Не захищати',g.nod&&g.nod[k]?'повернути варту':'варта піде',1);if(g.fort&&g.fort[k])act('unfort','stone-wall','Розібрати','+5 🪵',1);else act('fort','stone-wall','Укріпити','10 🪵',(g.W||0)>=10)};
  if(b==='v'){h=hd('castle','#FFD76A','#4A4020','Столиця',sm('Комора замку · '+gmF(GMCASTLE+GMBARN*(g.barn||0))+' їжі'),'рів. '+(g.barn||0),'комори');act('barn','granary','Комора','+1 · '+GMBW+' 🪵',(g.W||0)>=GMBW&&(g.barn||0)<GM.MAXL,1);act('noG','tower-flag',g.noG?'Поставити варту':'Зняти варту',g.noG?'кордони під захист':'всі в армію',1)}
- else if(own&&!b&&M.site[k]){const c=M.site[k],B=GMB[c],C=GMBC[c];h=hd(C[0],C[1],C[2],c==='w'?'Ділянка лісопилки':'Рудна жила',sm('+1 '+B[2]+' за рівень · до 10'));act(c,C[0],B[1],LV+' 💠',bal>=LV,1);fortA()}
- else if(own&&!b){const canF=t!=='forest';h=hd('village','#C9D1DC','#262C36',tn+' · вільна',sm('1 рівень = '+LV+' 💠 = +1 на день'+(canF?'':' · поле — після вирубки')));
+ else if(own&&!b&&M.site[k]){const c=M.site[k],B=GMB[c],C=GMBC[c];h=hd(C[0],C[1],C[2],c==='w'?'Ділянка лісопилки':'Рудна жила',sm('+'+gmF(GM.RATE)+' '+B[2]+' за рівень · до 10'));act(c,C[0],B[1],LV+' 💠',bal>=LV,1);fortA()}
+ else if(own&&!b){const canF=t!=='forest';h=hd('village','#C9D1DC','#262C36',tn+' · вільна',sm('1 рівень = '+LV+' 💠 = +'+gmF(GM.RATE)+' на день'+(canF?'':' · поле — після вирубки')));
   if(!canF){const c=(g.cut||{})[k]||{n:0,p:0},av=Math.max(0,Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g)),left=GMCUT-(c.p||0);
    h+=`<div class="gm-cut"><div class="gm-cut1">${gi('wood-axe',16,'#D9A877')}<b>Вирубка лісу</b><span>${c.n?`${c.n} ${gi('crossed-swords',11,'#FF8C7A')} · готово через ${gmTm(left/c.n/24)}`:`${GMCUT} трудогодин`}</span></div><div class="gm-rb"><i style="width:${Math.min(100,(c.p||0)/GMCUT*100)}%;background:#D9A877"></i></div>
    <div class="gm-cut2">${[-1,1].map(d=>`<button data-gmb="cut:${d}" ${d<0?(c.n?'':'disabled'):(av?'':'disabled')}>${d>0?'+1':'−1'}</button>`).join('')}<button data-gmb="cutA" class="${c.auto?'gm-cuton':''}">${c.auto?'Авто ✓':'Авто'}</button><small>вільних ${av}</small></div>${c.auto?'<small class="gm-ro" style="color:#8B95A5">Нові вільні солдати самі йдуть рубати. Для штурму їх забирають першими.</small>':''}</div>`}
@@ -3566,8 +3568,9 @@ function gmEco(){const g=GMG,M=GMM,un=gmUn(g,M),R=GM.RATE,LV=GM.LV; // 21.12: ec
   :g.S>cap&&(g.F||0)<(g.S-cap)*3?'Солдатів більше, ніж родять поля: комора скоро спорожніє. Наступні 💠 краще вкласти в <b>поле</b>.'
   :lv('a')&&ir<fa?'Кузня простоює без заліза: захопи <b>рудну жилу</b> й збудуй шахту.'
   :kr<cap*.25?'Поповнення повільне: <b>казарма</b> швидше відновить армію після штурмів.':'Баланс непоганий: вкладай туди, де бачиш вузьке місце.';
- return `<div class="gm-pad"><div class="gm-card gm-hero"><span style="font-size:12px;color:#8B95A5;font-weight:600">Імперія дає реального доходу</span><div class="gm-big">${(inv*.01/30).toFixed(2).replace('.',',')} ₴<small>/ день</small></div>
- <div class="gm-g3"><div>Вкладено<b>${gmI(inv)} ₴</b></div><div>За місяць<b>≈ ${gmI(inv*.01)} ₴</b></div><div>За рік<b>≈ ${gmI(inv*.12)} ₴</b></div></div></div>
+ return `<div class="gm-pad"><div class="gm-card gm-hero"><span style="font-size:12px;color:#8B95A5;font-weight:600">Імперія дає реального доходу</span><div class="gm-big">${(inv*GMYR/365).toFixed(2).replace('.',',')} ₴<small>/ день</small></div>
+ <div class="gm-g3"><div>Вкладено<b>${gmI(inv)} ₴</b></div><div>За місяць<b>≈ ${gmI(inv*GMYR/12)} ₴</b></div><div>За рік<b>≈ ${gmI(inv*GMYR)} ₴</b></div></div>
+ <div class="gm-g3"><div>Дохід фонду<b style="color:#3EE0BE">${gmPct(GMYR)}</b></div><div>Інфляція${GMINFM?' · '+GMINFM.slice(5)+'.'+GMINFM.slice(2,4):''}<b style="color:#FF8C7A">${GMINF?gmPct(GMINF):'—'}</b></div><div>Реально<b style="color:${GMYR-GMINF>=0?'#3EE0BE':'#FF8C7A'}">${GMINF?(GMYR-GMINF>=0?'+':'')+gmPct(GMYR-GMINF):'—'}</b></div></div></div>
  <div class="gm-sec"><span>Виробництво за добу</span><span>усього +${gmF(cap+kr+wr+ir+ar)} / добу</span></div>
  <div class="gm-rg">${tile('wheat','#F2B544','Їжа',`поля ${lv('f')}&nbsp;рів.`,cap,g.S,gmF(g.F||0),0,'',cap<g.S,0,'f')}
  ${(()=>{const st=gmStore(g),F=g.F||0,nt=cap<g.S?`Комора спорожніє за ${tmD((g.F||0)/(g.S-cap))}`:(g.F||0)>=gmStore(g)-.01?'Комора повна':cap>g.S?`Комора наповниться за ${tmD((gmStore(g)-(g.F||0))/(cap-g.S))}`:'';return `<div class="gm-rt"><div class="gm-rh"><span class="gm-ei" style="background:#C9A56A22">${gi('granary',22,'#C9A56A')}</span><span class="gm-rn"><b>Комора</b><small>місткість ${gmI(st)}</small></span><span class="gm-rs">${Math.round(F/st*100)}<small>%</small></span></div><div class="gm-rb"><i style="width:${Math.min(100,F/st*100)}%;background:${cap<g.S?'#FF8C7A':'#C9A56A'}"></i></div><small class="gm-ro" style="color:${cap<g.S?'#FF8C7A':'#8B95A5'}">${nt||'Рівновага: їжі стільки, скільки їдять'}</small></div>`})()}

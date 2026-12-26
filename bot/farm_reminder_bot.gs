@@ -2479,7 +2479,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
-    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); { trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); trPay(st, Date.now()); loanPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
+    if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); { trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); trPay(st, Date.now()); loanPull(st); trCpiPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
       if (!st.timers.warn) startTimerAt(st, 'warn', nextHour(Math.max(st.cfg.dayStart, WARN_HOUR)));
@@ -6534,7 +6534,22 @@ function appGame(st, id, a, q) {
     if (sp < (G.spent || 0) - 0.001 || sp > (G.earned || 0) + Math.max(0, +a.ret || 0) + 0.001) { q.out.push('💠 не сходяться — оновлюю'); q.res = G; return; }
     if (s.length > 90000) { q.out.push('Збереження завелике'); q.res = G; return; }
     G.spent = sp; G.s = s; G.at = Date.now(); }
-  q.res = G; }
+  q.res = Object.assign({}, G, gmRates(st)); }
+// ⚔️ 26.12 the game runs on two REAL numbers: the fund's yearly yield (income ÷ ВЧА, a share only, no sums) and the NBU yearly inflation
+function gmRates(st) { const T = trustOf(st), nav = trNav(T), yr = nav > 0 && +T.avg > 0 ? T.avg * 12 / nav : 0;
+  return { yr: Math.round(yr * 1e4) / 1e4, inf: +T.cpi || 0, infM: T.cpiM || '' }; }
+function trCpiParse(j) { // NBU open data «inflation»: the whole-country CPI to the same month a year ago (≈ 112.3 → 0.123)
+  let v = 0; (Array.isArray(j) ? j : []).forEach(function (x) { const id = String(x.id_api || ''), g = String(x.mcrd081 || x.MCRD081 || 'Total'), ku = x.ku, tz = String(x.tzep || '');
+    if (id && id.indexOf('cpi') < 0) return; if (!/^total$/i.test(g)) return; if (ku != null && ku !== '' && String(ku) !== 'null') return; if (tz && tz.indexOf('PY') < 0) return;
+    const n = +x.value; if (n > 50 && n < 300) v = n / 100 - 1; });
+  return v; }
+function trCpiPull(st) { // 📉 once a month is enough; tries the last 4 months (the NBU publishes ~10th); not read → the last known value stays
+  const T = trustOf(st), now = new Date(); if (T.cpiAt && Date.now() - T.cpiAt < 5 * 86400000) return !!T.cpi;
+  for (let i = 1; i <= 4; i++) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1), ym = Utilities.formatDate(d, 'Etc/GMT', 'yyyyMM');
+    try { const r = UrlFetchApp.fetch('https://bank.gov.ua/NBUStatService/v1/statdirectory/inflation?period=m&date=' + ym + '&json', { muteHttpExceptions: true });
+      if (r.getResponseCode() !== 200) continue; const v = trCpiParse(JSON.parse(r.getContentText()));
+      if (v > -0.5 && v < 2 && v !== 0) { T.cpi = Math.round(v * 1e4) / 1e4; T.cpiM = ym.slice(0, 4) + '-' + ym.slice(4); T.cpiAt = Date.now(); return true; } } catch (e) {} }
+  T.cpiAt = Date.now() - 4 * 86400000; return !!T.cpi; } // failed: try again tomorrow
 function trIcsParse(text) { // ovdp.in.ua calendar (iCal): «SUMMARY:Купон 1 428,00 UAH», «SUMMARY:Погашення 17 000,00 UAH»
   const out = []; String(text || '').replace(/\r?\n[ \t]/g, '').split('BEGIN:VEVENT').slice(1).forEach(function (ev) {
     const d = (ev.match(/DTSTART[^:\n]*:(\d{4})(\d{2})(\d{2})/) || []), sm = (ev.match(/SUMMARY:([^\r\n]*)/) || [])[1] || '';
@@ -6823,7 +6838,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, MSG.appTrust.nemaie_takoho_perekazu); return; } o.st = 'done'; o.done = Date.now(); toast(q, MSG.appTrust.perekazano); return; }
   if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? MSG.appTrust.vyplacheno + s + ' ₴' : MSG.appTrust.nemaie_serednoho_dokhodu); return; }
   if (op === 'deal') { let e = ''; try { e = trDeal(st, A); } catch (x) { console.warn('deal: ' + x); e = 'Таблиця не відповіла. Перевір «Активи», перш ніж повторити'; } toast(q, e ? '⚠️ ' + e : '🧾 Записано'); q.res = { ok: e ? 0 : 1 }; return; }
-  if (op === 'cal') { trReitPull(st); loanPull(st); toast(q, trSheetPull(st) || trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
+  if (op === 'cal') { trReitPull(st); loanPull(st); trCpiPull(st); toast(q, trSheetPull(st) || trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
   toast(q, MSG.appTrust.nevidoma_diia);
 }
 function trMigrate(st, M) { // 🏦 14.12: the reset. Balances, investment wallets and the new-plot account go to zero, land shares end (the owner keeps the land),
