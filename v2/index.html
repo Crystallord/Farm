@@ -3455,7 +3455,7 @@ function gmPanWire(b){const P=new Map();let dist=0,moved=0; // one finger drags 
  b.onpointerup=b.onpointercancel=e=>{P.delete(e.pointerId);dist=0};
  b.onwheel=e=>{e.preventDefault();const r=b.getBoundingClientRect();gmZoom(e.deltaY<0?1.12:1/1.12,e.clientX-r.left,e.clientY-r.top)}}
 // 🚶 16.12 people on the map: 1 dot = 1 soldier (red, near the barracks; purple guards walk along the open border), 1 farmer per field level (yellow)
-const GMUS={'#FF7A6B':'s','#A98BFF':'g','#D8DEE8':'a','#F2D16B':'f','#D9A877':'l','#2A0E12':'e'};
+const GMUS={'#FF7A6B':'s','#A98BFF':'g','#D8DEE8':'a','#F2D16B':'f','#D9A877':'l','#2A0E12':'e','#B98CFF':'x'};
 function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+c.charCodeAt(0)|0;return h},MAX=500;let n=0;
  const walk=(x1,y1,x2,y2,col,rnd)=>{if(n++>=MAX)return;const d=(10+rnd()*10).toFixed(1),b=(-rnd()*20).toFixed(1);
   const z=col==='#F2D16B'?5:6,h=z/2,u=GMUS[col]||'s'; // 26.12: unit sprites (Gemini) instead of dots
@@ -3480,6 +3480,13 @@ function gmDots(g,M){const R=GM.R,o=[],hash=k=>{let h=7;for(const c of k)h=h*31+
   el=Math.max(0,(Date.now()-(A.end-GM.ATK))/1000),dur=GM.ATK/1000,rnd=gmRnd(hash(A.k+'a'));
   for(let q=0;q<Math.min(A.d,MAX);q++){const ox=(rnd()-.5)*R*.8,oy=(rnd()-.5)*R*.8,d=(dur*(.9+rnd()*.1)).toFixed(0);
    o.push(`<image href="${IMGB}img/gm/u-s.png?u1" x="-3" y="-3" width="6" height="6"><animateMotion path="M${(src[0]+ox).toFixed(1)},${(src[1]+oy).toFixed(1)} L${(T[0]+ox*.7).toFixed(1)},${(T[1]+oy*.7).toFixed(1)}" rotate="auto" dur="${d}s" begin="-${el.toFixed(0)}s" fill="freeze"/></image>`)}});
+ if(GMINF>0){const tg=gmInfT(g),W=gmWave(g,Date.now()); // 26.12: the inflation army camps under its banner at the nearest front tile and marches on its target in the last hour
+  if(tg&&W.n){const T=gmXY(tg),F=[...gmFront(g,M,vis)],sk=F.length?F.reduce((a,k)=>{const p=gmXY(k),d=(p[0]-T[0])**2+(p[1]-T[1])**2;return d<a[1]?[k,d]:a},[null,1e18])[0]:null;
+   if(sk){const [bx,by]=gmXY(sk),left=(W.at-Date.now())/1000,cnt=Math.min(W.n,left<=3600?24:12),ban=`<image href="${IMGB}img/gm/b-infl.png?x1" x="${(bx-13).toFixed(1)}" y="${(by-4).toFixed(1)}" width="14" height="14"/>`;
+    if(left<=3600){const rnd=gmRnd(hash(tg+'x'));for(let q=0;q<cnt;q++){if(n++>=MAX)break;const ox=(rnd()-.5)*R*.7,oy=(rnd()-.5)*R*.7,u=q?'x':'xc',z=q?6:7,d=Math.max(1,left*(.92+rnd()*.08)).toFixed(0);
+      o.push(`<image href="${IMGB}img/gm/u-${u}.png?x1" x="${-z/2}" y="${-z/2}" width="${z}" height="${z}"><animateMotion path="M${(bx+ox).toFixed(1)},${(by+oy).toFixed(1)} L${(T[0]+ox*.5).toFixed(1)},${(T[1]+oy*.5).toFixed(1)}" rotate="auto" dur="${d}s" fill="freeze"/></image>`)}}
+    else inTile(sk,cnt,'#B98CFF');o.push(ban)}}
+  for(const k in g.wr||{}){if(!g.own[k]||!g.wr[k])continue;const [x,y]=gmXY(k);o.push(`<image href="${IMGB}img/gm/u-xm.png?x1" x="${(x+3).toFixed(1)}" y="${(y-2).toFixed(1)}" width="7" height="7"><animateTransform attributeName="transform" type="translate" values="0,0;0,-1;0,0" dur="1.6s" repeatCount="indefinite"/></image>`)}} // a coin-eater sits where inflation has bitten
  GMDN=Math.floor(g.S);return `<g pointer-events="none">${o.join('')}</g>`}
 function gmHex(x,y,s){let p='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p+=(x+s*Math.cos(a)).toFixed(1)+','+(y+s*Math.sin(a)).toFixed(1)+' '}return p}
 const GMC={meadow:[92,142,64],forest:[58,105,58],steppe:[170,160,88],mount:[104,108,116]};
