@@ -1190,7 +1190,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='470';
+const APP_VER='471';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -3319,13 +3319,15 @@ function gmSettle(g,t){if(g.bd)for(const k in g.bd){const a=g.bd[k].filter(x=>x>
 function gmInv(g){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b!=='v'&&b[0]!=='g')n+=+b.slice(1)}return n*GM.LV} // ₴ standing in buildings (barns are wood)
 function gmInfD(g){return gmInv(g)*100*GMINF/365} // 26.12: the inflation army grows by what inflation eats from the capital a day (1 soldier = 1 коп)
 function gmInfT(g){let t=null,v=0;for(const k in g.own){const b=g.own[k];if(!b||b==='v'||b[0]==='g')continue;const l=+b.slice(1);if(l>v){v=l;t=k}}return t} // its only target: the richest building
-function gmWave(g,now){const n=Math.ceil((now+1)/GMH6)*GMH6;return {at:n,n:Math.floor((g.ip||0)+gmInfD(g)*(n-now)/864e5+1e-9)}}
+const GMWH=[13,21]; // 26.12 owner: waves twice a day, when he is awake (device local time)
+function gmWaveAt(t){const d=new Date(t);for(let i=0;i<3;i++){for(const h of GMWH){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i,h).getTime();if(x>t)return x}}return t+864e5}
+function gmWave(g,now){const n=gmWaveAt(now);return {at:n,n:Math.floor((g.ip||0)+gmInfD(g)*(n-now)/864e5+1e-9)}}
 function gmInfHit(g,M,t){const w=Math.floor((g.ip||0)+1e-9);if(w<1)return;g.ip-=w;const A=gmUn(g,M).A,S=Math.floor(g.S+1e-9),d=Math.min(w,Math.max(0,S-A)); // 26.12: every soldier not on the border meets the wave 1:1 (loggers drop the axe, auto ones first)
  let lw=Math.max(0,d-Math.max(0,S-A-gmWork(g)));if(lw&&g.cut){for(const k of Object.keys(g.cut).sort((a,b)=>(g.cut[b].auto?1:0)-(g.cut[a].auto?1:0))){if(lw<=0)break;const c=g.cut[k],x=Math.min(c.n,lw);c.n-=x;lw-=x}}
  g.S-=d;const r=w-d;if(!r){gmLog(g,'🛡 Хвилю інфляції відбито · загинуло '+d+' ⚔️',t);return}
  const k=gmInfT(g);if(!k){gmLog(g,'💀 Інфляція прорвалась, але їсти нічого',t);return}g.wr=g.wr||{};g.wr[k]=(g.wr[k]||0)+r;const b0=g.own[k];let lost=0;
  while(g.own[k]&&g.wr[k]>=GM.LV*100-1e-9){const b=g.own[k],l=+b.slice(1)-1;g.own[k]=l>0?b[0]+l:'';g.wr[k]-=GM.LV*100;lost++;if(g.bd&&g.bd[k]&&g.bd[k].length)g.bd[k].pop()}if(!g.own[k])delete g.wr[k];
- gmLog(g,'💀 Інфляція прорвалась'+(d?' · загинуло '+d+' ⚔️':'')+' · '+GMB[b0[0]][0]+' '+GMB[b0[0]][1]+': з’їдено '+gmF(r/100)+' 💠'+(lost?' · −'+lost+' рів.':''),t)}
+ gmLog(g,'💀 Інфляція прорвалась'+(d?' · загинуло '+d+' ⚔️':'')+' · '+GMB[b0[0]][0]+' '+GMB[b0[0]][1]+': з’їдено '+(r/100).toFixed(2).replace('.',',')+' 💠'+(lost?' · −'+lost+' рів.':''),t)}
 function gmWr(g,k){return Math.floor(((g.wr||{})[k]||0)/100)} // 💠 already eaten from a building
 function gmRq(g){return (g.rq||[]).reduce((s,r)=>s+r[0],0)}
 function gmLink(g,M){const s=new Set([M.start]),q=[M.start];while(q.length){const k=q.shift();gmNb(k).forEach(n=>{if(n&&n in g.own&&!s.has(n)){s.add(n);q.push(n)}})}return s} // 26.12: tiles with a road of ours to the castle
@@ -3367,7 +3369,7 @@ function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.u
   if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))for(const e in g.ug){const k=e.split('|')[0];if(!(k in g.own)){delete g.ug[e];continue}const n=gmRisk(g,e,t);if(n<1)continue;let hs=g.seed|0;for(const c of e)hs=hs*31+c.charCodeAt(0)|0;
    if(gmRnd(hs^Math.floor(t/GMH6))()<.05*n){const b=g.own[k],L=Math.max(0,gmBL(b)),r=b&&b[0]==='g'?0:L*GM.LV/2;if(b&&b[0]==='g')g.W=(g.W||0)+Math.floor(L*GMBW/2);delete g.own[k];if(g.fort)delete g.fort[k];if(g.bd)delete g.bd[k];if(g.wr)delete g.wr[k];delete g.ug[e];g.ret=(g.ret||0)+r;
     gmLog(g,'💀 Ворог відбив незахищену клітинку'+(L?' · '+GMB[b[0]][0]+' '+GMB[b[0]][1]+' рів. '+L+(b[0]==='g'?': повернуто '+Math.floor(L*GMBW/2)+' 🪵':': повернуто '+gmF(r)+' 💠, втрачено '+gmF(r)+' 💠'):''),t)}}
-  if(GMINF>0){g.ip=(g.ip||0)+gmInfD(g)*h;if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))gmInfHit(g,M,t)}
+  if(GMINF>0){g.ip=(g.ip||0)+gmInfD(g)*h;if(gmWaveAt(t0)<=t)gmInfHit(g,M,gmWaveAt(t0))}
   dt-=h}g.at=now;gmLinkSync(g,M,now);gmSettle(g,now);
  if(g.atk){g.atks=[g.atk];delete g.atk} // 22.12: many assaults at once
  const fin=(g.atks||[]).filter(a=>now>=a.end).sort((a,b)=>a.end-b.end);if(!fin.length)return 0;g.atks=g.atks.filter(a=>now<a.end);
@@ -3428,7 +3430,7 @@ function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),
  const at=!kr?'Збудуй казарму':'Новий солдат через '+tm((1-((g.p||{}).k||0))/kr);
  const cap=(ic,col,val,sub,tip,dot)=>`<button class="gm-cap" data-tip="${tip}">${gi(ic,17,col)}<span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</span>${dot?`<em>${dot}</em>`:''}</button>`; // 21.12: resource capsules, tap = details
  let h=`<div class="gm-caps">${cap('cut-diamond','#45D6B5',gmI(gmBal()),gmRq(g)?'+'+gmI(gmRq(g))+' в дорозі':'капітал','💠 Капітал: приходить з кожної нової гривні у фонді')}${cap('wheat','#F2B544',d1(g.F)+'<i>/'+gmI(gmStore(g))+'</i>',ft,ftip)}${cap('crossed-swords','#FF7A6B',gmI(Math.floor(g.S+1e-9)),gd?'варта '+un.A+'/'+gd:'армія',at+(un.E.size?' · незахищених кордонів: '+un.E.size:''),un.E.size)}<button class="gm-cx" onclick="gmClose()" aria-label="Закрити">✕</button></div>`;
- const IW=GMINF>0?gmWave(g,Date.now()):null,ic=IW?cap('death-skull','#B98CFF',gmI(IW.n),gmTm((IW.at-Date.now())/864e5),'💀 Інфляція '+gmPct(GMINF)+': щодня +'+gmF(gmInfD(g))+' ворогів. Хвиля б’є в найбагатшу будівлю; її зустрічають усі, хто не на варті (резерв '+(g.rsv||0)+')',IW.n>Math.max(0,Math.floor(g.S+1e-9)-un.A)?'!':''):'';
+ const IW=GMINF>0?gmWave(g,Date.now()):null,ic=IW?cap('death-skull','#B98CFF',gmI(IW.n),gmTm((IW.at-Date.now())/864e5),'💀 Інфляція '+gmPct(GMINF)+': хвилі о '+GMWH.join(':00 і ')+':00, щодня +'+gmF(gmInfD(g))+' ворогів. Хвиля б’є в найбагатшу будівлю; її зустрічають усі, хто не на варті (резерв '+(g.rsv||0)+')',IW.n>Math.max(0,Math.floor(g.S+1e-9)-un.A)?'!':''):'';
  if(IW||g.W||g.I||g.A||gmLv(g,'w')||gmLv(g,'i'))h+=`<div class="gm-caps gm-c2">${ic}${cap('wood-pile','#D9A877',gmI(Math.floor(g.W||0)),'','🪵 Дерево: з лісопилок, іде на укріплення')}${cap('metal-bar','#C4CDD9',gmI(Math.floor(g.I||0)),'','⛓️ Залізо: з шахт, кузня робить з нього обладунки')}${cap('breastplate','#E8ECF2',gmI(Math.floor(g.A||0)),'','🛡 Обладунки: на варті ' + gmArmU(g,GMM) + ', вільних ' + gmArmF(g,GMM))}</div>`;
  c.innerHTML=h;c.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{hap('light');toast(b.dataset.tip)})}
 function gmRender(){const w=$('gmw');
