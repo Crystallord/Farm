@@ -6906,6 +6906,7 @@ function appState(st, id) {
     dwheel: dw,
     trust: trustView(st, id),
     goals: [], // 🏦 14.12: shared goals are gone (the fund)
+    bday: p.bday && dayKey(now, st.cfg).slice(5) === p.bday ? { day: dayKey(now, st.cfg), age: p.bdayY ? +dayKey(now, st.cfg).slice(0, 4) - p.bdayY : 0 } : null, // 🎂 only on the birthday itself: the greeting in the app
     me: { id: id, name: p.name, female: !!p.female, harvGem: !!p.harvGem || trFarmOn(st, id), tfarm: trFarmOn(st, id), fundOn: false, fundCan: false, gemPerUah: st.cfg.gemPerUah, color: colorOf(st, id), owner: String(id) === String(st.owner),
       gems: x.gems, balance: money(st.balance[id] || 0), streak: n, done: doneToday(st, id, now), uah: uahToday(st, id, now), norm: p.norm || 0,
       src: (function () { const r = (st.stats['d:' + dayKey(now, st.cfg)] || {})[id] || {}; return { auto: money(r.a || 0), quest: money(r.q || 0), invest: money(r.i || 0), pet: money(r.p || 0), task: money(r.t || 0), extra: money(r.x || 0) }; })(), // the rest of "done" is the farm; extra = outside the norm
@@ -7501,10 +7502,10 @@ function onMessage(msg) {
     p.name = arg.slice(0, 30); p.female = isFemale(p.name); saveState(st);
     sayK(st, 'iam', MSG.onMessage.pryvit + esc(p.name) + MSG.onMessage.teper_zbory_rakhuvatymutsia + p.norm + MSG.onMessage.hrn_na_den); return;
   }
-  if (cmd === 'bday') { // 🎂 /bday Ім'я 27.12 — the owner sets a birthday (only in the bot state)
-    if (!isOwner) return; const m = String(arg || '').match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})$/), u = m && Object.keys(st.people).filter(function (k) { return st.people[k].name === m[1].trim(); })[0];
+  if (cmd === 'bday') { // 🎂 /bday Ім'я 27.12 or 27.12.2000 (then the greeting shows the age) — the owner sets a birthday (only in the bot state)
+    if (!isOwner) return; const m = String(arg || '').match(/^(.+?)\s+(\d{1,2})\.(\d{1,2})(?:\.(\d{4}))?$/), u = m && Object.keys(st.people).filter(function (k) { return st.people[k].name === m[1].trim(); })[0];
     if (!u) { say(st.group, '🎂 Напиши так: /bday Ім\'я 27.12'); return; }
-    st.people[u].bday = ('0' + m[3]).slice(-2) + '-' + ('0' + m[2]).slice(-2); saveState(st); say(st.group, '🎂 Записав: ' + esc(st.people[u].name) + ' — ' + m[2] + '.' + m[3]); return;
+    st.people[u].bday = ('0' + m[3]).slice(-2) + '-' + ('0' + m[2]).slice(-2); st.people[u].bdayY = +m[4] || 0; saveState(st); say(st.group, '🎂 Записав: ' + esc(st.people[u].name) + ' — ' + m[2] + '.' + m[3] + (m[4] ? '.' + m[4] : '')); return;
   }
   if (cmd === 'n') { onPetName(st, msg, arg); saveState(st); return; }
   if (!cmd && onPetName(st, msg, text)) { saveState(st); return; }
