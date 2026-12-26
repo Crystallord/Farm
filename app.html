@@ -3454,11 +3454,9 @@ const GMC={meadow:[92,142,64],forest:[58,105,58],steppe:[170,160,88],mount:[104,
 function gmSh(c,k){return 'rgb('+c.map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')+')'}
 function gmSvg(){const g=GMG,M=GMM,R=GM.R,vis=gmVis(g,M),fr=gmFront(g,M,vis),o=[],top=[];
  M.cells.forEach(k=>{const [x,y]=gmXY(k),mt=M.mount.has(k),t=mt?'mount':gmTy(g,M,k),c=GMC[t],fog=!mt&&!vis.has(M.val[k])&&!(k in g.own),fogM=mt&&!gmNb(k).some(n=>n&&!M.mount.has(n)&&(vis.has(M.val[n])));
-  o.push(`<polygon points="${gmHex(x,y,R+.6)}" fill="${gmSh(c,M.fl[k])}" stroke="${gmSh(c,.78)}" stroke-width="1"${mt?'':` data-k="${k}"`}/>`);
-  if(t==='forest'&&!(k in g.own))[[-5,2],[4,-3],[3,5]].forEach(([dx,dy])=>o.push(`<path d="M${x+dx},${y+dy-7} l4.5,8 h-9z" fill="${gmSh(c,.62)}"/>`));
-  if(mt)o.push(`<path d="M${x-10},${y+6} L${x-2},${y-8} L${x+5},${y+1} L${x+8},${y-3} L${x+12},${y+6}Z" fill="#8A8E96"/><path d="M${x-2},${y-8} L${x+5},${y+1} L${x+1},${y+6}Z" fill="#5C6068"/>`);
-  if(t==='steppe'&&M.fl[k]>1.02)o.push(`<circle cx="${x+3}" cy="${y-2}" r="1.6" fill="${gmSh(c,.7)}"/>`);
-  if(fog||fogM)top.push(`<polygon points="${gmHex(x,y,R+.8)}" fill="#0E1116" fill-opacity=".88" pointer-events="none"/>`)});
+  const f=M.fl[k]||1,T=R+.9,tw=(Math.sqrt(3)*T).toFixed(1),th=(2*T).toFixed(1),ti=(n,op)=>`<image href="${IMGB}img/gm/t-${n}.png?t2" x="${(x-Math.sqrt(3)*T/2).toFixed(1)}" y="${(y-T).toFixed(1)}" width="${tw}" height="${th}"${op?` opacity="${op}"`:''} pointer-events="none"/>`; // 26.12: Gemini terrain tiles
+  o.push(ti(t),`<polygon points="${gmHex(x,y,R+.6)}" fill="${f<1?'#000':'#fff'}" fill-opacity="${Math.min(.25,Math.abs(1-f)*1.6).toFixed(2)}" stroke="#000" stroke-opacity=".14" stroke-width="1"${mt?'':` data-k="${k}"`}/>`);
+  if(fog||fogM)top.push(ti('fog'),`<polygon points="${gmHex(x,y,R+.9)}" fill="#1A2230" fill-opacity=".45" pointer-events="none"/>`)});
  for(const k in g.own){const [x,y]=gmXY(k);o.push(`<polygon points="${gmHex(x,y,R+.6)}" fill="#3EE0BE" fill-opacity=".28" pointer-events="none"/>`)}
  for(const k in g.own){const [x,y]=gmXY(k);gmNb(k).forEach((n,i)=>{if(n&&n in g.own)return;const a=Math.PI/180*(60*i-30),b=Math.PI/180*(60*i+30);
   o.push(`<line x1="${(x+R*Math.cos(a)).toFixed(1)}" y1="${(y+R*Math.sin(a)).toFixed(1)}" x2="${(x+R*Math.cos(b)).toFixed(1)}" y2="${(y+R*Math.sin(b)).toFixed(1)}" stroke="#3EE0BE" stroke-width="3" stroke-linecap="round" pointer-events="none"/>`)})}
