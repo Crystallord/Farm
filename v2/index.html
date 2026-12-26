@@ -3382,7 +3382,7 @@ const GMSEE=2; // 26.12 owner: soldiers see 2 tiles around your land; rock stops
 function gmVis(g,M){const d={},q=[];for(const k in g.own){d[k]=0;q.push(k)}for(let i=0;i<q.length;i++){const k=q[i];if(d[k]>=GMSEE||(M.mount.has(k)&&!(k in g.own)))continue;gmNb(k).forEach(n=>{if(n&&!(n in d)){d[n]=d[k]+1;q.push(n)}})}return new Set(Object.keys(d))}
 function gmFront(g,M,vis){const f=new Set();for(const k in g.own)gmNb(k).forEach(n=>{if(n&&!M.mount.has(n)&&!(n in g.own)&&vis.has(n))f.add(n)});return f}
 function gmBal(){return Math.max(0,Math.floor(GMEARN+(GMG.ret||0)-GMG.spent))} // ret: 💠 given back for lost tiles
-function gmFree(){return GMG.S-(GMG.noG?0:gmGuard(GMG,GMM))-gmWork(GMG)+gmAutoW(GMG)-(GMG.rsv||0)} // auto loggers drop the axe when you attack
+function gmFree(){return GMG.S-(GMG.noG?0:gmUn(GMG,GMM).A)-gmWork(GMG)+gmAutoW(GMG)-(GMG.rsv||0)} // 27.12: only guards really standing are busy («Не захищати» edges need nobody) // auto loggers drop the axe when you attack
 function gmAutoCut(g,M){if(!g.cut)return;const AU=Object.keys(g.cut).filter(k=>g.cut[k].auto&&k in g.own&&!g.own[k]);if(!AU.length)return;let av=Math.floor(g.S+1e-9)-gmUn(g,M).A-gmWork(g); // 21.12: free soldiers walk to the chosen clearings, spread evenly
  while(av>0){const k=AU.reduce((a,b)=>g.cut[b].n<g.cut[a].n?b:a);g.cut[k].n++;av--}}
 function gmGuardFirst(g,M){if(g.noG||!g.cut||!gmWork(g))return;const U=gmUn(g,M).E;if(!U.size)return; // 22.12: border guards outrank loggers: bare edges call them back (auto ones first)
@@ -3564,7 +3564,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
  s.innerHTML=h.replace(/<small>([^<]*)<\/small>/g,(m,x)=>'<small>'+gmTx(x,11)+'</small>').replace(/<div class="gm-pn">([^<]*)<\/div>/,(m,x)=>'<div class="gm-pn">'+gmTx(x,12)+'</div>');s.classList.add('gm-on');s.querySelectorAll('[data-gmb]').forEach(x=>x.onclick=()=>{if(x.dataset.gmb==='close'){hap('light');GMSEL=null;gmRender();return}gmDo(x.dataset.gmb)})}
 function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  if(a==='atk'||a==='atkA'){const d=GMM.def[k],fs=Math.floor(gmFree()+1e-9),fa=a==='atkA'?Math.min(gmArmF(g,GMM),fs):0;if(gmAt(g,k)||fs+fa<=d)return; // 21.12: an armoured soldier hits for 2; armour dies with its soldier
-  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);{let need=ca+cp-Math.max(0,Math.floor(g.S-(g.noG?0:gmGuard(g,GMM))-gmWork(g)+1e-9));for(const q in g.cut||{}){if(need<=0)break;const c=g.cut[q];if(!c.auto)continue;const d=Math.min(c.n,need);c.n-=d;need-=d}}
+  const ca=Math.min(fa,Math.ceil(d/2)),cp=Math.max(0,d-2*ca);{let need=ca+cp-Math.max(0,Math.floor(g.S-(g.noG?0:gmUn(g,GMM).A)-gmWork(g)+1e-9));for(const q in g.cut||{}){if(need<=0)break;const c=g.cut[q];if(!c.auto)continue;const d=Math.min(c.n,need);c.n-=d;need-=d}}
   g.S-=ca+cp;g.A=(g.A||0)-ca;g.atks=g.atks||[];g.atks.push({k,end:now+GM.ATK,d:ca+cp,a:ca});gmLog(g,'🚩 Штурм почався · захист '+d+(ca?' · 🛡 '+ca:''))}
  else if(a==='fort'){if((g.W||0)<10||!(k in g.own)||g.own[k]==='v'||(g.fort&&g.fort[k]))return;g.W-=10;g.fort=g.fort||{};g.fort[k]=1;gmLog(g,'🧱 Укріплення збудовано · −10 🪵')}
  else if(a==='unfort'){if(!g.fort||!g.fort[k])return;delete g.fort[k];g.W=(g.W||0)+5;gmLog(g,'🧱 Укріплення розібрано · +5 🪵')}
