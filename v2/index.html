@@ -3314,6 +3314,9 @@ function gmNew(){GM.COLS=31;GM.ROWS=41;let seed,M;do{seed=Math.floor(Math.random
 function gmLv(g,ch){let n=0;for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch)n+=+b.slice(1)}return n}
 function gmUn(g,M,S){const un=new Set(),E=new Set();let A=0,n=g.noG?0:Math.floor((S==null?g.S-gmWork(g):S)+1e-9); // 19.12: guards hold EDGES (one per enemy neighbour): biggest buildings first, cheap edges first; un = tiles with a bare edge, un.E = bare edges 'k|i'
  const nod=g.nod||{},X=g.xc||{},EG=g.eg||{};gmGuardE(g,M).sort((a,b)=>gmBL(g.own[b[0]])-gmBL(g.own[a[0]])||a[2]-b[2]).forEach(([k,i,c])=>{if(!nod[k]&&n>=c&&!(X[k]&&!EG[k+'|'+i])){n-=c;A+=c}else{un.add(k);E.add(k+'|'+i)}});un.E=E;un.A=A;return un}
+function gmSettle(g,t){if(g.bd)for(const k in g.bd){const a=g.bd[k].filter(x=>x>t);if(a.length&&k in g.own)g.bd[k]=a;else{if(g.bd[k].length&&k in g.own&&g.own[k])gmLog(g,GMB[g.own[k][0]][0]+' Будівництво завершено: '+GMB[g.own[k][0]][1].toLowerCase()+', працює рів. '+g.own[k].slice(1),Math.min(t,g.bd[k][g.bd[k].length-1]));delete g.bd[k]}}
+ if(g.rq&&g.rq.length){const m=g.rq.filter(r=>r[1]<=t);if(m.length){const v=m.reduce((s,r)=>s+r[0],0);g.ret=(g.ret||0)+v;g.rq=g.rq.filter(r=>r[1]>t);gmLog(g,'💠 Гроші з продажу надійшли · +'+v+' 💠',t)}}}
+function gmRq(g){return (g.rq||[]).reduce((s,r)=>s+r[0],0)}
 function gmLink(g,M){const s=new Set([M.start]),q=[M.start];while(q.length){const k=q.shift();gmNb(k).forEach(n=>{if(n&&n in g.own&&!s.has(n)){s.add(n);q.push(n)}})}return s} // 26.12: tiles with a road of ours to the castle
 const GMCR={f:'f',k:'k',w:'w',i:'i'}; // an enclave stores what it makes (forge idles: no iron reaches it)
 function gmCsTxt(c){return Object.keys(c).filter(r=>Math.floor(c[r]+1e-9)>0).map(r=>Math.floor(c[r]+1e-9)+' '+{f:'🌾',k:'⚔️',w:'🪵',i:'⛓️'}[r]).join(' · ')}
@@ -3322,7 +3325,9 @@ function gmLinkSync(g,M,t){const L=gmLink(g,M);g.xc=g.xc||{};g.eg=g.eg||{};g.cs=
  const nw=Object.keys(g.own).filter(k=>!L.has(k)&&!g.xc[k]);if(nw.length){const U=gmUn(g,M).E;gmGuardE(g,M).forEach(([k,i])=>{const e=k+'|'+i;if(nw.includes(k)&&!U.has(e))g.eg[e]=1});nw.forEach(k=>g.xc[k]=1);gmLog(g,'✂️ Шлях до столиці перерізано — видобуток чекає на місці, нова варта не пройде',t)}
  for(const k in g.cs)if(!g.xc[k]){const c=g.cs[k],x=gmCsTxt(c),p=g.p=g.p||{};for(const r in c)p[r]=(p[r]||0)+c[r];delete g.cs[k];if(x)gmLog(g,(k in g.own?'🛒 Шлях відкрито — обоз привіз ':'🛒 Обоз встиг утекти до столиці: ')+x,t)}}
 const gmBL=b=>!b?0:b==='v'?-1:+b.slice(1);
-function gmLvE(g,ch,un){un=un||gmUn(g,GMM);let n=0;const X=g.xc||{};for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch&&!X[k])n+=(+b.slice(1))*(un.has(k)?.5:1)}return n} // a bare tile works at half speed
+const GMBUILD=864e5,GMSETL=3*864e5; // 26.12: a new level works after 1 day, a sale's 💠 settle in 3 days (capital moves cost time, never money)
+function gmLvW(g,k){const b=g.own[k];if(!b||b==='v')return 0;return Math.max(0,+b.slice(1)-((g.bd&&g.bd[k])||[]).length)}
+function gmLvE(g,ch,un){un=un||gmUn(g,GMM);let n=0;const X=g.xc||{};for(const k in g.own){const b=g.own[k];if(b&&b[0]===ch&&!X[k])n+=gmLvW(g,k)*(un.has(k)?.5:1)}return n} // a bare tile works at half speed
 function gmCap(g,un){return gmLvE(g,'f',un)*GM.RATE}
 const GMH6=216e5;function gmRisk(g,k,t){const u=g.ug&&g.ug[k];if(u==null)return 0;const n=Math.floor(t/GMH6)-Math.floor(u/GMH6);return Math.max(0,n)} // 22.12: checks passed since the edge went bare (no grace day): the n-th one takes the tile with 5%·n
 const GMBARN=GM.RATE,GMCASTLE=10; // 🏚 16.12 the castle stores 10 food; a barn level (castle or a tile) holds 1 day of a field level, 1:1 like the barracks
@@ -3337,10 +3342,10 @@ function gmGuardT(g,M){const T={};gmGuardE(g,M).forEach(([k,,n])=>T[k]=(T[k]||0)
 function gmGuard(g,M){const T=gmGuardT(g,M);let s=0;for(const k in T)s+=T[k];return s}
 // 🌾 16.12 food is a STOCK: fields add to it, every soldier eats 1 a day from it; an empty barn sends the hungry ones home
 function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.ug=g.ug||{};const M=GMM;
- while(dt>0){gmLinkSync(g,M,t);const h=Math.min(dt,1/24),un=gmUn(g,M),fr=gmCap(g,un),kr=gmLvE(g,'k',un)*GM.RATE,t0=t;t+=h*864e5;
+ while(dt>0){gmLinkSync(g,M,t);gmSettle(g,t);const h=Math.min(dt,1/24),un=gmUn(g,M),fr=gmCap(g,un),kr=gmLvE(g,'k',un)*GM.RATE,t0=t;t+=h*864e5;
   const p=g.p=g.p||{},tk=(r,f,v)=>{p[r]=(p[r]||0)+v;const n=Math.floor(p[r]+1e-9);if(n>0){p[r]-=n;g[f]=(g[f]||0)+n}return n}; // 21.12: income lands in whole ticks, spending is smooth
   tk('k','S',kr*h);tk('w','W',gmLvE(g,'w',un)*GM.RATE*h);tk('i','I',gmLvE(g,'i',un)*GM.RATE*h);{const mk=Math.min(gmLvE(g,'a',un)*GM.RATE*h,g.I||0);g.I-=mk;tk('a','A',mk)}
-  for(const k in g.xc){const b=g.own[k];if(b&&GMCR[b[0]]){const c=g.cs[k]=g.cs[k]||{};c[b[0]]=(c[b[0]]||0)+(+b.slice(1))*GM.RATE*(un.has(k)?.5:1)*h}}
+  for(const k in g.xc){const b=g.own[k];if(b&&GMCR[b[0]]){const c=g.cs[k]=g.cs[k]||{};c[b[0]]=(c[b[0]]||0)+gmLvW(g,k)*GM.RATE*(un.has(k)?.5:1)*h}}
   for(const e in g.eg)if(un.E.has(e))delete g.eg[e]; // a guard that left an enclave can't come back
   gmGuardFirst(g,M);gmAutoCut(g,M);
   if(g.cut){let w=gmWork(g),cap=Math.floor(g.S+1e-9);for(const k in g.cut){const c=g.cut[k];if(!(k in g.own)||g.own[k]){delete g.cut[k];continue}if(w>cap){const d=Math.min(c.n,w-cap);c.n-=d;w-=d}
@@ -3349,9 +3354,9 @@ function gmTick(g,now){let dt=Math.max(0,(now-g.at)/864e5),t=g.at;g.F=g.F||0;g.u
   for(const e in g.ug)if(!un.E.has(e))delete g.ug[e];
   if(t>=(g.ugAt||0))un.E.forEach(e=>{if(g.own[e.split('|')[0]]!=='v'&&!(e in g.ug))g.ug[e]=t}); // every bare edge is its own die; any tile can be lost, only the castle stays
   if(Math.floor(t/GMH6)>Math.floor(t0/GMH6))for(const e in g.ug){const k=e.split('|')[0];if(!(k in g.own)){delete g.ug[e];continue}const n=gmRisk(g,e,t);if(n<1)continue;let hs=g.seed|0;for(const c of e)hs=hs*31+c.charCodeAt(0)|0;
-   if(gmRnd(hs^Math.floor(t/GMH6))()<.05*n){const b=g.own[k],L=Math.max(0,gmBL(b)),r=b&&b[0]==='g'?0:L*GM.LV/2;if(b&&b[0]==='g')g.W=(g.W||0)+Math.floor(L*GMBW/2);delete g.own[k];if(g.fort)delete g.fort[k];delete g.ug[e];g.ret=(g.ret||0)+r;
+   if(gmRnd(hs^Math.floor(t/GMH6))()<.05*n){const b=g.own[k],L=Math.max(0,gmBL(b)),r=b&&b[0]==='g'?0:L*GM.LV/2;if(b&&b[0]==='g')g.W=(g.W||0)+Math.floor(L*GMBW/2);delete g.own[k];if(g.fort)delete g.fort[k];if(g.bd)delete g.bd[k];delete g.ug[e];g.ret=(g.ret||0)+r;
     gmLog(g,'💀 Ворог відбив незахищену клітинку'+(L?' · '+GMB[b[0]][0]+' '+GMB[b[0]][1]+' рів. '+L+(b[0]==='g'?': повернуто '+Math.floor(L*GMBW/2)+' 🪵':': повернуто '+gmF(r)+' 💠, втрачено '+gmF(r)+' 💠'):''),t)}}
-  dt-=h}g.at=now;gmLinkSync(g,M,now);
+  dt-=h}g.at=now;gmLinkSync(g,M,now);gmSettle(g,now);
  if(g.atk){g.atks=[g.atk];delete g.atk} // 22.12: many assaults at once
  const fin=(g.atks||[]).filter(a=>now>=a.end).sort((a,b)=>a.end-b.end);if(!fin.length)return 0;g.atks=g.atks.filter(a=>now<a.end);
  fin.forEach(A=>{g.own[A.k]='';gmLog(g,'⚔️ Захоплено клітинку · втрати '+A.d,A.end);
@@ -3410,7 +3415,7 @@ function gmChips(){const c=$('gmchips');if(!c)return;const g=GMG,un=gmUn(g,GMM),
  const ftip=net>=0?(fr?(full?'Комора повна':'Їжі прибуває +'+d1(net)+' на день'):'Збудуй поле'):g.F>0?'Їжі вистачить на '+tm(g.F/-net):'Голод! Солдати йдуть додому';
  const at=!kr?'Збудуй казарму':'Новий солдат через '+tm((1-((g.p||{}).k||0))/kr);
  const cap=(ic,col,val,sub,tip,dot)=>`<button class="gm-cap" data-tip="${tip}">${gi(ic,17,col)}<span><b>${val}</b>${sub?`<small>${sub}</small>`:''}</span>${dot?`<em>${dot}</em>`:''}</button>`; // 21.12: resource capsules, tap = details
- let h=`<div class="gm-caps">${cap('cut-diamond','#45D6B5',gmI(gmBal()),'капітал','💠 Капітал: приходить з кожної нової гривні у фонді')}${cap('wheat','#F2B544',d1(g.F)+'<i>/'+gmI(gmStore(g))+'</i>',ft,ftip)}${cap('crossed-swords','#FF7A6B',gmI(Math.floor(g.S+1e-9)),gd?'варта '+un.A+'/'+gd:'армія',at+(un.E.size?' · незахищених кордонів: '+un.E.size:''),un.E.size)}<button class="gm-cx" onclick="gmClose()" aria-label="Закрити">✕</button></div>`;
+ let h=`<div class="gm-caps">${cap('cut-diamond','#45D6B5',gmI(gmBal()),gmRq(g)?'+'+gmI(gmRq(g))+' в дорозі':'капітал','💠 Капітал: приходить з кожної нової гривні у фонді')}${cap('wheat','#F2B544',d1(g.F)+'<i>/'+gmI(gmStore(g))+'</i>',ft,ftip)}${cap('crossed-swords','#FF7A6B',gmI(Math.floor(g.S+1e-9)),gd?'варта '+un.A+'/'+gd:'армія',at+(un.E.size?' · незахищених кордонів: '+un.E.size:''),un.E.size)}<button class="gm-cx" onclick="gmClose()" aria-label="Закрити">✕</button></div>`;
  if(g.W||g.I||g.A||gmLv(g,'w')||gmLv(g,'i'))h+=`<div class="gm-caps gm-c2">${cap('wood-pile','#D9A877',gmI(Math.floor(g.W||0)),'','🪵 Дерево: з лісопилок, іде на укріплення')}${cap('metal-bar','#C4CDD9',gmI(Math.floor(g.I||0)),'','⛓️ Залізо: з шахт, кузня робить з нього обладунки')}${cap('breastplate','#E8ECF2',gmI(Math.floor(g.A||0)),'','🛡 Обладунки: на варті ' + gmArmU(g,GMM) + ', вільних ' + gmArmF(g,GMM))}</div>`;
  c.innerHTML=h;c.querySelectorAll('[data-tip]').forEach(b=>b.onclick=()=>{hap('light');toast(b.dataset.tip)})}
 function gmRender(){const w=$('gmw');
@@ -3477,6 +3482,7 @@ function gmSvg(){const g=GMG,M=GMM,R=GM.R,vis=gmVis(g,M),fr=gmFront(g,M,vis),o=[
  const L=[];
  for(const k in g.own){const [x,y]=gmXY(k),b=g.own[k];if(!b)continue;{const z=b==='v'?26:19,t=M.mount.has(k)?'mount':gmTy(g,M,k);L.push(b==='v'?`<circle cx="${x}" cy="${y}" r="10" fill="#14181F" fill-opacity=".75" pointer-events="none"/>`+gmIco('castle',x,y,15,'#FFD76A'):`<circle cx="${x}" cy="${y}" r="7" fill="#14181F" fill-opacity=".7" pointer-events="none"/>`+gmIco(GMBC[b[0]][0],x,y,10,GMBC[b[0]][1]))} // 26.12: Gemini buildings
   if(b!=='v')L.push(`<text x="${x+6.5}" y="${y+8.5}" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff" stroke="#14181F" stroke-width="2" paint-order="stroke" pointer-events="none">${b.slice(1)}</text>`)}
+ for(const k in g.bd||{}){if(!g.own[k])continue;const [x,y]=gmXY(k);L.push(`<circle cx="${x+7}" cy="${y-8}" r="4.5" fill="#14181F" fill-opacity=".85" stroke="#FFD76A" stroke-width=".7" pointer-events="none"/>`+gmIco('hourglass',x+7,y-8,6,'#FFD76A'))} // 26.12: still being built
  for(const k in g.xc||{}){if(!(k in g.own))continue;const [x,y]=gmXY(k),c=(g.cs||{})[k]||{},n=Object.values(c).reduce((s,v)=>s+Math.floor(v+1e-9),0);L.push(`<circle cx="${x-7}" cy="${y-8}" r="5" fill="#3A2E22" stroke="#D9A877" stroke-width=".8" pointer-events="none"/>`+gmIco('old-wagon',x-7,y-8,7,'#F2D3A8')+(n?`<text x="${x-7}" y="${y-14.5}" text-anchor="middle" font-size="5" font-weight="800" fill="#F2D3A8" stroke="#14181F" stroke-width="1.6" paint-order="stroke" pointer-events="none">${n}</text>`:''))} // 26.12: cut off from the castle: goods wait here
  for(const k in M.site){const [x,y]=gmXY(k);if(g.own[k])continue;if(!(k in g.own)&&!vis.has(M.val[k]))continue;L.push(`<circle cx="${x}" cy="${y-3}" r="7" fill="#14181F" fill-opacity="${k in g.own?.45:.7}" pointer-events="none"/>`+gmIco(GMBC[M.site[k]][0],x,y-3,10,GMBC[M.site[k]][1]))}
  for(const k in g.fort||{}){if(!(k in g.own))continue;const [x,y]=gmXY(k); // 26.12: a fort is a wooden wall on every edge that faces an enemy
@@ -3515,7 +3521,7 @@ function gmSheet(){const s=$('gms'),k=GMSEL,g=GMG,M=GMM;if(!k){s.classList.remov
    <div class="gm-cut2">${[-1,1].map(d=>`<button data-gmb="cut:${d}" ${d<0?(c.n?'':'disabled'):(av?'':'disabled')}>${d>0?'+1':'−1'}</button>`).join('')}<button data-gmb="cutA" class="${c.auto?'gm-cuton':''}">${c.auto?'Авто ✓':'Авто'}</button><small>вільних ${av}</small></div>${c.auto?'<small class="gm-ro" style="color:#8B95A5">Нові вільні солдати самі йдуть рубати. Для штурму їх забирають першими.</small>':''}</div>`}
   ['f','k','g','a'].forEach(c=>act(c,GMBC[c][0],GMB[c][1],c==='g'?GMBW+' 🪵':LV+' 💠',c==='g'?(g.W||0)>=GMBW:bal>=LV&&(c!=='f'||canF),c==='f'));fortA();if(bal<LV)note=`Бракує ${LV-bal} 💠 — вони приходять з кожної гривні у фонді`}
  else if(own){const c=b[0],B=GMB[c],C=GMBC[c],lv=+b.slice(1),mx=gmMax(c);h=hd(C[0],C[1],C[2],B[1],pips(lv,mx),'+'+gmBy(c,lv),B[2].replace('/день','')+' / день');
-  const W=c==='g';act('up','upgrade','Рівень',lv>=mx?'макс.':W?GMBW+' 🪵':LV+' 💠',(W?(g.W||0)>=GMBW:bal>=LV)&&lv<mx,1);fortA();act('sell','receive-money',W?'Розібрати':'Продати','+'+(W?lv*GMBW+' 🪵':lv*LV+' 💠'),1)}
+  const W=c==='g';act('up','upgrade','Рівень',lv>=mx?'макс.':W?GMBW+' 🪵':LV+' 💠',(W?(g.W||0)>=GMBW:bal>=LV)&&lv<mx,1);fortA();act('sell','receive-money',W?'Розібрати':'Продати','+'+(W?lv*GMBW+' 🪵':lv*LV+' 💠 · 3 доби'),1);const P=(g.bd&&g.bd[k])||[];if(P.length)h+=`<div class="gm-pn">${gi('hourglass',14,'#FFD76A')} Будується ${P.length} рів. · ${P.length>1?'останній ':''}запрацює через ${gmTm((P[P.length-1]-Date.now())/864e5)}. Зараз працює рів. ${gmLvW(g,k)}.</div>`}
  else if(!vis.has(M.val[k]))h=hd('padlock','#8B95A5','#262C36','Не розвідано',sm('Захопи долину поруч, щоб побачити, що за перевалом'));
  else{const d=M.def[k],fr=gmFront(g,M,vis).has(k),free=gmFree(),boss=k===M.boss,st=M.site[k];
   const why=!fr?'Спершу захопи сусідню клітинку':gmAt(g,k)?'Штурм уже йде':free<=d?`Бракує ${gmI(d+1-free)} ⚔️`:'';
@@ -3543,10 +3549,10 @@ function gmDo(a){const g=GMG,k=GMSEL,now=Date.now();gmTick(g,now);hap('medium');
  else if(a==='noG'){g.noG=g.noG?0:1;gmGuardFirst(g,GMM);gmLog(g,g.noG?'🚩 Варту знято — усі солдати в армії, кордони голі':'🛡 Варта повернулась на кордони')}
  else if(a.startsWith('ea')){const [,e,dlt]=a.split(':'),E=gmGuardE(g,GMM).find(x=>x[0]+'|'+x[1]===e);if(!E)return;g.ea=g.ea||{};const nv=(g.ea[e]||0)+ +dlt;
   if(nv<0||nv>Math.floor(E[3]/2)||(+dlt>0&&gmArmF(g,GMM)<1))return;if(nv)g.ea[e]=nv;else delete g.ea[e]}
- else if(a==='sell'){const b=g.own[k];if(!b||b==='v')return;if(b[0]==='g'){const w=+b.slice(1)*GMBW;g.own[k]='';g.W=(g.W||0)+w;gmLog(g,'🏚 Комору розібрано · +'+w+' 🪵');gmSave();gmRender();return}const r=+b.slice(1)*GM.LV;g.own[k]='';g.ret=(g.ret||0)+r;gmLog(g,GMB[b[0]][0]+' '+GMB[b[0]][1]+' продано · +'+r+' 💠')}
+ else if(a==='sell'){const b=g.own[k];if(!b||b==='v')return;if(b[0]==='g'){const w=+b.slice(1)*GMBW;g.own[k]='';g.W=(g.W||0)+w;gmLog(g,'🏚 Комору розібрано · +'+w+' 🪵');gmSave();gmRender();return}const r=+b.slice(1)*GM.LV;g.own[k]='';if(g.bd)delete g.bd[k];g.rq=g.rq||[];g.rq.push([r,now+GMSETL]);gmLog(g,GMB[b[0]][0]+' '+GMB[b[0]][1]+' продано · +'+r+' 💠 надійдуть через 3 доби')}
  else if(a==='barn'){if((g.W||0)<GMBW||(g.barn||0)>=GM.MAXL)return;g.barn=(g.barn||0)+1;g.W-=GMBW;gmLog(g,'🏚 Комора замку → рів. '+g.barn+' · −'+GMBW+' 🪵')}
  else{const b=g.own[k],W=a==='g'||(a==='up'&&b&&b[0]==='g');if(W?(g.W||0)<GMBW:gmBal()<GM.LV)return;if(a==='up'){const lv=+b.slice(1);if(lv>=gmMax(b[0]))return;g.own[k]=b[0]+(lv+1)}else{g.own[k]=a+'1';if(g.cut)delete g.cut[k]}
-  if(W)g.W-=GMBW;else g.spent+=GM.LV;gmLog(g,(a==='up'?GMB[b[0]][0]+' '+GMB[b[0]][1]+' → рів. '+g.own[k].slice(1):GMB[a][0]+' Збудовано: '+GMB[a][1].toLowerCase())+' · −'+(W?GMBW+' 🪵':GM.LV+' 💠'))}
+  if(W)g.W-=GMBW;else{g.spent+=GM.LV;g.bd=g.bd||{};(g.bd[k]=g.bd[k]||[]).push(now+GMBUILD)}gmLog(g,(a==='up'?GMB[b[0]][0]+' '+GMB[b[0]][1]+' → рів. '+g.own[k].slice(1):GMB[a][0]+' Збудовано: '+GMB[a][1].toLowerCase())+' · −'+(W?GMBW+' 🪵':GM.LV+' 💠 · запрацює через добу'))}
  gmSave();gmRender()}
 function gmEco(){const g=GMG,M=GMM,un=gmUn(g,M),R=GM.RATE,LV=GM.LV; // 21.12: economy screen — income, production per day, army, territory, capital
  const lv=c=>gmLv(g,c),inv=Object.values(g.own).reduce((a,b)=>a+(b&&b[0]==='g'?0:Math.max(0,gmBL(b))),0)*LV,cap=gmCap(g,un),kr=gmLvE(g,'k',un)*R,wr=gmLvE(g,'w',un)*R,ir=gmLvE(g,'i',un)*R,fa=gmLvE(g,'a',un)*R,ar=Math.min(fa,ir+((g.I||0)>0.01?fa:0));
