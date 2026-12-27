@@ -6527,6 +6527,15 @@ function trFarmAdd(st, uid, uah) { const T = trustOf(st); T.farm[uid] = money((T
 // ⚔️ 16.12 the owner's investing game «Імперія» (branch new-game): every NEW ₴ that lands in the fund for him (farm harvest UAH,
 // a deposit) = 1 💠. The game itself runs in the app; the bot keeps its save and checks 💠 spent ≤ 💠 earned.
 function gmEarn(st, uid, uah) { const G = (st.game || {})[uid]; if (G && uah > 0) G.earned = money((G.earned || 0) + uah); }
+// 💎 27.12: a deposit credited to the fund pays its owner 💎 like the farm does (cfg.gemPerUah). Gold sales (src 'farm') don't: that harvest already paid them.
+// Not «earned today»: kept out of dayLog.gin, so a deposit never wins a contest or bends the recommended 💎 rate.
+function trDepGems(st, d) {
+  if (d.src === 'farm' || !st.people[d.uid]) return 0;
+  const g = money(d.amt * (st.cfg.gemPerUah || 1)), x = inv(st, d.uid), snap = (st.trackSnap || {})[d.uid];
+  x.gems = money(x.gems + g); if (snap) snap.g = money(snap.g + g);
+  LED_GL = '🏦 Поповнення фонду'; if (ACT) ACT.label = '💎 Кристали за поповнення';
+  return g;
+}
 function appGame(st, id, a, q) {
   if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
   st.game = st.game || {}; const G = st.game[id] = st.game[id] || { earned: 0, spent: 0, s: '', at: Date.now() };
@@ -6817,8 +6826,9 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     const cap0 = trNav(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old: nobody else's payout shrinks
     const key = d.to === TR_KIDS ? TR_KIDS : d.uid; T.units[key] = Math.round(((+T.units[key] || 0) + u) * 10000) / 10000; trCash(T, d.amt);
     d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src }); if (d.src !== 'farm') gmEarn(st, d.uid, d.amt);
+    const dg = trDepGems(st, d); if (dg) d.gems = dg;
     const jr = trJournalAdd(st, d); if (jr) trJournalPull(st, SpreadsheetApp.openById(props().getProperty('FUND_SHEET')));
-    toast(q, MSG.appTrust.zarakhovano + d.amt + ' ₴ · +' + d.units + MSG.appTrust.paiu + (jr || !props().getProperty('FUND_SHEET') ? '' : ' · ⚠️ у таблицю не записано')); return; }
+    toast(q, MSG.appTrust.zarakhovano + d.amt + ' ₴ · +' + d.units + MSG.appTrust.paiu + (dg ? ' · +' + dg + ' ' + GEM : '') + (jr || !props().getProperty('FUND_SHEET') ? '' : ' · ⚠️ у таблицю не записано')); return; }
   if (op === 'sell') { const uid = String(A.uid || ''), amt = n(A.amt), have = T.farm[uid] || 0; if (!amt || amt > have + 0.001) { toast(q, MSG.appTrust.nakopycheno_lyshe + have + ' ₴'); return; } // 🌾 gold sold → a deposit request
     T.farm[uid] = money(have - amt); T.dep.push({ id: ++T.seq, uid: uid, amt: amt, src: 'farm', at: Date.now(), st: 'wait' }); toast(q, MSG.appTrust.prodazh + amt + MSG.appTrust.zaiavka); return; }
   if (op === 'boxbuy') { const bn = Math.round(+A.n || 0), bg = Math.round(+A.gold || 0); if (bn <= 0 || bg <= 0) { toast(q, 'Вкажи кількість і золото'); return; } // 📦 boxes of 1000 crystals bought for gold: the stock keeps their gold cost
