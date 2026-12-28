@@ -1100,8 +1100,6 @@ const MSG = {
     na_maibutnikh_ditei: ' · на майбутніх дітей',
     mozhna_vytratyty_lyshe: 'Можна витратити лише ',
     zaiavku_na_kartku: ' ₴ — заявку на картку створено',
-    vyplaty_itymut_odrazu: '💳 Виплати йтимуть одразу на картку',
-    vyplaty_lyshaiutsia_v: 'Виплати лишаються в «Можна витратити»',
     lyshe_dlia_upravlinnia: 'Лише для управління фондом',
     fond_zberezheno: '🏦 Фонд збережено',
     zaiavky_nemaie: 'Заявки немає',
@@ -1118,8 +1116,6 @@ const MSG = {
     za_1000_zaiavky: ' за 1000) → заявки на ',
     nemaie_takoho_perekazu: 'Немає такого переказу',
     perekazano: '💳 Переказано',
-    vyplacheno: '💸 Виплачено ',
-    nemaie_serednoho_dokhodu: 'Немає середнього доходу',
     kalendar_onovleno: '📗 Оновлено з таблиці · ',
     podii: ' подій',
     ne_vdalosia_prochytaty: 'Не вдалося прочитати календар',
@@ -2531,7 +2527,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '481'; // set by bump.sh on every push
+const BOT_VER = '482'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6486,12 +6482,10 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
 const TR_KIDS = 'kids';
 function trustOf(st) {
   const T = st.trust = st.trust || {};
-  ['units', 'avail', 'farm', 'auto'].forEach(function (k) { T[k] = T[k] || {}; });
-  ['assets', 'dep', 'out', 'hist', 'pays', 'cal'].forEach(function (k) { T[k] = T[k] || []; });
+  ['units', 'avail', 'farm'].forEach(function (k) { T[k] = T[k] || {}; });
+  ['assets', 'dep', 'out', 'hist', 'cal'].forEach(function (k) { T[k] = T[k] || []; });
   T.box = T.box || { n: 0, g: 0 }; // 📦 boxes of crystals in stock: count and the gold paid for them
   T.avg = +T.avg || 0; T.seq = T.seq || 0; T.paid = T.paid || ''; T.kidsTo = T.kidsTo || '';
-  const L = T.rlog = T.rlog || [], ru = trUnits(T), rt = ru ? T.avg / ru : 0, z = L[L.length - 1]; // 📈 the income of one unit by day, for the chart: a new line only when it changes
-  if (rt && (!z || Math.abs(z.r - rt) > 1e-6)) { const d = trDay(Date.now()); if (z && z.d === d) z.r = rt; else L.push({ d: d, r: rt }); if (L.length > 400) L.shift(); }
   return T;
 }
 function trDay(ms) { return Utilities.formatDate(new Date(ms), tz(), 'yyyy-MM-dd'); }
@@ -6502,26 +6496,55 @@ function trTax(st, uid, k) { const v = ((st.cfg.tax || {})[uid] || {})[k]; retur
 function trUnits(T) { return Object.keys(T.units).reduce(function (a, k) { return a + (+T.units[k] || 0); }, 0); }
 function trCap(T) { return T.assets.reduce(function (a, x) { return a + (+x.amt || 0); }, 0); }
 // 📈 23.12 the unit price floats: ВЧА / units. ВЧА = ОВДП at nominal + their accrued coupons (T.nkd) + REIT at the live price + cash.
-// T.cashQ = money that moved since the last sheet read (deposits +, payouts −); trSheetPull moves it into the «Готівка (бот)» row
+// T.cashQ = money that moved since the last sheet read (deposits +, the loan −); trSheetPull moves it into the «Готівка (бот)» row
 function trNav(T) { return trCap(T) + (+T.nkd || 0) + (+T.cashQ || 0); }
 function trPrice(T) { const u = trUnits(T), v = trNav(T); return T.nkd == null || !(u > 0) || !(v > 0) ? 1000 : v / u; } // before the first sheet read: 1000, as it was
 function trCash(T, amt) { T.cashQ = money((+T.cashQ || 0) + amt); }
-function trMonthly(T, k) { const u = trUnits(T); return u ? money(T.avg * (+T.units[k] || 0) / u) : 0; }
-function trWho(T, k) { return k === TR_KIDS ? String(T.kidsTo || '') : String(k); } // the kids' payout goes to Tanya for now
 function trLog(T, uid, t, amt, x) { T.hist.push(Object.assign({ uid: String(uid), t: t, amt: money(amt), at: Date.now() }, x || {})); if (T.hist.length > 400) T.hist = T.hist.slice(-400); }
-function trPay(st, now, force) { // 💸 the 1st of the month: everyone gets avg × share into «Можна витратити»
-  const T = trustOf(st), mk = monthKey(now || Date.now());
-  if (!T.avg || (!force && T.paid === mk)) return 0;
-  let sum = 0; const per = {};
-  Object.keys(T.units).forEach(function (k) {
-    const amt = trMonthly(T, k), to = trWho(T, k); if (!amt || !to) return;
-    per[k] = amt; sum += amt;
-    if (T.auto[to]) { T.out.push({ id: ++T.seq, uid: to, amt: amt, at: Date.now(), st: 'wait', auto: 1, kids: k === TR_KIDS ? 1 : 0 }); trLog(T, to, 'pay', amt, { kids: k === TR_KIDS ? 1 : 0, card: 1 }); }
-    else { T.avail[to] = money((T.avail[to] || 0) + amt); trLog(T, to, 'pay', amt, { kids: k === TR_KIDS ? 1 : 0 }); }
-  });
-  trCash(T, (+T.reitDiv || 0) - sum); // the month's REIT dividend came in, the payout went out; the coupons are already in the cash
-  T.paid = mk; T.pays.push({ m: mk, per: per }); if (T.pays.length > 36) T.pays = T.pays.slice(-36);
-  return money(sum);
+// 🏦 28.12 the fund has one goal: it pays the home loan. Nobody gets monthly payouts, the rest of the income stays inside and grows the unit price
+function trPay(st, now) { // the 1st of the month: the month's loan payment (and the insurance in its month) leaves the cash, from all units alike
+  const T = trustOf(st), mk = monthKey(now || Date.now()), N = trNeed(T);
+  if (!N || T.paid === mk) return 0;
+  const sum = money((N.D[mk] || 0) + N.ins(mk));
+  trCash(T, (+T.reitDiv || 0) - sum); // the month's REIT dividend came in; the coupons are already in the cash
+  T.paid = mk; return sum;
+}
+function trNeed(T) { // what the fund owes: D[month] = the loan payment, ins(month) = the insurance due then (as in the last 12 months of the log), y = insurance a year; null before the first read of the tab «Кредит»
+  const L = T.loan; if (!L || !L.p) return null;
+  const D = {}, mi = function (m) { return +m.slice(0, 4) * 12 + +m.slice(5, 7); }, I = L.log.filter(function (x) { return x.ins; }), l = I.reduce(function (a, x) { return Math.max(a, mi(x.m)); }, 0), R = I.filter(function (x) { return mi(x.m) > l - 12; });
+  loanCalc(L, Date.now()).rows.forEach(function (x) { D[x.m] = x.a; }); const sum = function (X) { return money(X.reduce(function (a, x) { return a + x.a; }, 0)); };
+  return { D: D, y: sum(R), ins: function (m) { return D[m] ? sum(R.filter(function (x) { return x.m.slice(5) === m.slice(5); })) : 0; } };
+}
+// 📈 the way to Inzhur: month by month, ОВДП that mature go to the REIT while the average income still covers the loan + insurance of the next 12 months and the REIT is under half of the fund; the rest → new ОВДП.
+// all = the forecast: the income left over and the deposits dep are invested by the same rule. New ОВДП give T.ovdpY % now, after 2028 2 points less every year down to 10; the certificate grows 5% a year
+const TR_REIT_MAX = 0.5, TR_REIT_UP = 5;
+function trSim(T, N, from, n, all, dep) {
+  const isR = function (x) { return /REIT/i.test(x.name); }, sum = function (X, f) { return X.reduce(function (a, x) { return a + f(x); }, 0); }, today = trDay(Date.now()), out = [];
+  let reit = sum(T.assets.filter(isR), function (x) { return +x.amt || 0; }), m = from; const ry = reit ? (+T.reitDiv || 0) * 12 / reit : 0.083;
+  let B = T.cal.filter(function (e) { return e.k === 'r' && e.d > today; }).map(function (e) { const c = T.cal.filter(function (x) { return x.k === 'c' && x.d === e.d && x.isin === e.isin; })[0]; return { d: e.d, b: e.amt, y: c ? c.amt * 2 : 0 }; });
+  let rest = trNav(T) - reit - sum(B, function (x) { return x.b; }); const next = function (x, k) { const t = +x.slice(0, 4) * 12 + +x.slice(5, 7) - 1 + k; return Math.floor(t / 12) + '-' + ('0' + (t % 12 + 1)).slice(-2); }, need = function (x) { return N.D[x] ? N.D[x] + N.y / 12 : 0; };
+  for (let i = 0; i < n && N.D[m]; i++, m = next(m, 1)) {
+    if (all) reit *= 1 + TR_REIT_UP / 1200;
+    const inc = function () { return sum(B, function (x) { return x.y; }) / 12 + reit * ry / 12; }, was = inc(), M = B.filter(function (x) { return x.d.slice(0, 7) <= m; }), body = sum(M, function (x) { return x.b; }); B = B.filter(function (x) { return M.indexOf(x) < 0; });
+    let put = body + (all ? was - need(m) + dep : 0); if (put < 0) { rest += put; put = 0; }
+    const y0 = +T.ovdpY || 16, yy = Math.min(y0, Math.max(10, y0 - 2 * Math.max(0, +m.slice(0, 4) - 2028))) / 100, a = inc(); let top = 0; for (let k = 0; k < 12; k++) top = Math.max(top, need(next(m, k)));
+    let x = yy > ry ? (a + put * yy / 12 - top) / ((yy - ry) / 12) : put; x = Math.max(0, Math.min(put, x, (sum(B, function (z) { return z.b; }) + reit + put) * TR_REIT_MAX - reit)); if (!all) x = Math.floor(x / 1000) * 1000;
+    reit += x; if (put - x > 0) B.push({ d: next(m, 30) + '-15', b: put - x, y: (put - x) * yy });
+    out.push({ m: m, need: money(need(m)), inc: money(inc()), ri: money(reit * ry / 12), days: M.map(function (z) { return +z.d.slice(8); }), body: money(body), x: x, cap: rest + reit + sum(B, function (z) { return z.b; }) });
+  }
+  return out;
+}
+function trPlan(T) { // the owner's «Управління»: the next payment and the free cash, the Inzhur plan for 12 months, the share of the capital the loan takes now and until its end
+  const N = trNeed(T), today = trDay(Date.now()), mk = today.slice(0, 7), nav = trNav(T); if (!N || !T.avgAt || !T.cal.length || !(nav > 0)) return null;
+  const F = trCalMonths(T, mk, 14).map(function (x) { return x.m; }), first = T.paid === mk ? F[1] : mk; if (!N.D[first]) return null;
+  const P = trSim(T, N, first, 12), day = T.loan.p.day || 25, cp = function (m, f) { return T.cal.reduce(function (a, e) { return a + (e.k === 'c' && e.d.slice(0, 7) === m && e.d > today && f(+e.d.slice(8)) ? e.amt : 0); }, 0); };
+  const cash = money(T.assets.reduce(function (a, x) { return a + (/REIT|UA\d{10}/i.test(x.name) ? 0 : +x.amt || 0); }, 0) + (+T.cashQ || 0));
+  let c = cash + (first === mk ? 0 : cp(mk, function () { return true; })), low = Infinity, at = ''; // the lowest cash of the year right after a payment = what is free today
+  P.forEach(function (p, i) { c += cp(p.m, function (d) { return d <= day; }) + (i ? P[i - 1].ri : +T.reitDiv || 0) - N.D[p.m] - N.ins(p.m); if (c < low) { low = c; at = p.m; } c += cp(p.m, function (d) { return d > day; }); });
+  const B = T.bud || {}, dep = money((B.exp || []).reduce(function (a, x) { return a + (x.g === 'save' ? (+x.a || 0) / (x.y ? 12 : 1) : 0); }, 0)), pc = function (r) { return Math.round(r.need * 1200 / r.cap * 100) / 100; };
+  const fc = function (d) { const R = trSim(T, N, first, 600, true, d), u = R.filter(function (r) { return pc(r) <= 4; })[0]; return { dep: d, s: R.filter(function (r, i) { return i % 12 === 0; }).map(function (r) { return [r.m, pc(r)]; }), u: u ? u.m : '' }; };
+  return { m: first, c: money(cp(first, function () { return true; }) + (+T.reitDiv || 0)), loan: N.D[first], ins: N.ins(first), insY: N.y, cash: cash, free: money(low), at: at, full: T.assets.reduce(function (a, x) { return a + (/REIT/i.test(x.name) ? +x.amt || 0 : 0); }, 0) >= trCap(T) * TR_REIT_MAX ? 1 : 0,
+    s: P.map(function (p) { return [p.m, p.inc, p.ri, p.need, p.body, p.x, p.days]; }), pct: Math.round(P[0].need * 120000 / nav) / 100, part: T.avg ? Math.round(P[0].need / T.avg * 100) : 0, y: +T.ovdpY || 16, fc: [fc(0)].concat(dep ? [fc(dep)] : []) };
 }
 function trFarmAdd(st, uid, uah) { const T = trustOf(st); T.farm[uid] = money((T.farm[uid] || 0) + uah); gmEarn(st, uid, uah); } // 🌾 a harvest's UAH wait for the gold sale
 // ⚔️ 16.12 the owner's investing game «Імперія» (branch new-game): every NEW ₴ that lands in the fund for him (farm harvest UAH,
@@ -6634,17 +6657,15 @@ function loanSees(st, id) { // the owner + the names in the sheet's «Бачат
   const L = trustOf(st).loan, who = String((L && L.p && L.p.who) || '').toLowerCase().split(/[,;]/).map(function (s) { return s.trim(); });
   return String(id) === String(st.owner) || who.indexOf(String(nameOf(st, id)).toLowerCase()) >= 0;
 }
-// 📊 22.12 the family budget: incomes and expenses typed in the app (T.bud), the fund's payouts and the assets come from here, the loan from loanView. All sums live in the state only
+// 📊 22.12 the family budget: incomes and expenses typed in the app (T.bud). The loan and its insurance are not here: since 28.12 the fund pays them. All sums live in the state only
 const BUD_G = ['home', 'food', 'car', 'kid', 'own', 'save']; // save = «Відкладаємо», not a spending
 function budView(st) {
-  const T = trustOf(st), B = T.bud || {}, F = {}, reit = T.assets.filter(function (x) { return /REIT/i.test(x.name); }).reduce(function (a, x) { return a + (+x.amt || 0); }, 0);
-  Object.keys(T.units).forEach(function (k) { const m = trMonthly(T, k); if (m) F[k] = m; });
-  const kt = st.people[T.kidsTo] ? T.kidsTo : '', own = function (X) { return (X || []).map(function (x) { return kt && x.k === TR_KIDS ? Object.assign({}, x, { k: kt }) : x; }); }; // the kids' units belong to whoever gets their payout (⚙️ of the fund)
-  if (kt && F[TR_KIDS]) { F[kt] = money((F[kt] || 0) + F[TR_KIDS]); delete F[TR_KIDS]; }
-  const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || F[p.id]; })
+  const T = trustOf(st), B = T.bud || {};
+  const kt = st.people[T.kidsTo] ? T.kidsTo : '', own = function (X) { return (X || []).map(function (x) { return kt && x.k === TR_KIDS ? Object.assign({}, x, { k: kt }) : x; }); }; // the kids' lines belong to whoever keeps their units (⚙️ of the fund)
+  const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || +T.units[p.id] > 0; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
-  if (F[TR_KIDS]) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, ln: B.ln || {}, sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), y: B.y == null ? 15 : B.y, r: B.r == null ? 7.8 : B.r, fund: F, people: P, reit: money(reit), cap: money(trCap(T)) };
+  if (!kt && +T.units[TR_KIDS] > 0) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
+  return { v: B.v || 0, sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), people: P };
 }
 function budScSave(st, A, q) { // 🔮 scenarios: only the changes on top of the budget (what, how much, from which month to which), the app counts the rest
   const T = trustOf(st), B = T.bud = T.bud || { v: 0 }, S = function (x, n) { return String(x == null ? '' : x).trim().slice(0, n); }, mo = function (x) { return /^20\d\d-(0[1-9]|1[0-2])$/.test(x) ? x : ''; };
@@ -6658,9 +6679,8 @@ function budSave(st, A, q) {
   if ((+A.v || 0) !== v0) { q.res = { ok: 0 }; toast(q, 'Бюджет щойно змінили на іншому пристрої. Відкрий суми ще раз'); return; }
   const L = function (X, exp) { return (Array.isArray(X) ? X : []).slice(0, 60).map(function (x, i) {
     const o = { id: String(x.id || 'b' + i).slice(0, 20), n: String(x.n || '').trim().slice(0, 40) || 'Без назви', k: ok.indexOf(String(x.k)) < 0 ? 'all' : String(x.k), a: money(Math.min(1e8, Math.max(0, +x.a || 0))), y: x.y ? 1 : 0, m: Math.min(12, Math.max(0, Math.round(+x.m || 0))) };
-    if (exp) o.g = BUD_G.indexOf(x.g) < 0 ? 'own' : x.g; return o; }); }, pc = function (x) { return Math.min(100, Math.max(0, +x || 0)); };
-  const ln = {}; Object.keys(A.ln || {}).forEach(function (k) { const v = money(Math.min(1e8, Math.max(0, +A.ln[k] || 0))); if (k !== 'all' && ok.indexOf(k) >= 0 && v) ln[k] = v; }); // who gives how much for the loan, ₴ a month
-  T.bud = { v: v0 + 1, ln: ln, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), y: pc(A.y), r: pc(A.r), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
+    if (exp) o.g = BUD_G.indexOf(x.g) < 0 ? 'own' : x.g; return o; }); };
+  T.bud = { v: v0 + 1, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
 }
 function loanView(st, id) { // only the owner and the names in the sheet's «Бачать» row
   const L = trustOf(st).loan; if (!L || !L.p || !loanSees(st, id)) return null;
@@ -6746,7 +6766,6 @@ function trSheetPull(st) { // 📗 the owner's private Google Sheet (id in Scrip
     const cash = trCashRow(T, sh, V, c, bot, came, now); if (cash) assets.push({ id: 'bot', name: 'Готівка (бот)', amt: cash, who: '', bank: '', cur: 'UAH' });
     T.nkd = money(nkd); T.assets = assets.slice(0, 40); T.cal = Object.keys(ev).map(function (k) { return ev[k]; }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
     T.reitDiv = money(certs * (+T.reitNet || REIT_NET)); T.avg = money(bonds / 12 + T.reitDiv); // 💰 the fund's monthly income counts itself: coupons + REIT dividends
-    if (!T.woFix) { T.woFix = 1; T.rlog = []; } // 🧹 23.12 once: the days logged with the cancelled write-off and the typed income go; the income line starts from today's income of one unit
     T.calAt = T.sheetAt = T.avgAt = Date.now(); trNavLog(ss, T); return true;
   } catch (e) { console.warn('FUND_SHEET: ' + e); return false; }
 }
@@ -6760,7 +6779,7 @@ function trNavLog(ss, T) { // 📈 tab «Історія ВЧА»: one row a day 
   try { const sh = trTab(ss, 'Історія ВЧА', ['Дата', 'ВЧА', 'НКД', 'Паїв', 'Ціна паю']), n = sh.getLastRow(), d = Utilities.formatDate(new Date(), 'Europe/Kiev', 'yyyy-MM-dd');
     const row = [d.split('-').reverse().join('.'), money(trNav(T)), +T.nkd || 0, Math.round(trUnits(T) * 10000) / 10000, money(trPrice(T))];
     if (n > 1 && trSheetDate(sh.getRange(n, 1).getValue()) === d) sh.getRange(n, 1, 1, 5).setValues([row]); else sh.appendRow(row);
-    const M = {}; sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().forEach(function (r) { const x = trSheetDate(r[0]), p = trSheetNum(r[4]); if (x.slice(8) >= '02' && p > 0 && !M[x.slice(0, 7)]) M[x.slice(0, 7)] = p; }); T.nmon = M; // the price of each month right after its payout (the morning of the 2nd)
+    const M = {}; sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().forEach(function (r) { const x = trSheetDate(r[0]), p = trSheetNum(r[4]); if (x.slice(8) >= '02' && p > 0 && !M[x.slice(0, 7)]) M[x.slice(0, 7)] = p; }); T.nmon = M; // the price of each month right after the loan payment (the morning of the 2nd)
   } catch (e) { console.warn('Історія ВЧА: ' + e); }
 }
 function trDeal(st, A) { // 🧾 bought or sold a paper: the quantity in «Активи», the bot's cash and a row in «Операції». Returns the error text or ''
@@ -6782,13 +6801,13 @@ function trDeal(st, A) { // 🧾 bought or sold a paper: the quantity in «Ак�
   trTab(ss, 'Операції', ['Дата', 'Папір', 'Кількість', 'Сума', 'Де лежить', 'На кого', 'Коментар']).appendRow([Utilities.formatDate(new Date(), 'Europe/Kiev', 'dd.MM.yyyy'), code, sell ? -q : q, sell ? sum : -sum, bank, who, S(A.c, 80)]);
   return trSheetPull(st) ? '' : 'Записано, але таблиця не перечиталась — натисни «Оновити з таблиці»';
 }
-function trCashRow(T, sh, V, c, bot, came, now) { // 💵 the bot's own cash row in «Активи»: + coupons, + deposits, − payouts. The owner takes away from it what he has reinvested
+function trCashRow(T, sh, V, c, bot, came, now) { // 💵 the bot's own cash row in «Активи»: + coupons, + deposits, − the loan. The owner takes away from it what he has reinvested
   if (SANDBOX) return bot ? bot.q : 0; // the beta never writes to the real sheet
   const q = money((bot ? bot.q : 0) + came + (+T.cashQ || 0));
   if (!bot) { const at = trRowNew(sh, V, c.id); bot = { row: at };
     sh.getRange(at, c.id + 1).setValue('Готівка (бот)'); if (c.t >= 0) sh.getRange(at, c.t + 1).setValue('Кеш'); if (c.cur >= 0) sh.getRange(at, c.cur + 1).setValue('UAH'); if (c.px >= 0) sh.getRange(at, c.px + 1).setValue(1); }
   sh.getRange(bot.row, c.q + 1).setValue(q); if (c.sum >= 0) sh.getRange(bot.row, c.sum + 1).setValue(q);
-  sh.getRange(bot.row, c.note + 1).setValue('Веде бот: + купони, + внески, − виплати. Купівлі й продажі вноси в додатку. Враховано по ' + now);
+  sh.getRange(bot.row, c.note + 1).setValue('Веде бот: + купони, + внески, − кредит. Купівлі й продажі вноси в додатку. Враховано по ' + now);
   T.cashQ = 0; return q;
 }
 function trCalMonths(T, from, n) { // coupons + redemptions per month, from 'yyyy-MM'
@@ -6806,16 +6825,16 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     T.avail[id] = money(have - amt); T.out.push({ id: ++T.seq, uid: String(id), amt: amt, at: Date.now(), st: 'wait' }); trLog(T, id, 'card', -amt); toast(q, '💳 ' + amt + MSG.appTrust.zaiavku_na_kartku); return; }
   if (op === 'buy') { treatBuy(st, { id: id }, A.cart, q, true); return; }
   if (op === 'goods') { goodsOp(st, id, 'goodsBuy', { k: A.k, n: A.n }, q, true); return; } // 🍬 a candy from the owner's stock
-  if (op === 'auto') { T.auto[id] = !!A.on; toast(q, A.on ? MSG.appTrust.vyplaty_itymut_odrazu : MSG.appTrust.vyplaty_lyshaiutsia_v); return; }
   if (op === 'bud' && loanSees(st, id)) { budSave(st, A, q); return; }
   if (op === 'budsc' && loanSees(st, id)) { budScSave(st, A, q); return; }
   if (!own) { toast(q, MSG.appTrust.lyshe_dlia_upravlinnia); return; }
-  if (op === 'cfg') { // units, assets, average income, the calendar link, who gets the kids' payout
+  if (op === 'cfg') { // units, assets, average income, the calendar link, who keeps the kids' units
     if (A.on != null && !SANDBOX) st.cfg.trustOn = !!A.on; // 🚀 the release: the fund for the whole farm
     if (A.units && typeof A.units === 'object' && !T.unitsAt) { const U = {}; Object.keys(A.units).forEach(function (k) { const v = +A.units[k]; if (v > 0) U[String(k)] = Math.round(v * 10000) / 10000; }); T.units = U; }
     if (Array.isArray(A.assets)) T.assets = A.assets.slice(0, 40).map(function (x, i) { return { id: String(x.id || 'a' + (i + 1)), name: String(x.name || '').slice(0, 40), amt: n(x.amt), who: String(x.who || '').slice(0, 40), bank: String(x.bank || '').slice(0, 40), cur: String(x.cur || 'UAH').slice(0, 5) }; });
-    if (A.avg != null && !T.avgAt) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic payout is next month's 1st
+    if (A.avg != null && !T.avgAt) T.avg = n(A.avg); if (!T.paid) T.paid = monthKey(Date.now()); // the first automatic loan payment is next month's 1st
     if (A.kidsTo != null) T.kidsTo = String(A.kidsTo);
+    if (A.ovdpY != null) T.ovdpY = Math.min(100, n(A.ovdpY)) || 16; // % a year of new ОВДП, for the Inzhur plan
     if (A.reitPx != null) T.reitPx = n(A.reitPx); if (A.reitDiv != null && !T.avgAt) T.reitDiv = n(A.reitDiv); // 🏢 IREIT certificate price, REIT dividends ₴ a month
     if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig) trMigrate(st, A.migrate);
@@ -6824,7 +6843,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
   if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, MSG.appTrust.zaiavky_nemaie); return; }
     if (op === 'no') { d.st = 'no'; d.done = Date.now(); if (d.src === 'farm') T.farm[d.uid] = money((T.farm[d.uid] || 0) + d.amt); toast(q, MSG.appTrust.zaiavku_vidkhyleno); return; }
     const price = trPrice(T), u = d.amt / price; // the price of the day it is credited
-    const cap0 = trNav(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old: nobody else's payout shrinks
+    const cap0 = trNav(T); if (cap0 > 0) T.avg = money(T.avg + d.amt * T.avg / cap0); // new money earns like the old
     const key = d.to === TR_KIDS ? TR_KIDS : d.uid; T.units[key] = Math.round(((+T.units[key] || 0) + u) * 10000) / 10000; trCash(T, d.amt);
     d.st = 'ok'; d.done = Date.now(); d.units = Math.round(u * 10000) / 10000; trLog(T, d.uid, 'dep', d.amt, { src: d.src }); if (d.src !== 'farm') gmEarn(st, d.uid, d.amt);
     const dg = trDepGems(st, d); if (dg) d.gems = dg;
@@ -6845,7 +6864,6 @@ function appTrust(st, id, a, q) { // all trust actions from the app
       T.dep.push({ id: ++T.seq, uid: k, amt: amt, src: 'farm', at: Date.now(), st: 'wait', gold: Math.round(gold * part / take), price: money(got / gold * 1000) }); });
     toast(q, (bn ? '📦 ' + bn + ' шкатулок = ' : MSG.appTrust.prodano) + gold + MSG.appTrust.zolota_za + got + ' ₴ (' + money(got / gold * 1000) + MSG.appTrust.za_1000_zaiavky + made + ' ₴'); return; }
   if (op === 'sent') { const o = T.out.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!o) { toast(q, MSG.appTrust.nemaie_takoho_perekazu); return; } o.st = 'done'; o.done = Date.now(); toast(q, MSG.appTrust.perekazano); return; }
-  if (op === 'pay') { const s = trPay(st, Date.now(), true); toast(q, s ? MSG.appTrust.vyplacheno + s + ' ₴' : MSG.appTrust.nemaie_serednoho_dokhodu); return; }
   if (op === 'deal') { let e = ''; try { e = trDeal(st, A); } catch (x) { console.warn('deal: ' + x); e = 'Таблиця не відповіла. Перевір «Активи», перш ніж повторити'; } toast(q, e ? '⚠️ ' + e : '🧾 Записано'); q.res = { ok: e ? 0 : 1 }; return; }
   if (op === 'cal') { trReitPull(st); loanPull(st); trCpiPull(st); toast(q, trSheetPull(st) || trIcsPull(st) ? MSG.appTrust.kalendar_onovleno + T.cal.length + MSG.appTrust.podii : MSG.appTrust.ne_vdalosia_prochytaty); return; }
   toast(q, MSG.appTrust.nevidoma_diia);
@@ -6873,35 +6891,23 @@ function trPastDeps(T, uid) { // 📒 the deposits from before the app (the owne
     .map(function (o) { const kid = o.x.k === TR_KIDS; return { id: 'h' + o.i, uid: uid, amt: money(!o.x.amt ? o.u * 1000 : kid ? o.x.amt * o.u / o.x.u : o.x.amt), src: kid ? 'на майбутніх дітей' : (o.x.c || 'внесок'), to: kid ? TR_KIDS : '', at: Date.parse(o.x.d + 'T12:00:00'), st: 'ok' }; })
     .sort(function (a, b) { return a.at - b.at; });
 }
-function trPaySeries(T, uid) { // 📈 the income line: a point on every day the income changed (own units, or the income of one unit); days before rlog count at its first line
-  const H = (T.uhist || []).filter(function (x) { return x.k === uid; }), L = T.rlog || [], out = [], now = trDay(Date.now()), cur = trMonthly(T, uid);
-  if (H.length && L.length) { const D = {}; H.forEach(function (x) { D[x.d] = 1; }); L.slice(1).forEach(function (x) { D[x.d] = 1; });
-    Object.keys(D).sort().forEach(function (d) { if (d > now) return;
-      const u = H.reduce(function (a, x) { return a + (x.d <= d ? x.u : 0); }, 0), r = L.reduce(function (a, x) { return x.d <= d ? x.r : a; }, L[0].r);
-      out.push({ m: d.slice(0, 7), d: d, amt: money(u * r) }); }); }
-  else T.pays.forEach(function (p) { out.push({ m: p.m, d: p.m + '-01', amt: (p.per || {})[uid] || 0 }); });
-  if (out.length && Math.abs(out[out.length - 1].amt - cur) >= 0.5) out.push({ m: now.slice(0, 7), d: now, amt: cur });
-  return out;
-}
-function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴, (today only) body ₴] on the 2nd of every month (after the payout) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
+function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴] on the 2nd of every month (after the loan payment) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
   const H = (T.uhist || []).filter(function (x) { return !k || x.k === k; }), now = trDay(Date.now()), M = T.nmon || {}, out = []; if (!H.length) return out;
   const at = function (d, p) { let u = 0, a = 0; H.forEach(function (x) { if (x.d <= d) { u += x.u; a += x.amt || x.u * 1000; } }); return [d, money(u * p), money(a)]; };
   let m = H.reduce(function (a, x) { return x.d < a ? x.d : a; }, now).slice(0, 7), p = 1000;
   for (; m + '-02' < now; m = m.slice(5) === '12' ? +m.slice(0, 4) + 1 + '-01' : m.slice(0, 5) + ('0' + (+m.slice(5) + 1)).slice(-2)) { if (m > '2026-12') p = M[m] || p; out.push(at(m + '-02', p)); }
-  const z = at(now, trPrice(T)), D = +now.slice(8) - 1, u = trUnits(T), mu = H.reduce(function (a, x) { return a + (x.d <= now ? x.u : 0); }, 0); // z[3] = the body: today's value without the part of the month's payout earned since the 1st
-  const due = u ? T.avg * mu / u * ((T.paid === now.slice(0, 7) ? 0 : 1) + D / new Date(+now.slice(0, 4), +now.slice(5, 7), 0).getDate()) : 0;
-  z.push(money(z[1] - due)); out.push(z); return out;
+  out.push(at(now, trPrice(T))); return out;
 }
 function trustView(st, id) { // what the app shows: everyone their own part, the owner the whole picture
   const T = trustOf(st), own = String(id) === String(st.owner), mk = monthKey(Date.now()), price = trPrice(T), U = trUnits(T);
-  const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), monthly: trMonthly(T, uid), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0), auto: !!T.auto[uid],
+  const mine = function (uid) { return { units: +T.units[uid] || 0, share: U ? (+T.units[uid] || 0) / U : 0, value: money((+T.units[uid] || 0) * price), avail: money(T.avail[uid] || 0), farm: money(T.farm[uid] || 0),
     dep: trPastDeps(T, String(uid)).concat(T.dep.filter(function (x) { return x.uid === String(uid); })).slice(-60), out: T.out.filter(function (x) { return x.uid === String(uid); }).slice(-10),
-    hist: trPastDeps(T, String(uid)).map(function (x) { return { uid: x.uid, t: 'dep', amt: x.amt, at: x.at, src: x.src }; }).concat(T.hist.filter(function (x) { return x.uid === String(uid); })).slice(-60), pays: trPaySeries(T, String(uid)) }; };
-  const v = { on: true, avg: T.avg, price: money(price), rate1000: st.cfg.uahPer1000 || 12, rate: U ? T.avg / U : 0, me: mine(String(id)) }; // rate: ₴ a month per unit
-  if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), pays: trPaySeries(T, TR_KIDS), units: +T.units[TR_KIDS] || 0, monthly: trMonthly(T, TR_KIDS), value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
-  if (own) v.admin = { units: T.units, assets: T.assets, cap: money(trCap(T)), nav: money(trNav(T)), nkd: +T.nkd || 0, cashQ: +T.cashQ || 0, total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
+    hist: trPastDeps(T, String(uid)).map(function (x) { return { uid: x.uid, t: 'dep', amt: x.amt, at: x.at, src: x.src }; }).concat(T.hist.filter(function (x) { return x.uid === String(uid); })).slice(-60) }; };
+  const v = { on: true, price: money(price), rate1000: st.cfg.uahPer1000 || 12, me: mine(String(id)) };
+  if (String(id) === String(T.kidsTo) || own) v.kids = { mine: String(id) === String(T.kidsTo), units: +T.units[TR_KIDS] || 0, value: money((+T.units[TR_KIDS] || 0) * price), share: U ? (+T.units[TR_KIDS] || 0) / U : 0 };
+  if (own) v.admin = { avg: T.avg, plan: trPlan(T), ovdpY: +T.ovdpY || 16, units: T.units, assets: T.assets, cap: money(trCap(T)), nav: money(trNav(T)), nkd: +T.nkd || 0, cashQ: +T.cashQ || 0, total: U, kidsTo: T.kidsTo, calAt: T.calAt || 0, sheetAt: T.sheetAt || 0, unitsAt: T.unitsAt || 0, paid: T.paid,
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
-    months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, monthly: trMonthly(T, k), value: money((+T.units[k] || 0) * price) }; }) };
+    months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, value: money((+T.units[k] || 0) * price) }; }) };
   v.grow = [String(id)].concat(own ? ['', TR_KIDS].concat(Object.keys(T.units).filter(function (k) { return k !== String(id) && k !== TR_KIDS; })) : []).map(function (k) { return { k: k, s: trGrow(T, k) }; }); // everyone only their own capital, the owner anybody's and the whole fund
   v.loan = loanView(st, id); if (loanSees(st, id)) v.bud = budView(st);
   return v;
