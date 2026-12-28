@@ -6665,7 +6665,7 @@ function budView(st) {
   const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || +T.units[p.id] > 0; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
   if (!kt && +T.units[TR_KIDS] > 0) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), people: P };
+  return { v: B.v || 0, cats: B.cats || [], sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), people: P };
 }
 function budScSave(st, A, q) { // 🔮 scenarios: only the changes on top of the budget (what, how much, from which month to which), the app counts the rest
   const T = trustOf(st), B = T.bud = T.bud || { v: 0 }, S = function (x, n) { return String(x == null ? '' : x).trim().slice(0, n); }, mo = function (x) { return /^20\d\d-(0[1-9]|1[0-2])$/.test(x) ? x : ''; };
@@ -6677,10 +6677,12 @@ function budScSave(st, A, q) { // 🔮 scenarios: only the changes on top of the
 function budSave(st, A, q) {
   const T = trustOf(st), v0 = (T.bud || {}).v || 0, ok = budView(st).people.map(function (p) { return p.id; }).concat('all');
   if ((+A.v || 0) !== v0) { q.res = { ok: 0 }; toast(q, 'Бюджет щойно змінили на іншому пристрої. Відкрий суми ще раз'); return; }
+  const cats = Array.isArray(A.cats) ? A.cats.slice(0, 12).map(function (c, i) { return { id: String(c.id || '').replace(/\W/g, '').slice(0, 20) || 'c' + i, e: String(c.e || '').trim().slice(0, 8) || '🏷️', n: String(c.n || '').trim().slice(0, 24) || 'Без назви', c: /^#[0-9a-f]{6}$/i.test(c.c) ? c.c : '#8494A8' }; }) : (T.bud || {}).cats || []; // 🏷️ his own categories; none = the app's default list
+  const G = cats.length ? cats.map(function (c) { return c.id; }) : BUD_G, g0 = G.filter(function (g) { return g !== 'save'; }).pop(); if (!g0 || G.indexOf('save') < 0) { q.res = { ok: 0 }; toast(q, 'Потрібна хоча б одна категорія витрат'); return; }
   const L = function (X, exp) { return (Array.isArray(X) ? X : []).slice(0, 60).map(function (x, i) {
     const o = { id: String(x.id || 'b' + i).slice(0, 20), n: String(x.n || '').trim().slice(0, 40) || 'Без назви', k: ok.indexOf(String(x.k)) < 0 ? 'all' : String(x.k), a: money(Math.min(1e8, Math.max(0, +x.a || 0))), y: x.y ? 1 : 0, m: Math.min(12, Math.max(0, Math.round(+x.m || 0))) };
-    if (exp) o.g = BUD_G.indexOf(x.g) < 0 ? 'own' : x.g; return o; }); };
-  T.bud = { v: v0 + 1, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
+    if (exp) o.g = G.indexOf(x.g) < 0 ? g0 : x.g; return o; }); };
+  T.bud = { v: v0 + 1, cats: cats, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
 }
 function loanView(st, id) { // only the owner and the names in the sheet's «Бачать» row
   const L = trustOf(st).loan; if (!L || !L.p || !loanSees(st, id)) return null;
