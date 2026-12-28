@@ -6657,7 +6657,7 @@ function loanSees(st, id) { // the owner + the names in the sheet's «Бачат
   const L = trustOf(st).loan, who = String((L && L.p && L.p.who) || '').toLowerCase().split(/[,;]/).map(function (s) { return s.trim(); });
   return String(id) === String(st.owner) || who.indexOf(String(nameOf(st, id)).toLowerCase()) >= 0;
 }
-// 📊 22.12 the family budget: incomes and expenses typed in the app (T.bud). The loan and its insurance are not here: since 28.12 the fund pays them. All sums live in the state only
+// 📊 22.12 the family budget: incomes and expenses typed in the app (T.bud). The loan and its insurance are not here: since 28.12 the fund pays them (loan = the next payment split by units, only for the river). All sums live in the state only
 const BUD_G = ['home', 'food', 'car', 'kid', 'own', 'save']; // save = «Відкладаємо», not a spending
 function budView(st) {
   const T = trustOf(st), B = T.bud || {};
@@ -6665,7 +6665,9 @@ function budView(st) {
   const P = Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k), ad: loanSees(st, k) ? 1 : 0 }; }).filter(function (p) { return p.ad || +T.units[p.id] > 0; })
     .sort(function (a, b) { return (b.id === String(st.owner)) - (a.id === String(st.owner)) || b.ad - a.ad; });
   if (!kt && +T.units[TR_KIDS] > 0) P.push({ id: TR_KIDS, name: 'Дитячі', ad: 0 });
-  return { v: B.v || 0, cats: B.cats || [], sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), people: P };
+  const L = T.loan && T.loan.p ? loanCalc(T.loan, Date.now()).rows.filter(function (x) { return !x.paid; })[0] : null, un = function (p) { return (+T.units[p.id] || 0) + (p.id === kt ? +T.units[TR_KIDS] || 0 : 0); }, U = P.reduce(function (a, p) { return a + un(p); }, 0), by = {};
+  if (L && U) P.forEach(function (p) { if (un(p)) by[p.id] = money(L.a * un(p) / U); });
+  return { v: B.v || 0, cats: B.cats || [], sc: B.sc || [], inc: own(B.inc), exp: own(B.exp), people: P, loan: by };
 }
 function budScSave(st, A, q) { // 🔮 scenarios: only the changes on top of the budget (what, how much, from which month to which), the app counts the rest
   const T = trustOf(st), B = T.bud = T.bud || { v: 0 }, S = function (x, n) { return String(x == null ? '' : x).trim().slice(0, n); }, mo = function (x) { return /^20\d\d-(0[1-9]|1[0-2])$/.test(x) ? x : ''; };
