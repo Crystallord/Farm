@@ -2527,7 +2527,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '487'; // set by bump.sh on every push
+const BOT_VER = '488'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6686,10 +6686,14 @@ function budSave(st, A, q) {
     if (exp) o.g = G.indexOf(x.g) < 0 ? g0 : x.g; return o; }); };
   T.bud = { v: v0 + 1, cats: cats, at: Date.now(), inc: L(A.inc), exp: L(A.exp, true), sc: (T.bud || {}).sc || [] }; q.res = { ok: 1 }; toast(q, '📊 Бюджет збережено');
 }
+function loanG(L, now) { // the average monthly devaluation of the hryvnia since the loan began
+  const fx = L.fxNow || L.fx0 || 0, mon = (now - Date.UTC(+L.p.from.slice(0, 4), +L.p.from.slice(5, 7) - 1, +L.p.from.slice(8, 10))) / (30.4375 * 86400000);
+  return L.fx0 && fx && mon > 1 ? Math.pow(fx / L.fx0, 1 / mon) - 1 : 0;
+}
 function loanView(st, id) { // only the owner and the names in the sheet's «Бачать» row
   const L = trustOf(st).loan; if (!L || !L.p || !loanSees(st, id)) return null;
-  const now = Date.now(), c = loanCalc(L, now), fx = L.fxNow || L.fx0 || 0, mon = (now - Date.UTC(+L.p.from.slice(0, 4), +L.p.from.slice(5, 7) - 1, +L.p.from.slice(8, 10))) / (30.4375 * 86400000);
-  const g = L.fx0 && fx && mon > 1 ? Math.pow(fx / L.fx0, 1 / mon) - 1 : 0, cur = Utilities.formatDate(new Date(now), 'Europe/Kiev', 'yyyy-MM');
+  const now = Date.now(), c = loanCalc(L, now), fx = L.fxNow || L.fx0 || 0;
+  const g = loanG(L, now), cur = Utilities.formatDate(new Date(now), 'Europe/Kiev', 'yyyy-MM');
   let k = 0; const usd = function (x) { if (x.paid) return L.fx[x.m] || fx; k++; return fx * Math.pow(1 + g, k); }; // the future: today's rate growing by the average monthly devaluation
   return { sum: L.p.sum, body: L.p.body, bal: c.bal, n: L.p.n, from: L.p.from, cur: cur, fx: fx, g: g, at: L.at,
     rows: c.rows.map(function (x) { const r = usd(x); return [x.m, x.a, r ? money(x.a / r) : 0, x.paid ? 1 : 0]; }),
@@ -6895,9 +6899,9 @@ function trPastDeps(T, uid) { // 📒 the deposits from before the app (the owne
     .map(function (o) { const kid = o.x.k === TR_KIDS; return { id: 'h' + o.i, uid: uid, amt: money(!o.x.amt ? o.u * 1000 : kid ? o.x.amt * o.u / o.x.u : o.x.amt), src: kid ? 'на майбутніх дітей' : (o.x.c || 'внесок'), to: kid ? TR_KIDS : '', at: Date.parse(o.x.d + 'T12:00:00'), st: 'ok' }; })
     .sort(function (a, b) { return a.at - b.at; });
 }
-function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴] on the 2nd of every month (after the loan payment) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
+function trGrow(T, k) { // 🌳 how the value grows: [day, value ₴, paid in ₴, paid in $ at the NBU rate of each deposit's month] on the 2nd of every month (after the loan payment) and today; k = a person, TR_KIDS or '' (the whole fund). Before 23.12.2026 a unit was 1000 ₴
   const H = (T.uhist || []).filter(function (x) { return !k || x.k === k; }), now = trDay(Date.now()), M = T.nmon || {}, out = []; if (!H.length) return out;
-  const at = function (d, p) { let u = 0, a = 0; H.forEach(function (x) { if (x.d <= d) { u += x.u; a += x.amt || x.u * 1000; } }); return [d, money(u * p), money(a)]; };
+  const L = T.loan || {}, at = function (d, p) { let u = 0, a = 0, s = 0; H.forEach(function (x) { if (x.d <= d) { const v = x.amt || x.u * 1000; u += x.u; a += v; s += L.fxNow ? v / ((L.fx || {})[x.d.slice(0, 7)] || L.fxNow) : 0; } }); return [d, money(u * p), money(a), money(s)]; };
   let m = H.reduce(function (a, x) { return x.d < a ? x.d : a; }, now).slice(0, 7), p = 1000;
   for (; m + '-02' < now; m = m.slice(5) === '12' ? +m.slice(0, 4) + 1 + '-01' : m.slice(0, 5) + ('0' + (+m.slice(5) + 1)).slice(-2)) { if (m > '2026-12') p = M[m] || p; out.push(at(m + '-02', p)); }
   out.push(at(now, trPrice(T))); return out;
@@ -6913,6 +6917,7 @@ function trustView(st, id) { // what the app shows: everyone their own part, the
     dep: T.dep.filter(function (x) { return x.st === 'wait'; }), out: T.out.filter(function (x) { return x.st === 'wait'; }), farm: T.farm, box: T.box,
     months: T.cal.length ? trCalMonths(T, mk, 12).map(function (m) { m.c = money(m.c + (+T.reitDiv || 0)); return m; }) : [], reitPx: +T.reitPx || 0, reitAt: T.reitAt || 0, reitDiv: +T.reitDiv || 0, avgAt: T.avgAt || 0, reitNet: +T.reitNet || REIT_NET, ics: T.ics ? 'так' : '', members: Object.keys(st.people).map(function (k) { return { id: k, name: nameOf(st, k) }; }), people: Object.keys(T.units).map(function (k) { return { k: k, name: k === TR_KIDS ? 'Дитячі' : nameOf(st, k), units: +T.units[k] || 0, share: U ? (+T.units[k] || 0) / U : 0, value: money((+T.units[k] || 0) * price) }; }) };
   v.grow = [String(id)].concat(own ? ['', TR_KIDS].concat(Object.keys(T.units).filter(function (k) { return k !== String(id) && k !== TR_KIDS; })) : []).map(function (k) { return { k: k, s: trGrow(T, k) }; }); // everyone only their own capital, the owner anybody's and the whole fund
+  const L = T.loan; if (L && L.p && L.fxNow) { const m = Object.assign({}, L.fx); if (L.fx0) m[L.p.from.slice(0, 7)] = L.fx0; v.fx = { now: L.fxNow, cur: trDay(Date.now()).slice(0, 7), g: loanG(L, Date.now()), m: m }; } // 💱 the fund in $: only the rates, so everyone gets them
   v.loan = loanView(st, id); if (loanSees(st, id)) v.bud = budView(st);
   return v;
 }
