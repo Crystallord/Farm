@@ -7455,9 +7455,9 @@ function onButton(q) {
     if (fromMenu) { // "Я вже зібрав(ла)…" in the menu
       closeReminder(st, 'beds'); closeReminder(st, 'plots');
       armNag(st, st.cfg.nagAfter);
-      if (eph) edit(MSG.onButton.zarakhovano + grn(reward), null); else edit(old, menuKeyboard(st));
+      if (eph) edit(MSG.onButton.zarakhovano + payTxt.slice(1), null); else edit(old, menuKeyboard(st));
       sayK(st, 'harvest', '✅ ' + esc(p.name) + ' · ' + (kind === 'beds' ? '🌱' : kind === 'both' ? '🌱🪱' : '🪱') + ' ' + payTxt + savedLine + (nextLine() ? MSG.onButton.dali + nextLine() : '') + normDone);
-      petSay('✅ Зараховано: +' + grn(reward) + '\n\n');
+      petSay('✅ Зараховано: ' + payTxt + '\n\n');
       saveState(st); return;
     }
     mine.forEach(function (k) { delete st.open[k]; });
