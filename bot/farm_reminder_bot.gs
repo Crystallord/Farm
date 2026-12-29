@@ -1312,6 +1312,10 @@ const BUNDLES = {
   narcissus: { label: 'Narcissus', min: 170, crops: ['Narcissus'] },
   rose: { label: 'Rose', min: 170, crops: ['Rose'] },
   corn: { label: 'Corn', min: 180, crops: ['Corn'] },
+  // Improved Flower Seed Bundle (Grand Improved Workbench, Gathering 230k): how many of each flower one harvest gives (owner's first harvest 29.12: 25-28 of each)
+  flower: { label: 'Improved Flower', min: 140, labor: 99, seeds: 40, leaf: 10, fee: 0.0046, // labor: 9 craft + 90 harvest
+    crops: ['Azalea', 'Clover', 'Narcissus', 'Rose', 'Lily', 'Lotus', 'Cornflower', 'Cactus'],
+    mix: { Azalea: 26.5, Clover: 26.5, Narcissus: 26.5, Rose: 26.5, Lily: 26.5, Lotus: 26.5, Cornflower: 26.5, Cactus: 25 } },
 };
 // What fits on one plot (houses: 16×16 and 24×24 with a house) and what it costs to buy, in gold.
 const PLOTS = {
@@ -1325,6 +1329,7 @@ const PRICES = {
   date: '02.12.2026',
   Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
   'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863, Beef: 0.1012, Pelt: 0.1537,
+  Lily: 0.1179, Lotus: 0.145, Cornflower: 0.2989, 'Scented Leaf': 0.244, // for Improved Flower, scan 16.12.2026
 };
 const PRICES0 = Object.assign({}, PRICES); // the prices in the code; a scan sent to the bot (st.prices) overrides them
 const PRICE_CAP = { Mint: 0.30, Rosemary: 0.30 }; // 9.12 Сашко: the farm never counts these above 30 silver, whatever the auction says
@@ -1375,7 +1380,9 @@ function bedHarvest(cfg) {
   return { gold: 140 * price * AH_KEEP - 50 * (bedCrop(cfg).rare ? COSTS.rareSeed : COSTS.basicSeed) + 12 * COSTS.badge, labor: bedCrop(cfg).rare ? 90 : 30 }; // a rare seedbed takes 90 labor to harvest (7.12)
 }
 function bundleHarvest(cfg) { // one bundle: 24 crops, 10 seeds + 4 Bait Worm (the 5th comes back), 12 badges
-  const B = bundleCrop(cfg), crop = B.crops.reduce(function (a, n) { return a + PRICES[n]; }, 0) / B.crops.length;
+  const B = bundleCrop(cfg);
+  if (B.mix) return { gold: Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n] * PRICES[n]; }, 0) * AH_KEEP - B.seeds * COSTS.basicSeed - B.leaf * PRICES['Scented Leaf'] - B.fee, labor: B.labor };
+  const crop = B.crops.reduce(function (a, n) { return a + PRICES[n]; }, 0) / B.crops.length;
   return { gold: 24 * crop * AH_KEEP - 10 * COSTS.basicSeed - 4 * PRICES['Bait Worm'] + 12 * COSTS.badge, labor: 7 };
 }
 function composterHarvest() { return { gold: 50 * PRICES['Bait Worm'] * AH_KEEP - COSTS.composter, labor: 9 }; } // 50 Bait Worm
@@ -2529,7 +2536,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '498'; // set by bump.sh on every push
+const BOT_VER = '499'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -6446,7 +6453,11 @@ function appGrow(st, id) {
   const c = st.cfg, f = farmCalc(c);
   return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, bundles: f.pbundles, comps: f.comps, nbundles: f.nbundles, neutral: f.neutral,
     crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
-    bcrops: Object.keys(BUNDLES).map(function (k) { return { key: k, label: BUNDLES[k].label, min: BUNDLES[k].min, gold: money(bundleHarvest(Object.assign({}, c, { bundleCrop: k })).gold) }; }),
+    bcrops: Object.keys(BUNDLES).map(function (k) { const B = BUNDLES[k], h = bundleHarvest(Object.assign({}, c, { bundleCrop: k }));
+      return { key: k, label: B.label, min: B.min, gold: money(h.gold), labor: h.labor, leaf: B.leaf || 0, leafG: B.leaf ? PRICES['Scented Leaf'] : 0,
+        need: B.mix ? 'по ' + B.seeds / 4 + ' насінин Azalea, Clover, Narcissus, Rose і ' + B.leaf + ' Scented Leaf' : '10 насінин ' + B.label + ' і 5 Bait Worm (1 повертається)',
+        gives: B.mix ? '≈' + Math.round(Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n]; }, 0)) + ' квітів: ' + B.crops.join(', ') : '24 ' + B.label }; }),
+    priceDate: PRICES.date,
     compGold: money(composterHarvest().gold), plotMin: plotType(c).min, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
 }
 // 🏠 21.12 the owner spends the plot pot (gold) on farm needs: subscriptions, land. Log in st.landLog (last 30).
