@@ -313,7 +313,25 @@ body{padding-bottom:96px}
 .fz-big{position:relative;border-radius:16px;padding:8px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:#fff;box-shadow:inset 0 0 0 2px #e6d8c4}.fz-big>span{font-size:26px;line-height:1.1}.fz-big b{font-size:20px;font-weight:900}.fz-big small{font-size:11px;font-weight:800;color:var(--mute)}
 .fz-big.on{background:linear-gradient(160deg,#5fd88a,#28a957);color:#fff;box-shadow:0 6px 14px rgba(40,169,87,.35)}.fz-big.on small{color:#e9fff0}
 .fz-seg{display:flex;gap:2px;height:7px;margin:4px 2px 3px}.fz-seg i{flex:1;border-radius:3px;background:#efe3d2}.fz-seg i.on{background:#3cc46a}.fz-big.on .fz-seg i{background:rgba(255,255,255,.35)}.fz-big.on .fz-seg i.on{background:#fff}
-.fz-l{display:grid;gap:6px;grid-auto-rows:1fr}.fz-it[data-fz]{cursor:pointer}.fz-it[data-fz]:active{transform:scale(.97)}
+.fz-l{display:grid;gap:6px;grid-auto-rows:1fr}.sk-open{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:12px 14px;border:0;border-radius:18px;background:linear-gradient(135deg,#8f72ff,#6a49f0);color:#fff;text-align:left;box-shadow:0 4px 0 #4b2fc4;font:inherit}
+.sk-open i{font-style:normal;font-size:30px}.sk-open span{flex:1;display:flex;flex-direction:column}.sk-open b{font-size:16px}.sk-open small{font-size:12px;opacity:.85;font-weight:800}.sk-open em{font-style:normal;font-size:26px;opacity:.8}
+.sk-tabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 10px;scrollbar-width:none}.sk-tabs button{flex:0 0 auto;border:0;padding:7px 11px;border-radius:14px;background:#f2e7da;font:inherit;font-size:13px;font-weight:900;color:#6b5442}.sk-tabs button.sk-on{background:#7c5cff;color:#fff}
+.sk-pg{background:#fff;border-radius:18px;padding:12px;box-shadow:0 3px 0 #efdcc6}.sk-ph{display:flex;justify-content:space-between;font-weight:900;margin-bottom:8px}.sk-ph em{font-style:normal;color:#7c5cff}
+.sk-bar{height:8px;border-radius:5px;background:#f0e6da;margin-bottom:10px}.sk-bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#9b7bff,#7c5cff)}
+.sk-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sk-s{aspect-ratio:1;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#fdf3e6;border:2px solid #f3e1cc;overflow:hidden}
+.sk-s img{width:82%;height:72%;object-fit:contain}.sk-s .sk-e{font-size:40px;line-height:1}.sk-s .sk-n{font-size:10.5px;font-weight:900;color:#6b5442;text-align:center;padding:0 3px;line-height:1.1;margin-top:2px}
+.sk-s.sk-no{background:#f3eee8;border:2px dashed #d9cbbb}.sk-s.sk-no .sk-q{font-size:30px;color:#c9b9a6;font-weight:900}.sk-s.sk-r{border-color:#ffc34d;box-shadow:0 0 0 3px #fff0c8 inset}
+.sk-s .sk-c{position:absolute;bottom:3px;right:5px;font-size:11px;font-weight:900;color:#7c5cff;background:#efe9ff;border-radius:8px;padding:0 5px}.sk-s .sk-st{position:absolute;top:3px;left:5px;font-size:12px}
+.sk-rw{margin-top:10px;font-size:13px;font-weight:800;color:#8a7360;text-align:center}
+.sk-buy{display:flex;gap:8px;margin-top:12px}.sk-buy button{flex:1;border:0;border-radius:16px;padding:12px 6px;font:inherit;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(#8f72ff,#6a49f0);box-shadow:0 4px 0 #4b2fc4}
+.sk-buy button small{display:block;font-size:11px;opacity:.85}.sk-buy button:disabled{background:#d9d2e8;box-shadow:0 4px 0 #bdb4cf}
+.sk-rv{margin-top:12px;background:#2d2150;border-radius:18px;padding:14px;color:#fff;text-align:center}.sk-rv>b{display:block;font-size:15px;margin-bottom:8px}.sk-cards{display:flex;gap:8px;justify-content:center}
+.sk-cd{width:31%;max-width:96px;aspect-ratio:.78;border-radius:12px;background:#fff;color:#4a3426;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:sk-pop .5s both}
+.sk-cd img{width:80%;height:62%;object-fit:contain}.sk-cd .sk-e{font-size:38px}.sk-cd span{font-size:10.5px;font-weight:900;margin-top:3px;text-align:center}.sk-cd em{font-style:normal;font-size:10px;font-weight:900;color:#2aa866}
+.sk-cd.sk-nw{box-shadow:0 0 0 3px #7cffb2}.sk-cd.sk-gd{box-shadow:0 0 0 3px #ffc34d}.sk-bn{margin-top:10px;font-weight:900;color:#ffd76a}
+@keyframes sk-pop{0%{transform:scale(.3) rotateY(90deg);opacity:0}100%{transform:none;opacity:1}}
+.fz-it[data-fz]{cursor:pointer}.fz-it[data-fz]:active{transform:scale(.97)}
 .fz-it{position:relative;display:flex;align-items:center;gap:7px;border-radius:12px;padding:6px 9px;background:#f2ede6;font-size:12.5px;font-weight:900;color:#b8ab9a;min-height:30px}
 .fz-it>span{filter:grayscale(1);opacity:.5;font-size:15px}.fz-it em{font-style:normal;margin-left:auto;font-size:11.5px;white-space:nowrap}.fz-it.on,.fz-it.on em{color:#fff}.fz-it.on>span,.fz-it.half>span{filter:none;opacity:1}
 .fz-it.a.on{background:linear-gradient(160deg,#ffd36b,#f0a020);box-shadow:0 4px 10px rgba(240,160,32,.3)}.fz-it.h.on{background:linear-gradient(160deg,#b08cff,#7a4fe0);box-shadow:0 4px 10px rgba(122,79,224,.3)}.fz-it.r.on{background:linear-gradient(160deg,#7cc4ff,#3a8de0);box-shadow:0 4px 10px rgba(58,141,224,.3)}
@@ -1135,6 +1153,7 @@ if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.s
   </div>
   <div id="shm">
   <div class="card sh"><div><b>Крамниця дня</b><small>у тебе <span id="sg">0</span> 💎</small></div><div class="timer">🔄 <span id="stm">--:--:--</span></div></div>
+  <button class="sk-open" id="skopen" style="display:none"><i>📒</i><span><b>Альбом наліпок</b><small id="skn"></small></span><em>›</em></button>
   <div class="sect"><b>⚡ Бусти</b><small>купують — дорожчають, ні — дешевшають</small></div>
   <div id="boosts" style="display:flex;flex-direction:column;gap:10px"></div>
   <div class="sect"><b>🛍️ Товари дня</b></div>
@@ -1301,6 +1320,21 @@ function safe(f){try{f()}catch(e){console.error(e);toast('⚠️ '+(e&&e.message
 function render(){if(!S)return;safe(()=>{renderTop()});safe(()=>{renderRing()});safe(()=>{renderCrops()});safe(()=>{renderOnce()});safe(()=>{renderTasks()});safe(()=>{renderShop()});safe(()=>{renderTreats()});safe(()=>{renderMe()});safe(()=>{renderClaim()});safe(()=>{renderAppr()});safe(()=>{renderContest()});safe(()=>{renderBoosts()});safe(()=>{renderPet()});safe(()=>{renderWinter()});safe(()=>{renderHouse()});safe(()=>{renderTrust()});}
 const seenTxt=p=>{if(p.id===String(S.me.id))return 'онлайн';const s=p.seen||0;if(!s)return (p.female?'ще не заходила':'ще не заходив');const h=(Date.now()-s)/36e5,w=p.female?'була':'був';return h<.25?'онлайн':h<1?w+' щойно':w+' '+Math.round(h)+' год тому'};
 const FM_BST=[['🛡','Щит'],['🐾','Полювання'],['☕','Шоколад']];
+// 📒 29.12 (feature stk) the sticker album: a page per theme, buy 1 or a pack of 3 on the open page, duplicates ×N
+let SKP='',SKR=null;
+function skArt(p,x){return `<img src="img/stk/${p.id}/${x.i+1}.png?a1" alt="" onerror="this.outerHTML='<span class=&quot;sk-e&quot;>${x.e||'⭐'}</span>'">`}
+function stkSheet(){const K=S.stk;if(!K||!K.pages.length)return;if(!K.pages.find(p=>p.id===SKP))SKP=K.pages[0].id;const p=K.pages.find(x=>x.id===SKP),g=S.me.gems,n=p.s.filter(x=>x.c).length;
+ const rv=SKR&&SKR.page===p.id?`<div class="sk-rv"><b>${SKR.got.length>1?'Твій пакунок!':'Твоя наліпка!'}</b><div class="sk-cards">${SKR.got.map((o,j)=>{const x=p.s.find(y=>y.k===o.k);return `<div class="sk-cd${o.nw?' sk-nw':''}${x.r?' sk-gd':''}" style="animation-delay:${j*.25}s">${skArt(p,x)}<span>${esc(x.n)}</span>${x.r?'<em>⭐ РІДКІСНА</em>':o.nw?'<em>НОВА!</em>':''}</div>`}).join('')}</div>${SKR.bonus?`<div class="sk-bn">🎉 Сторінку зібрано! +${SKR.bonus} 💎</div>`:''}</div>`:'';
+ sheet(`<h3>📒 Альбом наліпок</h3><p>Збери всі наліпки сторінки — отримай +${K.page} 💎</p>${rv}
+ <div class="sk-tabs">${K.pages.map(x=>`<button data-skp="${x.id}" class="${x.id===p.id?'sk-on':''}">${x.icon} ${esc(x.name)}${x.done?' ✓':''}</button>`).join('')}</div>
+ <div class="sk-pg"><div class="sk-ph"><span>${p.icon} ${esc(p.name)}</span><em>${n} / ${p.s.length}</em></div><div class="sk-bar"><i style="width:${Math.round(n/p.s.length*100)}%"></i></div>
+ <div class="sk-g">${p.s.map(x=>x.c?`<div class="sk-s${x.r?' sk-r':''}">${x.r?'<span class="sk-st">⭐</span>':''}${skArt(p,x)}<span class="sk-n">${esc(x.n)}</span>${x.c>1?`<small class="sk-c">×${x.c}</small>`:''}</div>`:`<div class="sk-s sk-no${x.r?' sk-r':''}">${x.r?'<span class="sk-st">⭐</span>':''}<span class="sk-q">?</span></div>`).join('')}</div>
+ <div class="sk-rw">${p.done?'✅ Сторінку зібрано':`🎁 За повну сторінку: +${K.page} 💎`}</div></div>
+ <div class="sk-buy"><button id="sk1" ${g<K.one?'disabled':''}>🎴 1 наліпка<small>${K.one} 💎</small></button><button id="sk3" ${g<K.pack?'disabled':''}>🎴🎴🎴 Пакунок · 3<small>${K.pack} 💎</small></button></div>
+ <button class="ghostb" onclick="unsheet()">Закрити</button>`);
+ document.querySelectorAll('[data-skp]').forEach(b=>b.onclick=()=>{hap('light');SKP=b.dataset.skp;SKR=null;stkSheet()});
+ const buy=async k=>{hap('heavy');const r=await act('stk',{page:p.id,n:k});if(r&&r.res&&r.res.got){SKR=Object.assign({page:p.id},r.res);SFX.pop&&SFX.pop();if(r.res.bonus&&typeof confetti==='function')confetti();stkSheet()}};
+ $('sk1').onclick=()=>buy(1);$('sk3').onclick=()=>buy(3)}
 // 👨‍👩‍👧 21.12 (feature famdash) «Ферма сьогодні» as mini-dashboards: harvests (→ 🔥) + autofarm / Halcyona / RD of the person's characters
 function famDash(el,L){const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const row=(p,k,cls,ic,lab)=>{const tap=p.id===String(S.me.id)?` data-fz="${k}"`:'';const D=p.day||{},C=(D.chars||[]).filter(c=>c[k]!==null&&c[k]!==undefined);if(!C.length||(k==='r'&&!D.rd))return '';
@@ -1611,7 +1645,7 @@ async function doTask(t,el){if(busy)return;hap('heavy');const chip=el.querySelec
  await act('task',{id:t.id})}
 document.querySelectorAll('#gseg button').forEach(b=>b.onclick=()=>{game=b.dataset.g;hap('light');renderTasks()});
 // ===================== shop
-function renderShop(){const sh=S.shop,g=S.me.gems;$('sg').textContent=fmt(g);{const db=$('discb');if(db)db.innerHTML=sh.disc?`<div class="card" style="padding:10px 14px;background:linear-gradient(135deg,#e9f9ec,#fff);font-weight:800;font-size:13.5px">🏷 Знижка −${sh.disc.n} 💎 — ще на ${sh.disc.left} ${plural(sh.disc.left,['покупку','покупки','покупок'])}</div>`:''}
+function renderShop(){const sh=S.shop,g=S.me.gems;$('sg').textContent=fmt(g);{const b=$('skopen'),K=S.stk;b.style.display=FT('stk')&&K&&K.pages.length?'flex':'none';if(K&&K.pages.length){const all=K.pages.reduce((a,p)=>a+p.s.length,0),got=K.pages.reduce((a,p)=>a+p.s.filter(x=>x.c).length,0);$('skn').textContent=`${got} з ${all} · наліпка ${K.one} 💎`;b.onclick=()=>{hap('light');stkSheet()}}}{const db=$('discb');if(db)db.innerHTML=sh.disc?`<div class="card" style="padding:10px 14px;background:linear-gradient(135deg,#e9f9ec,#fff);font-weight:800;font-size:13.5px">🏷 Знижка −${sh.disc.n} 💎 — ще на ${sh.disc.left} ${plural(sh.disc.left,['покупку','покупки','покупок'])}</div>`:''}
  const on=sh.items.filter(i=>i.id&&i.open&&!i.off),offs=sh.items.filter(i=>i.off),locked=sh.items.filter(i=>!i.open).slice(0,4);
  $('items').innerHTML=on.length?on.map(i=>{const k=Math.min(1,g/i.price),need=Math.ceil(i.price-g);
   return `<div class="card item" id="i_${i.id}">${i.times?`<span class="rise">${i.times+1}-й раз · +${sh.rise}%</span>`:''}
@@ -3259,6 +3293,8 @@ function demoState(){const now=Date.now();return{bday:/hb=1/.test(location.searc
 function demoCall(a,x){if(DEMO_SLOW)return new Promise(r=>setTimeout(()=>r(demoCall0(a,x)),900));return demoCall0(a,x)}
 let DEMO_SLOW=1;
 function demoCall0(a,x){D=D||demoState();let t='',res=null;const now=Date.now();
+ if(!D.stk){const nm=['Тиранозавр','Диплодок','Трицератопс','Птеродактиль','Стегозавр','Яйце','Вулкан','Король ящерів','Золоте яйце'],em=['🦖','🦕','🦏','🦅','🐊','🥚','🌋','👑','🌟'];D.stk={one:50,pack:140,page:100,pages:[{id:'dino',name:'Динозаври',icon:'🦖',done:false,s:nm.map((n,i)=>({k:'dino:'+i,i,n,e:em[i],r:i>=7?1:0,c:[1,2,0,0,1,0,1,0,0][i]}))},{id:'uni',name:'Єдинороги',icon:'🦄',done:false,s:nm.map((n,i)=>({k:'uni:'+i,i,n:'Єдиноріг '+(i+1),e:'🦄',r:i>=7?1:0,c:0}))}]};if(D.feat&&D.feat.on)D.feat.on.stk=1}
+ if(a==='stk'){const K=D.stk,p=K.pages.find(q=>q.id===x.page),n=x.n===3?3:1,c=n===3?K.pack:K.one;if(D.me.gems<c)return Promise.resolve({ok:true,toast:'Потрібно '+c+' 💎',state:D});D.me.gems-=c;const got=[];for(let j=0;j<n;j++){const i=Math.random()<.2?7+(Math.random()*2|0):Math.random()*7|0,o=p.s[i];got.push({k:o.k,nw:!o.c});o.c++}let bonus=0;if(!p.done&&p.s.every(o=>o.c)){p.done=true;bonus=K.page;D.me.gems+=bonus}return Promise.resolve({ok:true,toast:'',res:{got,bonus},state:D})}
  if(a==='game'){D.game=D.game||{earned:1800,spent:0,s:''};if(x.op==='save'){D.game.s=x.s;D.game.spent=x.spent;D.game.ret=x.ret}return Promise.resolve({ok:true,toast:'',res:D.game})}
  if(a==='harvest'){const c=x.crop?D.farm.once.find(o=>o.id===x.crop):D.farm.crops.find(c=>c.id===x.kind);const k=D.farm.crops.find(c=>c.id===x.kind);
   D.me.done+=c.uah;D.me.balance+=c.uah;D.me.gems+=c.gem;k.due=now+k.cycle*60000;D.farm.now=now;if(D.me.done>=D.me.norm&&!D.farm.week[6].ok){D.farm.week[6].ok=true;D.me.streak++}t='+'+c.uah+' грн'+(c.gem?' · +'+c.gem+' 💎':'');
