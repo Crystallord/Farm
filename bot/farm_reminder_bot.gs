@@ -2326,8 +2326,8 @@ function nightFirst(st, kind, now) { return kind === 'beds' && !st.cfg.bedMix &&
 function hcfg(st, kind, now) { if (st._crop && kind === 'beds') return oneCrop(st.cfg, st._crop); return nightFirst(st, kind, now) ? Object.assign({}, st.cfg, { bedCrop: 'tc' }) : st.cfg; }
 // 💼 29.12: a fixed wage per harvest, by person (the owner's panel): st.cfg.wage[uid] = { gem: 💎, uah: ₴ to the person's pile in the fund }.
 // From the harvest's value v: the ₴ wage, then the person's % of all v for land, the rest is the owner's. A part of the farm (whole = false) never pays more than it is worth.
-// g1 / g2: 💎 for a visit 1 / 2, nu: ₴ to the pile when the norm of visits is done (feature chn; then gem and uah aren't paid)
-const WAGE_DEF = { gem: 25, uah: 10, g1: 10, g2: 5, nu: 30 }, WAGE_MAX = { gem: 500, uah: 500, g1: 500, g2: 500, nu: 500 };
+// g1 / g2: 💎 for a visit 1 / 2 on America, a1 / a2: on Asia (little income there, the characters are only levelled), nu: ₴ to the pile when the norm of visits is done (feature chn; then gem and uah aren't paid)
+const WAGE_DEF = { gem: 25, uah: 10, g1: 20, g2: 10, a1: 10, a2: 5, nu: 30 }, WAGE_MAX = { gem: 500, uah: 500, g1: 500, g2: 500, a1: 500, a2: 500, nu: 500 };
 function wageOf(st, uid) { const w = (st.cfg.wage || {})[uid] || {}; return Object.keys(WAGE_DEF).reduce(function (o, k) { o[k] = w[k] == null ? WAGE_DEF[k] : +w[k]; return o; }, {}); }
 function harvPay(st, uid, v, whole) {
   const w = visOn() ? { gem: 0, uah: 0 } : wageOf(st, uid), uah = money(Math.min(w.uah, v)); // ⚡ chn: a harvest only restarts the timer
@@ -2552,7 +2552,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '504'; // set by bump.sh on every push
+const BOT_VER = '505'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -5455,14 +5455,15 @@ function visReadyAt(st, x, now) { // not later than 22:00 (but an hour after vis
   const late = Math.floor(now / 3600000) * 3600000 + (WARN_HOUR - hourOf(now)) * 3600000;
   return Math.min(visAt(st, x, VIS_READY), Math.max(late, x.a1 + 3600000));
 }
-function visDayGem(st, id) { const w = wageOf(st, id), W = visCfg(st).who; return visChars(st).reduce(function (a, c) { return a + (String(W[c.name][0]) === id ? w.g1 : 0) + (String(W[c.name][1]) === id ? w.g2 : 0); }, 0); } // 💎 of the person's own norm
+function visPay(st, id, c, v) { return wageOf(st, id)[(c.srv === 'asia' ? 'a' : 'g') + v]; }
+function visDayGem(st, id) { const W = visCfg(st).who; return visChars(st).reduce(function (a, c) { return a + (String(W[c.name][0]) === id ? visPay(st, id, c, 1) : 0) + (String(W[c.name][1]) === id ? visPay(st, id, c, 2) : 0); }, 0); } // 💎 of the person's own norm
 function visView(st, id, now) {
-  const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], w = wageOf(st, id), at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
-  const pay = function (x, v) { return x['u' + v] ? { u: String(x['u' + v]), g: wageOf(st, String(x['u' + v]))['g' + v] } : null; };
+  const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
+  const pay = function (c, x, v) { return x['u' + v] ? { u: String(x['u' + v]), g: visPay(st, String(x['u' + v]), c, v) } : null; };
   return { chars: visChars(st).sort(function (a, c) { return at(a) - at(c); }).map(function (c) { const x = D[c.name] || { t: {} };
       return { n: c.name, srv: c.srv || 'am', who: V.who[c.name], steps: visSteps(c).map(function (s) { return [s[0], s[1], s[2], s[0] === 'en' && V.hint[c.srv || 'am'] ? s[3].replace('\n', '\nПо черзі: *' + V.hint[c.srv || 'am'].replace(/\*/g, '') + '*\n') : s[3], x.t[s[0]] ? 1 : 0]; }),
-        v1: pay(x, 1), v2: pay(x, 2), ready: x.a1 && !x.u2 ? visReadyAt(st, x, now) : 0, burn: x.a1 && !x.u2 ? visAt(st, x, 1) : 0 }; }),
-    g1: w.g1, g2: w.g2, full: visDay(st, now).full || 0, egg: Math.max(0, inv(st, id).egg || 0),
+        g1: visPay(st, id, c, 1), g2: visPay(st, id, c, 2), v1: pay(c, x, 1), v2: pay(c, x, 2), ready: x.a1 && !x.u2 ? visReadyAt(st, x, now) : 0, burn: x.a1 && !x.u2 ? visAt(st, x, 1) : 0 }; }),
+    full: visDay(st, now).full || 0, egg: Math.max(0, inv(st, id).egg || 0),
     cfg: own ? { who: V.who, order: V.order, hint: V.hint, rate: V.rate, cap: V.cap, all: (st.cfg.chars || []).filter(function (c) { return c.srv !== 'wow'; }).map(function (c) { return { n: c.name, srv: c.srv || 'am' }; }) } : null };
 }
 function appVisit(st, id, a, q, now) { // v 1: the ticks as they are now (t), the last one closes the visit by itself; v 2: one press
@@ -5483,7 +5484,7 @@ function appVisit(st, id, a, q, now) { // v 1: the ticks as they are now (t), th
 function visGrant(st, id, c, x, v, now, q) {
   const day = dayKey(now, st.cfg), D = visDay(st, now), w = wageOf(st, id), p = st.people[id], before = doneToday(st, id, now);
   x['u' + v] = +id; x['a' + v] = now;
-  const g = money(w['g' + v] + gemBoost(st, id, w['g' + v])), uah = money(g / (st.cfg.gemPerUah || 1)), srv = c.srv || 'am';
+  const g0 = visPay(st, id, c, v), g = money(g0 + gemBoost(st, id, g0)), uah = money(g / (st.cfg.gemPerUah || 1)), srv = c.srv || 'am';
   if (v === 1 && c.auto !== false && !((((st.qlog || {})[day] || {})[c.name] || {}).n || {}).auto) { st._vis = 1; try { grantIncome(st, { task: 'dog', chars: [c.name], uid: id, day: day, at: now, cur: 'vis' }); } finally { delete st._vis; } }
   inv(st, id).gems = money(inv(st, id).gems + g); snowAdd(st, id, Math.round(g * SNOW.perGem));
   const L = gemLog(st, day, id); L.tasks.visit = money((L.tasks.visit || 0) + g);
