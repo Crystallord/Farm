@@ -2152,6 +2152,7 @@ function renderPet(){const el=$('petc'),pe=S.pet;
   <button data-d="pet:feed" ${pe.fed>=100?'disabled':''}>🍖 Погодувати${pe.food?` (є ${pe.food})`:` · ${S.shop.food.price} 💎`}</button><button data-d="pet:wardrobe">👕 Гардероб</button></div>`;
  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>petDo(b.dataset.d,b))}
 // ===================== 🌱 what grows
+const fmtG=g=>{const c=Math.round(Math.abs(g)*1e4),G=Math.floor(c/1e4),s=Math.floor(c/100)%100;return (g<0?'−':'')+(G?G+'g ':'')+(s||G?s+'s':'')+(G?'':(s?' ':'')+c%100+'c')}; // gold → «28g 20s» / «24s 40c»
 let GD=null;
 function growSheet(){const G=S.grow;if(!G)return;if(!GD)GD={bedCrop:G.bedCrop,bundleCrop:G.bundleCrop,bundles:G.bundles,nbundles:G.nbundles,neutral:G.neutral};const D=GD,ro=!G.edit;
  const bc=G.bcrops.find(x=>x.key===D.bundleCrop)||G.bcrops[0],own=Math.min(D.bundles,G.spots),comps=G.spots-own;
@@ -2164,7 +2165,8 @@ function growSheet(){const G=S.grow;if(!G)return;if(!GD)GD={bedCrop:G.bedCrop,bu
  <div class="gsec"><h5>🏠 Грядки в будинках · ${G.beds}</h5><small>Що посаджено на грядках</small>
   <div class="cpick">${G.crops.map(c=>`<button data-bed="${c.key}" class="${c.key===D.bedCrop?'on':''}" ${ro?'disabled':''}><span class="e">${c.icon}</span>${c.label}<small>${dur(c.min)} · ${dia(c.uah)}</small></button>`).join('')}</div></div>
  <div class="gsec"><h5>📦 Бандли — яка культура</h5><small>Для бандлів і на своїй, і на нейтральній землі</small>
-  <div class="cpick" style="grid-template-columns:repeat(4,1fr)">${G.bcrops.map(c=>`<button data-bc="${c.key}" class="${c.key===D.bundleCrop?'on':''}" ${ro?'disabled':''}><span class="e">📦</span>${c.label}<small>${dur(c.min)}</small></button>`).join('')}</div></div>
+  <div class="cpick">${G.bcrops.map(c=>`<button data-bc="${c.key}" class="${c.key===D.bundleCrop?'on':''}" ${ro?'disabled':''}><span class="e">📦</span>${c.label}<small>${dur(c.min)}</small></button>`).join('')}</div>
+  ${bc.need?`<small style="display:block;margin:10px 0 0;color:var(--mute);font-weight:800;font-size:12px;line-height:1.5"><b style="color:var(--ink)">1 бандл ≈ ${fmtG(bc.gold)} чистими · ${bc.labor} лейбору · ${fmtG(bc.gold/bc.labor)} за лейбор</b><br>Треба: ${bc.need}<br>Дає: ${bc.gives}${bc.leaf?`<br>Scented Leaf на всі бандли (${own+D.nbundles}): ${fmt((own+D.nbundles)*bc.leaf)} шт. по ${fmtG(bc.leafG)}`:''}<br>Ціни: скан ${G.priceDate}</small>`:''}</div>
  <div class="gsec"><h5>🏡 Своя земля · ${G.spots} місць</h5><small>Бандл займає місце компостера</small>
   <div class="split"><i class="b" style="width:${G.spots?own/G.spots*100:0}%"></i><i class="c" style="width:${G.spots?comps/G.spots*100:0}%"></i></div>
   <div class="rg"><div class="rgh"><span class="nm">📦 бандлів ${bc.label}</span><span class="rv" id="gv1">${own} · 🪱 ${comps}</span></div><input type="range" id="g1" min="0" max="${G.spots}" step="1" value="${own}" ${ro?'disabled':''}></div></div>
