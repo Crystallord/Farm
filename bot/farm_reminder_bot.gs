@@ -1296,7 +1296,7 @@ const BUNDLES = {
   // Improved Flower Seed Bundle (Grand Improved Workbench, Gathering 230k): how many of each flower one harvest gives (owner's first harvest 29.12: 25-28 of each)
   flower: { label: 'Improved Flower', min: 140, labor: 99, seeds: 40, leaf: 10, fee: 0.0046, // labor: 9 craft + 90 harvest
     crops: ['Azalea', 'Clover', 'Narcissus', 'Rose', 'Lily', 'Lotus', 'Cornflower', 'Cactus'],
-    mix: { Azalea: 26.5, Clover: 26.5, Narcissus: 26.5, Rose: 26.5, Lily: 26.5, Lotus: 26.5, Cornflower: 26.5, Cactus: 25 } },
+    mix: { Azalea: 29, Clover: 29, Narcissus: 29, Rose: 29, Lily: 29, Lotus: 29, Cornflower: 29, Cactus: 24 } },
 };
 // What fits on one plot (houses: 16×16 and 24×24 with a house) and what it costs to buy, in gold.
 // 29.12: bundles and composters take different room (owner): a plot fits either `bundles` or `comps` (or a part of each, see compsLeft).
@@ -2547,7 +2547,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '502'; // set by bump.sh on every push
+const BOT_VER = '503'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
