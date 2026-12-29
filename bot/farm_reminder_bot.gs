@@ -2528,7 +2528,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '492'; // set by bump.sh on every push
+const BOT_VER = '493'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -5352,7 +5352,9 @@ const STK = [
   { id: 'kpop', name: 'Мисливиці на демонів', icon: '💜', s: ['Румі', 'Міра', 'Зої', 'Джину', 'Дерпі', 'Сюзі', 'Мікрофони HUNTR/X', 'Румі на сцені', 'Дерпі й Сюзі'] },
   { id: 'mc', name: 'Minecraft', icon: '⛏️', s: ['Стів', 'Алекс', 'Кріпер', 'Ендермен', 'Свинка', 'Вовк', 'Аксолотль', 'Ендер-дракон', 'Залізний голем'] },
   { id: 'nar', name: 'Наруто', icon: '🍥', s: ['Наруто', 'Саске', 'Сакура', 'Какаші', 'Курама', 'Гаара', 'Хіната', 'Джірая', 'Гамабунта'] },
-  { id: 'sl', name: 'Solo Leveling', icon: '🗡️', s: ['Сон Джину', 'Джину — Монарх тіней', 'Ча Хе Ін', 'Золотий лицар', 'Ігріс', 'Барука', 'Чхве Джон Ін', 'Беру', 'Тіньовий дракон'] }
+  { id: 'sl', name: 'Solo Leveling', icon: '🗡️', s: ['Сон Джину', 'Джину — Монарх тіней', 'Ча Хе Ін', 'Золотий лицар', 'Ігріс', 'Барука', 'Чхве Джон Ін', 'Беру', 'Тіньовий дракон'] },
+  { id: 'hp', name: 'Гаррі Поттер', icon: '⚡', s: ['Гаррі', 'Герміона', 'Рон', 'Дамблдор', 'Гедвіґа', 'Луна', 'Драко', 'Добі', 'Бакбік'] },
+  { id: 'sb', name: 'Губка Боб', icon: '🧽', s: ['Губка Боб', 'Патрік', 'Сквідвард', 'Сенді', 'Гері', 'Містер Крабс', 'Планктон', 'Король Губка Боб', 'Король Гері'] }
 ];
 function stkPages() { return STK.filter(function (p) { return !p.test || SANDBOX; }); }
 function stkOf(st, id) { const S = st.stk = st.stk || {}; return S[id] = S[id] || { own: {}, done: {} }; }
