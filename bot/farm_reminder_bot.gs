@@ -1298,7 +1298,7 @@ const BUNDLES = {
   // Improved Flower Seed Bundle (Grand Improved Workbench, Gathering 230k): how many of each flower one harvest gives (owner's first harvest 29.12: 25-28 of each)
   flower: { label: 'Improved Flower', min: 140, labor: 99, seeds: 40, leaf: 10, fee: 0.0046, // labor: 9 craft + 90 harvest
     crops: ['Azalea', 'Clover', 'Narcissus', 'Rose', 'Lily', 'Lotus', 'Cornflower', 'Cactus'],
-    mix: { Azalea: 26.5, Clover: 26.5, Narcissus: 26.5, Rose: 26.5, Lily: 26.5, Cactus: 25 } }, // 29.12 the owner: Lotus and Cornflower aren't counted (hard to sell); sold = a bonus
+    mix: { Azalea: 26.5, Clover: 26.5, Narcissus: 26.5, Rose: 26.5, Lily: 26.5, Lotus: 26.5, Cornflower: 26.5, Cactus: 25 } },
 };
 // What fits on one plot (houses: 16×16 and 24×24 with a house) and what it costs to buy, in gold.
 // 29.12: bundles and composters take different room (owner): a plot fits either `bundles` or `comps` (or a part of each, see compsLeft).
@@ -1313,12 +1313,13 @@ const PRICES = {
   date: '02.12.2026',
   Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
   'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863, Beef: 0.1012, Pelt: 0.1537,
-  Lily: 0.1179, // for Improved Flower, scan 16.12.2026
+  Lily: 0.1179, Lotus: 0.1, Cornflower: 0.2989, // for Improved Flower, scan 16.12.2026
 };
 const PRICES0 = Object.assign({}, PRICES); // the prices in the code; a scan sent to the bot (st.prices) overrides them
 const PRICE_CAP = { Mint: 0.30, Rosemary: 0.30 }; // 9.12 Сашко: the farm never counts these above 30 silver, whatever the auction says
+const PRICE_FIX = { Lotus: 0.1 }; // 29.12 the owner: always 10 silver, a scan doesn't move it
 function pricesApply(st) { Object.keys(PRICES0).forEach(function (k) { PRICES[k] = PRICES0[k]; }); const P = st.prices; if (P && P.p) { Object.keys(P.p).forEach(function (k) { if (k in PRICES0 && P.p[k] > 0) PRICES[k] = P.p[k]; }); PRICES.date = P.date; }
-  Object.keys(PRICE_CAP).forEach(function (k) { if (PRICES[k] > PRICE_CAP[k]) PRICES[k] = PRICE_CAP[k]; }); }
+  Object.keys(PRICE_CAP).forEach(function (k) { if (PRICES[k] > PRICE_CAP[k]) PRICES[k] = PRICE_CAP[k]; }); Object.assign(PRICES, PRICE_FIX); }
 // 💹 the owner sends the addon's scan (history_*.json) to the bot: the price of each item we use = the mean of its 3-day and 14-day price
 function pricesFromScan(st, doc) {
   const f = tg('getFile', { file_id: doc.file_id }); if (!f.ok) return '⚠️ Не вдалося взяти файл';
@@ -6451,7 +6452,7 @@ function appGrow(st, id) {
     crops: Object.keys(CROPS).filter(function (k) { return ['mr', 'tc'].indexOf(k) < 0 || f.bedMix[k]; }).map(function (k) { const h = bedHarvest(oneCrop(c, k)); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: ROUTE_ICON[k] || '🌵', gold: money(h.gold), labor: h.labor }; }),
     kinds: Object.keys(BUNDLES).concat('comp').map(function (k) { const B = BUNDLES[k] || {}, L = landKind(c, k);
       return { key: k, label: L.label, min: L.min, icon: k === 'comp' ? '🪱' : '📦', gold: money(L.h.gold), labor: L.h.labor, leaf: B.leaf || 0,
-        note: B.mix ? 'треба по ' + B.seeds / 4 + ' насінин Azalea, Clover, Narcissus, Rose і ' + B.leaf + ' Scented Leaf; дає по 25–28 кожної: ' + B.crops.join(', ') + '. У ціні не враховано: ' + B.crops.filter(function (n) { return !B.mix[n]; }).join(' і ') : '' }; }),
+        note: B.mix ? 'треба по ' + B.seeds / 4 + ' насінин Azalea, Clover, Narcissus, Rose і ' + B.leaf + ' Scented Leaf; дає ≈' + Math.round(Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n]; }, 0)) + ' квітів: ' + B.crops.join(', ') : '' }; }),
     leafG: COSTS.scentedLeaf, priceDate: PRICES.date, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
 }
 // 🏠 21.12 the owner spends the plot pot (gold) on farm needs: subscriptions, land. Log in st.landLog (last 30).
