@@ -1496,7 +1496,7 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
   stk: { on: '2026-12-29', ann: {} },
-  stkdeal: { on: '', ann: {} }, // 🔁 stickers (duplicates) in deals, a folded «📒 Наліпки» group (29.12) // 📒 sticker album: 💎 → stickers by theme pages (29.12, a 💎 sink)
+  stkdeal: { on: '2026-12-29', ann: {} }, // 🔁 stickers (duplicates) in deals, a folded «📒 Наліпки» group (29.12) // 📒 sticker album: 💎 → stickers by theme pages (29.12, a 💎 sink)
   famdash: { on: '2026-12-23', ann: { 1: 'Завтра оновлення! ✨ Картки «Ферма сьогодні» оживуть: зроби норму — і твоя картка засяє!' } }, // 👨‍👩‍👧 «Ферма сьогодні» as mini-dashboards: harvests tile + autofarm / Halcyona / RD per person's characters (21.12)
   pzdeal: { on: '2026-12-21', ann: {} }, // 🧩 puzzles can be traded in deals (Maria's idea, 21.12)
   pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
@@ -2529,7 +2529,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '497'; // set by bump.sh on every push
+const BOT_VER = '498'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
