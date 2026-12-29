@@ -329,7 +329,7 @@ body{padding-bottom:96px}
 .sk-rv{margin-top:12px;background:#2d2150;border-radius:18px;padding:14px;color:#fff;text-align:center}.sk-rv>b{display:block;font-size:15px;margin-bottom:8px}.sk-cards{display:flex;gap:8px;justify-content:center}
 .sk-cd{width:31%;max-width:110px;padding:6px 0;border-radius:12px;background:#fff;color:#4a3426;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .3s}
 .sk-cd img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.sk-win{width:84%;aspect-ratio:1;overflow:hidden;border-radius:10px}.sk-rl{will-change:transform}.sk-ce{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
-.sk-cd span,.sk-cd em{opacity:0;transition:opacity .3s}.sk-cd.sk-dn span,.sk-cd.sk-dn em{opacity:1}.sk-cd:not(.sk-dn){box-shadow:none!important}.sk-cd.sk-dn{animation:sk-pop .35s}.sk-cd em.sk-old{color:#9a8572}.sk-cd .sk-e{font-size:38px}.sk-cd span{font-size:10.5px;font-weight:900;margin-top:3px;text-align:center}.sk-cd em{font-style:normal;font-size:10px;font-weight:900;color:#2aa866}
+.sk-cd span,.sk-cd em{opacity:0;transition:opacity .3s}.sk-cd.sk-dn span,.sk-cd.sk-dn em{opacity:1}.sk-cd:not(.sk-dn){box-shadow:none!important}.sk-cd:not(.sk-dn):not(.sk-go){opacity:.55}.sk-cd.sk-go{box-shadow:0 0 0 3px #9b7bff!important}.sk-cd.sk-dn{animation:sk-pop .35s}.sk-cd em.sk-old{color:#9a8572}.sk-cd .sk-e{font-size:38px}.sk-cd span{font-size:10.5px;font-weight:900;margin-top:3px;text-align:center}.sk-cd em{font-style:normal;font-size:10px;font-weight:900;color:#2aa866}
 .sk-cd.sk-nw{box-shadow:0 0 0 3px #7cffb2}.sk-cd.sk-gd{box-shadow:0 0 0 3px #ffc34d}.sk-bn{margin-top:10px;font-weight:900;color:#ffd76a}
 @keyframes sk-pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:none}}
 .fz-it[data-fz]{cursor:pointer}.fz-it[data-fz]:active{transform:scale(.97)}
@@ -1336,13 +1336,15 @@ function stkSheet(){const K=S.stk;if(!K||!K.pages.length)return;if(!K.pages.find
  document.querySelectorAll('[data-skp]').forEach(b=>b.onclick=()=>{hap('light');if(SKR&&SKR.spin)return;SKP=b.dataset.skp;SKR=null;stkSheet()});
  const buy=async k=>{if(SKR&&SKR.spin)return;hap('heavy');const r=await act('stk',{n:k});if(r&&r.res&&r.res.got){SKR=Object.assign({spin:true},r.res);stkSheet();skSpin()}};
  $('sk1').onclick=()=>buy(1);$('sk3').onclick=()=>buy(3)}
-const SK_N=16; // 🎰 the reel: 16 random stickers fly by, then the one you got
+const SK_N=46,SK_D=4.6; // 🎰 the reel: 46 random stickers fly by (≈4.6 s), then the one you got; a pack spins one card after another
 function skSpin(){const cards=[...document.querySelectorAll('[data-skc]')];if(!cards.length){SKR.spin=false;return}
- cards.forEach((c,j)=>{const rl=c.querySelector('.sk-rl'),h=c.querySelector('.sk-win').clientHeight,d=1.3+j*.7;rl.style.transition='none';rl.style.transform='translateY(0)';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{rl.style.transition=`transform ${d}s cubic-bezier(.12,.8,.22,1)`;rl.style.transform=`translateY(${-SK_N*h}px)`}));
-  let t=0;const tick=()=>{if(t<d*1000*.8){hap('light');t+=90+t/6;setTimeout(tick,90+t/6)}};setTimeout(tick,80);
-  setTimeout(()=>{c.classList.add('sk-dn');hap('heavy');SFX.pop&&SFX.pop();if(c.classList.contains('sk-gd')&&typeof confetti==='function')confetti();
-   if(j===cards.length-1){SKR.spin=false;const bn=document.querySelector('.sk-bn');if(bn){bn.style.opacity=1;typeof confetti==='function'&&confetti()}}},d*1000+60)})}
+ const run=j=>{const c=cards[j];if(!c){SKR.spin=false;const bn=document.querySelector('.sk-bn');if(bn){bn.style.opacity=1;typeof confetti==='function'&&confetti();SFX.reveal()}return}
+  const rl=c.querySelector('.sk-rl'),h=c.querySelector('.sk-win').clientHeight;c.classList.add('sk-go');rl.style.transition='none';rl.style.transform='translateY(0)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{rl.style.transition=`transform ${SK_D}s cubic-bezier(.1,.75,.2,1)`;rl.style.transform=`translateY(${-SK_N*h}px)`;
+   let last=0;const tk=()=>{if(!rl.isConnected)return;const y=-new DOMMatrix(getComputedStyle(rl).transform).m42,n=Math.floor(y/h+.5);if(n!==last){last=n;sfx([[1700+Math.random()*300,.035]],.05,true);if(n%3===0)hap('light')}if(n<SK_N)requestAnimationFrame(tk)};requestAnimationFrame(tk)}));
+  setTimeout(()=>{if(!c.isConnected)return;c.classList.remove('sk-go');c.classList.add('sk-dn');hap('heavy');const gd=c.classList.contains('sk-gd');
+   sfx(gd?[[1046.5,.3,.08],[1318.5,.3,.08],[1568,.3,.08],[2093,.8]]:[[880,.15,.07],[1320,.3]],.09,true);if(gd&&typeof confetti==='function')confetti();setTimeout(()=>run(j+1),500)},SK_D*1000+80)};
+ run(0)}
 // 👨‍👩‍👧 21.12 (feature famdash) «Ферма сьогодні» as mini-dashboards: harvests (→ 🔥) + autofarm / Halcyona / RD of the person's characters
 function famDash(el,L){const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
  const row=(p,k,cls,ic,lab)=>{const tap=p.id===String(S.me.id)?` data-fz="${k}"`:'';const D=p.day||{},C=(D.chars||[]).filter(c=>c[k]!==null&&c[k]!==undefined);if(!C.length||(k==='r'&&!D.rd))return '';
