@@ -1313,12 +1313,13 @@ const PRICES = {
   date: '02.12.2026',
   Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
   'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863, Beef: 0.1012, Pelt: 0.1537,
-  Lily: 0.1179, Lotus: 0.145, Cornflower: 0.2989, // for Improved Flower, scan 16.12.2026
+  Lily: 0.1179, Lotus: 0.1, Cornflower: 0.2989, // for Improved Flower, scan 16.12.2026
 };
 const PRICES0 = Object.assign({}, PRICES); // the prices in the code; a scan sent to the bot (st.prices) overrides them
 const PRICE_CAP = { Mint: 0.30, Rosemary: 0.30 }; // 9.12 Сашко: the farm never counts these above 30 silver, whatever the auction says
+const PRICE_FIX = { Lotus: 0.1 }; // 29.12 the owner: always 10 silver, a scan doesn't move it
 function pricesApply(st) { Object.keys(PRICES0).forEach(function (k) { PRICES[k] = PRICES0[k]; }); const P = st.prices; if (P && P.p) { Object.keys(P.p).forEach(function (k) { if (k in PRICES0 && P.p[k] > 0) PRICES[k] = P.p[k]; }); PRICES.date = P.date; }
-  Object.keys(PRICE_CAP).forEach(function (k) { if (PRICES[k] > PRICE_CAP[k]) PRICES[k] = PRICE_CAP[k]; }); }
+  Object.keys(PRICE_CAP).forEach(function (k) { if (PRICES[k] > PRICE_CAP[k]) PRICES[k] = PRICE_CAP[k]; }); Object.assign(PRICES, PRICE_FIX); }
 // 💹 the owner sends the addon's scan (history_*.json) to the bot: the price of each item we use = the mean of its 3-day and 14-day price
 function pricesFromScan(st, doc) {
   const f = tg('getFile', { file_id: doc.file_id }); if (!f.ok) return '⚠️ Не вдалося взяти файл';
@@ -2539,7 +2540,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '500'; // set by bump.sh on every push
+const BOT_VER = '501'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
