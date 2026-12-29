@@ -328,7 +328,7 @@ body{padding-bottom:96px}
 .sk-buy button small{display:block;font-size:11px;opacity:.85}.sk-buy button:disabled{background:#d9d2e8;box-shadow:0 4px 0 #bdb4cf}
 .sk-rv{margin-top:12px;background:#2d2150;border-radius:18px;padding:14px;color:#fff;text-align:center}.sk-rv>b{display:block;font-size:15px;margin-bottom:8px}.sk-cards{display:flex;gap:8px;justify-content:center}
 .sk-cd{width:31%;max-width:110px;padding:6px 0;border-radius:12px;background:#fff;color:#4a3426;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:box-shadow .3s}
-.sk-cd img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.sk-win{width:84%;aspect-ratio:1;overflow:hidden;border-radius:10px}.sk-rl{will-change:transform}.sk-ce{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.sk-cd img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.sk-win{position:relative;width:84%;aspect-ratio:1;overflow:hidden;border-radius:10px}.sk-wq{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-style:normal;font-size:44px;font-weight:900;color:#c9b9a6;background:#f3eee8}.sk-cd.sk-wt .sk-wq{display:flex}.sk-cd.sk-wt .sk-rl{visibility:hidden}.sk-rl{will-change:transform}.sk-ce{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center}
 .sk-cd span,.sk-cd em{opacity:0;transition:opacity .3s}.sk-cd.sk-dn span,.sk-cd.sk-dn em{opacity:1}.sk-cd:not(.sk-dn){box-shadow:none!important}.sk-cd:not(.sk-dn):not(.sk-go){opacity:.55}.sk-cd.sk-go{box-shadow:0 0 0 3px #9b7bff!important}.sk-cd.sk-dn{animation:sk-pop .35s}.sk-cd em.sk-old{color:#9a8572}.sk-cd .sk-e{font-size:38px}.sk-cd span{font-size:10.5px;font-weight:900;margin-top:3px;text-align:center}.sk-cd em{font-style:normal;font-size:10px;font-weight:900;color:#2aa866}
 .sk-cd.sk-nw{box-shadow:0 0 0 3px #7cffb2}.sk-cd.sk-gd{box-shadow:0 0 0 3px #ffc34d}.sk-bn{margin-top:10px;font-weight:900;color:#ffd76a}
 @keyframes sk-pop{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:none}}
@@ -1230,7 +1230,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='490';
+const APP_VER='491';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1325,7 +1325,7 @@ const FM_BST=[['🛡','Щит'],['🐾','Полювання'],['☕','Шокол
 let SKP='',SKR=null;
 function skArt(p,x){return `<img src="img/stk/${p.id}/${x.i+1}.png?a1" alt="" onerror="this.outerHTML='<span class=&quot;sk-e&quot;>${x.e||'⭐'}</span>'">`}
 function stkSheet(){const K=S.stk;if(!K||!K.pages.length)return;if(!K.pages.find(p=>p.id===SKP))SKP=K.pages[0].id;const p=K.pages.find(x=>x.id===SKP),g=S.me.gems,n=p.s.filter(x=>x.c).length;
- const AL=K.pages.flatMap(q=>q.s.map(y=>({p:q,y}))),F=k=>AL.find(o=>o.y.k===k),rv=SKR?`<div class="sk-rv"><b>${SKR.got.length>1?'Твій пакунок!':'Твоя наліпка!'}</b><div class="sk-cards">${SKR.got.map((o,j)=>{const f=F(o.k),x=f.y,strip=SKR.spin?[...Array(SK_N)].map(()=>AL[Math.random()*AL.length|0]).concat([f]):[f];return `<div class="sk-cd${SKR.spin?'':' sk-dn'}${o.nw?' sk-nw':''}${x.r?' sk-gd':''}" data-skc="${j}"><div class="sk-win"><div class="sk-rl">${strip.map(o2=>`<div class="sk-ce">${skArt(o2.p,o2.y)}</div>`).join('')}</div></div><span>${f.p.icon} ${esc(x.n)}</span>${x.r?'<em>⭐ РІДКІСНА</em>':o.nw?'<em>НОВА!</em>':'<em class="sk-old">вже є</em>'}</div>`}).join('')}</div>${SKR.bonus?`<div class="sk-bn"${SKR.spin?' style="opacity:0"':''}>🎉 Сторінку зібрано! +${SKR.bonus} 💎</div>`:''}</div>`:'';
+ const AL=K.pages.flatMap(q=>q.s.map(y=>({p:q,y}))),F=k=>AL.find(o=>o.y.k===k),rv=SKR?`<div class="sk-rv"><b>${SKR.got.length>1?'Твій пакунок!':'Твоя наліпка!'}</b><div class="sk-cards">${SKR.got.map((o,j)=>{const f=F(o.k),x=f.y,strip=SKR.spin?[...Array(SK_N)].map(()=>AL[Math.random()*AL.length|0]).concat([f]):[f];return `<div class="sk-cd${SKR.spin?' sk-wt':' sk-dn'}${o.nw?' sk-nw':''}${x.r?' sk-gd':''}" data-skc="${j}"><div class="sk-win"><i class="sk-wq">?</i><div class="sk-rl">${strip.map(o2=>`<div class="sk-ce">${skArt(o2.p,o2.y)}</div>`).join('')}</div></div><span>${f.p.icon} ${esc(x.n)}</span>${x.r?'<em>⭐ РІДКІСНА</em>':o.nw?'<em>НОВА!</em>':'<em class="sk-old">вже є</em>'}</div>`}).join('')}</div>${SKR.bonus?`<div class="sk-bn"${SKR.spin?' style="opacity:0"':''}>🎉 Сторінку зібрано! +${SKR.bonus} 💎</div>`:''}</div>`:'';
  sheet(`<h3>📒 Альбом наліпок</h3><p>Наліпка випадає з будь-якої сторінки. Зібрала всю сторінку — отримуєш +${K.page} 💎</p>${rv}
  <div class="sk-tabs">${K.pages.map(x=>`<button data-skp="${x.id}" class="${x.id===p.id?'sk-on':''}">${x.icon} ${esc(x.name)}${x.done?' ✓':''}</button>`).join('')}</div>
  <div class="sk-pg"><div class="sk-ph"><span>${p.icon} ${esc(p.name)}</span><em>${n} / ${p.s.length}</em></div><div class="sk-bar"><i style="width:${Math.round(n/p.s.length*100)}%"></i></div>
@@ -1339,8 +1339,8 @@ function stkSheet(){const K=S.stk;if(!K||!K.pages.length)return;if(!K.pages.find
 const SK_N=46,SK_D=4.6; // 🎰 the reel: 46 random stickers fly by (≈4.6 s), then the one you got; a pack spins one card after another
 function skSpin(){const cards=[...document.querySelectorAll('[data-skc]')];if(!cards.length){SKR.spin=false;return}
  const run=j=>{const c=cards[j];if(!c){SKR.spin=false;const bn=document.querySelector('.sk-bn');if(bn){bn.style.opacity=1;typeof confetti==='function'&&confetti();SFX.reveal()}return}
-  const rl=c.querySelector('.sk-rl'),h=c.querySelector('.sk-win').clientHeight;c.classList.add('sk-go');rl.style.transition='none';rl.style.transform='translateY(0)';
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{rl.style.transition=`transform ${SK_D}s cubic-bezier(.1,.75,.2,1)`;rl.style.transform=`translateY(${-SK_N*h}px)`;
+  const rl=c.querySelector('.sk-rl'),h=c.querySelector('.sk-win').clientHeight;c.classList.remove('sk-wt');c.classList.add('sk-go');rl.style.transition='none';rl.style.transform='translateY(0)';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{rl.style.transition=`transform ${SK_D}s cubic-bezier(.1,.75,.2,1)`;rl.style.transform=`translateY(${-SK_N/(SK_N+1)*100}%)`;
    let last=0;const tk=()=>{if(!rl.isConnected)return;const y=-new DOMMatrix(getComputedStyle(rl).transform).m42,n=Math.floor(y/h+.5);if(n!==last){last=n;sfx([[1700+Math.random()*300,.035]],.05,true);if(n%3===0)hap('light')}if(n<SK_N)requestAnimationFrame(tk)};requestAnimationFrame(tk)}));
   setTimeout(()=>{if(!c.isConnected)return;c.classList.remove('sk-go');c.classList.add('sk-dn');hap('heavy');const gd=c.classList.contains('sk-gd');
    sfx(gd?[[1046.5,.3,.08],[1318.5,.3,.08],[1568,.3,.08],[2093,.8]]:[[880,.15,.07],[1320,.3]],.09,true);if(gd&&typeof confetti==='function')confetti();setTimeout(()=>run(j+1),500)},SK_D*1000+80)};
