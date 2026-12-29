@@ -712,16 +712,14 @@ input[type=range]{touch-action:none}
 .ctab{background:#fff;border-radius:16px;padding:4px 10px}.ctab .cr9{display:grid;grid-template-columns:1.2fr 1fr 1fr .8fr;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid #f1e6d6;font-weight:900;font-size:13px}.ctab .cr9:last-child{border:0}.ctab .cr9 span{text-align:right}.ctab .cr9.h{font-size:11px;color:var(--mute)}.ctab .cr9 small{grid-column:1/-1;color:var(--mute);font-size:11px;font-weight:800;margin-top:-4px}
 .gemchip.inc{font-size:12.5px;line-height:1.25;text-align:center;padding:6px 9px;white-space:nowrap}
 .gsec{background:#fff;border-radius:16px;padding:12px;margin:10px 0}.gsec h5{margin:0 0 4px;font-size:14px;font-weight:900}.gsec>small{display:block;color:var(--mute);font-weight:800;font-size:12px;margin-bottom:8px}
-.cpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cpick button{border:0;border-radius:14px;padding:10px 4px;background:#f7efe3;font:900 12.5px Nunito,sans-serif;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;height:100%}
-.cpick button .e{font-size:24px}.cpick button small{font-size:10.5px;color:var(--mute);font-weight:800}.cpick button.on{background:#e9ffef;box-shadow:0 0 0 3px #2fb45c}
-.split{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0}.split i{display:block;height:100%}.split .b{background:#ffb020}.split .c{background:#c08a5a}
+.gw-r{display:flex;align-items:center;gap:8px}.gw-t{flex:1;min-width:0;font-size:13.5px}.gw-t small{display:block;color:var(--mute);font-weight:800;font-size:11.5px}.gw-i{width:66px;border:0;border-radius:10px;padding:8px 4px;font:900 16px Nunito,sans-serif;text-align:center;color:#5b3fd6;background:#fff;box-shadow:0 0 0 2px #e6dcff}.gw-f,.gw-x{border:0;border-radius:10px;padding:8px 10px;font:900 12.5px Nunito,sans-serif;color:#5b3fd6;background:#efe8ff;cursor:pointer}.gw-x{padding:8px;color:var(--mute);background:none;font-size:17px}.gw-n{display:block;color:var(--mute);font-weight:800;font-size:12px;line-height:1.5;margin-top:6px}.gw-n .gw-over{color:#c0392b}
 .gsave{position:sticky;bottom:0;padding-top:6px;background:linear-gradient(transparent,var(--bg) 30%)}
 .lx{margin:18px 0 4px}.lx-now{text-align:center;padding:4px 0 12px}.lx-now b{display:block;font-size:36px;line-height:1.15}.lx-now small{color:var(--mute);font-weight:800;font-size:13px}
 .lx-sp{background:#f6f2ff;border-radius:16px;padding:12px}.lx-sp summary{font-weight:900;cursor:pointer}.lx-sp[open] summary{margin-bottom:10px}.lx-sp h5{margin:14px 0 4px}.lx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.lx-h small,.lx-n small{color:var(--mute);font-weight:800;font-size:12px}
 .lx-p{background:#f6f2ff;border-radius:16px;padding:10px 12px;margin-bottom:10px}.lx-n{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:4px}
 .lx-r{display:grid;grid-template-columns:1fr 40px 52px 40px;align-items:center;gap:4px;padding:3px 0;font-weight:800;font-size:14px}.lx-r b{text-align:center}.lx-r .lx-0{color:var(--mute)}
 .lx-r button{height:36px;border:0;border-radius:10px;background:#fff;color:#5b3fd6;font:900 18px Nunito,sans-serif;box-shadow:0 2px 0 #e6dcff;cursor:pointer}.lx-r button:disabled{opacity:.35}
-.stp{display:flex;gap:6px;margin-top:8px}.stp button{flex:1;border:0;border-radius:10px;padding:7px 0;font:900 13px Nunito,sans-serif;background:#fff;color:#5b3fd6;box-shadow:0 2px 0 #e6dcff;cursor:pointer}
+
 
 .growrow{display:grid;grid-template-columns:1fr;gap:10px}
 .cmp{background:#fff;border-radius:16px;padding:10px 12px;margin:10px 0}.cmp h5{margin:0 0 6px;font-size:14px;font-weight:900}
@@ -1246,7 +1244,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='499';
+const APP_VER='500';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1815,7 +1813,7 @@ function sheet(html){const sh=$('sheet'),was=$('shade').classList.contains('on')
 function unsheet(){const sh=$('sheet');if(!$('shade').classList.contains('on'))return;sh.style.transition='transform .28s cubic-bezier(.32,.72,0,1)';sh.style.transform='translateY(105%)';document.body.classList.remove('sheeton');
  setTimeout(()=>{$('shade').classList.remove('on');sh.style.transition='';sh.style.transform='';tgLayers()},260)}
 (function(){let y0=null,dy=0,t0=0;const sh=()=>$('sheet');
- document.addEventListener('pointerdown',e=>{const s=sh();if(!s||!s.contains(e.target)||e.target.closest('input,button,.sgrid,.cpick'))return;if(s.scrollTop>0&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=Date.now();s.style.transition='none';document.body.classList.add('drag')},true);
+ document.addEventListener('pointerdown',e=>{const s=sh();if(!s||!s.contains(e.target)||e.target.closest('input,button,.sgrid'))return;if(s.scrollTop>0&&!e.target.closest('.grab'))return;y0=e.clientY;dy=0;t0=Date.now();s.style.transition='none';document.body.classList.add('drag')},true);
  document.addEventListener('touchmove',e=>{if(y0!=null&&dy>4)e.preventDefault()},{passive:false});
  document.addEventListener('pointermove',e=>{if(y0==null)return;dy=Math.max(0,e.clientY-y0);if(dy>4)sh().style.transform=`translateY(${dy}px)`;$('shade').style.background=`rgba(40,25,10,${.45*(1-Math.min(1,dy/400))})`},true);
  const end=()=>{document.body.classList.remove('drag');if(y0==null)return;const s=sh(),v=dy/Math.max(1,Date.now()-t0);s.style.transition='transform .3s cubic-bezier(.32,.72,0,1)';$('shade').style.background='';
@@ -2152,37 +2150,42 @@ function renderPet(){const el=$('petc'),pe=S.pet;
   <button data-d="pet:feed" ${pe.fed>=100?'disabled':''}>🍖 Погодувати${pe.food?` (є ${pe.food})`:` · ${S.shop.food.price} 💎`}</button><button data-d="pet:wardrobe">👕 Гардероб</button></div>`;
  el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>petDo(b.dataset.d,b))}
 // ===================== 🌱 what grows
-const fmtG=g=>{const c=Math.round(Math.abs(g)*1e4),G=Math.floor(c/1e4),s=Math.floor(c/100)%100;return (g<0?'−':'')+(G?G+'g ':'')+(s||G?s+'s':'')+(G?'':(s?' ':'')+c%100+'c')}; // gold → «28g 20s» / «24s 40c»
+const fmtG=g=>{const c=Math.round(Math.abs(g)*1e4),G=Math.floor(c/1e4),s=Math.floor(c/100)%100;return (g<0?'−':'')+(G?G+'g ':'')+(s||G?s+'s':'')+(G||s&&!(c%100)?'':(s?' ':'')+c%100+'c')}; // gold → «28g 20s» / «24s 40c»
 let GD=null;
-function growSheet(){const G=S.grow;if(!G)return;if(!GD)GD={bedCrop:G.bedCrop,bundleCrop:G.bundleCrop,bundles:G.bundles,nbundles:G.nbundles,neutral:G.neutral};const D=GD,ro=!G.edit;
- const bc=G.bcrops.find(x=>x.key===D.bundleCrop)||G.bcrops[0],own=Math.min(D.bundles,G.spots),comps=G.spots-own;
- const plotMin=(own+D.nbundles>0&&comps+D.neutral>0)?Math.max(90,bc.min):(own+D.nbundles>0?bc.min:90),gold=(own+D.nbundles)*bc.gold+(comps+D.neutral)*G.compGold;
- const dirty=['bedCrop','bundleCrop','bundles','nbundles','neutral'].some(k=>D[k]!==G[k]);
- const dur=m=>m>=60?Math.floor(m/60)+' год'+(m%60?' '+m%60+' хв':''):m+' хв';
- sheet(`<h3>🌱 Що росте</h3><p>${ro?'Змінює власник ферми — тут можна подивитись.':'Обери — і натисни «Зберегти». Таймери перерахуються самі.'}</p>
- <div class="gsec"><h5>💰 Що приносить збір зараз</h5><div class="cbar"><i style="flex:${G.bedsUah||.01};background:#ff9ad5"></i><i style="flex:${G.plotsUah||.01};background:#ffb020"></i></div>
-  <div class="lg3"><span><i style="background:#ff9ad5"></i>🌱 Грядки · ${dia(G.bedsUah)}</span><span><i style="background:#ffb020"></i>📦🪱 Бандли й хробаки · ${dia(G.plotsUah)}</span></div></div>
- <div class="gsec"><h5>🏠 Грядки в будинках · ${G.beds}</h5><small>Що посаджено на грядках</small>
-  <div class="cpick">${G.crops.map(c=>`<button data-bed="${c.key}" class="${c.key===D.bedCrop?'on':''}" ${ro?'disabled':''}><span class="e">${c.icon}</span>${c.label}<small>${dur(c.min)} · ${dia(c.uah)}</small></button>`).join('')}</div></div>
- <div class="gsec"><h5>📦 Бандли — яка культура</h5><small>Для бандлів і на своїй, і на нейтральній землі</small>
-  <div class="cpick">${G.bcrops.map(c=>`<button data-bc="${c.key}" class="${c.key===D.bundleCrop?'on':''}" ${ro?'disabled':''}><span class="e">📦</span>${c.label}<small>${dur(c.min)}</small></button>`).join('')}</div>
-  ${bc.need?`<small style="display:block;margin:10px 0 0;color:var(--mute);font-weight:800;font-size:12px;line-height:1.5"><b style="color:var(--ink)">1 бандл ≈ ${fmtG(bc.gold)} чистими · ${bc.labor} лейбору · ${fmtG(bc.gold/bc.labor)} за лейбор</b><br>Треба: ${bc.need}<br>Дає: ${bc.gives}${bc.leaf?`<br>Scented Leaf на всі бандли (${own+D.nbundles}): ${fmt((own+D.nbundles)*bc.leaf)} шт. по ${fmtG(bc.leafG)}`:''}<br>Ціни: скан ${G.priceDate}</small>`:''}</div>
- <div class="gsec"><h5>🏡 Своя земля · ${G.spots} місць</h5><small>Бандл займає місце компостера</small>
-  <div class="split"><i class="b" style="width:${G.spots?own/G.spots*100:0}%"></i><i class="c" style="width:${G.spots?comps/G.spots*100:0}%"></i></div>
-  <div class="rg"><div class="rgh"><span class="nm">📦 бандлів ${bc.label}</span><span class="rv" id="gv1">${own} · 🪱 ${comps}</span></div><input type="range" id="g1" min="0" max="${G.spots}" step="1" value="${own}" ${ro?'disabled':''}></div></div>
- <div class="gsec"><h5>🌍 Нейтральна земля</h5><small>Скільки в середньому стоїть (бо крадуть)</small>
-  ${[['g2','nbundles','📦 бандлів'],['g3','neutral','🪱 компостерів']].map(([i,k,l])=>`<div class="rg"><div class="rgh"><span class="nm">${l}</span><span class="rv" id="v${i}">${D[k]}</span></div>
-   ${ro?'':`<div class="stp">${[-5,-1,1,5,10].map(d=>`<button data-k="${k}" data-d="${d}">${d>0?'+':''}${d}</button>`).join('')}</div>`}
-   <input type="range" id="${i}" min="0" max="${Math.max(k==='neutral'?60:40,D[k]+20)}" step="1" value="${D[k]}" ${ro?'disabled':''}></div>`).join('')}
-  ${ro?'':'<small style="display:block;color:var(--mute);font-weight:800;font-size:11.5px;margin-top:4px">Посадив нові — тисни +1 / +5. Вкрали — −1.</small>'}</div>
- <div class="gsec"><h5>🪱 Хробаки: збір кожні ${dur(plotMin)}</h5><small>≈ ${fmt(Math.round(gold))}g за збір · зараз ${dia(G.plotsUah)}</small></div>
+// how many composters still fit next to b bundles (the bot's compsLeft)
+function growLeft(L,b){return Math.floor([...L].sort((x,y)=>x.c/(x.b||.001)-y.c/(y.b||.001)).reduce((a,x)=>{const put=Math.min(b,x.b*x.n);b-=put;return a+x.c*x.n-(put?put*x.c/x.b:0)},0))}
+const GSEC={bedMix:'crops',own:'kinds',out:'kinds'}; // each list: crop → how many
+const growSum=(m,f)=>Object.keys(m).reduce((a,k)=>a+(m[k]||0)*f(k),0);
+// own land without the public plot: how much still fits next to what is typed
+function growRoom(G,D){const L=G.land.map(x=>x.k==='plots24'?{...x,n:x.n-D.pub24}:x).filter(x=>x.n>0),bcap=L.reduce((a,x)=>a+x.n*x.b,0),b=growSum(D.own,k=>k==='comp'?0:1),c=D.own.comp||0,left=growLeft(L,Math.min(b,bcap));
+ let fb=bcap;while(fb>0&&growLeft(L,fb)<c)fb--;
+ return {L,bcap,spots:L.reduce((a,x)=>a+x.n*x.c,0),b,c,left,freeB:fb-b,freeC:left-c,over:b>bcap||c>left}}
+// the parts that follow the typed numbers: redrawn in place, so typing never loses the field or the next tap
+function growNums(G,D){const it=(l,k)=>G[l].find(x=>x.key===k),R=growRoom(G,D),bn=growSum(D.bedMix,()=>1),fr=G.beds-bn,all=[D.own,D.out],warn=t=>`<span class="gw-over">⚠️ ${t}</span>`,dur=m=>Math.floor(m/60)+' год'+(m%60?' '+m%60+' хв':'');
+ const gB=growSum(D.bedMix,k=>it('crops',k).gold),gL=all.reduce((a,m)=>a+growSum(m,k=>it('kinds',k).gold),0),lab=growSum(D.bedMix,k=>it('crops',k).labor)+all.reduce((a,m)=>a+growSum(m,k=>it('kinds',k).labor),0),leaf=all.reduce((a,m)=>a+growSum(m,k=>it('kinds',k).leaf),0);
+ const min=Math.max(0,...Object.keys(D.bedMix).filter(k=>D.bedMix[k]).map(k=>it('crops',k).min),...all.flatMap(m=>Object.keys(m).filter(k=>m[k]).map(k=>it('kinds',k).min)));
+ return {gwb:fr<0?warn(`Забагато: грядок лише ${G.beds}, а вписано ${bn}`):fr?`Зайнято ${bn} з ${G.beds}, вільно ${fr}`:`Зайнято всі ${G.beds}`,
+  gwo:R.over?warn(`Не влізе: місця на ${R.bcap} бандлів або ${R.spots} компостерів`):R.freeB>0||R.freeC>0?`Ще влізе приблизно ${R.freeB} бандлів або ${R.freeC} компостерів`:'Усе зайнято',
+  gws:`<h5>🧺 Один середній збір</h5><small>≈ ${fmt(Math.round(gB+gL))}g · ${fmt(Math.round(lab))} лейбору${leaf?` · ${fmt(leaf)} Scented Leaf`:''}</small><small class="gw-n">Грядки ≈ ${fmt(Math.round(gB))}g, земля ≈ ${fmt(Math.round(gL))}g. Найдовше росте ${dur(min)}.<br>Ціни: скан ${G.priceDate}${leaf?`, Scented Leaf по ${fmtG(G.leafG)}`:''}</small>`}}
+function growSheet(){const G=S.grow;if(!G)return;if(!G.own){toast('Спочатку онови бота: /update','err');return}
+ if(!GD)GD={bedMix:{...G.bedMix},own:{...G.own},out:{...G.out},pub24:G.pub24};const D=GD,ro=!G.edit,N=growNums(G,D),R=growRoom(G,D);
+ const dirty=['bedMix','own','out','pub24'].some(k=>JSON.stringify(D[k])!==JSON.stringify(G[k])),dur=m=>m>=60?Math.floor(m/60)+' год'+(m%60?' '+m%60+' хв':''):m+' хв';
+ const list=(sec,fill)=>{const all=G[GSEC[sec]],on=all.filter(x=>x.key in D[sec]),off=all.filter(x=>!(x.key in D[sec]));
+  return on.map(x=>`<div class="rg gw-r"><span class="gw-t"><b>${x.icon} ${x.label}</b><small>${dur(x.min)} · ${fmtG(x.gold)} · ${x.labor} лейбору</small></span>${ro?`<b class="gw-i">${D[sec][x.key]}</b>`:`${fill?`<button class="gw-f" data-gf="${sec}|${x.key}">решту</button>`:''}<input class="gw-i" type="number" inputmode="numeric" min="0" max="2000" data-gi="${sec}|${x.key}" value="${D[sec][x.key]}" aria-label="${x.label}, скільки"><button class="gw-x" data-gx="${sec}|${x.key}" aria-label="Прибрати ${x.label}">×</button>`}</div>`).join('')
+   +(ro||!off.length?'':`<div class="adds">${off.map(x=>`<button class="chipadd" data-ga="${sec}|${x.key}">+ ${x.icon} ${x.label}</button>`).join('')}</div>`)
+   +on.filter(x=>x.note).map(x=>`<small class="gw-n">${x.label}: ${x.note}</small>`).join('')};
+ sheet(`<h3>🌱 Що росте</h3><p>${ro?'Змінює власник ферми, тут можна подивитись.':'Додай культури, впиши, скільки їх росте, і натисни «Зберегти».'}</p>
+ <div class="gsec" id="gws">${N.gws}</div>
+ <div class="gsec"><h5>🏠 Грядки в будинках · ${G.beds}</h5>${list('bedMix',1)}<small class="gw-n" id="gwb">${N.gwb}</small></div>
+ <div class="gsec"><h5>🏡 Своя земля</h5><small>Влізе ${R.bcap} бандлів або ${R.spots} компостерів${D.pub24?', без публічної':''}</small>${list('own',1)}<small class="gw-n" id="gwo">${N.gwo}</small></div>
+ <div class="gsec"><h5>🌍 Нейтральна й публічна земля</h5><small>Скільки в середньому стоїть (бо крадуть)</small>${list('out',0)}
+  ${G.plots24?`<div class="rg gw-r"><span class="gw-t"><b>🔓 Публічних 24×24</b><small>${D.pub24?'Їхні бандли впиши тут, грядки лишаються вгорі':'Усі 24×24 рахуються як своя земля'}</small></span>${ro?'':'<button class="gw-f" data-gp="-1" aria-label="Менше">−</button>'}<b>${D.pub24}</b>${ro?'':'<button class="gw-f" data-gp="1" aria-label="Більше">+</button>'}</div>`:''}</div>
  ${ro?'':`<div class="gsave"><button class="buy big" id="gsave" ${dirty?'':'disabled'}>💾 Зберегти</button></div>`}<button class="ghostb" onclick="GD=null;unsheet()">Закрити</button>`);
- const keep=()=>{const sc=$('sheet').scrollTop;growSheet();$('sheet').scrollTop=sc};
- $('sheet').querySelectorAll('[data-bed]').forEach(b=>b.onclick=()=>{D.bedCrop=b.dataset.bed;hap('light');keep()});
- $('sheet').querySelectorAll('[data-bc]').forEach(b=>b.onclick=()=>{D.bundleCrop=b.dataset.bc;hap('light');keep()});
- [['g1','bundles'],['g2','nbundles'],['g3','neutral']].forEach(([i,k])=>{const el=$(i);el.oninput=()=>{D[k]=+el.value;
-  if(k==='bundles')$('gv1').textContent=`${D.bundles} · 🪱 ${G.spots-D.bundles}`;else $('v'+i).textContent=D[k];const g=$('gsave');if(g)g.disabled=false};el.onchange=()=>{hap('light');keep()}});
- $('sheet').querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;D[k]=Math.max(0,D[k]+ +b.dataset.d);hap('light');keep()});
+ const keep=()=>{hap('light');const sc=$('sheet').scrollTop;growSheet();$('sheet').scrollTop=sc},on=(q,f)=>$('sheet').querySelectorAll(`[data-${q}]`).forEach(b=>f(b,...b.getAttribute('data-'+q).split('|')));
+ on('ga',(b,s,k)=>b.onclick=()=>{D[s][k]=0;keep()});on('gx',(b,s,k)=>b.onclick=()=>{delete D[s][k];keep()});
+ on('gf',(b,s,k)=>b.onclick=()=>{const r=growRoom(G,D),n=s==='bedMix'?G.beds-growSum(D.bedMix,()=>1):k==='comp'?r.freeC:r.freeB;D[s][k]=Math.max(0,(D[s][k]||0)+n);keep()});
+ on('gp',(b,d)=>b.onclick=()=>{D.pub24=Math.max(0,Math.min(G.plots24,D.pub24+ +d));keep()});
+ on('gi',(el,s,k)=>{el.onfocus=()=>el.select();el.oninput=()=>{D[s][k]=Math.max(0,Math.min(2000,Math.round(+el.value||0)));const n=growNums(G,D);for(const i in n)$(i).innerHTML=n[i];$('gsave').disabled=false};el.onchange=()=>{el.value=D[s][k]}});
  if($('gsave'))$('gsave').onclick=async()=>{hap('heavy');const r=await act('grow',D);if(r&&r.ok){GD=null;unsheet();confetti()}}}
 $('growb').onclick=()=>{GD=null;growSheet()};
 // 🏠 22.12 the tax panel: % by person and income, saved with one button; the 💎 stay full, the % only cuts what goes to the fund
