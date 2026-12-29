@@ -984,7 +984,8 @@ const MSG = {
     vid_etalonnoho_dnia: '% від еталонного дня ферми), до ',
     na_den_2: ' на день.',
     na_nashykh_diliankakh: 'На наших ділянках',
-    mists_bandl_zaimaie: ' місць; бандл займає місце компостера):',
+    mists_bandl_zaimaie: ' компостерів або ',
+    bandliv_vlize: ' бандлів):',
     n_bandliv: '\n  📦 бандлів ',
     komposteriv: ' · 🪱 компостерів: ',
     na_neitralnii_zemli: 'На нейтральній землі',
@@ -1249,7 +1250,8 @@ const DEFAULTS = {
   questPct: 50,        // the norm counts this share of all daily quests on all characters
   gemPerUah: 1,        // pay taken in crystals: 1 UAH = 1 💎 (3.12)
   bedCrop: 'tc',       // what grows in the seedbeds (see CROPS)
-  bundles: 70,         // seed bundles planted in place of composters (one bundle per composter spot)
+  bundles: 70,         // seed bundles on our plots (ownMode 'mix'; comps = composters there, unset = all that still fit)
+  ownMode: 'mix',      // our plots: 'mix' = bundles + composters, the owner types how many; 'bundles' = only bundles, as many as the land fits
   bundleCrop: 'clover',// which bundle (see BUNDLES)
   bedTimer: 0,         // minutes between seedbed reminders; 0 = growth time of the crop
   plotTimer: 0,        // minutes between composter/bundle reminders; 0 = growth time
@@ -1318,10 +1320,11 @@ const BUNDLES = {
     mix: { Azalea: 26.5, Clover: 26.5, Narcissus: 26.5, Rose: 26.5, Lily: 26.5, Lotus: 26.5, Cornflower: 26.5, Cactus: 25 } },
 };
 // What fits on one plot (houses: 16×16 and 24×24 with a house) and what it costs to buy, in gold.
+// 29.12: bundles and composters take different room (owner): a plot fits either `bundles` or `comps` (or a part of each, see compsLeft).
 const PLOTS = {
   plots8:  { label: '8×8', beds: 0, bundles: 4, comps: 4, price: 0 },
   plots16: { label: '16×16 з будинком', beds: 2, bundles: 4, comps: 6, price: 30000 },
-  plots24: { label: '24×24 з будинком', beds: 3, bundles: 20, comps: 30, price: 70000 },
+  plots24: { label: '24×24 з будинком', beds: 3, bundles: 22, comps: 30, price: 70000 },
   plots28: { label: '28×28 гільдії', beds: 0, bundles: 0, comps: 65, price: 0 }, // not ours: no value in the farm price
 };
 // Market prices in gold per item, NA, average of the 3-day and 14-day price (scan 02.12.2026). Update now and then.
@@ -2845,22 +2848,29 @@ function payout(st, user, now) {
 // Everything follows from the plots the farm owns (settings) and the prices: one harvest of all seedbeds and of all
 // composters/bundles in gold, how many harvests fit in a day, and what the plots cost. Rewards are the real value.
 function farmCalc(c) {
-  let beds = 0, spots = 0, value = 0;
+  let beds = 0, spots = 0, value = 0, bcap = 0; // spots: how many composters our plots fit; bcap: how many bundles
   Object.keys(PLOTS).forEach(function (k) {
     const P = PLOTS[k], n = c[k] || 0;
-    beds += P.beds * n; spots += P.comps * n; value += P.price * n;
+    beds += P.beds * n; spots += P.comps * n; bcap += P.bundles * n; value += P.price * n;
   });
-  const bundles = Math.min(c.bundles || 0, spots), comps = spots - bundles; // a bundle takes a composter's spot
+  const only = c.ownMode === 'bundles', bundles = only ? bcap : Math.min(c.bundles || 0, bcap);
+  const comps = only ? 0 : c.comps === undefined ? compsLeft(c, bundles) : Math.min(c.comps, spots);
   const neutral = c.neutral || 0, nb = c.nbundles || 0; // neutral land: composters and bundles, harvested together with the plots
   const oneBeds = beds * bedHarvest(c).gold;
   const onePlots = (comps + neutral) * composterHarvest().gold + (bundles + nb) * bundleHarvest(c).gold;
-  const f = { beds: beds, spots: spots, comps: comps, bundles: bundles + nb, pbundles: bundles, nbundles: nb, neutral: neutral, value: value, oneBeds: oneBeds, onePlots: onePlots };
+  const f = { beds: beds, spots: spots, bcap: bcap, comps: comps, bundles: bundles + nb, pbundles: bundles, nbundles: nb, neutral: neutral, value: value, oneBeds: oneBeds, onePlots: onePlots };
   const window = (c.dayEnd - c.dayStart) * 60;
   const plotMin = c.plotTimer > 0 ? c.plotTimer : (bundles + nb > 0 && comps + neutral > 0 ? Math.max(COMPOSTER_MIN, bundleCrop(c).min) : bundles + nb > 0 ? bundleCrop(c).min : COMPOSTER_MIN);
   f.nBeds = Math.max(1, Math.floor(window / KINDS.beds.cycle(c)));
   f.nPlots = Math.max(1, Math.floor(window / plotMin));
   f.day = f.nBeds * oneBeds + f.nPlots * onePlots;
   return f;
+}
+// how many composters still fit on our plots next to b bundles; the bundles go first where they push out the fewest composters
+function compsLeft(c, b) {
+  return Math.floor(Object.keys(PLOTS).map(function (k) { return { P: PLOTS[k], n: c[k] || 0 }; })
+    .sort(function (x, y) { return x.P.comps / (x.P.bundles || 0.001) - y.P.comps / (y.P.bundles || 0.001); })
+    .reduce(function (a, x) { const put = Math.min(b, x.P.bundles * x.n); b -= put; return a + x.P.comps * x.n - (put ? put * x.P.comps / x.P.bundles : 0); }, 0));
 }
 function toUah(gold, c) { return Math.max(0, money(gold * c.uahPer1000 / 1000)); } // 9.12: kopecks, rounded only in the UI
 function payOf(fullUah, c) { return money(fullUah * (100 - (c.bankPct || 0)) / 100); }
@@ -5057,7 +5067,7 @@ function settingsText(st, page) {
   if (page === 'bundles') {
     const f = farmCalc(c), B = bundleCrop(c);
     return PAGES.bundles +
-      '\n🏡 ' + b(MSG.settingsText.na_nashykh_diliankakh) + ' (' + f.spots + MSG.settingsText.mists_bandl_zaimaie +
+      '\n🏡 ' + b(MSG.settingsText.na_nashykh_diliankakh) + ' (' + f.spots + MSG.settingsText.mists_bandl_zaimaie + f.bcap + MSG.settingsText.bandliv_vlize +
       MSG.settingsText.n_bandliv + B.label + ': ' + b(f.pbundles) + MSG.settingsText.komposteriv + b(f.comps) +
       '\n🌍 ' + b(MSG.settingsText.na_neitralnii_zemli) + ':' +
       MSG.settingsText.n_bandliv + B.label + ': ' + b(f.nbundles) + MSG.settingsText.komposteriv + b(f.neutral) + MSG.settingsText.u_serednomu_bo +
@@ -5181,7 +5191,7 @@ function applySetting(st, parts) {
   }
   if (what === 'bundleCrop' && BUNDLES[parts[2]]) { c.bundleCrop = parts[2]; return 'bundles'; }
   if (what === 'nbundles') { c.nbundles = clamp((c.nbundles || 0) + +parts[2], 0, 1000); return 'bundles'; }
-  if (what === 'bundles') { c.bundles = clamp((c.bundles || 0) + +parts[2], 0, farmCalc(c).spots); return 'bundles'; }
+  if (what === 'bundles') { const f = farmCalc(c); c.bundles = clamp(f.pbundles + +parts[2], 0, f.bcap); c.ownMode = 'mix'; delete c.comps; return 'bundles'; } // the composters fill the rest
   if (what === 'dailyReward') { c.dailyReward = clamp(c.dailyReward + +parts[2], 0, 500); return 'other'; }
   if (what === 'uahPer1000') { c.uahPer1000 = clamp(c.uahPer1000 + +parts[2], 1, 200); return 'other'; }
   if (what === 'uahPer1000Asia') { c.uahPer1000Asia = clamp((c.uahPer1000Asia || c.uahPer1000) + +parts[2], 1, 200); return 'other'; }
@@ -5442,7 +5452,7 @@ function appFarm(st, id, now) {
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
     once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
       return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
-      .concat([{ id: 'plots', kind: 'plots', icon: '🪱', name: 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: rewardNow(st, 'plots'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
+      .concat([{ id: 'plots', kind: 'plots', icon: plotType(st.cfg).icon === '📦' ? '📦' : '🪱', name: plotType(st.cfg).icon === '📦' ? plotType(st.cfg).label : 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: rewardNow(st, 'plots'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
 }
 const TASK_ORDER = ['daily', 'gift', 'nui', 'quest', 'dog', 'restock', 'flower', 'neutral', 'event', 'alt']; // the usual frequency, until there is history
@@ -6450,8 +6460,9 @@ function appFarmStats(st, now, id) {
 }
 // 🌱 what grows: seedbeds crop, bundles on our plots, neutral land (the owner changes it in the app)
 function appGrow(st, id) {
-  const c = st.cfg, f = farmCalc(c);
-  return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, bundles: f.pbundles, comps: f.comps, nbundles: f.nbundles, neutral: f.neutral,
+  const c = st.cfg, f = farmCalc(c), mix = farmCalc(Object.assign({}, c, { ownMode: 'mix' })); // mix: the numbers kept while «Лише бандли» is on
+  return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, ownMode: c.ownMode === 'bundles' ? 'bundles' : 'mix', bundles: mix.pbundles, comps: mix.comps, bcap: f.bcap, nbundles: f.nbundles, neutral: f.neutral,
+    land: Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return { n: c[k], label: PLOTS[k].label.split(' ')[0], b: PLOTS[k].bundles, c: PLOTS[k].comps }; }),
     crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
     bcrops: Object.keys(BUNDLES).map(function (k) { const B = BUNDLES[k], h = bundleHarvest(Object.assign({}, c, { bundleCrop: k }));
       return { key: k, label: B.label, min: B.min, gold: money(h.gold), labor: h.labor, leaf: B.leaf || 0, leafG: B.leaf ? PRICES['Scented Leaf'] : 0,
@@ -6490,7 +6501,9 @@ function appSetGrow(st, user, a, q) {
   const c = st.cfg, f0 = farmCalc(c), clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   if (a.bedCrop && CROPS[a.bedCrop] && a.bedCrop !== c.bedCrop) applySetting(st, ['set', 'bedCrop', String(a.bedCrop)]);
   if (a.bundleCrop && BUNDLES[a.bundleCrop]) c.bundleCrop = String(a.bundleCrop);
-  if (a.bundles !== undefined) c.bundles = clamp(Math.round(+a.bundles || 0), 0, f0.spots);
+  if (a.ownMode === 'bundles' || a.ownMode === 'mix') c.ownMode = a.ownMode;
+  if (a.bundles !== undefined) c.bundles = clamp(Math.round(+a.bundles || 0), 0, f0.bcap);
+  if (a.comps !== undefined) c.comps = clamp(Math.round(+a.comps || 0), 0, f0.spots);
   if (a.nbundles !== undefined) c.nbundles = clamp(Math.round(+a.nbundles || 0), 0, 1000);
   if (a.neutral !== undefined) c.neutral = clamp(Math.round(+a.neutral || 0), 0, 500);
   q.out.push('🌱 Збережено');
