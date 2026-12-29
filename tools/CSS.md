@@ -29,3 +29,4 @@ Old code keeps its names; when a block is reworked, move it to a prefix.
 | `bd-` | 📊 «Бюджет» родини (22.12) |
 | `hb-` | 🎂 birthday greeting (27.12) |
 | `sk-` | 📒 альбом наліпок (feature stk, 29.12) |
+| `vz-` | ⚡ заходи персонажів: таблиця, список справ, налаштування (feature chn, 30.12) |
