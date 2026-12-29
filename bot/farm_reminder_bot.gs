@@ -154,20 +154,11 @@ const MSG = {
     hrn: ' грн',
     sht: ' шт',
     neitralna_zemlia: '  Нейтральна й публічна земля: ',
-    bandl: 'бандл',
-    bandly: 'бандли',
-    bandliv: 'бандлів',
-    neitralna_zemlia_2: '  Нейтральна земля: ~',
-    komposter: 'компостер',
-    kompostery: 'компостери',
-    komposteriv: 'компостерів',
-    u_serednomu_bo: ' (у середньому, бо крадуть)',
     nasha_ferma_n: '🏡 Наша ферма\n',
     nroste: '\nРосте: ',
     hriadka: 'грядка',
     hriadky: 'грядки',
     hriadok: 'грядок',
-    i: ' і ',
     n_n_odyn: '\n\n🌾 Один збір: грядки ',
     n_iakshcho_vse: '\n📅 Якщо все зібрати за день (грядки ',
     n_na_misiats: '\n🗓 На місяць (30 днів): ',
@@ -986,16 +977,8 @@ const MSG = {
     na_nashykh_diliankakh: 'На наших ділянках',
     mists_bandl_zaimaie: ' компостерів або ',
     bandliv_vlize: ' бандлів):',
-    n_bandliv: '\n  📦 бандлів ',
-    komposteriv: ' · 🪱 компостерів: ',
-    na_neitralnii_zemli: 'На нейтральній землі',
-    u_serednomu_bo: ' (у середньому, бо крадуть)',
-    nrostut_bandly: '\nРостуть: бандли ',
-    kompostery: ', компостери ',
+    na_neitralnii_zemli: 'На нейтральній і публічній землі',
     nzbir_odyn_na: '\nЗбір один на всіх: нагадую, коли готове те, що росте довше (',
-    n_1_bandl: '\n💰 1 бандл за збір ≈ ',
-    g_1_komposter: 'g, 1 компостер ≈ ',
-    niakyi_bandl_sadzhaiemo: '\nЯкий бандл саджаємо:',
     n_kurs_1000g: '\n  Курс: 1000g = ',
     hrn_america: ' грн (America) · ',
     hrn_asia: ' грн (Asia)',
@@ -1004,8 +987,6 @@ const MSG = {
     t00_do: ':00 до ',
     t00_den_i: ':00 · день і стрік — до 24:00',
     n_hriadky: '\n🌱 Грядки: ',
-    komposteriv_2: ' · 🪱 компостерів ',
-    bandliv: ' · 📦 бандлів ',
     n_za_zbir: '\n💰 За збір людям: грядки ',
     z_dilianok_i: ' (з ділянок і цін), щоденні справи +',
     za_personazha: ' за персонажа',
@@ -1015,8 +996,6 @@ const MSG = {
     vymkneni: 'вимкнені',
     n_normy: '\n🎯 Норми: ',
     n_dilianky: '\n🏡 Ділянки: ',
-    neitralna: ', нейтральна — ',
-    komposteriv_3: ' компостерів',
     n_hriadky_kozhni_2: '\n⏰ Грядки кожні ',
     kozhni_2: ' кожні ',
     n_klychi: '\n📣 Кличі: ',
@@ -1250,8 +1229,9 @@ const DEFAULTS = {
   questPct: 50,        // the norm counts this share of all daily quests on all characters
   gemPerUah: 1,        // pay taken in crystals: 1 UAH = 1 💎 (3.12)
   bedCrop: 'tc',       // what grows in the seedbeds (see CROPS)
-  bundles: 70,         // seed bundles on our plots (ownMode 'mix'; comps = composters there, unset = all that still fit)
-  ownMode: 'mix',      // our plots: 'mix' = bundles + composters, the owner types how many; 'bundles' = only bundles, as many as the land fits
+  // What grows, set in the app: bedMix = { crop: seedbeds }, land = { own: { comp: n, <bundle>: n }, out: the same for neutral land and the public 24×24 }.
+  // Unset = the old single choice below (bedCrop, bundles + bundleCrop, neutral, nbundles).
+  bundles: 70,         // seed bundles on our plots; composters fill the rest
   bundleCrop: 'clover',// which bundle (see BUNDLES)
   bedTimer: 0,         // minutes between seedbed reminders; 0 = growth time of the crop
   plotTimer: 0,        // minutes between composter/bundle reminders; 0 = growth time
@@ -1268,7 +1248,6 @@ const DEFAULTS = {
   plots28: 1,          // 28×28 lent by the guild: composters only
   neutral: 50,         // composters on neutral land between our plots: how many survive on average (others can steal them)
   nbundles: 0,         // bundles on neutral land
-  nbundleCrop: 'clover', // the cheap bundle for neutral land and the public 24×24 (strangers can take it)
   pub24: 1,            // how many of plots24 are public: their room goes with the neutral land (all bundles), the seedbeds stay ours
   uahPer1000: 15,      // UAH for 1000 gold (America; real FunPay sales, net of the 6% withdrawal)
   uahPer1000Asia: 14,  // UAH for 1000 gold on Asia (FunPay: ~5% cheaper)
@@ -1334,7 +1313,7 @@ const PRICES = {
   date: '02.12.2026',
   Narcissus: 0.1234, Rose: 0.13, Clover: 0.127, Corn: 0.1335, Mint: 0.2779, Rosemary: 0.2415, Azalea: 0.117, 'Chili Pepper': 0.2547, Cactus: 0.1826, Turmeric: 0.2075,
   'Ground Spices': 0.0625, 'Dried Flowers': 0.0574, 'Bait Worm': 0.0863, Beef: 0.1012, Pelt: 0.1537,
-  Lily: 0.1179, Lotus: 0.145, Cornflower: 0.2989, 'Scented Leaf': 0.244, // for Improved Flower, scan 16.12.2026
+  Lily: 0.1179, Lotus: 0.145, Cornflower: 0.2989, // for Improved Flower, scan 16.12.2026
 };
 const PRICES0 = Object.assign({}, PRICES); // the prices in the code; a scan sent to the bot (st.prices) overrides them
 const PRICE_CAP = { Mint: 0.30, Rosemary: 0.30 }; // 9.12 Сашко: the farm never counts these above 30 silver, whatever the auction says
@@ -1367,7 +1346,7 @@ function autoCalc(c, name, ld) {
 }
 function autoMaxUah(c) { const L = (c.chars || []).filter(function (ch) { return ch.srv !== 'wow' && ch.auto !== false; }); return L.length ? Math.max.apply(null, L.map(function (ch) { return money(goldUah(c, Math.max(autoGoldOf(c, ch.name, 'narc'), autoGoldOf(c, ch.name, 'buff')), ch.srv)); })) : money(goldUah(c, c.autoGold)); }
 function autoGoldOf(c, name, ld) { return name && charOf(c, name) ? autoCalc(c, name, ld).gold : c.autoGold; }
-const COSTS = { basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; badge = Vocation Badge
+const COSTS = { scentedLeaf: 0.4, basicSeed: 0.0375, grandSeed: 0.045, rareSeed: 0.09, composter: 0.12, badge: 0.0124 }; // gold; scentedLeaf: fixed by the owner 29.12 (bought in bulk), a scan doesn't move it; badge = Vocation Badge
 const AH_KEEP = 0.95; // the auction house keeps 5%
 // One harvest of one unit: gold after costs, and labor. Seedbed: 50 seeds -> 140 crops (Cactus/Turmeric x4.5 refined).
 function bedHarvest(cfg) {
@@ -1386,7 +1365,7 @@ function bedHarvest(cfg) {
 }
 function bundleHarvest(cfg) { // one bundle: 24 crops, 10 seeds + 4 Bait Worm (the 5th comes back), 12 badges
   const B = bundleCrop(cfg);
-  if (B.mix) return { gold: Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n] * PRICES[n]; }, 0) * AH_KEEP - B.seeds * COSTS.basicSeed - B.leaf * PRICES['Scented Leaf'] - B.fee, labor: B.labor };
+  if (B.mix) return { gold: Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n] * PRICES[n]; }, 0) * AH_KEEP - B.seeds * COSTS.basicSeed - B.leaf * COSTS.scentedLeaf - B.fee, labor: B.labor };
   const crop = B.crops.reduce(function (a, n) { return a + PRICES[n]; }, 0) / B.crops.length;
   return { gold: 24 * crop * AH_KEEP - 10 * COSTS.basicSeed - 4 * PRICES['Bait Worm'] + 12 * COSTS.badge, labor: 7 };
 }
@@ -1438,28 +1417,42 @@ const MALE_A = ['микола', 'ілля', 'сава', 'кузьма', 'лук�
 
 function bedCrop(cfg) { return CROPS[cfg.bedCrop] || CROPS.tc; }
 function bundleCrop(cfg) { return BUNDLES[cfg.bundleCrop] || BUNDLES.clover; }
-function nbundleCrop(cfg) { return BUNDLES[cfg.nbundleCrop] || BUNDLES.clover; } // on neutral land and the public 24×24
+function without(o) { const r = {}; Object.keys(o || {}).forEach(function (k) { if (o[k] > 0) r[k] = o[k]; }); return r; } // only what really grows
+function bedMix(c, beds) { const m = without(c.bedMix); if (c.bedMix) return m; m[CROPS[c.bedCrop] ? c.bedCrop : 'tc'] = beds; return m; }
+function oneCrop(c, k) { return Object.assign({}, c, { bedCrop: k, bedMix: undefined }); } // the same farm with one crop in the seedbeds
+function bedMin(c) { return Math.max.apply(null, [0].concat(Object.keys(bedMix(c, 1)).map(function (k) { return CROPS[k].min; }))) || bedCrop(c).min; } // all are harvested together: the slowest
+function bedNames(c) { const m = bedMix(c, 0), L = Object.keys(c.bedMix ? m : {}); return L.length > 1 ? L.map(function (k) { return CROPS[k].label + ' ' + m[k]; }).join(', ') : bedCrop(c).label; }
 function pub24(c) { return Math.min(c.pub24 === undefined ? 1 : c.pub24, c.plots24 || 0); }
 function ownPlots(c, k) { return (c[k] || 0) - (k === 'plots24' ? pub24(c) : 0); }
-function bundlesGrown(c, f) { const L = []; if (f.pbundles) L.push(bundleCrop(c)); if (f.outB && L.indexOf(nbundleCrop(c)) < 0) L.push(nbundleCrop(c)); return L; } // the kinds that grow now
-function bundleNames(c, f) { return bundlesGrown(c, f).map(function (B) { return B.label; }).join(' і '); }
+// what one spot of land can hold: a composter ('comp') or a bundle of BUNDLES
+function landKind(c, k) { return k === 'comp' ? { label: 'Компостер', min: COMPOSTER_MIN, h: composterHarvest() } : { label: BUNDLES[k].label, min: BUNDLES[k].min, h: bundleHarvest(Object.assign({}, c, { bundleCrop: k })) }; }
+function landOf(c, bcap) {
+  if (c.land) return { own: without(c.land.own), out: without(c.land.out) };
+  const k = BUNDLES[c.bundleCrop] ? c.bundleCrop : 'clover', b = Math.min(c.bundles || 0, bcap), own = { comp: compsLeft(c, b) }, out = { comp: c.neutral || 0 };
+  own[k] = b; out[k] = (c.nbundles || 0) + pub24(c) * PLOTS.plots24.bundles;
+  return { own: without(own), out: without(out) };
+}
+function landMin(c, m) { const ks = Object.keys(m); return ks.length ? Math.max.apply(null, ks.map(function (k) { return landKind(c, k).min; })) : COMPOSTER_MIN; } // the slowest decides
+function landWords(c, m) { return Object.keys(m).map(function (k) { return m[k] + ' × ' + landKind(c, k).label; }).join(', ') || '—'; }
 // What grows on the plots: composters, bundles or both. They are harvested together, when the slower one is ready.
 function plotType(cfg) {
-  const f = farmCalc(cfg), names = bundleNames(cfg, f), bMin = Math.max.apply(null, [0].concat(bundlesGrown(cfg, f).map(function (B) { return B.min; }))), hasB = f.bundles > 0, hasC = f.comps + f.neutral > 0;
+  const f = farmCalc(cfg), ks = Object.keys(f.grown), hasC = !!f.grown.comp || !ks.length;
+  const names = ks.filter(function (k) { return k !== 'comp'; }).map(function (k) { return BUNDLES[k].label; }).join(' і ');
   const todoC = 'зберіть черв\'яків і закладіть компостери', todoB = 'зберіть і посадіть бандли ' + names;
-  const cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
-  if (hasB && hasC) return { label: 'Компостери й бандли', icon: '🪱📦', min: Math.max(COMPOSTER_MIN, bMin), todo: cap(todoC) + '; ' + todoB };
-  if (hasB) return { label: 'Бандли ' + names, icon: '📦', min: bMin, todo: cap(todoB) };
-  return { label: 'Компостери', icon: '🪱', min: COMPOSTER_MIN, todo: cap(todoC) };
+  const cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); }, min = landMin(cfg, f.grown);
+  if (names && hasC) return { label: 'Компостери й бандли', icon: '🪱📦', min: min, todo: cap(todoC) + '; ' + todoB };
+  if (names) return { label: 'Бандли ' + names, icon: '📦', min: min, todo: cap(todoB) };
+  return { label: 'Компостери', icon: '🪱', min: min, todo: cap(todoC) };
 }
 // the two land timers: everything that differs between them
 const KINDS = {
   beds: {
     title: function (c) { return '🌱 Грядки'; },
-    cycle: function (c) { return c.bedTimer > 0 ? c.bedTimer : bedCrop(c).min; },
+    cycle: function (c) { return c.bedTimer > 0 ? c.bedTimer : bedMin(c); },
     full: function (c) { return toUah(farmCalc(c).oneBeds, c); },     // the real value of one harvest
     reward: function (c) { return money(payOf(KINDS.beds.full(c), c) + investFull(c, 'beds') * c.invWage / 100); }, // founder land minus the bank + the wage part of investor plots
     todo: function (c, k) {
+      if (c.bedMix && Object.keys(bedMix(c, 0)).length > 1) return 'Зберіть і посадіть: ' + bedNames(c);
       const p = bedCrop(c).plan, plant = p[(k - 1) % p.length], ref = bedCrop(c).refine && bedCrop(c).refine[plant];
       return 'Зберіть і посадіть: ' + plant + (ref ? ' (потім переробити в ' + ref + ')' : '');
     },
@@ -2328,8 +2321,8 @@ function kindsOf(kind) { return kind === 'both' ? ['beds', 'plots'] : [kind]; }
 function rewardOf(kind, cfg) { return kindsOf(kind).reduce(function (a, k) { return a + KINDS[k].reward(cfg); }, 0); }
 // The first seedbed harvest of a day is the night crop (Chili Pepper, slow): it is paid like Cactus/Turmeric,
 // whatever grows during the day.
-function nightFirst(st, kind, now) { return kind === 'beds' && st.cfg.bedCrop !== 'tc' && !((st.count[dayKey(now || Date.now(), st.cfg)] || {}).beds); }
-function hcfg(st, kind, now) { if (st._crop && kind === 'beds') return Object.assign({}, st.cfg, { bedCrop: st._crop }); return nightFirst(st, kind, now) ? Object.assign({}, st.cfg, { bedCrop: 'tc' }) : st.cfg; }
+function nightFirst(st, kind, now) { return kind === 'beds' && !st.cfg.bedMix && st.cfg.bedCrop !== 'tc' && !((st.count[dayKey(now || Date.now(), st.cfg)] || {}).beds); }
+function hcfg(st, kind, now) { if (st._crop && kind === 'beds') return oneCrop(st.cfg, st._crop); return nightFirst(st, kind, now) ? Object.assign({}, st.cfg, { bedCrop: 'tc' }) : st.cfg; }
 function rewardNow(st, kind) { return money(kindsOf(kind).reduce(function (a, k) { return a + KINDS[k].reward(hcfg(st, k)); }, 0)); }
 function harvestButtons(kind, st) {
   const rows = [[button((kind === 'both' ? '✅ Зібрано все! +' : '✅ Зібрано! +') + remGems(st, kind) + ' ' + GEM, 'done:' + kind)],
@@ -2861,16 +2854,15 @@ function farmCalc(c) {
     const own = ownPlots(c, k);
     beds += P.beds * n; spots += P.comps * own; bcap += P.bundles * own; value += P.price * n;
   });
-  const only = c.ownMode === 'bundles', bundles = only ? bcap : Math.min(c.bundles || 0, bcap);
-  const comps = only ? 0 : c.comps === undefined ? compsLeft(c, bundles) : Math.min(c.comps, spots);
-  const neutral = c.neutral || 0, nb = c.nbundles || 0, outB = nb + pub24(c) * PLOTS.plots24.bundles; // neutral land (outB: with the public 24×24): composters and bundles, harvested together with the plots
-  const oneBeds = beds * bedHarvest(c).gold;
-  const onePlots = (comps + neutral) * composterHarvest().gold + bundles * bundleHarvest(c).gold + outB * bundleHarvest(Object.assign({}, c, { bundleCrop: c.nbundleCrop })).gold;
-  const f = { beds: beds, spots: spots, bcap: bcap, comps: comps, bundles: bundles + outB, pbundles: bundles, nbundles: nb, outB: outB, neutral: neutral, value: value, oneBeds: oneBeds, onePlots: onePlots };
+  const L = landOf(c, bcap), grown = {}; // everything on the land is harvested together
+  [L.own, L.out].forEach(function (m) { Object.keys(m).forEach(function (k) { grown[k] = (grown[k] || 0) + m[k]; }); });
+  const bm = bedMix(c, beds), oneBeds = Object.keys(bm).reduce(function (a, k) { return a + bm[k] * bedHarvest(oneCrop(c, k)).gold; }, 0);
+  const onePlots = Object.keys(grown).reduce(function (a, k) { return a + grown[k] * landKind(c, k).h.gold; }, 0);
+  const comps = grown.comp || 0, bundles = Object.keys(grown).reduce(function (a, k) { return a + grown[k]; }, 0) - comps;
+  const f = { beds: beds, spots: spots, bcap: bcap, comps: comps, bundles: bundles, own: L.own, out: L.out, grown: grown, bedMix: bm, value: value, oneBeds: oneBeds, onePlots: onePlots };
   const window = (c.dayEnd - c.dayStart) * 60;
-  const plotMin = c.plotTimer > 0 ? c.plotTimer : Math.max.apply(null, (comps + neutral > 0 || !f.bundles ? [COMPOSTER_MIN] : []).concat(bundlesGrown(c, f).map(function (B) { return B.min; })));
   f.nBeds = Math.max(1, Math.floor(window / KINDS.beds.cycle(c)));
-  f.nPlots = Math.max(1, Math.floor(window / plotMin));
+  f.nPlots = Math.max(1, Math.floor(window / (c.plotTimer > 0 ? c.plotTimer : landMin(c, grown))));
   f.day = f.nBeds * oneBeds + f.nPlots * onePlots;
   return f;
 }
@@ -2887,12 +2879,9 @@ function farmText(st) {
   const uah = function (gold) { return b(payOf(toUah(gold, c), c).toLocaleString('uk-UA') + MSG.farmText.hrn); }; // without the bank share
   const lines = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return '  ' + PLOTS[k].label + ': ' + c[k] + MSG.farmText.sht; });
   const plotName = plotType(c).label.toLowerCase();
-  if (f.outB) lines.push(MSG.farmText.neitralna_zemlia + f.outB + ' ' + plural(f.outB, [MSG.farmText.bandl, MSG.farmText.bandly, MSG.farmText.bandliv]) + ' ' + nbundleCrop(c).label);
-  if (f.neutral) lines.push(MSG.farmText.neitralna_zemlia_2 + f.neutral + ' ' + plural(f.neutral, [MSG.farmText.komposter, MSG.farmText.kompostery, MSG.farmText.komposteriv]) + MSG.farmText.u_serednomu_bo);
+  if (Object.keys(f.out).length) lines.push(MSG.farmText.neitralna_zemlia + landWords(c, f.out));
   return MSG.farmText.nasha_ferma_n + lines.join('\n') +
-    MSG.farmText.nroste + f.beds + ' ' + plural(f.beds, [MSG.farmText.hriadka, MSG.farmText.hriadky, MSG.farmText.hriadok]) + ' (' + bedCrop(c).label + '), ' +
-    (f.comps + f.neutral) + ' ' + plural(f.comps + f.neutral, [MSG.farmText.komposter, MSG.farmText.kompostery, MSG.farmText.komposteriv]) +
-    (f.bundles ? MSG.farmText.i + f.bundles + ' ' + plural(f.bundles, [MSG.farmText.bandl, MSG.farmText.bandly, MSG.farmText.bandliv]) + ' ' + bundleNames(c, f) : '') +
+    MSG.farmText.nroste + f.beds + ' ' + plural(f.beds, [MSG.farmText.hriadka, MSG.farmText.hriadky, MSG.farmText.hriadok]) + ' (' + bedNames(c) + '), ' + landWords(c, f.grown) +
     MSG.farmText.n_n_odyn + uah(f.oneBeds) + ', ' + plotName + ' ' + uah(f.onePlots) +
     MSG.farmText.n_iakshcho_vse + times(f.nBeds) + ', ' + plotName + ' ' + times(f.nPlots) + '): ' + uah(f.day) +
     MSG.farmText.n_na_misiats + uah(f.day * 30) +
@@ -4291,7 +4280,7 @@ function num(x) { const v = money(x); return v >= 100 ? String(Math.round(v)) : 
 function landText(st) {
   const c = st.cfg, list = c.iplots || [];
   const founder = Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return c[k] + ' × ' + PLOTS[k].label.replace(MSG.landText.z_budynkom, ''); });
-  if (c.neutral) founder.push(MSG.landText.neitralna);
+  if (Object.keys(farmCalc(c).out).length) founder.push(MSG.landText.neitralna);
   return '🗺 ' + b(MSG.landText.nasha_zemlia) + '\n\n🏡 ' + b(MSG.landText.zasnovnytska) + MSG.landText.vlasnyk + esc(nameOf(st, st.owner)) + ')\n' + founder.join(' · ') +
     MSG.landText.nz_nei + (100 - c.bankPct) + MSG.landText.tomu_khto_zibrav + c.bankPct + MSG.landText.u_skarbnychku +
     '\n\n🌱 ' + b(MSG.landText.investorska) + (list.length ? '\n' + list.map(function (p) { return plotLabel(p); }).join(' · ') + MSG.landText.ndetali_i_chastky + c.invWage + MSG.landText.tomu_khto_zibrav + (100 - c.invWage) + MSG.landText.vlasnykam : MSG.landText.npoky_nemaie_skoro) +
@@ -4814,8 +4803,8 @@ function routeCrops(st, kinds, crop, now) {
   if (crop) return [crop];
   let out = [];
   kinds.forEach(function (k) {
-    if (k === 'beds') { const c = hcfg(st, 'beds', now).bedCrop; out = out.concat(c === 'mr' ? ['mint', 'rosemary'] : c === 'tc' ? ['cactus', 'turmeric'] : [c]); }
-    if (k === 'plots') { out.push('worms'); const f = farmCalc(st.cfg); if (f.pbundles) out.push(st.cfg.bundleCrop); if (f.outB) out.push(st.cfg.nbundleCrop || 'clover'); }
+    if (k === 'beds') Object.keys(bedMix(hcfg(st, 'beds', now), 1)).forEach(function (c) { out = out.concat(c === 'mr' ? ['mint', 'rosemary'] : c === 'tc' ? ['cactus', 'turmeric'] : [c]); });
+    if (k === 'plots') { out.push('worms'); out = out.concat(Object.keys(farmCalc(st.cfg).grown).filter(function (x) { return x !== 'comp'; })); }
   });
   return out;
 }
@@ -5049,7 +5038,7 @@ function settingsText(st, page) {
   if (page === 'shop') return PAGES.shop + MSG.settingsText.u + GEM + MSG.settingsText.nmahazyn_sam_sortuie +
     SHOP.map(function (it) { const pr = (c.shopPrices || {})[it.id]; return it.icon + ' ' + esc(it.label) + ': ' + b((pr || it.price) + ' ' + GEM) + (pr && pr !== it.price ? MSG.settingsText.bulo + it.price + ')' : '') + (it.kid ? MSG.settingsText.lyshe_marii : ''); }).join('\n') +
     MSG.settingsText.n_korm + b(c.pet.food + ' ' + GEM) + MSG.settingsText.nabir_u_sezon + b(c.pet.packN + MSG.settingsText.za + c.pet.pack + ' ' + GEM);
-  if (page === 'crop') return PAGES.crop + MSG.settingsText.nzaraz + bedCrop(c).label + MSG.settingsText.vyberit_kulturu;
+  if (page === 'crop') return PAGES.crop + MSG.settingsText.nzaraz + bedNames(c) + MSG.settingsText.vyberit_kulturu;
   if (page === 'norms') return PAGES.norms + '\n🎯 Норма — скільки разів зібрати всю ферму за день:\n' +
     (people.map(function (id) { const p = st.people[id]; return '  ' + colorOf(st, id) + ' ' + esc(p.name) + ': ' + b(zbir(p.norm)) + MSG.settingsText.na_den + (p.female ? '♀' : '♂'); }).join('\n') || MSG.settingsText.shche_nikoho_nemaie) +
     MSG.settingsText.n_shchob_bot;
@@ -5061,7 +5050,7 @@ function settingsText(st, page) {
     }).filter(Boolean).join('\n') + MSG.settingsText.n_razom_zemli + b(Object.keys(PLOTS).reduce(function (a, k) { return a + c[k]; }, 0) + c.iplots.length + MSG.settingsText.dilianok) : '') +
     MSG.settingsText.nmists_pid_kompostery + farmCalc(c).spots + MSG.settingsText.shcho_na_nykh +
     MSG.settingsText.nnahoroda_za_zbir + dia(st, KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + dia(st, KINDS.plots.reward(c)) + MSG.settingsText.pislia + c.bankPct + MSG.settingsText.u_bank;
-  if (page === 'timers') return PAGES.timers + MSG.settingsText.n_hriadky_kozhni + every(c.bedTimer, bedCrop(c).min) + next('beds') +
+  if (page === 'timers') return PAGES.timers + MSG.settingsText.n_hriadky_kozhni + every(c.bedTimer, bedMin(c)) + next('beds') +
     '\n  ' + plotType(c).icon + ' ' + plotType(c).label + MSG.settingsText.kozhni + every(c.plotTimer, plotType(c).min) + next('plots') +
     '\nНагадування одне на всю ферму — коли готове все.' +
     MSG.settingsText.n_iak_roste;
@@ -5073,26 +5062,22 @@ function settingsText(st, page) {
   if (page === 'gems') return PAGES.gems + MSG.settingsText.n_obmin_1 + GEM + ' = ' + b(c.gemUah + MSG.settingsText.hrn) + MSG.settingsText.za_zbir + b('+' + c.harvestGem + ' ' + GEM) + MSG.settingsText.kultura_1_hod + c.harvestGem / 2 + ')' + '\n' + TASKS.map(function (t) { return t.icon + ' ' + t.label + ': ' + b(c.taskGems[t.id] + ' ' + GEM); }).join('\n') +
     MSG.settingsText.n_n_krystaly + (people.map(function (id) { return esc(st.people[id].name) + ' ' + b(inv(st, id).gems); }).join(', ') || '—') + MSG.settingsText.knopky_vnyzu_tochno;
   if (page === 'bundles') {
-    const f = farmCalc(c), B = bundleCrop(c);
+    const f = farmCalc(c);
     return PAGES.bundles +
-      '\n🏡 ' + b(MSG.settingsText.na_nashykh_diliankakh) + ' (' + f.spots + MSG.settingsText.mists_bandl_zaimaie + f.bcap + MSG.settingsText.bandliv_vlize +
-      MSG.settingsText.n_bandliv + B.label + ': ' + b(f.pbundles) + MSG.settingsText.komposteriv + b(f.comps) +
-      '\n🌍 ' + b(MSG.settingsText.na_neitralnii_zemli) + ':' +
-      MSG.settingsText.n_bandliv + nbundleCrop(c).label + ': ' + b(f.nbundles) + (f.outB > f.nbundles ? ' + ' + b(f.outB - f.nbundles) + ' на публічній 24×24' : '') + MSG.settingsText.komposteriv + b(f.neutral) + MSG.settingsText.u_serednomu_bo +
-      MSG.settingsText.nrostut_bandly + bundlesGrown(c, f).map(function (x) { return x.label + ' ' + dur(x.min); }).join(', ') + MSG.settingsText.kompostery + dur(COMPOSTER_MIN) + '.' +
-      MSG.settingsText.nzbir_odyn_na + dur(plotType(c).min) + ').' +
-      MSG.settingsText.n_1_bandl + bundleHarvest(c).gold.toFixed(2).replace('.', ',') + MSG.settingsText.g_1_komposter + composterHarvest().gold.toFixed(2).replace('.', ',') + 'g' +
-      MSG.settingsText.niakyi_bandl_sadzhaiemo;
+      '\n🏠 Грядки: ' + bedNames(c) +
+      '\n🏡 ' + b(MSG.settingsText.na_nashykh_diliankakh) + ' (' + f.spots + MSG.settingsText.mists_bandl_zaimaie + f.bcap + MSG.settingsText.bandliv_vlize + '\n  ' + landWords(c, f.own) +
+      '\n🌍 ' + b(MSG.settingsText.na_neitralnii_zemli) + ':\n  ' + landWords(c, f.out) +
+      MSG.settingsText.nzbir_odyn_na + dur(plotType(c).min) + ').\n\nЗмінити: додаток → «🌱 Що росте».';
   }
   if (page === 'other') return PAGES.other + MSG.settingsText.n_kurs_1000g + c.uahPer1000 + MSG.settingsText.hrn_america + (c.uahPer1000Asia || c.uahPer1000) + MSG.settingsText.hrn_asia +
     MSG.settingsText.n_zaraz_ne + dur(c.snooze) + MSG.settingsText.n_nahaduiu_z + c.dayStart + MSG.settingsText.t00_do + c.dayEnd + MSG.settingsText.t00_den_i;
   return PAGES.main +
-    MSG.settingsText.n_hriadky + bedCrop(c).label + MSG.settingsText.komposteriv_2 + (farmCalc(c).comps + farmCalc(c).neutral) + MSG.settingsText.bandliv + farmCalc(c).bundles + ' ' + bundleNames(c, farmCalc(c)) +
+    MSG.settingsText.n_hriadky + bedNames(c) + ' · ' + landWords(c, farmCalc(c).grown) +
     MSG.settingsText.n_za_zbir + dia(st, KINDS.beds.reward(c)) + ', ' + plotType(c).label.toLowerCase() + ' ' + dia(st, KINDS.plots.reward(c)) + MSG.settingsText.z_dilianok_i + c.taskGems.daily + ' ' + GEM + MSG.settingsText.za_personazha +
     MSG.settingsText.n_bank + grn(st.bank) + ', ' + c.bankPct + MSG.settingsText.z_kozhnoho_zboru + (c.races ? MSG.settingsText.uvimkneni : MSG.settingsText.vymkneni) +
     MSG.settingsText.n_normy + (people.map(function (id) { return esc(st.people[id].name) + ' ' + st.people[id].norm + MSG.settingsText.hrn; }).join(', ') || '—') +
-    MSG.settingsText.n_dilianky + Object.keys(PLOTS).map(function (k) { return PLOTS[k].label.split(' ')[0] + ' — ' + c[k]; }).join(', ') + MSG.settingsText.neitralna + (c.neutral || 0) + MSG.settingsText.komposteriv_3 +
-    MSG.settingsText.n_hriadky_kozhni_2 + every(c.bedTimer, bedCrop(c).min) + ', ' + plotType(c).label.toLowerCase() + MSG.settingsText.kozhni_2 + every(c.plotTimer, plotType(c).min) +
+    MSG.settingsText.n_dilianky + Object.keys(PLOTS).map(function (k) { return PLOTS[k].label.split(' ')[0] + ' — ' + c[k]; }).join(', ') +
+    MSG.settingsText.n_hriadky_kozhni_2 + every(c.bedTimer, bedMin(c)) + ', ' + plotType(c).label.toLowerCase() + MSG.settingsText.kozhni_2 + every(c.plotTimer, plotType(c).min) +
     MSG.settingsText.n_klychi + (c.nagAfter ? MSG.settingsText.cherez + c.nagAfter + MSG.settingsText.khv_movchannia : MSG.settingsText.vymkneno) +
     MSG.settingsText.n_nvyberit_shcho;
 }
@@ -5120,12 +5105,7 @@ function settingsKeyboard(st, page) {
     [button('➖1 хв', 'set:nagAfter:-1'), button('➕1 хв', 'set:nagAfter:1')],
     [button(c.nagAfter ? '🔕 Вимкнути кличі' : '🔔 Увімкнути (10 хв)', 'set:nagToggle')],
     (st.gifs || []).length ? [button('🗑 Очистити гіфки (' + st.gifs.length + ')', 'set:gifsClear')] : null, back].filter(Boolean) };
-  if (page === 'bundles') return { inline_keyboard: [
-    [button('🏡 ➖10 бандлів', 'set:bundles:-10'), button('🏡 ➕10 бандлів', 'set:bundles:10')],
-    [button('🏡 ➖1 бандл', 'set:bundles:-1'), button('🏡 ➕1 бандл', 'set:bundles:1')],
-    [button('🌍 ➖10 бандлів', 'set:nbundles:-10'), button('🌍 ➕10 бандлів', 'set:nbundles:10')],
-    [button('🌍 ➖5 компостерів', 'set:neutral:-5'), button('🌍 ➕5 компостерів', 'set:neutral:5')]].concat(
-    Object.keys(BUNDLES).map(function (k) { return [button((c.bundleCrop === k ? '● ' : '') + BUNDLES[k].label + ' (' + dur(BUNDLES[k].min) + ')', 'set:bundleCrop:' + k)]; }), [back]) };
+  if (page === 'bundles') return { inline_keyboard: [back] };
   if (page === 'shop') return { inline_keyboard: SHOP.map(function (it) {
       const v = (c.shopPrices || {})[it.id] || it.price;
       return [button(it.icon + ' ' + v + ' ' + GEM, 'noop'), button('−5', 'set:sp:' + it.id + ':-5'), button('−1', 'set:sp:' + it.id + ':-1'), button('+1', 'set:sp:' + it.id + ':1'), button('+5', 'set:sp:' + it.id + ':5')];
@@ -5172,7 +5152,7 @@ function settingsKeyboard(st, page) {
     [button('➖ Початок', 'set:dayStart:-1'), button('➕ Початок', 'set:dayStart:1')],
     [button('➖ Кінець', 'set:dayEnd:-1'), button('➕ Кінець', 'set:dayEnd:1')], back] };
   return { inline_keyboard: [
-    [button('🌱 ' + bedCrop(c).label, 'set:page:crop')],
+    [button('🌱 ' + bedNames(c), 'set:page:crop')],
     [button('📦 Що росте: бандли й компостери', 'set:page:bundles')],
     [button('🏡 Ділянки', 'set:page:plots'), button('👥 Люди', 'set:page:norms')],
     [button('⏰ Таймери', 'set:page:timers'), button('📣 Кличі', 'set:page:nag')],
@@ -5183,23 +5163,21 @@ function settingsKeyboard(st, page) {
   ] };
 }
 // "set:<what>[:<id>]:<value>" from a settings page; returns the page to show next
+function setBeds(st, crop, mix) { // one crop, or a mix { crop: seedbeds } with its main crop; a running seedbed timer is moved to the new crop's time (from the last harvest)
+  const c = st.cfg, oldMin = (st.grownMin || {}).beds || KINDS.beds.cycle(c); c.bedCrop = crop; if (mix) c.bedMix = mix; else delete c.bedMix;
+  const newMin = KINDS.beds.cycle(c), g = (st.grown || {}).beds, t = st.timers.beds;
+  if (g && g > Date.now() - newMin * 60000 && oldMin !== newMin) {
+    const start = g - oldMin * 60000, ripe = start + newMin * 60000;
+    st.grown.beds = ripe; st.grownMin = st.grownMin || {}; st.grownMin.beds = newMin;
+    if (t && !(st.open || {}).beds) startTimerAt(st, 'beds', nextActive(Math.max(Date.now() + 60000, ripe), c));
+  }
+  return 'main';
+}
 function applySetting(st, parts) {
   const c = st.cfg, what = parts[1], clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
   if (what === 'page') return PAGES[parts[2]] ? parts[2] : 'main';
   if (applyPetSetting(st, parts)) return 'pets';
-  if (what === 'bedCrop' && CROPS[parts[2]]) { // a running seedbed timer is moved to the new crop's time (from the last harvest)
-    const oldMin = (st.grownMin || {}).beds || KINDS.beds.cycle(c); c.bedCrop = parts[2]; const newMin = KINDS.beds.cycle(c);
-    const g = (st.grown || {}).beds, t = st.timers.beds;
-    if (g && g > Date.now() - newMin * 60000 && oldMin !== newMin) {
-      const start = g - oldMin * 60000, ripe = start + newMin * 60000;
-      st.grown.beds = ripe; st.grownMin = st.grownMin || {}; st.grownMin.beds = newMin;
-      if (t && !(st.open || {}).beds) startTimerAt(st, 'beds', nextActive(Math.max(Date.now() + 60000, ripe), c));
-    }
-    return 'main';
-  }
-  if (what === 'bundleCrop' && BUNDLES[parts[2]]) { c.bundleCrop = parts[2]; return 'bundles'; }
-  if (what === 'nbundles') { c.nbundles = clamp((c.nbundles || 0) + +parts[2], 0, 1000); return 'bundles'; }
-  if (what === 'bundles') { const f = farmCalc(c); c.bundles = clamp(f.pbundles + +parts[2], 0, f.bcap); c.ownMode = 'mix'; delete c.comps; return 'bundles'; } // the composters fill the rest
+  if (what === 'bedCrop' && CROPS[parts[2]]) return setBeds(st, parts[2]);
   if (what === 'dailyReward') { c.dailyReward = clamp(c.dailyReward + +parts[2], 0, 500); return 'other'; }
   if (what === 'uahPer1000') { c.uahPer1000 = clamp(c.uahPer1000 + +parts[2], 1, 200); return 'other'; }
   if (what === 'uahPer1000Asia') { c.uahPer1000Asia = clamp((c.uahPer1000Asia || c.uahPer1000) + +parts[2], 1, 200); return 'other'; }
@@ -5207,11 +5185,10 @@ function applySetting(st, parts) {
   if (what === 'dayStart') { c.dayStart = clamp(c.dayStart + +parts[2], 0, c.dayEnd - 1); if (st.group) scheduleDayEvents(st); return 'other'; }
   if (what === 'dayEnd') { c.dayEnd = clamp(c.dayEnd + +parts[2], c.dayStart + 1, 24); if (st.group) scheduleDayEvents(st); return 'other'; }
   if (what === 'bedTimer' || what === 'plotTimer') {
-    const auto = what === 'bedTimer' ? bedCrop(c).min : plotType(c).min;
+    const auto = what === 'bedTimer' ? bedMin(c) : plotType(c).min;
     c[what] = +parts[2] === 0 ? 0 : clamp((c[what] || auto) + +parts[2], 15, 24 * 60);
     return 'timers';
   }
-  if (what === 'neutral') { c.neutral = clamp((c.neutral || 0) + +parts[2], 0, 500); return 'bundles'; }
   if (PLOTS[what]) { c[what] = clamp(c[what] + +parts[2], 0, 200); return 'plots'; }
   if (what === 'nagAfter') { c.nagAfter = clamp(c.nagAfter + +parts[2], 0, 60); return 'nag'; }
   if (what === 'nagToggle') { c.nagAfter = c.nagAfter ? 0 : 10; return 'nag'; }
@@ -5455,10 +5432,10 @@ function appFarm(st, id, now) {
   return {
     now: now, week: week,
     crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
-      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedCrop(st.cfg).label + ' · ' + plotType(st.cfg).label, uah: rewardNow(st, 'both'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
+      return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedNames(st.cfg) + ' · ' + plotType(st.cfg).label, uah: rewardNow(st, 'both'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
         cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
-    once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = Object.assign({}, st.cfg, { bedCrop: c });
+    once: Object.keys(ONCE_CROPS).sort(function (a, b) { return CROPS[a].min - CROPS[b].min; }).map(function (c) { const cf = oneCrop(st.cfg, c);
       return { id: c, icon: ONCE_CROPS[c], name: CROPS[c].label, min: CROPS[c].min, rare: !!CROPS[c].rare, uah: KINDS.beds.reward(cf), gem: KINDS.beds.cycle(cf) <= 60 ? g / 2 : g, route: routeMark(st, id, [c], now) }; })
       .concat([{ id: 'plots', kind: 'plots', icon: plotType(st.cfg).icon === '📦' ? '📦' : '🪱', name: plotType(st.cfg).icon === '📦' ? plotType(st.cfg).label : 'Хробаки з бандлами', min: KINDS.plots.cycle(st.cfg), uah: rewardNow(st, 'plots'), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['plots'], '', now), now) }]),
   };
@@ -6468,16 +6445,14 @@ function appFarmStats(st, now, id) {
 }
 // 🌱 what grows: seedbeds crop, bundles on our plots, neutral land (the owner changes it in the app)
 function appGrow(st, id) {
-  const c = st.cfg, f = farmCalc(c), mix = farmCalc(Object.assign({}, c, { ownMode: 'mix' })); // mix: the numbers kept while «Лише бандли» is on
-  return { edit: String(id) === String(st.owner), beds: f.beds, spots: f.spots, bedCrop: c.bedCrop, bundleCrop: c.bundleCrop, ownMode: c.ownMode === 'bundles' ? 'bundles' : 'mix', bundles: mix.pbundles, comps: mix.comps, bcap: f.bcap, nbundles: f.nbundles, nbundleCrop: BUNDLES[c.nbundleCrop] ? c.nbundleCrop : 'clover', pub24: pub24(c), plots24: c.plots24 || 0, p24: { b: PLOTS.plots24.bundles, c: PLOTS.plots24.comps }, neutral: f.neutral,
+  const c = st.cfg, f = farmCalc(c);
+  return { edit: String(id) === String(st.owner), beds: f.beds, bedMix: f.bedMix, own: f.own, out: f.out, pub24: pub24(c), plots24: c.plots24 || 0,
     land: Object.keys(PLOTS).filter(function (k) { return c[k] > 0; }).map(function (k) { return { k: k, n: c[k], label: PLOTS[k].label.split(' ')[0], b: PLOTS[k].bundles, c: PLOTS[k].comps }; }),
-    crops: Object.keys(CROPS).filter(function (k) { return !CROPS[k].one; }).map(function (k) { const cf = Object.assign({}, c, { bedCrop: k }); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: { narcissus: '🌼', clover: '🍀', corn: '🌽', mr: '🌿', tc: '🌵', azalea: '🌺', chili: '🌶️' }[k] || '🌱', uah: money(KINDS.beds.reward(cf)) }; }),
-    bcrops: Object.keys(BUNDLES).map(function (k) { const B = BUNDLES[k], h = bundleHarvest(Object.assign({}, c, { bundleCrop: k }));
-      return { key: k, label: B.label, min: B.min, gold: money(h.gold), labor: h.labor, leaf: B.leaf || 0, leafG: B.leaf ? PRICES['Scented Leaf'] : 0,
-        need: B.mix ? 'по ' + B.seeds / 4 + ' насінин Azalea, Clover, Narcissus, Rose і ' + B.leaf + ' Scented Leaf' : '10 насінин ' + B.label + ' і 5 Bait Worm (1 повертається)',
-        gives: B.mix ? '≈' + Math.round(Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n]; }, 0)) + ' квітів: ' + B.crops.join(', ') : '24 ' + B.label }; }),
-    priceDate: PRICES.date,
-    compGold: money(composterHarvest().gold), plotMin: plotType(c).min, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
+    crops: Object.keys(CROPS).filter(function (k) { return ['mr', 'tc'].indexOf(k) < 0 || f.bedMix[k]; }).map(function (k) { const h = bedHarvest(oneCrop(c, k)); return { key: k, label: CROPS[k].label, min: CROPS[k].min, icon: ROUTE_ICON[k] || '🌵', gold: money(h.gold), labor: h.labor }; }),
+    kinds: Object.keys(BUNDLES).concat('comp').map(function (k) { const B = BUNDLES[k] || {}, L = landKind(c, k);
+      return { key: k, label: L.label, min: L.min, icon: k === 'comp' ? '🪱' : '📦', gold: money(L.h.gold), labor: L.h.labor, leaf: B.leaf || 0,
+        note: B.mix ? 'треба по ' + B.seeds / 4 + ' насінин Azalea, Clover, Narcissus, Rose і ' + B.leaf + ' Scented Leaf; дає ≈' + Math.round(Object.keys(B.mix).reduce(function (a, n) { return a + B.mix[n]; }, 0)) + ' квітів: ' + B.crops.join(', ') : '' }; }),
+    leafG: COSTS.scentedLeaf, priceDate: PRICES.date, plotsUah: money(KINDS.plots.reward(c)), bedsUah: money(KINDS.beds.reward(c)) };
 }
 // 🏠 21.12 the owner spends the plot pot (gold) on farm needs: subscriptions, land. Log in st.landLog (last 30).
 function appLandSpend(st, user, a, q) {
@@ -6507,16 +6482,12 @@ function appTax(st, user, a, q) {
 function appSetGrow(st, user, a, q) {
   if (String(user.id) !== String(st.owner)) { q.out.push('Змінювати може лише власник ферми'); return; }
   const c = st.cfg, clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
-  if (a.bedCrop && CROPS[a.bedCrop] && a.bedCrop !== c.bedCrop) applySetting(st, ['set', 'bedCrop', String(a.bedCrop)]);
-  if (a.bundleCrop && BUNDLES[a.bundleCrop]) c.bundleCrop = String(a.bundleCrop);
-  if (a.nbundleCrop && BUNDLES[a.nbundleCrop]) c.nbundleCrop = String(a.nbundleCrop);
-  if (a.pub24 !== undefined) c.pub24 = clamp(Math.round(+a.pub24 || 0), 0, c.plots24 || 0);
-  const f1 = farmCalc(c); // the room after the public plot is set
-  if (a.ownMode === 'bundles' || a.ownMode === 'mix') c.ownMode = a.ownMode;
-  if (a.bundles !== undefined) c.bundles = clamp(Math.round(+a.bundles || 0), 0, f1.bcap);
-  if (a.comps !== undefined) c.comps = clamp(Math.round(+a.comps || 0), 0, f1.spots);
-  if (a.nbundles !== undefined) c.nbundles = clamp(Math.round(+a.nbundles || 0), 0, 1000);
-  if (a.neutral !== undefined) c.neutral = clamp(Math.round(+a.neutral || 0), 0, 500);
+  const pick = function (m, dict, extra) { const o = {}; Object.keys(m || {}).forEach(function (k) { const n = clamp(Math.round(+m[k] || 0), 0, 2000); if (n && (k === extra || Object.prototype.hasOwnProperty.call(dict, k))) o[k] = n; }); return o; };
+  if (!a.bedMix || !a.own || !a.out) { q.out.push('Онови додаток: закрий і відкрий знову'); return; }
+  const m = pick(a.bedMix, CROPS), main = Object.keys(m).sort(function (x, y) { return m[y] - m[x]; })[0]; // the main crop: where only one name fits
+  setBeds(st, main || c.bedCrop, m);
+  c.pub24 = clamp(Math.round(+a.pub24 || 0), 0, c.plots24 || 0);
+  c.land = { own: pick(a.own, BUNDLES, 'comp'), out: pick(a.out, BUNDLES, 'comp') };
   q.out.push('🌱 Збережено');
 }
 function appMe(st, id, now) { // 👤 stats, records, the family this week, the next achievements, the inventory
