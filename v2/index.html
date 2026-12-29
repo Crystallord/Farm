@@ -325,6 +325,7 @@ body{padding-bottom:96px}
 .sk-s .sk-c{position:absolute;bottom:3px;right:5px;font-size:11px;font-weight:900;color:#7c5cff;background:#efe9ff;border-radius:8px;padding:0 5px}.sk-s .sk-st{position:absolute;top:3px;left:5px;font-size:12px}
 .sk-rw{margin-top:10px;font-size:13px;font-weight:800;color:#8a7360;display:flex;align-items:center;justify-content:center;gap:10px}.sk-ap{position:relative;display:inline-flex}.sk-ap.sk-lk{filter:grayscale(1) brightness(.75);opacity:.7}.sk-ap.sk-lk::after{content:'🔒';position:absolute;right:-6px;bottom:-4px;font-size:16px;filter:none}
 .ava img.sk-av{width:1.25em;height:1.25em;object-fit:contain;border-radius:50%;mix-blend-mode:multiply;vertical-align:middle}
+.sk-tl{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:6px;padding:8px;border-radius:12px;background:#f6efe6}.sk-tl .chipadd{display:inline-flex;align-items:center;gap:4px;border-style:solid;background:#fff}.sk-ti{width:26px;height:26px;object-fit:contain;mix-blend-mode:multiply}.chipadd.sk-tg{border-color:#b9a4ff;color:#6a49f0}
 .sk-buy{display:flex;gap:8px;margin-top:12px}.sk-buy button{flex:1;border:0;border-radius:16px;padding:12px 6px;font:inherit;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(#8f72ff,#6a49f0);box-shadow:0 4px 0 #4b2fc4}
 .sk-buy button small{display:block;font-size:11px;opacity:.85}.sk-buy button:disabled{background:#d9d2e8;box-shadow:0 4px 0 #bdb4cf}
 .sk-ov{position:fixed;inset:0;z-index:95;background:rgba(15,8,35,.86);display:flex;align-items:center;justify-content:center;padding:16px;animation:sk-fd .25s}@keyframes sk-fd{from{opacity:0}}
@@ -1245,7 +1246,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='496';
+const APP_VER='497';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1862,17 +1863,20 @@ function tradeSheet(tid){const x=(S.trades||[]).find(t=>t.id===tid);if(!x){unshe
  if(x.mine){const m={},th={};x.give.forEach(i=>m[i.key]=i.n);x.get.forEach(i=>th[i.key]=i.n);TD={tid,to:x.other,mine:m,theirs:th};tradeEdit();return}
  const o=x.other,me=S.me.id;
  sheet(`<div class="vs">${ava(P(me).look,52)}<span class="x">⇄</span>${ava(P(o).look,52)}</div><h3 style="text-align:center">Угода з ${nm(P(o))}</h3><p style="text-align:center">⏳ Чекаємо відповідь ${P(o).name}.</p>${x.msg?`<div class="tr-msg">💬 <b>${x.msg.mine?'Ти':P(o).name}:</b> ${esc(x.msg.t)}</div>`:''}
- <div class="sides"><div class="sidec"><h5>📤 Ти віддаєш</h5><div class="ti2"><span class="nm">${trLine(x.give)}</span></div></div><div class="sidec"><h5>📥 Ти отримуєш</h5><div class="ti2"><span class="nm">${trLine(x.get)}</span></div></div></div>
+ <div class="sides"><div class="sidec"><h5>📤 Ти віддаєш</h5><div class="ti2"><span class="nm">${trLine(skMask(x.give))}</span></div></div><div class="sidec"><h5>📥 Ти отримуєш</h5><div class="ti2"><span class="nm">${trLine(skMask(x.get))}</span></div></div></div>
  <button class="ghostb" id="trno" style="color:#e2552b">❌ Скасувати угоду</button><button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('trno').onclick=async()=>{if(!(await confirmTG('Скасувати угоду?')))return;const r=await act('tr',{op:'no',tid});if(r&&r.ok)unsheet()}}
+const SKT=k=>/^k_/.test(k)?k.slice(2).replace(/_\d+$/,''):''; // 📒 29.12 a sticker in a deal: its page id
+const skMask=L=>L.map(i=>{const pg=SKT(i.key)&&S.stk&&S.stk.pages.find(p=>p.id===SKT(i.key));return pg&&SKH(pg)?Object.assign({},i,{icon:'❔',label:'Таємна наліпка',sec:1}):i}); // a theme you have nothing of stays a secret here too
 function tradeEdit(){const D=TD,me=String(S.me.id),o=D.to,x=D.tid?(S.trades||[]).find(t=>t.id===D.tid):null,inv=S.trInv||{};
- const myInv=inv[me]||[],thInv=inv[o]||[],agreed=x&&x.sent&&x.theyAgreed,orig=x?JSON.stringify([x.give.map(i=>[i.key,i.n]),x.get.map(i=>[i.key,i.n])]):'';
+ const myInv=skMask(inv[me]||[]),thInv=skMask(inv[o]||[]),agreed=x&&x.sent&&x.theyAgreed,orig=x?JSON.stringify([x.give.map(i=>[i.key,i.n]),x.get.map(i=>[i.key,i.n])]):'';
  const rows=(side,invL,sel)=>Object.keys(sel).map(k=>{const it=invL.find(i=>i.key===k);return it?rngRow(it,sel[k],side):''}).join('')||'<div class="ti2"><span class="nm" style="color:var(--mute)">нічого</span></div>';
- const addable=(invL,sel)=>invL.filter(i=>!(i.key in sel)&&i.n>0);
+ const addable=(invL,sel)=>invL.filter(i=>!(i.key in sel)&&i.n>0&&!SKT(i.key));D.sko=D.sko||{};
+ const skAdd=(side,invL,sel)=>{const L=invL.filter(i=>!(i.key in sel)&&i.n>0&&SKT(i.key));if(!L.length)return '';const op=D.sko[side];return `<button class="chipadd sk-tg" data-sko="${side}">+ 📒 Наліпки (${L.length}) ${op?'▴':'▾'}</button>${op?`<div class="sk-tl">${L.map(i=>`<button class="chipadd" data-side="${side}" data-k="${i.key}">${i.sec?'❔':`<img class="sk-ti" src="img/stk/${SKT(i.key)}/${+i.key.split('_').pop()+1}.png?a1" alt="">`} ${esc(i.label)}${i.n>1?` ×${i.n}`:''}</button>`).join('')}</div>`:''}`};
  sheet(`<div class="vs">${ava(P(me).look,52)}<span class="x">⇄</span>${ava(P(o).look,52)}</div><h3 style="text-align:center">Угода з ${nm(P(o))}</h3>
  <p style="text-align:center">${agreed?`${nm(P(o))} згоджується на це. Приймеш — і все переміститься одразу. Змінив повзунок — це вже нова пропозиція.`:'Тягни повзунки — нічого не відправиться, поки не натиснеш «Надіслати».'}</p>
- <div class="sides"><div class="sidec" id="sm"><h5>📤 Ти віддаєш</h5>${rows('m',myInv,D.mine)}<div class="adds">${addable(myInv,D.mine).map(i=>`<button class="chipadd" data-side="m" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}</div></div>
- <div class="sidec" id="so"><h5>📥 Ти отримуєш від ${who(o,22)}</h5>${rows('o',thInv,D.theirs)}<div class="adds">${addable(thInv,D.theirs).map(i=>`<button class="chipadd" data-side="o" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}</div></div></div>
+ <div class="sides"><div class="sidec" id="sm"><h5>📤 Ти віддаєш</h5>${rows('m',myInv,D.mine)}<div class="adds">${addable(myInv,D.mine).map(i=>`<button class="chipadd" data-side="m" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}${skAdd('m',myInv,D.mine)}</div></div>
+ <div class="sidec" id="so"><h5>📥 Ти отримуєш від ${who(o,22)}</h5>${rows('o',thInv,D.theirs)}<div class="adds">${addable(thInv,D.theirs).map(i=>`<button class="chipadd" data-side="o" data-k="${i.key}">+ ${i.icon} ${i.label}</button>`).join('')}${skAdd('o',thInv,D.theirs)}</div></div></div>
   ${x&&x.msg&&!x.msg.mine?`<div class="tr-msg">💬 <b>${nm(P(o))}:</b> ${esc(x.msg.t)}</div>`:''}
  <textarea class="tr-in" id="trmsg" maxlength="200" rows="2" placeholder="💬 Повідомлення до угоди (необов’язково)">${esc(D.msg!=null?D.msg:x&&x.msg&&x.msg.mine?x.msg.t:'')}</textarea>
  <button class="buy big" id="trgo" ${agreed?'style="background:linear-gradient(#53d97f,#2fb45c);box-shadow:0 4px 0 #23914a"':''}>${agreed?'🤝 Прийняти угоду':'📨 Надіслати '+P(o).name}</button>
@@ -1882,7 +1886,8 @@ function tradeEdit(){const D=TD,me=String(S.me.id),o=D.to,x=D.tid?(S.trades||[])
  const dirty=()=>JSON.stringify([Object.entries(D.mine).filter(e=>e[1]>0),Object.entries(D.theirs).filter(e=>e[1]>0)])!==orig;
  const upd=()=>{const g=$('trgo');if(!agreed)return;const d=dirty();g.textContent=d?'📨 Надіслати нову пропозицію':'🤝 Прийняти угоду';g.style.background=d?'':'linear-gradient(#53d97f,#2fb45c)'};
  bindRanges($('sheet'),(s,k,v)=>{sel(s)[k]=v;upd()});$('trmsg').oninput=()=>{D.msg=$('trmsg').value};
- $('sheet').querySelectorAll('.chipadd').forEach(b=>b.onclick=()=>{const it=invOf(b.dataset.side).find(i=>i.key===b.dataset.k);sel(b.dataset.side)[b.dataset.k]=it.pct!=null?Math.min(it.n,it.n/(it.pct/100)/10):Math.min(it.n,it.step||1);hap('light');tradeEdit()});
+ $('sheet').querySelectorAll('[data-sko]').forEach(b=>b.onclick=()=>{hap('light');D.sko[b.dataset.sko]=!D.sko[b.dataset.sko];tradeEdit()});
+ $('sheet').querySelectorAll('.chipadd[data-k]').forEach(b=>b.onclick=()=>{const it=invOf(b.dataset.side).find(i=>i.key===b.dataset.k);sel(b.dataset.side)[b.dataset.k]=it.pct!=null?Math.min(it.n,it.n/(it.pct/100)/10):Math.min(it.n,it.step||1);hap('light');tradeEdit()});
  $('trgo').onclick=async()=>{const clean=o=>Object.fromEntries(Object.entries(o).filter(e=>e[1]>0));
   if(agreed&&!dirty()){hap('heavy');const r=await act('tr',{op:'ok',tid:D.tid});if(r&&r.ok){unsheet();confetti()}return}
   if(!Object.keys(clean(D.mine)).length&&!Object.keys(clean(D.theirs)).length){toast('Додай, що міняєте');hap('err');return}

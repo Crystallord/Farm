@@ -1495,7 +1495,8 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // on: 'YYYY-MM-DD', or '' = hidden, no date yet. ann: the in-game teaser by days left (only the days listed are shown).
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
-  stk: { on: '2026-12-29', ann: {} }, // 📒 sticker album: 💎 → stickers by theme pages (29.12, a 💎 sink)
+  stk: { on: '2026-12-29', ann: {} },
+  stkdeal: { on: '', ann: {} }, // 🔁 stickers (duplicates) in deals, a folded «📒 Наліпки» group (29.12) // 📒 sticker album: 💎 → stickers by theme pages (29.12, a 💎 sink)
   famdash: { on: '2026-12-23', ann: { 1: 'Завтра оновлення! ✨ Картки «Ферма сьогодні» оживуть: зроби норму — і твоя картка засяє!' } }, // 👨‍👩‍👧 «Ферма сьогодні» as mini-dashboards: harvests tile + autofarm / Halcyona / RD per person's characters (21.12)
   pzdeal: { on: '2026-12-21', ann: {} }, // 🧩 puzzles can be traded in deals (Maria's idea, 21.12)
   pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
@@ -2528,7 +2529,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '496'; // set by bump.sh on every push
+const BOT_VER = '497'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -5371,11 +5372,16 @@ function stkBuy(st, id, a, q) { // 29.12 owner: a sticker can fall from ANY page
   const all = []; P.forEach(function (p) { p.s.forEach(function (s, i) { all.push({ k: p.id + ':' + i, w: i >= p.s.length - 2 ? STK_RARE : STK_NORM }); }); });
   const tot = all.reduce(function (a2, b2) { return a2 + b2.w; }, 0), got = [];
   for (let j = 0; j < n; j++) { let r = Math.random() * tot, i = 0; while (r >= all[i].w) { r -= all[i].w; i++; } const k = all[i].k; got.push({ k: k, nw: !m.own[k] }); m.own[k] = (m.own[k] || 0) + 1; }
-  const av = []; // a full page: its own avatar (put on at once)
+  q.res = { got: got, av: stkDone(st, id) };
+}
+function stkDone(st, id) { // a full page: its own avatar (put on at once); returns the names of pages just completed
+  const P = stkPages(), m = stkOf(st, id), av = [];
   P.forEach(function (p) { if (!m.done[p.id] && p.s.every(function (s, i) { return m.own[p.id + ':' + i]; })) { m.done[p.id] = 1; const k = 'stk:' + p.id;
     st.lookOwn = st.lookOwn || {}; st.lookOwn[id] = st.lookOwn[id] || {}; st.lookOwn[id]['av:' + k] = dayKey(Date.now(), st.cfg); st.look = st.look || {}; st.look[id] = st.look[id] || {}; st.look[id].av = k; av.push(p.name); } });
-  q.res = { got: got, av: av };
+  return av;
 }
+// 🔁 29.12 stickers in deals: key 'k_<page>_<i>'; only duplicates can be given (the last copy stays in the album)
+function stkKey(key) { const m = /^k_(.+)_(\d+)$/.exec(key), p = m && STK.filter(function (x) { return x.id === m[1]; })[0]; return p && p.s[+m[2]] != null ? { p: p, i: +m[2], k: p.id + ':' + m[2] } : null; }
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
@@ -6325,7 +6331,7 @@ function appLooks(st, id) {
 }
 // 🔁 trades for the app: the same deals as in the bot (st.trades)
 function trUnit(key) { return key === 'uah' || key === 'cash' ? 'грн' : key === 'gem' ? '💎' : key === 'fund' ? '₴ нерухомості' : key.indexOf('s_') === 0 ? 'грн частки' : 'шт'; }
-function trIcon(st, key) { const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈', pc: '🧩' }[key] || (it ? it.icon : '🏡'); }
+function trIcon(st, key) { if (key.indexOf('k_') === 0) { const z = stkKey(key); return z ? z.p.icon : '📒'; } const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null; return { uah: '💰', gem: '💎', ice: '🍦', vac: '🏖', cash: '💵', frz: '❄️', food: '🍖', fund: '📈', pc: '🧩' }[key] || (it ? it.icon : '🏡'); }
 function trItem(st, key, n) { const pl = trPlot(st, key); return { key: key, n: n, icon: trIcon(st, key), label: trName(st, key).replace(/^\S+\s/, ''), unit: trUnit(key), pct: pl ? money(n / pl.price * 100) : null,
   worth: pl ? money(n) : null, month: pl ? Math.round(n / pl.price * offerDaily(st, pl) * 30) : null }; }
 function appTrades(st, id) {
@@ -7022,16 +7028,18 @@ function trHave(st, id, key) {
   if (key === 'frz') return x.freeze;
   if (key === 'food') return x.food;
   if (key === 'pc') return houseOf(st, id).pc || 0;
+  if (key.indexOf('k_') === 0) { const z = stkKey(key); return z ? Math.max(0, (stkOf(st, id).own[z.k] || 0) - 1) : 0; }
   if (key.indexOf('c_') === 0) return x.coupons[key.slice(2)] || 0;
   if (key === 'fund') return FUND_ON(st) ? fundFree(st, id) : 0; // 📈 shares that have done their month
   const p = trPlot(st, key); return p ? money(p.shares[id] || 0) : 0;
 }
 function trKeys(st, id) { // what this person could give now
   const x = inv(st, id), keys = (['gem', 'food', 'ice', 'vac', 'frz']).concat(Object.keys(x.coupons).map(function (k) { return 'c_' + k; }))
-    .concat(featOn('pzdeal') && houseOn() ? ['pc'] : []).concat([]); // 7.12: the fund's shares replace the old plot parts
+    .concat(featOn('pzdeal') && houseOn() ? ['pc'] : []).concat(featOn('stk') && featOn('stkdeal') ? Object.keys(stkOf(st, id).own).map(function (k) { return 'k_' + k.replace(':', '_'); }) : []); // 7.12: the fund's shares replace the old plot parts
   return keys.filter(function (k) { return trHave(st, id, k) > 0; });
 }
 function trName(st, key) {
+  if (key.indexOf('k_') === 0) { const z = stkKey(key); return z ? z.p.icon + ' Наліпка «' + z.p.s[z.i] + '»' : key; }
   const it = key.indexOf('c_') === 0 ? shopItem(key.slice(2)) : null, p = trPlot(st, key);
   return { uah: '💰 Гривні', gem: GEM + ' Кристали', ice: '🍦 Морозиво', vac: '🏖 Відпустка', cash: '💵 Грошовий приз', frz: '❄️ Заморозка стріку', food: '🍖 Корм', fund: '📈 Акції фонду', pc: '🧩 Пазли' }[key] ||
     (it ? it.icon + ' ' + it.label : p ? '🏡 Частка «' + p.name + '»' : key);
@@ -7115,6 +7123,7 @@ function trMove(st, from, to, key, n) {
   else if (key === 'frz') { x.freeze -= n; y.freeze += n; }
   else if (key === 'food') { x.food -= n; y.food += n; }
   else if (key === 'pc') { houseOf(st, from).pc -= n; houseOf(st, to).pc = (houseOf(st, to).pc || 0) + n; }
+  else if (key.indexOf('k_') === 0) { const z = stkKey(key), A = stkOf(st, from).own, B = stkOf(st, to).own; A[z.k] -= n; B[z.k] = (B[z.k] || 0) + n; stkDone(st, to); }
   else if (key.indexOf('c_') === 0) { const k = key.slice(2); x.coupons[k] -= n; if (!x.coupons[k]) delete x.coupons[k]; y.coupons[k] = (y.coupons[k] || 0) + n; }
   else if (key === 'fund') { const F = fundOf(st), lock = (st.cfg.fundLock || 30) * 86400000, now = Date.now(), L = F.lots[from] || []; let left = n, at = now; // oldest free shares go; the new owner keeps their date (no new lock)
     L.filter(function (l) { return now - l.at >= lock; }).sort(function (a, b) { return a.at - b.at; }).forEach(function (l) { const t = Math.min(l.n, left); if (t > 0) { l.n -= t; left -= t; at = Math.min(at, l.at); } });
