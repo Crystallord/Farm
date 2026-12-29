@@ -5346,10 +5346,13 @@ function appApi(e) {
 }
 // 📒 29.12 STICKER ALBUM (feature stk): a page = a theme of 9 stickers (img/stk/<page>/<n>.png; the last two are rare ⭐).
 // Buy on the open page: 1 sticker = STK_ONE 💎, a pack of 3 = STK_PACK 💎; a full page pays STK_PAGE 💎 once. Duplicates are kept (×N).
-// New page = one line here + 9 pictures. test: 1 = only in the beta (emoji instead of pictures).
+// New page = one line here + 9 pictures (cut from a 3×3 Gemini sheet). test: 1 = only in the beta.
 const STK_ONE = 50, STK_PACK = 140, STK_PAGE = 100, STK_RARE = 3, STK_NORM = 10; // weights: a rare one falls ~3× less often
 const STK = [
-  { id: 'dino', name: 'Динозаври', icon: '🦖', test: 1, s: ['Тиранозавр', 'Диплодок', 'Трицератопс', 'Птеродактиль', 'Стегозавр', 'Яйце', 'Вулкан', 'Король ящерів', 'Золоте яйце'], e: ['🦖', '🦕', '🦏', '🦅', '🐊', '🥚', '🌋', '👑', '🌟'] }
+  { id: 'kpop', name: 'Мисливиці на демонів', icon: '💜', s: ['Румі', 'Міра', 'Зої', 'Джину', 'Дерпі', 'Сюзі', 'Мікрофони HUNTR/X', 'Румі на сцені', 'Дерпі й Сюзі'] },
+  { id: 'mc', name: 'Minecraft', icon: '⛏️', s: ['Стів', 'Алекс', 'Кріпер', 'Ендермен', 'Свинка', 'Вовк', 'Аксолотль', 'Ендер-дракон', 'Залізний голем'] },
+  { id: 'nar', name: 'Наруто', icon: '🍥', s: ['Наруто', 'Саске', 'Сакура', 'Какаші', 'Курама', 'Гаара', 'Хіната', 'Джірая', 'Гамабунта'] },
+  { id: 'sl', name: 'Solo Leveling', icon: '🗡️', s: ['Сон Джину', 'Джину — Монарх тіней', 'Ча Хе Ін', 'Золотий лицар', 'Ігріс', 'Барука', 'Чхве Джон Ін', 'Беру', 'Тіньовий дракон'] }
 ];
 function stkPages() { return STK.filter(function (p) { return !p.test || SANDBOX; }); }
 function stkOf(st, id) { const S = st.stk = st.stk || {}; return S[id] = S[id] || { own: {}, done: {} }; }
