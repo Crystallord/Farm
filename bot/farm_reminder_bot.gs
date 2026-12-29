@@ -1495,6 +1495,7 @@ function betaMode(v) { SANDBOX = !!v; } // tests
 // on: 'YYYY-MM-DD', or '' = hidden, no date yet. ann: the in-game teaser by days left (only the days listed are shown).
 // Changelog entries with "f": key stay hidden until the feature is on. The beta sees everything.
 const FEATURES = {
+  stk: { on: '', ann: {} }, // 📒 sticker album: 💎 → stickers by theme pages (29.12, a 💎 sink)
   famdash: { on: '2026-12-23', ann: { 1: 'Завтра оновлення! ✨ Картки «Ферма сьогодні» оживуть: зроби норму — і твоя картка засяє!' } }, // 👨‍👩‍👧 «Ферма сьогодні» as mini-dashboards: harvests tile + autofarm / Halcyona / RD per person's characters (21.12)
   pzdeal: { on: '2026-12-21', ann: {} }, // 🧩 puzzles can be traded in deals (Maria's idea, 21.12)
   pzdrag: { on: '2026-12-19', ann: { // 🧩 drag puzzle pieces yourself + curtains, picture, toy shelf
@@ -2527,7 +2528,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '488'; // set by bump.sh on every push
+const BOT_VER = '489'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -5315,6 +5316,7 @@ function appApi(e) {
       else if (body.action === 'trust') appTrust(st, id, a, q);
       else if (body.action === 'tr') appTrade(st, user, a, q);
       else if (body.action === 'game') appGame(st, id, a, q);
+      else if (body.action === 'stk') stkBuy(st, id, a, q);
       else if (body.action === 'tree') appTree(st, user, a, q);
       else if (body.action === 'house') appHouse(st, user, a, q);
       else if (body.action === 'betaReset') { if (SANDBOX) { stClear('BETA'); return { ok: true, toast: '🧪 Бету скинуто — відкрий ще раз' }; } }
@@ -5341,6 +5343,36 @@ function appApi(e) {
     console.error(err); reportError(err);
     return appJson({ error: 'server', msg: 'Щось пішло не так. Спробуй ще раз.' });
   }
+}
+// 📒 29.12 STICKER ALBUM (feature stk): a page = a theme of 9 stickers (img/stk/<page>/<n>.png; the last two are rare ⭐).
+// Buy (from any page at random, 29.12 owner): 1 sticker = STK_ONE 💎, a pack of 3 = STK_PACK 💎; a full page pays STK_PAGE 💎 once. Duplicates are kept (×N).
+// New page = one line here + 9 pictures (cut from a 3×3 Gemini sheet). test: 1 = only in the beta.
+const STK_ONE = 50, STK_PACK = 140, STK_PAGE = 100, STK_RARE = 3, STK_NORM = 10; // weights: a rare one falls ~3× less often
+const STK = [
+  { id: 'kpop', name: 'Мисливиці на демонів', icon: '💜', s: ['Румі', 'Міра', 'Зої', 'Джину', 'Дерпі', 'Сюзі', 'Мікрофони HUNTR/X', 'Румі на сцені', 'Дерпі й Сюзі'] },
+  { id: 'mc', name: 'Minecraft', icon: '⛏️', s: ['Стів', 'Алекс', 'Кріпер', 'Ендермен', 'Свинка', 'Вовк', 'Аксолотль', 'Ендер-дракон', 'Залізний голем'] },
+  { id: 'nar', name: 'Наруто', icon: '🍥', s: ['Наруто', 'Саске', 'Сакура', 'Какаші', 'Курама', 'Гаара', 'Хіната', 'Джірая', 'Гамабунта'] },
+  { id: 'sl', name: 'Solo Leveling', icon: '🗡️', s: ['Сон Джину', 'Джину — Монарх тіней', 'Ча Хе Ін', 'Золотий лицар', 'Ігріс', 'Барука', 'Чхве Джон Ін', 'Беру', 'Тіньовий дракон'] }
+];
+function stkPages() { return STK.filter(function (p) { return !p.test || SANDBOX; }); }
+function stkOf(st, id) { const S = st.stk = st.stk || {}; return S[id] = S[id] || { own: {}, done: {} }; }
+function stkView(st, id) {
+  const m = stkOf(st, id);
+  return { one: STK_ONE, pack: STK_PACK, page: STK_PAGE, pages: stkPages().map(function (p) {
+    return { id: p.id, name: p.name, icon: p.icon, done: !!m.done[p.id], s: p.s.map(function (n, i) { const k = p.id + ':' + i; return { k: k, i: i, n: n, e: p.e ? p.e[i] : '', r: i >= p.s.length - 2 ? 1 : 0, c: m.own[k] || 0 }; }) }; }) };
+}
+function stkBuy(st, id, a, q) { // 29.12 owner: a sticker can fall from ANY page, the player doesn't choose
+  const P = stkPages(), n = +a.n === 3 ? 3 : 1, cost = n === 3 ? STK_PACK : STK_ONE, x = inv(st, id), m = stkOf(st, id);
+  if (!P.length) { q.out.push('Альбом ще порожній'); return; }
+  if (x.gems < cost) { q.out.push('Потрібно ' + cost + ' 💎'); return; }
+  x.gems = money(x.gems - cost); dayAdd(st, id, 'stk', cost);
+  const all = []; P.forEach(function (p) { p.s.forEach(function (s, i) { all.push({ k: p.id + ':' + i, w: i >= p.s.length - 2 ? STK_RARE : STK_NORM }); }); });
+  const tot = all.reduce(function (a2, b2) { return a2 + b2.w; }, 0), got = [];
+  for (let j = 0; j < n; j++) { let r = Math.random() * tot, i = 0; while (r >= all[i].w) { r -= all[i].w; i++; } const k = all[i].k; got.push({ k: k, nw: !m.own[k] }); m.own[k] = (m.own[k] || 0) + 1; }
+  let bonus = 0;
+  P.forEach(function (p) { if (!m.done[p.id] && p.s.every(function (s, i) { return m.own[p.id + ':' + i]; })) { m.done[p.id] = 1; bonus += STK_PAGE; } });
+  if (bonus) x.gems = money(x.gems + bonus);
+  q.res = { got: got, bonus: bonus };
 }
 // 📱 a harvest from the app: the same as "✅ Я вже зібрав(ла)…" in the menu. crop: a one-off seedbed crop
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
@@ -6960,6 +6992,7 @@ function appState(st, id) {
       coupons: Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k); return { id: k, icon: it.icon, label: it.label, n: x.coupons[k] }; }) },
     gemUah: st.cfg.gemUah,
     ver: BOT_VER, xmasEnd: xmasOn(st) ? XMAS_END : '', farm: appFarm(st, id, now), tasks: appTasks(st, id), invest: null, fund: null, my: appMe(st, id, now), people: appPeople(st), looks: appLooks(st, id), trades: appTrades(st, id),
+    stk: featOn('stk') ? stkView(st, id) : null,
     trInv: Object.keys(st.people).reduce(function (o, u) { o[u] = trKeys(st, u).map(function (k) { return Object.assign(trItem(st, k, trHave(st, u, k)), { step: Math.abs(trSteps(st, k).filter(function (x) { return x[0] > 0; })[0][0]) }); }); return o; }, {}), fstats: appFarmStats(st, now, id), winter: appWinter(st, id, now), feat: featView(), house: houseState(st, id), grow: appGrow(st, id), contest: appContest(st, id, now), boosts: boostState(st, id, now), excl: Object.keys(EXCL).map(function (k) { const t = exclLeft(st, id, k); return { key: k, icon: EXCL[k].icon, label: EXCL[k].label, price: EXCL[k].price, holder: t ? String(id) : null, until: t }; }),
   };
 }
