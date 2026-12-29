@@ -96,7 +96,7 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 - Teaser «🔜» (`ann` by days left) on top of «Сьогодні». Build hype step by step, don't spoil: day −3 only «скоро оновлення»,
   then a hint (e.g. «накопичуй пазли»), the last day says what it is. The owner writes or approves the texts.
 - No teaser on another feature's release day (the code hides it): that day belongs to the new feature.
-- The owner sets the dates. Queue (15.12): advent 16.12, `pzdrag` 19.12, a music feature 25.12 (not built yet).
+- The owner sets the dates. Queue (15.12): advent 16.12, `pzdrag` 19.12, a music feature 25.12 (not built yet); `stk` (sticker album) 29.12 without schedule (owner).
 
 **Shipping a new kid feature — steps for every feature chat**
 1. At the start say: «це фіча → піде за графіком» (or «це фікс/ребаланс → одразу»). Unsure → ask the owner.
