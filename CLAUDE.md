@@ -62,7 +62,8 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 **Money model (since 14.12.2026)**
 - The farm pays 💎 to the player; the ₴ value piles up in the fund as «накопичено» (≈, by gold price).
   When gold is sold, piles are credited at the real price. A share of the income → new plots (`landSave`/`landGold`):
-  % by person and income in `cfg.tax`, the owner's panel (default: harvests 20%, the rest 0). 💎 are always paid in full; farm income is shown in 💎 only.
+  % by person and income in `cfg.tax`, the owner's panel (default: harvests 20%, the rest 0). 💎 for quests, autofarm and tasks are always paid in full; farm income is shown in 💎 only.
+  Since 29.12.2026 a harvest pays a fixed wage by person (`cfg.wage`, `harvPay`; same panel): 💎 + ₴ to the person's pile; the land % is counted from the harvest's full value, the rest goes to the owner's pile.
 - The unit (пай) price floats (since 23.12.2026): `trPrice` = `trNav` / units; ВЧА = ОВДП at nominal + accrued coupons + REIT at the live price + cash.
   Deposits buy units at the price of the day.
   Since 28.12.2026 nobody gets monthly payouts: on the 1st `trPay` takes the home loan payment (+ insurance in its month, `trNeed`) from the cash, all units alike; the rest stays in the fund.

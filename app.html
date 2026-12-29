@@ -718,7 +718,7 @@ input[type=range]{touch-action:none}
 .lx-sp{background:#f6f2ff;border-radius:16px;padding:12px}.lx-sp summary{font-weight:900;cursor:pointer}.lx-sp[open] summary{margin-bottom:10px}.lx-sp h5{margin:14px 0 4px}.lx-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}.lx-h small,.lx-n small{color:var(--mute);font-weight:800;font-size:12px}
 .lx-p{background:#f6f2ff;border-radius:16px;padding:10px 12px;margin-bottom:10px}.lx-n{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:4px}
 .lx-r{display:grid;grid-template-columns:1fr 40px 52px 40px;align-items:center;gap:4px;padding:3px 0;font-weight:800;font-size:14px}.lx-r b{text-align:center}.lx-r .lx-0{color:var(--mute)}
-.lx-r button{height:36px;border:0;border-radius:10px;background:#fff;color:#5b3fd6;font:900 18px Nunito,sans-serif;box-shadow:0 2px 0 #e6dcff;cursor:pointer}.lx-r button:disabled{opacity:.35}
+.lx-r button{height:36px;border:0;border-radius:10px;background:#fff;color:#5b3fd6;font:900 18px Nunito,sans-serif;box-shadow:0 2px 0 #e6dcff;cursor:pointer}.lx-r button:disabled{opacity:.35}.lx-t{font-weight:900;font-size:13px;color:var(--mute);margin-top:8px}.lx-o{margin-top:8px;padding-top:8px;border-top:1px solid #e6dcff;font-weight:800;font-size:13px}
 
 
 .growrow{display:grid;grid-template-columns:1fr;gap:10px}
@@ -1200,7 +1200,7 @@ if(!kid||n%3===0){g.querySelector('.tz-gimg').src='img/guide/family.webp?v2';g.s
     <div class="nf"><span class="left" id="left">…</span><span class="nx" id="ms"></span></div>
   </div>
   <button class="newtr" id="logbtn">🆕 Що нового</button>
-  <button class="newtr" id="taxbtn" style="display:none">🏠 Золото на землю</button>
+  <button class="newtr" id="taxbtn" style="display:none">💼 Бухгалтерія</button>
   <button class="newtr" id="monbtn" style="display:none">💰 Рух грошей</button>
   <button class="newtr" id="histbtn" style="display:none">🛠 Історія дій · відкат</button>
   <button class="newtr" id="charbtn" style="display:none">👥 Персонажі · сервер, гірскор, автоферма</button>
@@ -1456,14 +1456,14 @@ function renderOnce(){const beds=S.farm.crops.find(c=>c.id==='beds');
   el.onpointerenter=()=>preview(1);el.onpointerleave=()=>preview();el.ontouchstart=()=>preview(1)}}
 const harvTxt=c=>'+'+dia(c.uah); // what this harvest pays
 function daruAsk(c){return new Promise(res=>{let done=false;const fin=v=>{if(done)return;done=true;res(v)};
- sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} хробаків і бандли у дару?</h3><p class="cdp" style="text-align:center">У дару збір дає більше — хробаки й бандли +14%</p>
-  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару<small>${harvTxt(Object.assign({},c,{uah:+(c.uah+c.pu).toFixed(2)}))}</small></button><button class="dr-no" id="drn">Ні<small>${harvTxt(c)}</small></button></div><button class="ghostb" id="drx">Скасувати</button>`);
+ sheet(`<h3 style="text-align:center">🪱 ${S.me.female?'Збирала':'Збирав'} хробаків і бандли у дару?</h3><p class="cdp" style="text-align:center">У дару ферма приносить на 14% більше хробаків і бандлів. Твоя нагорода однакова: ${harvTxt(c)}</p>
+  <div class="dr-pick"><button class="dr-yes" id="dry">🐾 Так, у дару</button><button class="dr-no" id="drn">Ні</button></div><button class="ghostb" id="drx">Скасувати</button>`);
  $('dry').onclick=()=>{fin('yes');unsheet()};$('drn').onclick=()=>{fin('no');unsheet()};$('drx').onclick=()=>{fin(null);unsheet()};
  const t=setInterval(()=>{if(!$('shade').classList.contains('on')){clearInterval(t);fin(null)}},400)})}
 async function harvest(c,el,once){
  if(busy)return;
  if(!once&&leftMs(c)>0&&leftMs(c)<=c.cycle*60000+60000&&!(await confirmTG('Ще росте ⏳ Точно вже зібрано?')))return;
-  let daru=false;if(c.pu){const a=await daruAsk(c);if(!a)return;daru=a==='yes';if(daru)c=Object.assign({},c,{uah:+(c.uah+c.pu).toFixed(2)})}
+  let daru=false;if(c.pu){const a=await daruAsk(c);if(!a)return;daru=a==='yes'}
  hap('heavy');const before=S.me.done,norm=S.me.norm;
  plus(el,harvTxt(c));
  let landed=0,resp=null;const finish=()=>{if(++landed<2||!resp)return;
@@ -1703,7 +1703,7 @@ setInterval(shopTimer,1000);shopTimer();
 let achAll=false;
 const GCOL=['#2fb45c','#ff9a3c','#5b9cf5','#e46fb0','#a77de8','#f2c14e'];
 const gcol=id=>{const L=(S.people||[]).map(p=>String(p.id)),i=L.indexOf(String(id));return GCOL[(i<0?L.length:i)%GCOL.length]};
-function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('taxbtn').style.display=S.me.owner?'block':'none';$('taxbtn').textContent=`🏠 Золото на землю · тримай ${fmt(((S.fstats||{}).farm||{}).bankG||0)} g`;$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('monbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
+function renderMe(){const M=S.my;if(!M)return;const mp=P(S.me.id);$('taxbtn').style.display=S.me.owner?'block':'none';$('taxbtn').textContent=`💼 Бухгалтерія · на землю тримай ${fmt(((S.fstats||{}).farm||{}).bankG||0)} g`;$('histbtn').style.display=S.me.owner||DEMO?'block':'none';$('monbtn').style.display=S.me.owner||DEMO?'block':'none';$('charbtn').style.display=S.me.owner||DEMO?'block':'none';
  $('mava').innerHTML=ava(mp.look,72);$('mtitle').innerHTML=mp.look.ti?`<span class="ttl">${mp.look.ti}</span>`:'';$('stylebtn').onclick=styleSheet;$('mava').onclick=styleSheet;
  $('mname').innerHTML=nm(P(S.me.id));renderTrades();$('machs').textContent=`🏅 ${M.ach.got} з ${M.ach.total} досягнень · 🔥 ${S.me.streak} ${plural(S.me.streak,['день','дні','днів'])}`;
  $('trio').innerHTML='<small style="grid-column:1/-1;text-align:center;font-weight:800;color:var(--mute)">Зароблено на фермі</small>'+[['Сьогодні',M.today],['Тиждень',M.week],['Місяць',M.month]].map(([l,x])=>`<div><b>${dia(x.uah)}</b><small>${l} · ${x.n} ${plural(x.n,['збір','збори','зборів'])}</small></div>`).join('');
@@ -2188,18 +2188,20 @@ function growSheet(){const G=S.grow;if(!G)return;if(!G.own){toast('Спочат�
  on('gi',(el,s,k)=>{el.onfocus=()=>el.select();el.oninput=()=>{D[s][k]=Math.max(0,Math.min(2000,Math.round(+el.value||0)));const n=growNums(G,D);for(const i in n)$(i).innerHTML=n[i];$('gsave').disabled=false};el.onchange=()=>{el.value=D[s][k]}});
  if($('gsave'))$('gsave').onclick=async()=>{hap('heavy');const r=await act('grow',D);if(r&&r.ok){GD=null;unsheet();confetti()}}}
 $('growb').onclick=()=>{GD=null;growSheet()};
-// 🏠 22.12 the tax panel: % by person and income, saved with one button; the 💎 stay full, the % only cuts what goes to the fund
-const TXK=[['harvest','🧺 Збори'],['quest','⚔️ Квести'],['auto','🐃 Автоферма'],['task','📋 Завдання']];let TXD=null;
+// 💼 the owner's books: the wage per harvest (💎 and ₴) and the land % by person, saved with one button
+const TXK=[['harvest','🧺 Збори'],['quest','⚔️ Квести'],['auto','🐃 Автоферма'],['task','📋 Завдання']],TXW=[['gem','💎 за збір',5,500],['uah','₴ у фонд за збір',1,500]];let TXD=null,WGD=null;
+const txOne=x=>{const v=x.one,w=Math.min(WGD[x.id].uah,v),l=Math.min(v*TXD[x.id].harvest/100,v-w);return {v,w,l,r:v-w-l}}; // one harvest of the whole farm: the wage, the land, the owner's rest
 function taxHtml(X){const g=(x,k)=>TXD[x.id][k]*x.inc[k]/100,sum=x=>TXK.reduce((s,[k])=>s+g(x,k),0);
- return `<div class="lx-h"><b>Відсотки податку</b><small>дають ≈ ${fmt(Math.round(X.reduce((s,x)=>s+sum(x),0)))} g за місяць</small></div>
- ${X.map(x=>`<div class="lx-p"><div class="lx-n">${who(x.id,26)}<small>≈ ${fmt(Math.round(sum(x)))} g</small></div>${TXK.map(([k,l])=>`<div class="lx-r"><span>${l}</span><button data-tx="${x.id}|${k}|-5" ${TXD[x.id][k]<=0?'disabled':''} aria-label="Менше">−</button><b class="${TXD[x.id][k]?'':'lx-0'}">${TXD[x.id][k]}%</b><button data-tx="${x.id}|${k}|5" ${TXD[x.id][k]>=50?'disabled':''} aria-label="Більше">+</button></div>`).join('')}</div>`).join('')}
- <button class="buy big" id="lxs" ${X.some(x=>TXK.some(([k])=>TXD[x.id][k]!==x.pct[k]))?'':'disabled'}>💾 Зберегти податок</button>
- <p class="hint">Діє на нові доходи. Кристали всі отримують повністю — податок зменшує лише те, що йде у фонд.</p>`}
+ return `<div class="lx-h"><b>Зарплата й земля</b><small>на землю ≈ ${fmt(Math.round(X.reduce((s,x)=>s+sum(x),0)))} g за місяць</small></div>
+ ${X.map(x=>`<div class="lx-p"><div class="lx-n">${who(x.id,26)}<small>за 30 днів: ${fmt(Math.round(x.paid.gem))} 💎 · ${fmt(Math.round(x.paid.uah))} ₴</small></div>${TXW.map(([k,l,d,m])=>`<div class="lx-r"><span>${l}</span><button data-wg="${x.id}|${k}|-${d}" ${WGD[x.id][k]<=0?'disabled':''} aria-label="Менше">−</button><b class="${WGD[x.id][k]?'':'lx-0'}">${WGD[x.id][k]}</b><button data-wg="${x.id}|${k}|${d}" ${WGD[x.id][k]>=m?'disabled':''} aria-label="Більше">+</button></div>`).join('')}<div class="lx-t">🏠 На землю</div>${TXK.map(([k,l])=>`<div class="lx-r"><span>${l}</span><button data-tx="${x.id}|${k}|-5" ${TXD[x.id][k]<=0?'disabled':''} aria-label="Менше">−</button><b class="${TXD[x.id][k]?'':'lx-0'}">${TXD[x.id][k]}%</b><button data-tx="${x.id}|${k}|5" ${TXD[x.id][k]>=50?'disabled':''} aria-label="Більше">+</button></div>`).join('')}${(o=>`<div class="lx-o">Збір ${fmt(Math.round(o.v))} ₴: ${x.own?'зарплата':'людині'} ${fmt(Math.round(o.w))} · земля ${fmt(Math.round(o.l))} · тобі ${fmt(Math.round(o.v)-Math.round(o.w)-Math.round(o.l))}</div>`)(txOne(x))}</div>`).join('')}
+ <button class="buy big" id="lxs" ${X.some(x=>TXK.some(([k])=>TXD[x.id][k]!==x.pct[k])||TXW.some(([k])=>WGD[x.id][k]!==x.wage[k]))?'':'disabled'}>💾 Зберегти</button>
+ <p class="hint">Діє на нові збори. Відсоток на землю рахується з повної вартості збору, решта після зарплати й землі йде тобі у фонд. За частину ферми платимо не більше, ніж вона коштує. Квести, автоферма й завдання: 💎 повністю, відсоток зменшує лише те, що йде у фонд.</p>`}
 function taxDraw(X){const el=$('lxb');if(!el)return;el.innerHTML=taxHtml(X);
  el.querySelectorAll('[data-tx]').forEach(b=>b.onclick=()=>{const [u,k,d]=b.dataset.tx.split('|');TXD[u][k]=Math.max(0,Math.min(50,TXD[u][k]+ +d));hap('light');taxDraw(X)});
- $('lxs').onclick=async()=>{hap('heavy');const r=await act('tax',{tax:TXD});if(r&&r.ok&&$('lxb'))taxSheet()}}
+ el.querySelectorAll('[data-wg]').forEach(b=>b.onclick=()=>{const [u,k,d]=b.dataset.wg.split('|');WGD[u][k]=Math.max(0,Math.min(500,WGD[u][k]+ +d));hap('light');taxDraw(X)});
+ $('lxs').onclick=async()=>{hap('heavy');const r=await act('tax',{tax:TXD,wage:WGD});if(r&&r.ok&&$('lxb'))taxSheet()}}
 // 23.12 on top: the gold to keep apart right now (what the tax brought minus what was spent), with the spending; the % below
-function taxSheet(){const fm=(S.fstats||{}).farm||{},X=fm.tax||[],L=fm.landLog||[];TXD=X.reduce((o,x)=>(o[x.id]=Object.assign({},x.pct),o),{});
+function taxSheet(){const fm=(S.fstats||{}).farm||{},X=fm.tax||[],L=fm.landLog||[];TXD=X.reduce((o,x)=>(o[x.id]=Object.assign({},x.pct),o),{});WGD=X.reduce((o,x)=>(o[x.id]=Object.assign({},x.wage),o),{});
  sheet(`<div class="lx-now"><small>🏠 Золото на землю · тримай зараз</small><b>${fmt(fm.bankG||0)} g</b><small>зібрано податком мінус витрачене</small></div>
  <details class="lx-sp"><summary>🛒 Купив ділянку · списати золото</summary>
  <input class="nwi" id="lng" inputmode="numeric" placeholder="Скільки золота, g">
