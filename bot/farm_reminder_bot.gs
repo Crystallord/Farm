@@ -2552,7 +2552,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '505'; // set by bump.sh on every push
+const BOT_VER = '506'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -5426,7 +5426,7 @@ const VIS_STEPS = [ // [key, icon, what, how: a line = a step, *bold*] — the o
   ['shop', '🛍', 'Магазин Манашторму', 'Відкрий магазин знизу екрана\nКупи *Vigor* або *10 монет Daru*, якщо вони є\nНемає? Нічого не купуй'],
   ['auto', '🐃', 'Автоферма', 'Натисни *Shift+H*\nПоповни смужки *Vigor* і *Labor*, наскільки можна\nПерейди на вкладку ферми\nЗаклади *Narcissus*'],
   ['en', '⚡', 'Витрать зелену енергію', 'Збирай урожай на фермі\nЕнергії не лишилось? Готово!']];
-const VIS_READY = 0.48, VIS_LATE = 0.88; // parts of the gauge: visit 2 opens (6 h at 40 per 5 min), the reminder (11 h)
+const VIS2_HOUR = 21; // visit 2 opens at 21:00 (owner, 30.12): spent earlier, the gauge would be full before the morning
 function visOn() { return featOn('chn'); }
 function visCfg(st) {
   if (st.cfg.vis) return st.cfg.vis;
@@ -5450,11 +5450,8 @@ function visDay(st, now) {
   const L = st.vis = st.vis || {}, day = dayKey(now, st.cfg); Object.keys(L).sort().slice(0, -3).forEach(function (k) { if (k !== day) delete L[k]; });
   return L[day] = L[day] || { c: {}, full: 0 };
 }
-function visAt(st, x, part) { const V = visCfg(st); return x.a1 + V.cap * part / V.rate * 300000; } // when the gauge is filled to this part after visit 1
-function visReadyAt(st, x, now) { // not later than 22:00 (but an hour after visit 1), so that a late first visit doesn't close the day for the other person
-  const late = Math.floor(now / 3600000) * 3600000 + (WARN_HOUR - hourOf(now)) * 3600000;
-  return Math.min(visAt(st, x, VIS_READY), Math.max(late, x.a1 + 3600000));
-}
+function visFullAt(st, x) { const V = visCfg(st); return x.a1 + V.cap / V.rate * 300000; } // when the gauge is full after visit 1
+function visReadyAt(x, now) { return Math.max(Math.floor(now / 3600000) * 3600000 + (VIS2_HOUR - hourOf(now)) * 3600000, x.a1 + 3600000); } // after a late visit 1: in an hour
 function visPay(st, id, c, v) { return wageOf(st, id)[(c.srv === 'asia' ? 'a' : 'g') + v]; }
 function visDayGem(st, id) { const W = visCfg(st).who; return visChars(st).reduce(function (a, c) { return a + (String(W[c.name][0]) === id ? visPay(st, id, c, 1) : 0) + (String(W[c.name][1]) === id ? visPay(st, id, c, 2) : 0); }, 0); } // 💎 of the person's own norm
 function visView(st, id, now) {
@@ -5462,7 +5459,7 @@ function visView(st, id, now) {
   const pay = function (c, x, v) { return x['u' + v] ? { u: String(x['u' + v]), g: visPay(st, String(x['u' + v]), c, v) } : null; };
   return { chars: visChars(st).sort(function (a, c) { return at(a) - at(c); }).map(function (c) { const x = D[c.name] || { t: {} };
       return { n: c.name, srv: c.srv || 'am', who: V.who[c.name], steps: visSteps(c).map(function (s) { return [s[0], s[1], s[2], s[0] === 'en' && V.hint[c.srv || 'am'] ? s[3].replace('\n', '\nПо черзі: *' + V.hint[c.srv || 'am'].replace(/\*/g, '') + '*\n') : s[3], x.t[s[0]] ? 1 : 0]; }),
-        g1: visPay(st, id, c, 1), g2: visPay(st, id, c, 2), v1: pay(c, x, 1), v2: pay(c, x, 2), ready: x.a1 && !x.u2 ? visReadyAt(st, x, now) : 0, burn: x.a1 && !x.u2 ? visAt(st, x, 1) : 0 }; }),
+        g1: visPay(st, id, c, 1), g2: visPay(st, id, c, 2), v1: pay(c, x, 1), v2: pay(c, x, 2), ready: x.a1 && !x.u2 ? visReadyAt(x, now) : 0, burn: x.a1 && !x.u2 ? visFullAt(st, x) : 0 }; }),
     full: visDay(st, now).full || 0, egg: Math.max(0, inv(st, id).egg || 0),
     cfg: own ? { who: V.who, order: V.order, hint: V.hint, rate: V.rate, cap: V.cap, all: (st.cfg.chars || []).filter(function (c) { return c.srv !== 'wow'; }).map(function (c) { return { n: c.name, srv: c.srv || 'am' }; }) } : null };
 }
@@ -5477,7 +5474,7 @@ function appVisit(st, id, a, q, now) { // v 1: the ticks as they are now (t), th
     if (!S.every(function (s) { return x.t[s[0]]; })) return;
   } else {
     if (!x.u1) { q.out.push('Спершу 1-й захід'); return; }
-    if (now < visReadyAt(st, x, now)) { q.out.push('⏳ Енергія ще набирається'); return; }
+    if (now < visReadyAt(x, now)) { q.out.push('⏳ 2-й захід відкривається о ' + hhmm(visReadyAt(x, now))); return; }
   }
   visGrant(st, String(id), c, x, v, now, q);
 }
@@ -5501,8 +5498,8 @@ function visGrant(st, id, c, x, v, now, q) {
   armVisit(st);
 }
 function visStat(st, id, now, f) { const day = dayKey(now, st.cfg); ['d:' + day, 'w:' + weekKey(day), 'm:' + monthKey(now)].forEach(function (k) { const B = st.stats[k] = st.stats[k] || {}; f(B[id] = B[id] || { n: 0, uah: 0 }); }); }
-// ⏰ 11 h after visit 1 the gauge is almost full: one message to those whose visit 2 it is (later than dayEnd: the 22:00 streak warning is enough)
-function visLate(st, now) { const D = visDay(st, now).c; return visChars(st).filter(function (c) { const x = D[c.name]; return x && x.u1 && !x.u2 && !x.r; }).map(function (c) { return { c: c, x: D[c.name], at: visAt(st, D[c.name], VIS_LATE) }; }); }
+// ⏰ when visit 2 opens: one message to those whose visit 2 it is (after dayEnd: the 22:00 streak warning is enough)
+function visLate(st, now) { const D = visDay(st, now).c; return visChars(st).filter(function (c) { const x = D[c.name]; return x && x.u1 && !x.u2 && !x.r; }).map(function (c) { return { c: c, x: D[c.name], at: visReadyAt(D[c.name], now) }; }); }
 function armVisit(st) {
   const now = Date.now(), at = visLate(st, now).map(function (y) { return Math.max(y.at, now + 60000); }).filter(function (t) { return dayKey(t, st.cfg) === dayKey(now, st.cfg) && inWindow(t, st.cfg); }).sort()[0], t = st.timers.visit;
   if (!at) { if (t) cancelTimer(st, 'visit'); } else if (!t || Math.abs(t.due - at) > 60000) startTimerAt(st, 'visit', at);
@@ -5510,7 +5507,7 @@ function armVisit(st) {
 function postVisit(st) {
   if (!visOn()) return;
   const now = Date.now(), W = visCfg(st).who, by = {}; visLate(st, now).filter(function (y) { return y.at <= now + 30 * 60000; }).forEach(function (y) { y.x.r = 1; const u = W[y.c.name][1]; (by[u] = by[u] || []).push(y.c.name); });
-  const L = Object.keys(by).map(function (u) { return mention(st, u) + ': ' + by[u].map(esc).join(', '); }); if (L.length) sayK(st, 'visit', '⚡ ' + b('Енергія майже повна') + ', час на 2-й захід\n' + L.join('\n'));
+  const L = Object.keys(by).map(function (u) { return mention(st, u) + ': ' + by[u].map(esc).join(', '); }); if (L.length) sayK(st, 'visit', '⚡ ' + b('2-й захід відкрито') + '\n' + L.join('\n'));
 }
 function appVisCfg(st, id, a, q) {
   if (String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }

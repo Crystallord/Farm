@@ -1255,7 +1255,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='505';
+const APP_VER='506';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1398,7 +1398,7 @@ const vzAv=(u,z)=>ava(Object.assign({},P(u).look,{bst:[],shield:false,crown:fals
 function vzCell(c,v){const st=vzSt(c,v),x=c['v'+v],g=c['g'+v];
  if(st==='ok')return `<div class="vz-c vz-ok">${vzAv(x.u,24)}+${fmt(x.g)} 💎</div>`;
  if(st==='no')return `<div class="vz-c">+${fmt(g)} 💎</div>`;
- if(st==='wt')return `<button class="vz-c vz-wt" data-vz="${v}|${esc(c.n)}"><span>⏳ ${left((c.ready-vzNow())/6e4)}</span><span>+${fmt(g)} 💎</span></button>`;
+ if(st==='wt')return `<button class="vz-c vz-wt" data-vz="${v}|${esc(c.n)}"><span>⏳ о ${vzHm(c.ready)}</span><span>+${fmt(g)} 💎</span></button>`;
  const k=v===1?vzT(c).size:0;return `<button class="vz-c vz-go${st==='red'?' vz-red':''}" data-vz="${v}|${esc(c.n)}"${k?` style="background:linear-gradient(90deg,#d5f5e0 ${k/c.steps.length*100}%,#fff 0)"`:''}>${st==='red'?'🔴':k?`☑ ${k}/${c.steps.length} ·`:'⚡'} +${fmt(g)} 💎</button>`}
 function visDash(el){const V=S.vis,all=V.chars.length*2,dn=V.chars.reduce((a,c)=>a+(c.v1?1:0)+(c.v2?1:0),0),full=all>0&&dn===all,L=[...(S.people||[])].filter(p=>p.norm).sort((a,b)=>(a.owner?1:0)-(b.owner?1:0));
  el.innerHTML=`<div class="vz-h"><b>👨‍👩‍👧 Ферма сьогодні</b><span>⚡ ${dn}/${all}${V.cfg?'<button class="vz-cog" id="vzcog" aria-label="Налаштування">⚙️</button>':''}</span></div>
@@ -1406,7 +1406,7 @@ function visDash(el){const V=S.vis,all=V.chars.length*2,dn=V.chars.reduce((a,c)=
  <div class="vz-r" style="margin-top:12px"><i></i><div class="vz-hd">1-й захід</div><div class="vz-hd">2-й захід</div></div>
  ${[['am','AMERICA'],['asia','ASIA']].map(([k,t])=>{const C=V.chars.filter(c=>c.srv===k);return C.length?`<div class="vz-sv">${t}</div>${C.map(c=>`<div class="vz-r"><b>${esc(c.n)}</b>${vzCell(c,1)}${vzCell(c,2)}</div>`).join('')}`:''}).join('')}
  ${full||V.egg?`<div class="vz-f vz-lit"><span>${full?'⭐ Повний день!':'🥚 Яйце за повний день'}</span>${V.egg?`<button class="vz-egg" id="vzegg">🥚 Розбити яйце${V.egg>1?' ×'+V.egg:''}</button>`:'<span>🥚 ✓</span>'}</div>`:`<div class="vz-f"><span>⭐ Повний день</span><span>ще ${all-dn} ⚡ → кожному 🥚</span></div>`}`;
- el.querySelectorAll('[data-vz]').forEach(b=>b.onclick=()=>{const i=b.dataset.vz.indexOf('|'),v=+b.dataset.vz.slice(0,i),n=b.dataset.vz.slice(i+1),c=V.chars.find(x=>x.n===n);if(vzSt(c,v)==='wt'){hap('light');toast('⏳ Енергія набереться о '+vzHm(c.ready),'ok');return}hap('light');VZ={ch:n,v};vzSheet()});
+ el.querySelectorAll('[data-vz]').forEach(b=>b.onclick=()=>{const i=b.dataset.vz.indexOf('|'),v=+b.dataset.vz.slice(0,i),n=b.dataset.vz.slice(i+1),c=V.chars.find(x=>x.n===n);if(vzSt(c,v)==='wt'){hap('light');toast('⏳ 2-й захід відкриється о '+vzHm(c.ready),'ok');return}hap('light');VZ={ch:n,v};vzSheet()});
  if($('vzegg'))$('vzegg').onclick=vzEgg;if($('vzcog'))$('vzcog').onclick=vzSet}
 async function vzEgg(){hap('heavy');const r=await act('stk',{n:1,free:true});if(r&&r.res&&r.res.got){SKR=Object.assign({spin:true},r.res);skOv()}}
 setInterval(()=>{if(S&&S.vis)safe(renderFam)},30000);
