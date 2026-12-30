@@ -2552,7 +2552,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '507'; // set by bump.sh on every push
+const BOT_VER = '508'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -3218,9 +3218,9 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
   return SHOP.filter(function (it) { return kid || !it.kid; })
     .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? FREEZE : (pr[it.id] || it.price), ord: i }); })
     .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
-    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: it.id === 'freeze' ? it.price * (k + 1) : Math.round(it.price * Math.pow(1 + st.cfg.shopRise / 100, k)) }); });
+    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
 }
-const FREEZE = 100; // ❄️ 30.12 (owner): 100 💎, the second one this week 200, the third 300…
+const FREEZE = 100; // ❄️ 30.12 (owner): 100 💎, each next one this week ×2
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
