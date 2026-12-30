@@ -2552,7 +2552,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '506'; // set by bump.sh on every push
+const BOT_VER = '507'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -3216,11 +3216,11 @@ function shopFor(st, id) { // this person's items, the day of streak each one op
   const kid = String(id) !== String(st.owner);
   const pr = st.cfg.shopPrices || {};
   return SHOP.filter(function (it) { return kid || !it.kid; })
-    .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? freezeBase(st, id) : (pr[it.id] || it.price), ord: i }); })
+    .map(function (it, i) { return Object.assign({}, it, { price: it.id === 'freeze' ? FREEZE : (pr[it.id] || it.price), ord: i }); })
     .sort(function (a, b) { return (b.id === 'freeze') - (a.id === 'freeze') || (a.off ? 1 : 0) - (b.off ? 1 : 0) || a.price - b.price || a.ord - b.ord; }) // ❄️ first, then cheapest first: one more opens each streak day
-    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: Math.round(it.price * Math.pow(it.id === 'freeze' ? 2 : 1 + st.cfg.shopRise / 100, k)) }); });
+    .map(function (it, i) { const k = shopBought(st, id, it.id); return Object.assign(it, { need: i + 1, base: it.price, times: k, price: it.id === 'freeze' ? it.price * (k + 1) : Math.round(it.price * Math.pow(1 + st.cfg.shopRise / 100, k)) }); });
 }
-function freezeBase(st, id) { const p = st.people[String(id)]; if (visOn()) return Math.max(1, visDayGem(st, String(id)) || wageOf(st, id).g1); return Math.max(1, Math.round(((p && p.norm) || 1) * wageOf(st, id).gem)); } // 22.12: a ❄️ costs the person's day of farming (norm × the wage for a harvest) in 💎, each next one this week ×2
+const FREEZE = 100; // ❄️ 30.12 (owner): 100 💎, the second one this week 200, the third 300…
 function shopBought(st, id, itemId) { // purchases of this item this week (the price grows with each)
   const w = weekKey(dayKey(Date.now(), st.cfg)), b = ((st.shopWeek || {})[id] || {});
   return b.w === w ? (b[itemId] || 0) : 0;
@@ -5453,7 +5453,6 @@ function visDay(st, now) {
 function visFullAt(st, x) { const V = visCfg(st); return x.a1 + V.cap / V.rate * 300000; } // when the gauge is full after visit 1
 function visReadyAt(x, now) { return Math.max(Math.floor(now / 3600000) * 3600000 + (VIS2_HOUR - hourOf(now)) * 3600000, x.a1 + 3600000); } // after a late visit 1: in an hour
 function visPay(st, id, c, v) { return wageOf(st, id)[(c.srv === 'asia' ? 'a' : 'g') + v]; }
-function visDayGem(st, id) { const W = visCfg(st).who; return visChars(st).reduce(function (a, c) { return a + (String(W[c.name][0]) === id ? visPay(st, id, c, 1) : 0) + (String(W[c.name][1]) === id ? visPay(st, id, c, 2) : 0); }, 0); } // 💎 of the person's own norm
 function visView(st, id, now) {
   const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
   const pay = function (c, x, v) { return x['u' + v] ? { u: String(x['u' + v]), g: visPay(st, String(x['u' + v]), c, v) } : null; };
@@ -6653,7 +6652,7 @@ function appMe(st, id, now) { // 👤 stats, records, the family this week, the 
       x.cash ? [{ what: 'cash', icon: '💰', label: 'Грошовий приз', n: money(x.cash), unit: 'грн', act: 'Забрати' }] : [],
       Object.keys(x.coupons).filter(function (k) { return x.coupons[k] > 0 && shopItem(k); }).map(function (k) { const it = shopItem(k), cd = (st.choreDay || {})[id], blocked = CHORES.indexOf(k) >= 0 && cd && cd.day === dayKey(now, st.cfg), pn = (st.people[id] || {}).norm || 0, nd = money(doneToday(st, id, now)), noNorm = pn && nd < pn;
         return { what: 'cpn_' + k, icon: it.icon, label: it.label, n: x.coupons[k], pr: it.price + ' 💎', act: it.off || blocked || noNorm ? '' : 'Використати', rf: it.off ? couponBack(st, it) : 0, note: it.off ? '⏸ тимчасово недоступно' : blocked ? '🌙 завтра (1 справа на день)' : noNorm ? '🎯 після норми (ще ' + money(pn - nd) + ' ₴)' : '', chore: CHORES.indexOf(k) >= 0 }; }),
-      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: freezeBase(st, id) + ' 💎' }] : [],
+      x.freeze ? [{ what: '', icon: '❄️', label: 'Заморозка стріку', n: x.freeze, note: 'спрацює сама', pr: FREEZE + ' 💎' }] : [],
       x.food ? [{ what: '', icon: '🍖', label: 'Корм', n: x.food, note: 'для улюбленця', pr: FOOD_GEMS + ' 💎' }] : [],
       (houseOf(st, id).pc || 0) > 0 ? [{ what: 'pieces', icon: '🧩', label: 'Пазли', n: houseOf(st, id).pc, act: 'Вкласти', pr: HOUSE_PIECE_GEMS + ' 💎' }] : [],
       (houseOf(st, id).bones || 0) > 0 ? [{ what: 'bones', icon: '🦴', label: 'Кісточки', n: houseOf(st, id).bones, act: 'Подарувати' }] : []),
