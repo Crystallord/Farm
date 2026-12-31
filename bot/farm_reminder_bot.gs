@@ -2552,7 +2552,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '508'; // set by bump.sh on every push
+const BOT_VER = '576'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -7627,11 +7627,11 @@ function startDay(st) {
   postBoth(st);
 }
 
-const CMDS_V = 3; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
+const CMDS_V = 4; // 📋 14.12 the commands Telegram suggests after «/» (the owner's private chat, and the family group)
 function setCommands(st) {
   tg('setMyCommands', { scope: { type: 'chat', chat_id: Number(st.owner) }, commands: [
     { command: 'update', description: 'Оновити бота з GitHub' }, { command: 'backup', description: 'Резервна копія зараз' },
-    { command: 'beta', description: 'Бета — тестова копія' }, { command: 'menu', description: 'Налаштування ферми' }] });
+    { command: 'beta', description: 'Бета — тестова копія' }, { command: 'manager', description: 'Настільна гра «Менеджер»' }, { command: 'menu', description: 'Налаштування ферми' }] });
   tg('setMyCommands', { scope: { type: 'all_group_chats' }, commands: [
     { command: 'menu', description: 'Меню ферми' }, { command: 'stats', description: 'Статистика' }, { command: 'go', description: 'Почати день' }] });
 }
@@ -7669,6 +7669,16 @@ function onMessage(msg) {
       const u = appFullUrl(); if (!u) { say(msg.chat.id, MSG.onMessage.spershu_pidkliuchy_zastosunok); return; }
       say(msg.chat.id, '🧪 ' + b(MSG.onMessage.beta_budynochok_i) + MSG.onMessage.nokrema_kopiia_fermy,
         { inline_keyboard: [[{ text: '🧸 Відкрити бету', web_app: { url: u + (u.indexOf('?') < 0 ? '?' : '&') + 'beta=1' } }]] });
+      return;
+    }
+    if (cmd === 'manager') { // /manager: the companion page of the board game (manager.html next to the app; no farm data)
+      const u = props().getProperty('APP_URL'); if (!u) { say(msg.chat.id, MSG.onMessage.spershu_pidkliuchy_zastosunok); return; }
+      const nl = arg.split(',').map(function (x) { return x.trim().slice(0, 14); }).filter(Boolean); // «/manager A, B, C» once: the players' names, kept here, not in the public code
+      if (arg && nl.length !== 3) { say(msg.chat.id, 'Потрібно три імені через кому: /manager Перший, Другий, Третій'); return; }
+      if (arg) props().setProperty('MANAGER_NAMES', nl.join(','));
+      const names = props().getProperty('MANAGER_NAMES');
+      say(msg.chat.id, '🎲 ' + b('Менеджер') + (names ? ' · ' + esc(names.split(',').join(', ')) : '') + '\nКомпанії, частки, податок і угоди. Гроші й кубик лишаються на столі.',
+        { inline_keyboard: [[{ text: '🎲 Відкрити', web_app: { url: u.replace(/[^\/]*$/, '') + 'manager.html?v=' + Date.now() + (names ? '#n=' + encodeURIComponent(names) : '') } }]] });
       return;
     }
     if (cmd === 'app') { // /app https://<you>.github.io/farm/ : connect the 📱 Mini App

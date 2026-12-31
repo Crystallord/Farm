@@ -82,6 +82,7 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
   - Harvest money: `credit()`. Reminders: `remText`, `postReminder`, `harvestButtons`. Nags: `postNag`.
   - Daily/evening: `postDaily`, `postEvening`. App API: `appApi` → `appState`.
   - Chat messages: `sayK(st, key, text)` keeps one message per key. Texts are inline (TODO: one `MSG` object).
+- `manager.html` — companion of the board game «Менеджер» (`/manager`), separate from the farm. Before any change read `tools/MANAGER.md`; check: `node tools/managercheck.js`.
 - `changelog.json` — «Що нового». `img/guide/` — opening guides.
 
 ## Checks

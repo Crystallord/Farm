@@ -1,0 +1,239 @@
+<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Менеджер</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f1efe8;--card:#fff;--ink:#1f2623;--dim:#66706b;--line:#d9d6cb;--head:#1d2427}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:var(--head);color:#fff;padding:10px 12px 0}
+.tax{display:grid;grid-template-columns:1.5fr 1fr 1fr 44px;gap:6px;align-items:stretch}
+.tax div{border-radius:9px;padding:6px 9px;min-width:0;display:flex;flex-direction:column;justify-content:space-between}
+.tax small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tax b{font-size:17px;line-height:1.25;white-space:nowrap}.tax .me b{font-size:25px;line-height:1.1}
+.gear{margin-left:auto;width:44px;height:44px;font-size:21px}
+.nav{display:flex;align-items:center;gap:4px;margin-top:6px}
+.nav .tab{padding:10px 12px;color:#aeb8bb;font-weight:600;border-bottom:3px solid transparent}
+.nav .tab.on{color:#fff;border-color:#f0c04a}
+.round{margin-left:auto;display:flex;align-items:center}
+.round button{width:40px;height:40px;font-size:22px}
+.round span{min-width:50px;text-align:center;font-weight:600}
+main{padding:6px 10px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+.ind{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin:7px 2px 3px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.co{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 7px;text-align:left;min-height:54px}
+.co i{display:block;font-style:normal;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.co b{font-size:17px}.co.free b{font-weight:500;color:var(--dim)}
+.o0{background:var(--p0);border-color:var(--p0);color:var(--t0)}.o1{background:var(--p1);border-color:var(--p1);color:var(--t1)}.o2{background:var(--p2);border-color:var(--p2);color:var(--t2)}
+.co{position:relative;overflow:hidden}.co small{font-size:12px}
+.bar{display:flex;gap:2px}.co .bar{position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--card);padding-top:2px}
+.sheet .bar{margin:6px 0 12px}.sheet .bar span{border-radius:7px;padding:7px 4px;text-align:center;font-size:13px;line-height:1.25;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sheet .bar span{min-width:46px}.sheet .bar b{font-size:17px}
+.who{display:inline-block;border-radius:6px;padding:2px 8px;font-size:14px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+.pcs{display:grid;grid-template-columns:1fr 66px;gap:6px}.pc{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.pc .chip{padding:4px 0;font-weight:600;line-height:1.2}.pc small{display:block;font-size:12px;font-weight:400}
+.pcs input{margin:0;text-align:center;font-weight:600;padding:4px}.cost{margin:7px 2px 0}.cost b{font-size:18px}.cost.bad{color:#b3261e}.btn:disabled{opacity:.4}
+.hint{font-size:13px;color:var(--dim);margin:12px 2px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.box.late{border-color:#b3261e}.box.off{opacity:.6}
+.box p{margin:3px 0;color:var(--dim);font-size:14px;overflow-wrap:anywhere}.box p.bad{color:#b3261e;font-weight:600}
+.act{display:flex;gap:18px;margin-top:4px}.act button{min-height:40px;font-weight:600}.act .del{color:#b3261e}
+.adds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+.btn{min-height:46px;border-radius:9px;background:var(--head);color:#fff;font-weight:600;padding:0 10px}
+.btn.wide{width:100%;margin-top:14px}.btn.red{background:#b3261e}
+.shade{position:fixed;inset:0;background:#0008;z-index:10;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px 14px calc(18px + env(safe-area-inset-bottom))}
+.sh{display:flex;justify-content:space-between;align-items:center}.sh h2{margin:0;font-size:21px}.sh button{width:44px;height:44px;font-size:22px}
+.sheet h3{font-size:13px;color:var(--dim);font-weight:600;margin:14px 0 6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:42px;padding:0 13px;border:1px solid var(--line);border-radius:9px;background:var(--card);max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chip:disabled{opacity:.35}.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}.chip.on.o0{background:var(--p0);color:var(--t0)}.chip.on.o1{background:var(--p1);color:var(--t1)}.chip.on.o2{background:var(--p2);color:var(--t2)}
+.pay{padding:11px 12px;margin:0 0 8px}.pay .big{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:17px;font-weight:600}.pay .big b{font-size:26px;white-space:nowrap}
+.to{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.to b{font-size:18px;white-space:nowrap}
+.lnk{width:100%;min-height:46px;border:1px solid var(--line);border-radius:9px;font-weight:600;margin-top:4px}
+.buy{display:grid;gap:8px}.buy button{min-height:54px;border-radius:10px;font-size:17px;font-weight:600}
+label{display:block;font-size:13px;color:var(--dim);margin-top:11px}
+input,select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--card);font-size:16px;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.cols button{min-height:42px;border-radius:9px;font-size:13px;opacity:.45}.cols .on{opacity:1;font-weight:700;outline:3px solid var(--ink);outline-offset:-3px}
+.err{color:#b3261e;font-size:14px;min-height:20px;margin-top:8px}
+</style></head><body>
+<div class="top"><div class="tax" id="tax"></div><div class="nav" id="nav"></div></div>
+<main id="main"></main><div id="ov"></div>
+<script>
+// 🎲 «Менеджер»: a companion for the board game. The table keeps the money, dice and cards; this page keeps owners, shares and deals.
+// Rules and checks: tools/MANAGER.md. Before a push: node tools/managercheck.js
+// Stand-alone page: no farm API, no farm balances. Opened by /manager in the bot.
+const CO = [ // industry, tax per company (100 × side of the board), companies: name, price, rent for 1 / 2 / 3 in the industry
+  ['Легка промисловість', 100, ['ORHI', 500, 150, 300, 600], ['Forward Sports', 700, 200, 350, 700], ['ZORS', 900, 250, 400, 800]],
+  ['Телеканали', 100, ['YTV', 1000, 250, 500, 1000], ['EDU', 1200, 250, 500, 1000], ['KidsTV', 1500, 300, 600, 1200]],
+  ['Будівельні', 200, ['JBO', 1800, 350, 700, 1400], ['HOCO', 2000, 350, 700, 1400], ['Megapolis', 2300, 400, 800, 1600]],
+  ['Автовиробники', 200, ['GC Motors', 2500, 400, 800, 1600], ['Lecler', 2800, 450, 900, 1800], ['Supre', 3100, 450, 900, 1800]],
+  ['Фінансові', 300, ['Baros Finance', 3300, 500, 1000, 2000], ['Eco Bank', 3500, 500, 1000, 2000], ['Robin & Sons', 3700, 550, 1100, 2200]],
+  ["Комп'ютерні", 300, ['XP Core', 4000, 550, 1100, 2200], ['ProDev', 4200, 600, 1200, 2400], ['Digital View', 4300, 650, 1300, 2600]],
+  ['Авіакомпанії', 400, ['Tab Air', 4500, 700, 1400, 2800], ['AirPlanet', 4700, 750, 1500, 3000], ['Travel Airlines', 4800, 750, 1500, 3000]],
+  ['Нафтові', 400, ['Dolloma Petroleum', 5000, 800, 1600, 3200], ['Lytroil', 5500, 850, 1600, 3200], ['Bronx Standart', 6000, 850, 1700, 3400]],
+].flatMap((g, gi) => g.slice(2).map(c => ({ g: gi, ind: g[0], tax: g[1], name: c[0], price: c[1], rent: c.slice(2) })));
+const P = [0, 1, 2], KEY = 'manager2';
+const fresh = names => ({ at: 0, round: 1, names: names || ['Гравець 1', 'Гравець 2', 'Гравець 3'], col: [0, 1, 2], own: {}, deals: [] });
+const COL = [['Зелений', '#1f7a4d', '#fff'], ['Синій', '#2b56b5', '#fff'], ['Червоний', '#b92d23', '#fff'], ['Жовтий', '#f3c62f', '#1f2623']]; // the pieces in the box: name, colour, text on it
+let S = fresh(), tab = 'co', open = null;
+
+// ---- rules. Shares are whole percents, split money is counted in hundredths: whole numbers only, nothing is rounded
+const own = i => S.own[i] || null;
+const shares = i => { const c = own(i), r = P.map(p => c.s[p] || 0); r[c.o] = 100 - r[0] - r[1] - r[2]; return r; }; // the owner has the rest
+const split = (i, sum) => own(i) ? shares(i).map(x => x * sum) : [0, 0, 0]; // in hundredths
+const level = i => CO.filter((c, k) => c.g === CO[i].g && own(k) && own(k).o === own(i).o).length;
+const rent = i => own(i) ? CO[i].rent[level(i) - 1] : 0;
+const live = d => !d.done && (!d.until || S.round <= d.until);
+const waived = (i, payer) => S.deals.some(d => d.t === 'free' && live(d) && d.co === i && d.to === payer && d.from === own(i).o);
+function pays(i, payer) { // who gets what when `payer` lands on i; the official owner never pays on their own company
+  const c = own(i); if (!c || c.o === payer) return [];
+  const r = split(i, rent(i)), w = waived(i, payer); // a promise covers only the part of the one who gave it
+  return P.filter(p => p !== payer && r[p] > 0).map(p => ({ to: p, sum: p === c.o && w ? 0 : r[p], w: p === c.o && w }));
+}
+const total = l => l.reduce((a, x) => a + x.sum, 0);
+const tax = p => CO.reduce((a, c, i) => a + split(i, c.tax)[p], 0);
+
+// ---- storage: this phone + Telegram's cloud (the newer one wins)
+const tg = window.Telegram && Telegram.WebApp, cloud = tg && tg.initData && tg.isVersionAtLeast('6.9') ? tg.CloudStorage : null;
+function save() {
+  S.at = Date.now(); const j = JSON.stringify(S);
+  try { localStorage.setItem(KEY, j); } catch (e) {}
+  if (cloud && j.length <= 4096) cloud.setItem(KEY, j, () => {});
+  draw();
+}
+function take(j) { try { const s = JSON.parse(j); if (s && s.at > S.at) { S = s; draw(); } } catch (e) {} }
+
+// ---- view
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n = x => String(x).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), m = x => n(Math.floor(x / 100)) + (x % 100 ? ',' + String(x % 100).padStart(2, '0').replace(/0$/, '') : ''), // hundredths → «37,5»
+  nm = p => esc(S.names[p]);
+const who = p => `<span class="who o${p}">${nm(p)}</span>`; // a player is always the same coloured label
+const bar = (i, txt) => `<div class="bar">${P.filter(p => shares(i)[p]).map(p => `<span class="o${p}" style="flex:${shares(i)[p]} 0 0">${txt ? `<b>${shares(i)[p]}%</b><br>${nm(p)}` : ''}</span>`).join('')}</div>`;
+function draw() {
+  P.forEach(p => { const c = COL[S.col[p]], st = document.documentElement.style; st.setProperty('--p' + p, c[1]); st.setProperty('--t' + p, c[2]); });
+  $('tax').innerHTML = P.map(p => `<div class="o${p} ${p ? '' : 'me'}"><small>${p ? '' : 'Податок: '}${nm(p)}</small><b>${m(tax(p))}</b></div>`).join('') + '<button class="gear" data-a="set" aria-label="Налаштування">⚙️</button>';
+  const k = S.deals.filter(d => live(d) || (d.t === 'loan' && !d.done)).length; // an overdue debt still counts
+  $('nav').innerHTML = `<button class="tab ${tab === 'co' ? 'on' : ''}" data-a="tab" data-v="co">Компанії</button><button class="tab ${tab === 'de' ? 'on' : ''}" data-a="tab" data-v="de">Угоди${k ? ' ' + k : ''}</button>
+    <div class="round"><button data-a="round" data-v="-1" aria-label="Хід назад">−</button><span>Хід ${S.round}</span><button data-a="round" data-v="1" aria-label="Наступний хід">+</button></div>`;
+  $('main').innerHTML = tab === 'co' ? boardV() : dealsV();
+  if (open && open.t === 'co') coSheet();
+}
+function boardV() {
+  let h = '';
+  CO.forEach((c, i) => {
+    if (i % 3 === 0) h += `<div class="ind"><span>${c.ind}</span><span>податок ${c.tax}</span></div><div class="row">`;
+    const o = own(i), mine = o ? split(i, rent(i))[0] : 0;
+    const pay = total(pays(i, 0)), deal = o && P.some(p => p !== o.o && waived(i, p));
+    h += `<button class="co ${o ? 'o' + o.o : 'free'}" data-a="co" data-v="${i}"><i>${deal ? '🤝 ' : ''}${esc(c.name)}</i>${!o ? `<small>ціна</small> <b>${n(c.price)}</b>` : mine ? `<small>мені</small> <b>${m(mine)}</b>` : `<small>плачу</small> <b>${m(pay)}</b>`}${o && Object.keys(o.s).length ? bar(i) : ''}</button>`;
+    if (i % 3 === 2) h += '</div>';
+  });
+  return h + '<p class="hint">Колір показує власника, смужка знизу: частки. 🤝: хтось тут не платить за угодою. Натисни на компанію, коли хтось на неї став або її купив.</p>';
+}
+function coV(i) {
+  const c = CO[i], o = own(i), info = `<p class="hint">Ціна ${n(c.price)}. Податок ${c.tax}. Оренда за 1, 2, 3 компанії галузі: ${c.rent.map(n).join(' / ')}.</p>`;
+  if (!o) return head(esc(c.name)) + '<h3>Хто купив?</h3><div class="buy">' + P.map(p => `<button class="o${p}" data-a="buy" data-v="${p}">${nm(p)}</button>`).join('') + '</div>' + info;
+  let h = head(esc(c.name)) + `<div id="barv">${bar(i, 1)}</div>`;
+  if (open.edit) {
+    h += '<h3>Власник</h3><div class="chips">' + P.map(p => `<button class="chip ${o.o === p ? 'on o' + p : ''}" data-a="own" data-v="${p}">${nm(p)}</button>`).join('') + '<button class="chip" data-a="own" data-v="-1">Зробити вільною</button></div>';
+    P.filter(p => p !== o.o).forEach(p => { h += `<h3>Частка, яку має ${nm(p)}</h3><div class="pcs"><span class="pc" id="ch${p}"></span><input id="in${p}" data-p="${p}" type="number" inputmode="numeric" min="0" max="99" aria-label="Відсотки, ${nm(p)}" value="${o.s[p] || ''}" placeholder="%"></div><p class="cost" id="hi${p}"></p>`; });
+    return h + '<button class="btn wide" id="okb" data-a="edit">Готово</button>';
+  }
+  h += '<h3>Хто став на клітинку?</h3>' + P.filter(p => p !== o.o).map(p => { const l = pays(i, p);
+    return `<div class="box pay"><div class="big"><span>${nm(p)} платить</span><b>${m(total(l))}</b></div>${l.map(x => `<div class="to"><span>${x.w ? 'не бере за угодою' : 'отримує'} ${who(x.to)}</span><b>${m(x.sum)}</b></div>`).join('')}</div>`; }).join('');
+  return h + `<p class="hint">${nm(o.o)} тут не платить: це власник. Оренда зараз ${n(rent(i))}, бо у власника ${level(i)} з 3 компаній галузі.</p><button class="lnk" data-a="edit">Змінити власника або частки</button>`;
+}
+const maxPc = (o, p) => 99 - P.reduce((a, q) => a + (q === p ? 0 : o.s[q] || 0), 0); // the owner keeps at least 1%
+function sync() { // the share editor: refresh everything except the field being typed in
+  const i = open.i, c = CO[i], o = own(i); let bad = false; $('barv').innerHTML = bar(i, 1);
+  P.filter(p => p !== o.o).forEach(p => { const v = o.s[p] || 0, max = maxPc(o, p), f = $('in' + p), hi = $('hi' + p);
+    if (f !== document.activeElement) f.value = v || '';
+    const typed = +f.value || 0, wrong = typed !== v; bad = bad || wrong;
+    $('ch' + p).innerHTML = [0, 10, 20, 25, 50].map(k => `<button class="chip ${k === v ? 'on o' + p : ''}" ${k > max ? 'disabled' : ''} data-a="share" data-p="${p}" data-v="${k}">${k}%<small>${n(c.price * k / 100)}</small></button>`).join('');
+    hi.className = wrong ? 'cost bad' : 'cost';
+    hi.innerHTML = wrong ? `Не записано. Потрібне ціле число від 0 до ${max}.` : v ? `${v}% від ціни ${n(c.price)} коштує <b>${n(c.price * v / 100)}</b>` : `Частки немає. Ціна всієї компанії ${n(c.price)}.`; });
+  $('okb').disabled = bad;
+}
+const until = d => d.until ? `до ходу ${d.until} включно` : 'до кінця гри';
+function dealsV() {
+  const add = '<div class="adds"><button class="btn" data-a="new" data-v="loan">+ Борг</button><button class="btn" data-a="new" data-v="free">+ Без плати</button><button class="btn" data-a="new" data-v="note">+ Інше</button></div>';
+  const one = d => { const k = S.deals.indexOf(d), late = d.t === 'loan' && !d.done && d.until && S.round > d.until;
+    const sold = d.t === 'free' && live(d) && (!own(d.co) || own(d.co).o !== d.from);
+    const body = d.t === 'loan' ? `<div class="big"><span>${who(d.to)} віддає ${who(d.from)}</span><b>${n(d.back)}</b></div><p>Повернути ${until(d)}. Позичено ${n(d.sum)}.</p>`
+      : d.t === 'free' ? `<b>${who(d.to)} не платить на ${esc(CO[d.co].name)}</b><p>Діє ${until(d)}. Обіцяє ${who(d.from)}</p>` : `<b>${esc(d.text)}</b><p>Діє ${until(d)}.</p>`;
+    return `<div class="box pay ${late ? 'late' : ''} ${late || live(d) ? '' : 'off'}">${body}${late ? '<p class="bad">Термін минув</p>' : ''}${sold ? '<p class="bad">Власник змінився, обіцянка не діє</p>' : ''}
+      <div class="act">${d.done ? '' : `<button data-a="done" data-v="${k}">${d.t === 'loan' ? 'Повернуто' : 'Завершити'}</button>`}<button class="del" data-a="del" data-v="${k}">Видалити</button></div></div>`; };
+  const on = S.deals.filter(d => live(d) || (d.t === 'loan' && !d.done)), off = S.deals.filter(d => !on.includes(d));
+  return add + (on.map(one).join('') || '<p class="hint">Активних угод немає. Частку в компанії додай на самій компанії.</p>') + (off.length ? '<div class="ind"><span>Завершені</span></div>' + off.map(one).join('') : '');
+}
+const head = t => `<div class="sh"><h2>${t}</h2><button data-a="close" aria-label="Закрити">✕</button></div>`;
+const sel = (id, l, v) => `<label>${l}<select id="${id}">${P.map(p => `<option value="${p}" ${p === v ? 'selected' : ''}>${nm(p)}</option>`).join('')}</select></label>`;
+const term = '<label>На скільки ходів (порожньо: до кінця гри)<input id="f-n" type="number" inputmode="numeric" min="1"></label><p class="hint" id="f-t">Діятиме до кінця гри.</p>';
+function newV(t) {
+  if (t === 'loan') return head('Борг') + `<div class="two">${sel('f-from', 'Хто дає', 0)}${sel('f-to', 'Хто бере', 1)}</div><div class="two"><label>Скільки дає<input id="f-sum" type="number" inputmode="numeric"></label><label>Скільки повернути<input id="f-back" type="number" inputmode="numeric" placeholder="стільки ж"></label></div>${term}${ok(t)}`;
+  if (t === 'free') { const l = CO.map((c, i) => i).filter(own);
+    if (!l.length) return head('Без плати') + '<p>Спершу познач, хто володіє компанією.</p>';
+    return head('Без плати') + `<label>Компанія<select id="f-co">${l.map(i => `<option value="${i}">${esc(CO[i].name)} (${nm(own(i).o)})</option>`).join('')}</select></label>${sel('f-to', 'Хто не платить', own(l[0]).o ? 0 : 1)}${term}${ok(t)}`; }
+  return head('Інша угода') + `<label>Про що домовились<textarea id="f-text" rows="3" maxlength="200"></textarea></label>${term}${ok(t)}`;
+}
+const ok = t => `<div class="err" id="err"></div><button class="btn wide" data-a="add" data-v="${t}">Записати</button>`;
+const setV = () => head('Налаштування') + P.map(p => `<label>Гравець ${p + 1}${p ? '' : ' (власник телефона)'}<input class="nmi" value="${nm(p)}" maxlength="14"></label><div class="cols">${COL.map((c, k) => `<button class="${S.col[p] === k ? 'on' : ''}" style="background:${c[1]};color:${c[2]}" data-a="col" data-p="${p}" data-v="${k}">${c[0]}</button>`).join('')}</div>`).join('') + '<p class="hint">Якщо колір уже має інший гравець, ви ними поміняєтесь.</p><button class="btn wide" data-a="names">Готово</button><button class="btn wide red" data-a="reset">Нова гра</button>';
+function sheet(h) { const old = document.querySelector('.sheet'), y = old ? old.scrollTop : 0; $('ov').innerHTML = `<div class="shade" data-a="close"><div class="sheet">${h}</div></div>`; document.querySelector('.sheet').scrollTop = y; }
+function coSheet() { if (open.edit && $('okb') && open.o === own(open.i).o) return sync(); open.o = own(open.i) && own(open.i).o; sheet(coV(open.i)); if (open.edit) sync(); }
+function shut() { open = null; $('ov').innerHTML = ''; }
+
+// ---- actions
+const val = id => $(id).value.trim(), num = id => Math.floor(+val(id) || 0);
+function addDeal(t) {
+  const bad = m => { $('err').textContent = m; }, k = num('f-n'), d = { t };
+  if (k < 0) return bad('Кількість ходів має бути більшою за нуль');
+  if (k) d.until = S.round + k;
+  if (t === 'loan') { d.from = num('f-from'); d.to = num('f-to'); d.sum = num('f-sum'); d.back = num('f-back') || d.sum;
+    if (d.from === d.to) return bad('Обери двох різних гравців');
+    if (d.sum <= 0 || d.back <= 0) return bad('Впиши суму'); }
+  if (t === 'free') { d.co = num('f-co'); d.to = num('f-to'); d.from = own(d.co).o; if (d.from === d.to) return bad('Це власник, він і так не платить'); }
+  if (t === 'note') { d.text = val('f-text'); if (!d.text) return bad('Впиши, про що домовились'); }
+  S.deals.unshift(d); shut(); save();
+}
+document.addEventListener('focusin', e => { if (/^in\d$/.test(e.target.id)) open.was = own(open.i).s[e.target.dataset.p]; });
+document.addEventListener('input', e => {
+  if (/^in\d$/.test(e.target.id)) { const p = +e.target.dataset.p, o = own(open.i), v = +e.target.value, good = e.target.validity.valid && Number.isInteger(v) && v >= 0 && v <= maxPc(o, p);
+    const w = good ? v : open.was; if (w) o.s[p] = w; else delete o.s[p]; return save(); } // a wrong number is not saved: the share stays as it was
+  if (e.target.id === 'f-n') $('f-t').textContent = num('f-n') > 0 ? `Зараз хід ${S.round}. Діятиме до ходу ${S.round + num('f-n')} включно.` : 'Діятиме до кінця гри.'; });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a, v = b.dataset.v;
+  if (a === 'close') { if (b.classList.contains('shade') && e.target !== b) return; return shut(); }
+  if (a === 'tab') { tab = v; scrollTo(0, 0); return draw(); }
+  if (a === 'round') { S.round = Math.max(1, S.round + +v); return save(); }
+  if (a === 'co') { open = { t: 'co', i: +v }; return coSheet(); }
+  if (a === 'buy') { S.own[open.i] = { o: +v, s: {} }; shut(); return save(); } // one tap: bought, back to the board
+  if (a === 'edit') { open.edit = !open.edit; $('ov').innerHTML = ''; return coSheet(); }
+  if (a === 'own') { const i = open.i, p = +v; if (p < 0) { delete S.own[i]; open.edit = false; } else { const s = own(i) ? own(i).s : {}; delete s[p]; S.own[i] = { o: p, s }; } return save(); }
+  if (a === 'share') { const s = own(open.i).s; if (+v) s[b.dataset.p] = +v; else delete s[b.dataset.p]; $('in' + b.dataset.p).value = +v || '';
+    return save(); }
+  if (a === 'new') { open = { t: 'new' }; return sheet(newV(v)); }
+  if (a === 'add') return addDeal(v);
+  if (a === 'done') { S.deals[+v].done = 1; return save(); }
+  if (a === 'set') { open = { t: 'set' }; return sheet(setV()); }
+  if (a === 'names' || a === 'col') { document.querySelectorAll('.nmi').forEach((x, p) => { S.names[p] = x.value.trim() || S.names[p]; });
+    if (a === 'names') shut(); else { const p = +b.dataset.p, q = S.col.indexOf(+v); if (q >= 0) S.col[q] = S.col[p]; S.col[p] = +v; sheet(setV()); } // a taken colour: the two players swap
+    return save(); }
+  if (a === 'del' || a === 'reset') { // the second tap confirms
+    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = a === 'del' ? 'Точно видалити?' : 'Точно? Компанії та угоди зникнуть'; return; }
+    if (a === 'del') S.deals.splice(+v, 1); else { S = Object.assign(fresh(S.names), { col: S.col, src: S.src }); tab = 'co'; shut(); }
+    save();
+  }
+});
+// The family's names come from the bot after «#» (they stay off GitHub); applied once per new list, so ⚙️ can still change them
+const given = () => { const x = (location.hash.match(/[#&]n=([^&?]+)/) || [])[1]; if (!x || S.src === x) return;
+  const l = decodeURIComponent(x).split(','); if (l.length === 3) { S.names = l; S.src = x; save(); } };
+if (tg) { tg.ready(); tg.expand(); if (tg.initData && tg.isVersionAtLeast('7.7')) tg.disableVerticalSwipes(); }
+try { take(localStorage.getItem(KEY)); } catch (e) {}
+if (cloud) cloud.getItem(KEY, (err, j) => { if (!err && j) take(j); given(); }); else given();
+draw();
+</script></body></html>
