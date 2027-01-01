@@ -69,6 +69,7 @@ Servers: "America" / "Asia" (never "RU"). Crop and item names stay in English.
 - The unit (пай) price floats (since 23.12.2026): `trPrice` = `trNav` / units; ВЧА = ОВДП at nominal + accrued coupons + REIT at the live price + cash.
   Deposits buy units at the price of the day.
   Since 28.12.2026 nobody gets monthly payouts: on the 1st `trPay` takes the home loan payment (+ insurance in its month, `trNeed`) from the cash, all units alike; the rest stays in the fund.
+  One exception (since 01.01.2027): `T.pocket` = one person the owner picks; `trPocket` pays them monthly their capital × the REIT's net dividend yield, from the cash into «Можна витратити»; units don't change.
   The budget has neither the fund's income nor the loan. `trPlan` = the owner's Inzhur plan (`trSim`) and the forecast of the loan's share of the capital. The bot keeps its cash in the «Готівка (бот)» row of the sheet's tab «Активи».
   `trDeal` (app: «Купив або продав папір») changes «Активи» and logs to «Операції»; `trNavLog` adds a daily row to «Історія ВЧА».
 - The old UAH balance, rent, shares, goals, payouts are off when `TRUST_ON(st)` — don't revive them.
