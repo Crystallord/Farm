@@ -357,7 +357,7 @@ body{padding-bottom:96px}
 .vz-op{border:2.5px solid #2fb562;background:#fff;border-radius:18px;padding:12px 14px 14px;margin-top:9px;box-shadow:0 5px 16px rgba(47,181,98,.18)}.vz-op .vz-o{border:0;background:none;padding:0;margin:0;min-height:36px;font-size:18px}.vz-op .vz-o>span{font-size:24px}.vz-op ol{margin:9px 0 13px;padding:0;list-style:none;counter-reset:vz}.vz-op li{counter-increment:vz;position:relative;padding:5px 0 5px 34px;font-size:16px;font-weight:700;line-height:1.35}.vz-op li::before{content:counter(vz);position:absolute;left:0;top:5px;width:23px;height:23px;border-radius:50%;background:#e4f7ea;color:#1d8a45;font-weight:900;font-size:13px;display:grid;place-items:center}.vz-op li b{font-weight:900;color:#1d7a3e}
 .vz-do{width:100%;border:0;border-radius:15px;padding:13px;font:900 16px Nunito,sans-serif;color:#fff;background:linear-gradient(160deg,#5fd88a,#28a957);box-shadow:0 4px 0 #1f7a3f;cursor:pointer}.vz-do:active{transform:translateY(2px)}
 .vz-b{flex:none;width:28px;height:28px;border-radius:9px;border:2.5px solid #d9c8ae;background:#fff;display:grid;place-items:center;font-style:normal;color:#fff;font-size:16px}.vz-dn .vz-b{background:#2fb562;border-color:#2fb562}
-.vz-ea{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 8px}.vz-ea button{border:2px solid #f1e2cc;border-radius:18px;padding:14px 8px;background:#fff;font-family:inherit;color:#3b2c1a;cursor:pointer}.vz-ea button:disabled{opacity:.4}.vz-ea b{display:block;font-size:22px;font-weight:900}.vz-ea span{display:block;margin-top:3px;font-size:16px;font-weight:900;color:#1d8a45}
+.vz-ea{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 8px}.vz-ea button{border:2px solid #f1e2cc;border-radius:18px;padding:14px 4px;background:#fff;font-family:inherit;color:#3b2c1a;cursor:pointer}.vz-ea button:disabled{opacity:.4}.vz-ea b{display:block;font-size:20px;font-weight:900}.vz-ea span{display:block;margin-top:3px;font-size:16px;font-weight:900;color:#1d8a45}
 .vz-win{text-align:center;font-weight:900;font-size:26px;color:#1d8a45;margin:18px 0 4px}.vz-win small{display:block;font-size:15px;color:#a5601a;margin-top:6px}
 .vz-set{border-radius:15px;background:#fffaf3;border:1.5px solid #f1e2cc;padding:9px 11px;margin-top:7px}.vz-set.vz-off>b{opacity:.5}.vz-set>b{font-size:15px}.vz-tg{float:right}.vz-w{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}.vz-w button,.vz-ch button{border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px #e6d8c4;padding:7px 9px;font:900 13px Nunito,sans-serif;color:var(--ink);cursor:pointer}.vz-w small{display:block;font-size:11px;font-weight:800;color:var(--mute);margin-bottom:3px}.vz-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .fz-it[data-fz]{cursor:pointer}.fz-it[data-fz]:active{transform:scale(.97)}
@@ -1256,7 +1256,7 @@ let TZON=BETA;try{TZON=BETA||localStorage.getItem('tzon')==='1'}catch(e){}
 // 🧭 the guide is put up by the inline script right after it, before the page draws
 const quiet=()=>{const h=new Date().getHours();return h<8}; // 00:00–08:00: no vibration
 const hap=t=>{if(quiet())return;try{t==='ok'?TG.HapticFeedback.notificationOccurred('success'):t==='err'?TG.HapticFeedback.notificationOccurred('error'):TG.HapticFeedback.impactOccurred(t||'medium')}catch(e){}};
-const APP_VER='578';
+const APP_VER='579';
 const $=id=>document.getElementById(id), R=95, C=2*Math.PI*R;
 const fmt=v=>(+v).toLocaleString('uk-UA',{minimumFractionDigits:(+v)%1?2:0,maximumFractionDigits:2});
 const plural=(n,f)=>{n=Math.abs(n)%100;const b=n%10;return n>10&&n<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2]};
@@ -1413,7 +1413,7 @@ function visDash(el){const V=S.vis,all=V.chars.length*2,dn=V.chars.reduce((a,c)=
 const vzRow=()=>{const X=S.vis&&S.vis.ex;return X?`<div class="xr" id="vzex"><div class="xi">⚡</div><div><b>Енергія</b><span class="tag">America</span><span class="xs">понад заходи · ${fmt(X.cap)} = +${X.g} 💎</span>${X.n?`<span class="xs ok">✓ сьогодні ${fmt(X.n)}</span>`:''}</div><button class="hbtn">Відмітити</button></div>`:''};
 function vzEx(){const X=S.vis.ex,g=n=>Math.round(X.g*n/X.cap);hap('light');
  sheet(`<h3>⚡ Скільки ще енергії витрачено?</h3><p>America, понад заходи${X.n?` · сьогодні вже ${fmt(X.n)}`:''}</p>
- <div class="vz-ea">${[.5,1,2,3].map(k=>k*X.cap).map(k=>`<button data-ve="${k}" ${X.n+k>60000?'disabled':''}><b>${fmt(k)}</b><span>+${g(X.n+k)-g(X.n)} 💎</span></button>`).join('')}</div>
+ <div class="vz-ea">${[1000,3000,6000,9000,12000,18000].map(k=>`<button data-ve="${k}" ${X.n+k>60000?'disabled':''}><b>${fmt(k)}</b><span>+${g(X.n+k)-g(X.n)} 💎</span></button>`).join('')}</div>
  ${X.n?'<button class="ghostb" data-ve="0">↩️ Помилка, скасувати сьогоднішнє</button>':''}<button class="ghostb" onclick="unsheet()">Закрити</button>`);
  $('sheet').querySelectorAll('[data-ve]').forEach(b=>b.onclick=async()=>{const k=+b.dataset.ve;if(!k&&!(await confirmTG(`Скасувати ${fmt(X.n)} енергії за сьогодні? −${g(X.n)} 💎`)))return;hap('heavy');const r=await act('energy',{n:k?X.n+k:0});if(r&&r.ok)unsheet()})}
 async function vzEgg(){hap('heavy');const r=await act('stk',{n:1,free:true});if(r&&r.res&&r.res.got){SKR=Object.assign({spin:true},r.res);skOv()}}
@@ -1668,7 +1668,7 @@ function renderSched(){const box=$('qsch');if(!box)return;const I=S.tasks&&S.tas
  const all=[];
  for(const w of I.sched){const q=I.quests.find(x=>x.id===w.q);if(!q||q.id==='gr'||w.e<=now-15*60000)continue; // ended up to 15 min ago: still in "Готово зараз" to mark it done
   const sv=w.srv||'am';const chs=incMyChars('quest',q).filter(ch=>(chInfo(ch).srv||'am')===sv&&(((I.done[ch]||{})[q.id])||0)<q.max);if(!chs.length)continue;
-  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*kSrv(ch),0);all.push({w,q,chs,v})}
+  const v=chs.reduce((a,ch)=>a+(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*(q.fx?1:kSrv(ch)),0);all.push({w,q,chs,v})}
  for(const r of all){const sv=r.w.srv||'am';if(r.w.e>now&&!((game==='am'||game==='asia')&&sv!==game))rows.push(r)}
  const rdy=[],seenR={};for(const r of [...all].filter(r=>(r.q.id==='halcy'||r.q.id==='rd')&&r.w.s-now<=10*60000).sort((a,b)=>(a.w.e<=now)-(b.w.e<=now)||a.w.s-b.w.s)){const k=r.q.id+(r.w.srv||'am');if(!seenR[k]){seenR[k]=1;rdy.push(r)}}
  const live=rows.filter(r=>r.w.s-now<=10*60000),later=rows.filter(r=>r.w.s-now>10*60000&&r.w.s-now<24*3600000);
@@ -1713,7 +1713,7 @@ function incQ(){const I=S.tasks.inc;return IQ.quest&&IQ.quest!=='auto'?I.quests.
 function incFull(ch){const I=S.tasks.inc,q=incQ(),n=((I.done[ch]||{})[q?q.id:'auto'])||0;return q?n>=q.max:false} // the autofarm can run several times a day
 const kSrv=ch=>chInfo(ch).srv==='asia'?(S.tasks.inc.kAsia||1):1; // Asia gold sells cheaper
 const autoOf=(ch,ld)=>{const A=(S.tasks.inc.autoBy||{})[ch];return A&&typeof A==='object'?A[ld||FHL]:S.tasks.inc.auto*kSrv(ch)};
-function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){u+=!q?autoOf(ch):(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*kSrv(ch)}return +u.toFixed(2)}
+function incVal(){const I=S.tasks.inc,q=incQ();let u=0;for(const ch of IQ.chars){u+=!q?autoOf(ch):(q.first&&!((I.done[ch]||{})[q.id])?q.first:q.uah)*(q.fx?1:kSrv(ch))}return +u.toFixed(2)}
 function incPay(first){const I=S.tasks.inc,v=incVal(),on=IQ.chars.size>0;
  const b=$('ipg');if(!b)return;if(first)b.textContent=fmt(+(v*I.rate).toFixed(2));else roll(b,+(v*I.rate).toFixed(2));
  document.querySelectorAll('#ipay button').forEach(x=>x.disabled=!on);$('ipay').classList.toggle('off',!on)}
