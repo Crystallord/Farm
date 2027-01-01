@@ -2568,9 +2568,9 @@ const BOT_VER = '578'; // set by bump.sh on every push
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
   { id: 'cr', label: 'CR', honor: 4000, sch: 'CR' }, { id: 'gr', label: 'GR', honor: 4000, sch: 'GR' },
-  { id: 'halcy', label: 'Halcyona', honor: 3500, first: 12000, max: 3, gs: 8000, sch: 'Halcy' },
+  { id: 'halcy', label: 'Halcyona', honor: 3500, first: 12000, max: 3, gs: 8000, en: 3, sch: 'Halcy' },
   { id: 'ws', label: 'WS', honor: 4000 }, { id: 'aegis', label: 'Aegis', honor: 4000 }, { id: 'rd', label: 'RD', honor: 4000, gold: 400, gs: 7000, sch: 'RD' },
-]; // gs: the gear score a character needs; sch: the event in timeuntil's schedule (WS and Aegis start when a zone goes to war: no schedule)
+]; // en: 💎 for the energy it gives (Halcyona 1000 each time): no ₴, the fund counts that energy when it is spent («Енергія»); gs: the gear score a character needs; sch: the event in timeuntil's schedule (WS and Aegis start when a zone goes to war: no schedule)
 const INCOME_TASKS = { quest: 'q', dog: 'a' }; // tasks paid by the income they bring: UAH or crystals, per character
 function questById(id) { return QUESTS.filter(function (q) { return q.id === id; })[0] || null; }
 function goldUah(c, g, srv) { return money(g * (srv === 'asia' ? (c.uahPer1000Asia || c.uahPer1000) : c.uahPer1000) / 1000); }
@@ -2603,7 +2603,7 @@ function incomeValue(st, x) {
   const c = st.cfg, q = x.task === 'quest' ? questById(x.quest) : null, D = ((st.qlog || {})[x.day]) || {};
   const seen = {}; (st.pend || []).forEach(function (y) { if (y !== x && y.task === 'quest' && y.quest === 'halcy' && y.day === x.day) (y.chars || []).forEach(function (ch) { seen[ch] = 1; }); });
   const uah = money((x.chars || []).reduce(function (a, ch) { return a + goldUah(c, q ? questGold(c, q, !(((D[ch] || {}).n || {})[q.id]) && !seen[ch]) : autoGoldOf(c, ch, x.load), charSrv(c, ch)); }, 0));
-  return { uah: uah, gems: money(uah * c.gemPerUah) };
+  return { uah: uah, gems: money(uah * c.gemPerUah + (q && q.en || 0) * (x.chars || []).length) };
 }
 function rewardText(x) { return x.cur === 'uah' ? '+' + money(x.uah) + MSG.rewardText.hrn : '+' + x.gems + ' ' + GEM; }
 function grantIncome(st, x) {
@@ -2620,6 +2620,8 @@ function grantIncome(st, x) {
   });
   Object.keys(L).sort().slice(0, -70).forEach(function (k) { delete L[k]; });
   x.uah = money(gold); x.gems = x.cur === 'gem' ? money(x.uah * c.gemPerUah) : 0;
+  if (q && q.en && x.cur === 'gem') { const e = q.en * (x.chars || []).length, eu = money(e / (c.gemPerUah || 1)), at = x.day === dayKey(Date.now(), c) ? Date.now() : x.at;
+    x.gems = money(x.gems + e); visStat(st, String(x.uid), at, function (r) { r.g = money((r.g !== undefined ? r.g : r.uah) + eu); r.vg = money((r.vg || 0) + eu); r.wg = money((r.wg || 0) + e); }); gameAdd(st, String(x.uid), at, 'am', 'visit', eu); }
   const g = gemLog(st, x.day, x.uid); g.n = g.n || {}; g.n[x.task] = (g.n[x.task] || 0) + (x.chars || []).length;
   { g.q = g.q || {}; const kq = q ? q.id : 'auto'; g.q[kq] = (g.q[kq] || 0) + (x.chars || []).length; } // 23.12: quests (26.12: and the autofarm) count for the one who pressed («Ферма сьогодні»)
   if (x.gems) {
@@ -5625,7 +5627,7 @@ function appTasks(st, id) {
       return { rate: c.gemPerUah, chars: charNames(c), mine: myChar(st, id), done: done, auto: autoMaxUah(c), autoBy: (c.chars || []).reduce(function (o, ch) { o[ch.name] = { narc: money(goldUah(c, autoGoldOf(c, ch.name, 'narc'), ch.srv)), buff: money(goldUah(c, autoGoldOf(c, ch.name, 'buff'), ch.srv)) }; return o; }, {}), kAsia: (c.uahPer1000Asia || c.uahPer1000) / c.uahPer1000,
         info: (c.chars || []).map(function (ch) { const A = autoCalc(c, ch.name); return { name: ch.name, srv: ch.srv || 'am', gs: +ch.gs || 0, auto: ch.auto !== false, uid: ch.uid || '', fcap: +ch.fcap || 1200, fbon: +ch.fbon || 0, fdisc: +ch.fdisc || 0, fload: A.load, fgold: A.gold, flabor: A.labor, fuah: money(goldUah(c, A.gold, ch.srv)) }; }),
         dailyDone: dailyDone(st, day), sched: questWindows(st, Date.now()), schedAt: (st.sched || {}).at || 0, now: Date.now(),
-        quests: QUESTS.map(function (q) { return { id: q.id, label: q.label, uah: goldUah(c, questGold(c, q, false)), first: q.first ? goldUah(c, questGold(c, q, true)) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
+        quests: QUESTS.map(function (q) { const e = (q.en || 0) / (c.gemPerUah || 1); return { id: q.id, label: q.label, uah: money(goldUah(c, questGold(c, q, false)) + e), first: q.first ? money(goldUah(c, questGold(c, q, true)) + e) : null, max: q.max || 1, gold: q.gold || 0, honor: q.honor, chest: q.first || 0, gs: q.gs || 0, sch: !!q.sch }; }) };
     })(),
     ct: (st.cfg.ctasks || []).map(function (t) { const now = Date.now(); return { id: 'c_' + t.id, icon: t.icon, label: t.name, game: t.game, per: t.per, norm: ctInNorm(t), chars: t.chars, gs: t.gs, uah: t.uah, amt: t.amt, price: t.price,
       next: t.chars.length ? t.chars.reduce(function (o, ch) { o[ch] = ctNext(st, t, ch, now); return o; }, {}) : { _: ctNext(st, t, ctOne(t, id), now) }, wait: waitOf('c_' + t.id) }; }),
