@@ -2147,7 +2147,7 @@ function btnLabel(st, parts) { // a bot button, said the same way as in the app
 function appHistory(st) {
   return (st.hist || []).slice().reverse().map(function (e) { return { id: e.id, at: e.at, uid: e.uid, who: nameOf(st, e.uid), label: e.label, undone: !!e.u, sum: histSum(e), n: e.d.length }; });
 }
-const ACT_LABELS = { visit: '⚡ Захід', visCfg: '⚡ Налаштування заходів', land: '🏠 Списання золота на землю', tax: '🏠 Відсотки податку', treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
+const ACT_LABELS = { visit: '⚡ Захід', energy: '⚡ Ще енергія', visCfg: '⚡ Налаштування заходів', land: '🏠 Списання золота на землю', tax: '🏠 Відсотки податку', treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
 // 💎 a coarse label for the crystals view: where crystals came from / went to
 const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
   buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
@@ -5358,6 +5358,7 @@ function appApi(e) {
       else if (body.action === 'game') appGame(st, id, a, q);
       else if (body.action === 'stk') stkBuy(st, id, a, q);
       else if (body.action === 'visit') appVisit(st, id, a, q, now);
+      else if (body.action === 'energy') appEnergy(st, id, a, q, now);
       else if (body.action === 'visCfg') appVisCfg(st, id, a, q);
       else if (body.action === 'tree') appTree(st, user, a, q);
       else if (body.action === 'house') appHouse(st, user, a, q);
@@ -5464,10 +5465,16 @@ function visPay(st, id, c, v) { return wageOf(st, id)[(c.srv === 'asia' ? 'a' : 
 // ⚡ 1.01.27 the gold comes from the spent energy, not from the harvest button: a visit = one full gauge (V.cap) at the rate of Improved Flower. Asia: 0 while there are no bundles
 function visEn(st, c) { const B = bundleHarvest({ bundleCrop: 'flower' }); return c.srv === 'asia' ? 0 : toUah(B.gold / B.labor * visCfg(st).cap, st.cfg); }
 function visEnAdd(st, id, v, at) { // land % by who made the visit, the rest to the owner's pile
-  const own = String(st.owner), fee = money(v * trTax(st, id, 'harvest')), rest = money(v - fee); if (!(v > 0)) return;
+  const own = String(st.owner), fee = money(v * trTax(st, id, 'harvest')), rest = money(v - fee); if (!v) return; // v < 0: a corrected number
   if (fee) { if (st.landGold === undefined) st.landGold = uahGold(st.cfg, st.landSave || 0); st.landSave = money((st.landSave || 0) + fee); st.landGold += uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); }
   led(st, 'farm', 'own:' + own, rest, 'energy'); trFarmAdd(st, own, rest); ledGold(st, id, 'am', uahGold(st.cfg, v));
   visStat(st, id, at, function (r) { r.v = money((r.v || 0) + v); });
+}
+// ⚡ the owner's extra energy, spent beyond the visits (America): a.n = the day's total, so a wrong number is simply entered again
+function appEnergy(st, id, a, q, now) {
+  if (!visOn() || String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
+  const D = visDay(st, now), n = Math.round(+a.n), one = visEn(st, {}), cap = visCfg(st).cap; if (!(n >= 0 && n <= 200000)) { q.out.push('Число від 0 до 200 000'); return; }
+  visEnAdd(st, id, money(one * n / cap) - money(one * (D.ex || 0) / cap), now); D.ex = n; q.out.push('⚡ Записано: ' + n + ' енергії');
 }
 function visView(st, id, now) {
   const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
@@ -5475,7 +5482,7 @@ function visView(st, id, now) {
   return { chars: visChars(st).sort(function (a, c) { return at(a) - at(c); }).map(function (c) { const x = D[c.name] || { t: {} };
       return { n: c.name, srv: c.srv || 'am', who: V.who[c.name], steps: visSteps(c).map(function (s) { return [s[0], s[1], s[2], s[0] === 'en' && V.hint[c.srv || 'am'] ? s[3].replace('\n', '\nПо черзі: *' + V.hint[c.srv || 'am'].replace(/\*/g, '') + '*\n') : s[3], x.t[s[0]] ? 1 : 0]; }),
         g1: visPay(st, id, c, 1), g2: visPay(st, id, c, 2), v1: pay(c, x, 1), v2: pay(c, x, 2), ready: x.a1 && !x.u2 ? visReadyAt(x, now) : 0, burn: x.a1 && !x.u2 ? visFullAt(st, x) : 0 }; }),
-    full: visDay(st, now).full || 0, egg: Math.max(0, inv(st, id).egg || 0),
+    full: visDay(st, now).full || 0, ex: own ? visDay(st, now).ex || 0 : null, egg: Math.max(0, inv(st, id).egg || 0),
     cfg: own ? { who: V.who, order: V.order, hint: V.hint, rate: V.rate, cap: V.cap, all: (st.cfg.chars || []).filter(function (c) { return c.srv !== 'wow'; }).map(function (c) { return { n: c.name, srv: c.srv || 'am' }; }) } : null };
 }
 function appVisit(st, id, a, q, now) { // v 1: the ticks as they are now (t), the last one closes the visit by itself; v 2: one press
