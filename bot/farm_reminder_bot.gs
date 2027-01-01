@@ -2563,7 +2563,7 @@ function postQuest(st) {
 
 // ---------------------------------------------------------------- norms and stats
 function today(st, now) { return st.stats['d:' + dayKey(now, st.cfg)] || {}; }
-const BOT_VER = '579'; // set by bump.sh on every push
+const BOT_VER = '580'; // set by bump.sh on every push
 // ⚔️ Daily quests and autofarms: income we can count exactly (honor sold on the AH, gold from RD, the buffalo autofarm).
 // Halcyona: the first one of the day on a character also opens a chest with 12k honor (max 3 a day: 12k + 3 × 3.5k = 22.5k).
 const QUESTS = [
@@ -7077,6 +7077,7 @@ function appTrust(st, id, a, q) { // all trust actions from the app
     if (Array.isArray(A.uhist)) T.uhist = A.uhist.slice(0, 500).map(function (x) { return { d: String(x.d || '').slice(0, 10), k: String(x.k || ''), u: +x.u || 0, c: String(x.c || '').slice(0, 60), amt: +x.amt || 0, by: x.by && typeof x.by === 'object' ? x.by : null }; }).filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x.d) && x.k && x.u; }); // 📈 the past deposits, for the income line
     if (A.migrate && typeof A.migrate === 'object' && !T.mig) trMigrate(st, A.migrate);
     if (A.ics != null) { T.ics = /^https:\/\/ovdp\.in\.ua\/calendar\//.test(String(A.ics)) ? String(A.ics) : ''; if (T.ics) trIcsPull(st); }
+    trPocket(st); // just picked → this month's pocket money comes at once
     toast(q, MSG.appTrust.fond_zberezheno); return; }
   if (op === 'ok' || op === 'no') { const d = T.dep.filter(function (x) { return x.id === +A.id && x.st === 'wait'; })[0]; if (!d) { toast(q, MSG.appTrust.zaiavky_nemaie); return; }
     if (op === 'no') { d.st = 'no'; d.done = Date.now(); if (d.src === 'farm') T.farm[d.uid] = money((T.farm[d.uid] || 0) + d.amt); toast(q, MSG.appTrust.zaiavku_vidkhyleno); return; }
