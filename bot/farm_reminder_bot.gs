@@ -1738,6 +1738,13 @@ function loadState() {
         x.freeze = Math.max(0, x.freeze || 0); if ((st.trackSnap || {})[u]) st.trackSnap[u].g = money(st.trackSnap[u].g + 35); }
       W.freeze -= 1; });
     st.cfg.frz1222 = true; }
+  if (!st.cfg.en0101 && visOn() && st.vis) { // 1.01.27: the visits made before visEn are paid once, minus the harvests already counted that day (30.12: that harvest was before the visits, by the old rules)
+    const A = (st.cfg.chars || []).filter(function (c) { return c.srv === 'asia'; }).map(function (c) { return c.name; });
+    Object.keys(st.vis).forEach(function (d) { const L = [], S = st.stats['d:' + d] || {}, one = visEn(st, {});
+      Object.keys(st.vis[d].c).forEach(function (n) { const x = st.vis[d].c[n]; if (A.indexOf(n) < 0) [1, 2].forEach(function (v) { if (x['u' + v]) L.push([String(x['u' + v]), x['a' + v]]); }); });
+      const had = d === '2026-12-30' ? 0 : Object.keys(S).reduce(function (a, u) { return a + (S[u].v || 0); }, 0), left = Math.max(0, L.length * one - had);
+      L.forEach(function (e) { visEnAdd(st, e[0], money(left / L.length), e[1]); }); });
+    st.cfg.en0101 = true; }
   if (st.names) {                 // v5 kept only names
     Object.keys(st.names).forEach(function (id) {
       st.people[id] = st.people[id] || { name: st.names[id], female: isFemale(st.names[id]), norm: st.cfg.norm };
