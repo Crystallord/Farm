@@ -1907,7 +1907,7 @@ function prizeOf(k, day, skip) {
 }
 function contestsOf(day) {
   const i = dayIdx(day);
-  return ['earn', 'spend'].map(function (k) { const C = CONTESTS[k].filter(function (c) { return !c.xmas || xmasDay(day); }), c = C[i % C.length];
+  return ['earn', 'spend'].map(function (k) { const C = CONTESTS[k].filter(function (c) { return (!c.xmas || xmasDay(day)) && (c.id !== 'beds' || day < '2027-01-02'); }), c = C[i % C.length];
     const prev = JSON.stringify(prizeOf(k, addDays(day, -1))); return Object.assign({ type: k, prize: prizeOf(k, day, prev) }, c); });
 }
 function cPrizeText(pz, val) {
@@ -2147,7 +2147,7 @@ function btnLabel(st, parts) { // a bot button, said the same way as in the app
 function appHistory(st) {
   return (st.hist || []).slice().reverse().map(function (e) { return { id: e.id, at: e.at, uid: e.uid, who: nameOf(st, e.uid), label: e.label, undone: !!e.u, sum: histSum(e), n: e.d.length }; });
 }
-const ACT_LABELS = { visit: '⚡ Захід', energy: '⚡ Ще енергія', visCfg: '⚡ Налаштування заходів', land: '🏠 Списання золота на землю', tax: '🏠 Відсотки податку', treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
+const ACT_LABELS = { visit: '⚡ Захід', energy: '⚡ Енергія', visCfg: '⚡ Налаштування заходів', land: '🏠 Списання золота на землю', tax: '🏠 Відсотки податку', treats: '🍬 Смаколики', harvest: '🌾 Збір', task: '📋 Завдання', buy: '🛍 Покупка', food: '🍖 Корм', gemx: '💱 Обмін кристалів', use: '🎟 Купон', feed: '🍖 Нагодувати', item: '🎒 Предмет', look: '🎨 Стиль', tr: '🤝 Торгівля', claim: '🏅 Досягнення', pledge: '💼 Внесок у збір', ivtake: '💰 Забрати дохід', tree: '🎄 Ялинка', house: '🧸 Будиночок', boost: '⚡ Буст', prize: '🏆 Приз', excl: '✨ Ексклюзив' };
 // 💎 a coarse label for the crystals view: where crystals came from / went to
 const GEM_HOUSE = { care: '💛 Турбота', give: '🦴 Подарунки', feed: '🥣 Корм', feederBuy: '🥣 Корм', feederUp: '🥣 Годівничка', buy: '🧸 Меблі й пазли', buyPiece: '🧸 Меблі й пазли', next: '🧸 Меблі й пазли', up: '🧸 Меблі й пазли',
   buyMail: '📮 Пошта', mailClaim: '📮 Пошта', mailOpen: '📮 Пошта', mailUp: '📮 Пошта', mailWant: '📮 Пошта', buyTree: '🎄 Свято', treeBuy: '🐶 Одяг улюбленця', wear: '🐶 Одяг улюбленця', tc: '🎄 Свято', tclick: '🎄 Свято',
@@ -2357,12 +2357,13 @@ const MONEY_BUTTON = { inline_keyboard: [[button('💸 Отримати мої �
 // so one person browsing does not change the chat for the others; each view has "⬅️" back to its folder.
 function menuKeyboard(st) {
   const s = st && st.season, app = appTgLink();
+  const V = visOn();
   return { inline_keyboard: (app ? [[{ text: '📱 Відкрити ферму', url: app }]] : []).concat(s ? [[button('🎪 ' + SEASONS[s.type].icon + ' Сезон: ' + SEASONS[s.type].name + ' · день ' + seasonDayN(st) + ' з ' + s.days, 'menu:season')]] : []).concat([
-    [button('▶️ Почати день', 'menu:go'), button('⏰ Що далі?', 'menu:next')],
-    [button('✅ Я вже зібрав(ла)…', 'menu:early')],
+    V ? [] : [button('▶️ Почати день', 'menu:go'), button('⏰ Що далі?', 'menu:next')],
+    V ? [] : [button('✅ Я вже зібрав(ла)…', 'menu:early')],
     [button('👤 Я', 'menu:my'), button('🎮 Ігри й нагороди', 'menu:play')],
     [button('🏡 Ферма', 'menu:farmg'), button('❓ Питання', 'menu:faq')],
-  ]) };
+  ]).filter(function (r) { return r.length; }) };
 }
 // 📱 Mini App links: the page itself (with this bot's address in ?api=) and a t.me link that opens it from any chat
 function appFullUrl() { const u = props().getProperty('APP_URL'), api = props().getProperty('WEBAPP_URL'); return u && api ? u + '?api=' + encodeURIComponent(api) : ''; }
@@ -2489,6 +2490,7 @@ function dropTrigger(id) {
 function cancelTimer(st, kind) { const t = st.timers[kind]; if (t) dropTrigger(t.id); delete st.timers[kind]; }
 function startTimerAt(st, kind, due) {
   cancelTimer(st, kind);
+  if (visOn() && /^(beds|plots|nag)$/.test(kind)) return; // 1.01.27: no farm timer, the visits say when to come
   if (SANDBOX) { st.timers[kind] = { id: 'beta', due: due }; return; }
   const t = ScriptApp.newTrigger('fire_' + kind).timeBased().after(Math.max(60 * 1000, due - Date.now())).create();
   st.timers[kind] = { id: t.getUniqueId(), due: due };
@@ -2506,6 +2508,7 @@ function fire(kind, e) {
     const t = st.timers[kind];
     if (!t || t.id !== e.triggerUid || !st.group) return;
     delete st.timers[kind];
+    if (visOn() && /^(beds|plots|nag)$/.test(kind)) { saveState(st); return; }
     if (kind === 'daily') { startTimerAt(st, 'daily', nextHour(st.cfg.dayStart)); saveState(st); postDaily(st); { trReitPull(st); if (!trSheetPull(st) && (new Date().getDate() === 1 || !trustOf(st).calAt || Date.now() - trustOf(st).calAt > 7 * 86400000)) trIcsPull(st); trPay(st, Date.now()); loanPull(st); trCpiPull(st); } pricesNag(st); seasonMorning(st); schedLoad(st); armQuest(st); saveState(st); return; }
     if (kind === 'evening') {
       startTimerAt(st, 'evening', nextEvening());
@@ -2788,6 +2791,7 @@ function closeReminder(st, kind) {
 }
 // 21.12: one reminder for the whole farm; "Зібрано!" = one harvest for the norm.
 function postBoth(st) {
+  if (visOn()) return;
   const c = st.cfg, now = Date.now(), cnt = st.count[dayKey(now, c)] || {};
   closeReminder(st, 'beds'); closeReminder(st, 'plots');
   const kb = (cnt.beds || 0) + 1, kp = (cnt.plots || 0) + 1;
@@ -2848,7 +2852,7 @@ function postNag(st) {
 }
 function postDaily(st) {
   if (visOn()) { sayK(st, 'daily', '☀️ ' + b('Щоденні справи') + '\n⚡ ' + Object.keys(st.people).filter(function (u) { return st.people[u].norm; }).map(function (u) { return esc(nameOf(st, u)) + ': ' + zbir(st.people[u].norm); }).join(' · ') + '\nСписок справ — у застосунку, у таблиці «Ферма сьогодні»' + petMorningLine(st),
-    { inline_keyboard: [[button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день', 'menu:go')]] }); return; }
+    { inline_keyboard: [[button('⏳ Пізніше (+1 год)', 'daily:later')]] }); return; }
   sayK(st, 'daily', MSG.postDaily.shchodenni_spravy + st.cfg.taskGems.daily + ' ' + GEM + MSG.postDaily.za_personazha + petMorningLine(st), // 14.12: the list itself is in the app (📋 Завдання → ☀️)
     { inline_keyboard: [[button('☀️ Зроблено на моєму персонажі · +' + st.cfg.taskGems.daily + ' ' + GEM, 'task:daily:me')],
       [button('⏳ Пізніше (+1 год)', 'daily:later')], [button('▶️ Почати день', 'menu:go')]] });
@@ -4486,8 +4490,8 @@ const FAQ = [
     { q: '💰 Як хробаки в грі приносять справжні гроші?', a: function (st) {
       return 'Чудове запитання! 🤩 Гроші не з\'являються з повітря, хтось має їх заплатити.\n\nНаша ферма вирощує квіти, овочі й хробаків 🌼🌽🪱. Ми продаємо це іншим гравцям за золото 🪙. А потім ' + esc(ownerName(st)) + ' пропонує гравцям купити в нас це золото за справжні гроші 💵.\n\nЗолото допомагає їм ставати сильнішими в грі. Не в усіх є час його заробляти, тому багато хто радо купує готове.';
     } },
-    { q: '🪙 Скільки я отримую за один збір?', a: function (st) {
-      return 'За кожен збір усієї ферми ти отримуєш зарплату 💪\n\n💎 Кристали — одразу. 🪙 І ще гривні у фонд: вони додаються до «накопичено».\n\nСкільки кристалів зараз — видно на кнопці збору. Зарплата однакова, хоч би що росло на грядках 🌱';
+    { q: '🪙 За що я отримую кристали?', a: function (st) {
+      return 'За заходи на персонажів ⚡\n\nТапни персонажа в таблиці «Ферма сьогодні», зроби справи за списком, і 💎 твої. Витрачаєш ще енергію? Відміть квест «Енергія» в «Готово зараз». А ще 💎 дають за квести й завдання.\n\nСаму ферму збирай коли хочеш: окремо відмічати її не треба.';
     } },
     { q: '🎪 Що таке сезон?', a: function (st) {
       return 'Сезон — це особлива подія на 3–4 дні, як у великих іграх! 🎮 Потім день відпочинку і новий сезон.\n\n' +
@@ -5470,11 +5474,18 @@ function visEnAdd(st, id, v, at) { // land % by who made the visit, the rest to 
   led(st, 'farm', 'own:' + own, rest, 'energy'); trFarmAdd(st, own, rest); ledGold(st, id, 'am', uahGold(st.cfg, v));
   visStat(st, id, at, function (r) { r.v = money((r.v || 0) + v); });
 }
-// ⚡ the owner's extra energy, spent beyond the visits (America): a.n = the day's total, so a wrong number is simply entered again
+// ⚡ the quest «Енергія»: energy spent beyond the visits (America). a.n = the person's total for the day, so a wrong number is simply entered again.
+// 💎 like for the 2nd visit (a full gauge = g2), the gold like for any visit; not in the norm
+function visExGem(st, id, n) { return Math.round(wageOf(st, id).g2 * n / visCfg(st).cap); }
 function appEnergy(st, id, a, q, now) {
-  if (!visOn() || String(id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
-  const D = visDay(st, now), n = Math.round(+a.n), one = visEn(st, {}), cap = visCfg(st).cap; if (!(n >= 0 && n <= 200000)) { q.out.push('Число від 0 до 200 000'); return; }
-  visEnAdd(st, id, money(one * n / cap) - money(one * (D.ex || 0) / cap), now); D.ex = n; q.out.push('⚡ Записано: ' + n + ' енергії');
+  const D = visDay(st, now), E = D.ex = D.ex || {}, n = Math.round(+a.n), was = E[id] || 0, one = visEn(st, {}), cap = visCfg(st).cap;
+  if (!visOn() || !(n >= 0 && n <= 60000)) { q.out.push('Число від 0 до 60 000'); return; }
+  const g = visExGem(st, id, n) - visExGem(st, id, was), uah = money(g / (st.cfg.gemPerUah || 1)), L = gemLog(st, dayKey(now, st.cfg), id);
+  if (inv(st, id).gems + g < 0) { q.out.push('Ці 💎 вже витрачено'); return; }
+  visEnAdd(st, id, money(one * n / cap) - money(one * was / cap), now); E[id] = n;
+  inv(st, id).gems = money(inv(st, id).gems + g); L.tasks.visit = money((L.tasks.visit || 0) + g);
+  visStat(st, id, now, function (r) { r.g = money((r.g !== undefined ? r.g : r.uah) + uah); r.vg = money((r.vg || 0) + uah); r.wg = money((r.wg || 0) + g); });
+  gameAdd(st, id, now, 'am', 'visit', uah); q.out.push(g ? '⚡ ' + (g > 0 ? '+' : '') + g + ' 💎' : '⚡ Записано');
 }
 function visView(st, id, now) {
   const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
@@ -5482,7 +5493,7 @@ function visView(st, id, now) {
   return { chars: visChars(st).sort(function (a, c) { return at(a) - at(c); }).map(function (c) { const x = D[c.name] || { t: {} };
       return { n: c.name, srv: c.srv || 'am', who: V.who[c.name], steps: visSteps(c).map(function (s) { return [s[0], s[1], s[2], s[0] === 'en' && V.hint[c.srv || 'am'] ? s[3].replace('\n', '\nПо черзі: *' + V.hint[c.srv || 'am'].replace(/\*/g, '') + '*\n') : s[3], x.t[s[0]] ? 1 : 0]; }),
         g1: visPay(st, id, c, 1), g2: visPay(st, id, c, 2), v1: pay(c, x, 1), v2: pay(c, x, 2), ready: x.a1 && !x.u2 ? visReadyAt(x, now) : 0, burn: x.a1 && !x.u2 ? visFullAt(st, x) : 0 }; }),
-    full: visDay(st, now).full || 0, ex: own ? visDay(st, now).ex || 0 : null, egg: Math.max(0, inv(st, id).egg || 0),
+    full: visDay(st, now).full || 0, ex: { n: (visDay(st, now).ex || {})[id] || 0, g: wageOf(st, id).g2, cap: V.cap }, egg: Math.max(0, inv(st, id).egg || 0),
     cfg: own ? { who: V.who, order: V.order, hint: V.hint, rate: V.rate, cap: V.cap, all: (st.cfg.chars || []).filter(function (c) { return c.srv !== 'wow'; }).map(function (c) { return { n: c.name, srv: c.srv || 'am' }; }) } : null };
 }
 function appVisit(st, id, a, q, now) { // v 1: the ticks as they are now (t), the last one closes the visit by itself; v 2: one press
@@ -5546,7 +5557,8 @@ function appVisCfg(st, id, a, q) {
 // (Narcissus / Clover / Mint) that is paid by its own price; the seedbed timer still restarts for the usual crop.
 const ONCE_CROPS = ROUTE_ICON; // Today: one harvest of any route crop
 const DARU_PAY = 1.14; // 🪱 worms & bundles harvested in Daru form pay +14% (beds: the bonus doesn't work there)
-function appHarvest(st, user, k, crop, q, now, daru) {
+function appHarvest(st, user, k, crop, q, now, daru) { // since 1.01.27 only the pet's route uses it (a stop = a gathered crop), it pays nothing
+  if (visOn() && k === 'both') { q.out.push('Збори більше не відмічаємо: 💎 тепер за заходи'); return; }
   if ((k !== 'both' && !KINDS[k]) || (crop && (k !== 'beds' || !ONCE_CROPS[crop]))) { q.out.push('Невідомий збір'); return; }
   const p = person(st, user), before = doneToday(st, user.id, now), kinds = kindsOf(k);
   st._cut = 0; st._early = 0; st._hgem = 0; st._own = 0;
@@ -5565,7 +5577,7 @@ function appHarvest(st, user, k, crop, q, now, daru) {
   checkAch(st, String(user.id));
   const w = petAfterHarvest(st, String(user.id), rc, now); if (w) { q.walk = w.text; if (w.ok) q.out.push('🐾 прогулянка'); }
   const hpay = st._hpay || 0; delete st._hpay;
-  q.out.push(visOn() ? '🧺 Збір записано, таймер пішов заново' : '+' + hpay + ' 💎 за збір');
+  q.out.push(visOn() ? '🐾 Записано' : '+' + hpay + ' 💎 за збір');
   q.res = { walk: q.walk || null, uah: 0, gems: money(gems + hgem + early + hpay), norm: normHit, view: null };
 }
 // 🐾 a bot screen for the app: text + the buttons it has (the app sends pet:* buttons back as action 'pet')
@@ -5587,7 +5599,7 @@ function appFarm(st, id, now) {
   }
   return {
     now: now, week: week,
-    crops: [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
+    crops: visOn() ? [] : [(function () { const tb = st.timers.beds, tp = st.timers.plots, G = st.grown || {}; // 21.12: one harvest = the whole farm
       return { id: 'both', name: 'Ферма', icon: '🧺', crop: bedNames(st.cfg) + ' · ' + plotType(st.cfg).label, uah: rewardNow(st, 'both', id), pu: money(KINDS.plots.full(hcfg(st, 'plots', now)) * (DARU_PAY - 1)), gem: 0, route: routeMark(st, id, routeCrops(st, ['beds', 'plots'], '', now), now),
         cycle: Math.max(KINDS.beds.cycle(st.cfg), KINDS.plots.cycle(st.cfg)), due: Math.max(tb ? tb.due : 0, tp ? tp.due : 0), ripe: Math.max(G.beds || 0, G.plots || 0) }; })()],
     bonus: { early: seasonOn(st, 'early') && hourOf(now) < st.cfg.earlyHour ? st.cfg.earlyHour : 0, boost: seasonOn(st, 'gems') ? SEASON_BOOST : 0 }, // 🌅 / 💎 seasons on the harvest cards
@@ -7550,6 +7562,7 @@ function onButton(q) {
     saveState(st); return;
   }
   if (!K && kind !== 'both') return;
+  if (visOn()) { toast(q, 'Збори більше не відмічаємо: 💎 тепер за заходи'); edit(old); return; }
   const kinds = kindsOf(kind), title = kind === 'both' ? '🧺 Грядки й ' + plotType(st.cfg).label.toLowerCase() : K.title(st.cfg);
   const base = old.split('\n⏳ ')[0]; // drop older "готовий через" lines
   const fromMenu = /^🌾 Меню/.test(q.message.text || '');
