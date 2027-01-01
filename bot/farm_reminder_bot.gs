@@ -1822,7 +1822,7 @@ const LED_USE = { gem: ['💎', 'Отримав алмазами', 'Отрима
   goods: ['🛒', 'Купив з запасів', 'Купила з запасів'], out: ['💸', 'Вивів', 'Вивела'], goal: ['🎯', 'Відклав у ціль', 'Відклала в ціль'], plot: ['🏡', 'Вклав у ділянку', 'Вклала в ділянку'],
   give: ['🔁', 'Передав іншим', 'Передала іншим'], back: ['↩️', 'Повернулось на баланс', 'Повернулось на баланс'], other: ['❓', 'Інше', 'Інше'] };
 const LED_SAFE = { wheel: '🎡 Цукерки з колеса', sell: '🔐 Викуп нерухомості', race: '🏁 Призи перегонів', split: '🎁 Розділили між усіма', adm: '⚙️ Зміна вручну', '?': '❓ Без опису' };
-const LED_SRC = { beds: '🌾 Грядки', plots: '🪱 Ділянки', quest: '⚔️ Квести', auto: '🤖 Автоферма', task: '📋 Завдання', extra: '📋 Завдання', land: '🏡 Земля фонду', pet: '🐶 Улюбленець', vacation: '🏖 Відпустка', race: '🏁 Приз', sell: '🔐 Продаж акцій', split: '🎁 Банк' };
+const LED_SRC = { energy: '⚡ Енергія', beds: '🌾 Грядки', plots: '🪱 Ділянки', quest: '⚔️ Квести', auto: '🤖 Автоферма', task: '📋 Завдання', extra: '📋 Завдання', land: '🏡 Земля фонду', pet: '🐶 Улюбленець', vacation: '🏖 Відпустка', race: '🏁 Приз', sell: '🔐 Продаж акцій', split: '🎁 Банк' };
 function ledAcc(a) { const i = a.indexOf(':'); return i < 0 ? [a, ''] : [a.slice(0, i), a.slice(i + 1)]; }
 // One day of the journal, put together for people: earned (gold + ₴), what each did with it, the tax, the fund and the safe
 function ledReport(st, day) {
@@ -2330,6 +2330,7 @@ function hcfg(st, kind, now) { if (st._crop && kind === 'beds') return oneCrop(s
 const WAGE_DEF = { gem: 25, uah: 10, g1: 20, g2: 10, a1: 10, a2: 5, nu: 30 }, WAGE_MAX = { gem: 500, uah: 500, g1: 500, g2: 500, a1: 500, a2: 500, nu: 500 };
 function wageOf(st, uid) { const w = (st.cfg.wage || {})[uid] || {}; return Object.keys(WAGE_DEF).reduce(function (o, k) { o[k] = w[k] == null ? WAGE_DEF[k] : +w[k]; return o; }, {}); }
 function harvPay(st, uid, v, whole) {
+  if (visOn()) v = 0; // the gold is counted by the visits' energy
   const w = visOn() ? { gem: 0, uah: 0 } : wageOf(st, uid), uah = money(Math.min(w.uah, v)); // ⚡ chn: a harvest only restarts the timer
   return { v: v, gem: whole ? w.gem : Math.min(w.gem, Math.round(v)), uah: uah, land: money(Math.min(v * trTax(st, uid, 'harvest'), v - uah)) };
 }
@@ -2690,7 +2691,7 @@ function credit(st, user, kind, uahAmount, now, pay) {
   const day = dayKey(now, st.cfg), harvest = !!KINDS[kind];
   let fee = 0, hw = null; // fee: the part for new plots, it only cuts what goes to the fund; hw: this kind's part of the harvest's wage
   if (harvest) {
-    const full = KINDS[kind].full(hcfg(st, kind, now)), daruB = st._daru && kind === 'plots' ? money(full * (DARU_PAY - 1)) : 0; // 🐾 21.12 Daru form: worms & bundles +14%, added in full, untaxed, to the owner
+    const full = visOn() ? 0 : KINDS[kind].full(hcfg(st, kind, now)), daruB = st._daru && kind === 'plots' ? money(full * (DARU_PAY - 1)) : 0; // 🐾 21.12 Daru form: worms & bundles +14%, added in full, untaxed, to the owner
     const W = st._w, q = W.v > 0 ? full / W.v : 1; hw = {}; // the press's wage, split by what each kind is worth (the last kind takes what is left)
     ['gem', 'uah', 'land'].forEach(function (k) { hw[k] = money(W[k] * q); W[k] -= hw[k]; }); W.v -= full;
     fee = hw.land; uahAmount = money(full + daruB); st._own = 0;
@@ -5453,6 +5454,14 @@ function visDay(st, now) {
 function visFullAt(st, x) { const V = visCfg(st); return x.a1 + V.cap / V.rate * 300000; } // when the gauge is full after visit 1
 function visReadyAt(x, now) { return Math.max(Math.floor(now / 3600000) * 3600000 + (VIS2_HOUR - hourOf(now)) * 3600000, x.a1 + 3600000); } // after a late visit 1: in an hour
 function visPay(st, id, c, v) { return wageOf(st, id)[(c.srv === 'asia' ? 'a' : 'g') + v]; }
+// ⚡ 1.01.27 the gold comes from the spent energy, not from the harvest button: a visit = one full gauge (V.cap) at the rate of Improved Flower. Asia: 0 while there are no bundles
+function visEn(st, c) { const B = bundleHarvest({ bundleCrop: 'flower' }); return c.srv === 'asia' ? 0 : toUah(B.gold / B.labor * visCfg(st).cap, st.cfg); }
+function visEnAdd(st, id, v, at) { // land % by who made the visit, the rest to the owner's pile
+  const own = String(st.owner), fee = money(v * trTax(st, id, 'harvest')), rest = money(v - fee); if (!(v > 0)) return;
+  if (fee) { if (st.landGold === undefined) st.landGold = uahGold(st.cfg, st.landSave || 0); st.landSave = money((st.landSave || 0) + fee); st.landGold += uahGold(st.cfg, fee); led(st, 'farm', 'save', fee, 'tax'); }
+  led(st, 'farm', 'own:' + own, rest, 'energy'); trFarmAdd(st, own, rest); ledGold(st, id, 'am', uahGold(st.cfg, v));
+  visStat(st, id, at, function (r) { r.v = money((r.v || 0) + v); });
+}
 function visView(st, id, now) {
   const V = visCfg(st), D = visDay(st, now).c, own = String(id) === String(st.owner), ord = V.order[id] || [], at = function (c) { const i = ord.indexOf(c.name); return (c.srv === 'asia' ? 1000 : 0) + (i < 0 ? 500 : i); };
   const pay = function (c, x, v) { return x['u' + v] ? { u: String(x['u' + v]), g: visPay(st, String(x['u' + v]), c, v) } : null; };
@@ -5483,6 +5492,7 @@ function visGrant(st, id, c, x, v, now, q) {
   const g0 = visPay(st, id, c, v), g = money(g0 + gemBoost(st, id, g0)), uah = money(g / (st.cfg.gemPerUah || 1)), srv = c.srv || 'am';
   if (v === 1 && c.auto !== false && !((((st.qlog || {})[day] || {})[c.name] || {}).n || {}).auto) { st._vis = 1; try { grantIncome(st, { task: 'dog', chars: [c.name], uid: id, day: day, at: now, cur: 'vis' }); } finally { delete st._vis; } }
   inv(st, id).gems = money(inv(st, id).gems + g); snowAdd(st, id, Math.round(g * SNOW.perGem));
+  visEnAdd(st, id, visEn(st, c), now);
   const L = gemLog(st, day, id); L.tasks.visit = money((L.tasks.visit || 0) + g);
   visStat(st, id, now, function (r) { r.vz = (r.vz || 0) + 1; r.g = money((r.g !== undefined ? r.g : r.uah) + uah); r.vg = money((r.vg || 0) + uah); r.wg = money((r.wg || 0) + g); });
   gameAdd(st, id, now, srv, 'visit', uah);
@@ -6602,7 +6612,7 @@ function taxView(st) {
     days.forEach(function (d) { const r = (st.stats[d] || {})[u]; if (!r) return; inc.quest += r.q || 0; inc.auto += (r.a || 0) + (r.av || 0); inc.task += (r.t || 0) + (r.x || 0);
       inc.harvest += Math.max(0, (r.g !== undefined ? r.g : r.uah || 0) - (r.q || 0) - (r.a || 0) - (r.t || 0) - (r.i || 0) - (r.p || 0) - (r.vg || 0)) + (r.v || 0); paid.gem += r.wg || 0; paid.uah += r.wu || 0; });
     Object.keys(TAX_DEF).forEach(function (k) { pct[k] = Math.round(trTax(st, u, k) * 100); inc[k] = Math.round(uahGold(st.cfg, inc[k])); });
-    return { id: u, pct: pct, inc: inc, wage: wageOf(st, u), paid: { gem: money(paid.gem), uah: money(paid.uah) }, one: money(KINDS.beds.full(st.cfg) + KINDS.plots.full(st.cfg)), own: u === String(st.owner) }; });
+    return { id: u, pct: pct, inc: inc, wage: wageOf(st, u), paid: { gem: money(paid.gem), uah: money(paid.uah) }, one: visOn() ? visEn(st, {}) : money(KINDS.beds.full(st.cfg) + KINDS.plots.full(st.cfg)), own: u === String(st.owner) }; });
 }
 function appTax(st, user, a, q) {
   if (String(user.id) !== String(st.owner)) { q.out.push('Лише для власника ферми'); return; }
